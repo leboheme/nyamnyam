@@ -78,7 +78,25 @@ public class RoomLoader {
         Array<RoomConnector> connectors = loadConnectors(config, footprint, internalPath);
         boolean[][] playableCells = loadPlayableCells(config, materials, footprint, internalPath);
         return new RoomInstance(config.width, config.height, config.tileSize, materials, layout, attractors,
-                footprint, connectors, playableCells, loadPortals(config, internalPath));
+                footprint, connectors, playableCells, loadPortals(config, internalPath), loadBubbleEmitters(config, internalPath));
+    }
+
+    private Array<RoomBubbleEmitter> loadBubbleEmitters(RoomConfig config, String path) {
+        Array<RoomBubbleEmitter> result = new Array<RoomBubbleEmitter>();
+        if (config.bubbleEmitters == null) return result;
+        for (RoomBubbleEmitterConfig emitter : config.bubbleEmitters) {
+            if (emitter == null || emitter.type == null || emitter.direction == null
+                    || !Float.isFinite(emitter.x) || !Float.isFinite(emitter.y) || !Float.isFinite(emitter.length)
+                    || emitter.x < 0 || emitter.y < 0 || emitter.length < 2 * config.tileSize
+                    || emitter.x % config.tileSize != 0 || emitter.y % config.tileSize != 0
+                    || emitter.length % config.tileSize != 0
+                    || emitter.x + (emitter.direction.x == 0 ? emitter.length : 0) > config.width * config.tileSize
+                    || emitter.y + (emitter.direction.x != 0 ? emitter.length : 0) > config.height * config.tileSize) {
+                throw new IllegalArgumentException("Invalid bubble emitter: " + path);
+            }
+            result.add(new RoomBubbleEmitter(emitter, config.tileSize));
+        }
+        return result;
     }
 
     private Array<RoomPortal> loadPortals(RoomConfig config, String path) {

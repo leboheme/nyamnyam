@@ -19,11 +19,12 @@ public class RoomInstance {
     private final Array<RoomModule> footprint;
     private final Array<RoomConnector> connectors;
     private final Array<RoomPortal> portals;
+    private final Array<RoomBubbleEmitter> bubbleEmitters;
     private final EnumMap<RoomMaterial, RoomAppearance> appearances = new EnumMap<RoomMaterial, RoomAppearance>(RoomMaterial.class);
 
     RoomInstance(int width, int height, int tileSize, RoomMaterial[][] sourceMaterials, RoomLayout layout,
                  Array<RoomAttractor> attractors, Array<RoomModule> footprint, Array<RoomConnector> connectors,
-                 boolean[][] playableCells, Array<RoomPortal> portals) {
+                 boolean[][] playableCells, Array<RoomPortal> portals, Array<RoomBubbleEmitter> bubbleEmitters) {
         this.width = width;
         this.height = height;
         this.tileSize = tileSize;
@@ -33,6 +34,7 @@ public class RoomInstance {
         this.connectors = connectors;
         this.playableCells = playableCells;
         this.portals = portals;
+        this.bubbleEmitters = bubbleEmitters;
         materials = new RoomMaterial[height][width];
         collisionTypes = new TileType[height][width];
         for (int y = 0; y < height; y++) {
@@ -67,6 +69,8 @@ public class RoomInstance {
     public Array<RoomModule> getFootprint() { return footprint; }
 
     public Array<RoomConnector> getConnectors() { return connectors; }
+
+    public Array<RoomBubbleEmitter> getBubbleEmitters() { return bubbleEmitters; }
 
     public Array<RoomPortal> getPortals() { return portals; }
 

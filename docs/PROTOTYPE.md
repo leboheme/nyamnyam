@@ -77,3 +77,11 @@ Ampliar la validación manual con estos casos:
 - Repetir con burbuja vacía/cautiva, disparo y drops; revisar pausa del tiempo de burbuja durante la salida, transformación y liberación del cautivo, y conservación de inercia de residentes al volver a una sala.
 - Revisar extremos de boca, acercamiento por detrás, cuerpos que no caben, destinos bloqueados y varios cruces sin duplicación del impulso. Confirmar contención fuera de las bocas y comportamiento de puertas entre rooms.
 - Contrastar el flujo TMX legacy para confirmar su tacto anterior y repetir las pruebas en HTML/móvil.
+
+
+### Emisores de burbujas — primera prueba Desktop validada
+
+Implementados los emisores por segmento en la room 7; contrato y límites provisionales
+en [REMAKE_DIRECTION.md](REMAKE_DIRECTION.md#emisores-de-burbujas-en-rooms-json).
+Primera prueba Desktop confirmada por el usuario. Pendiente afinar Spikes/Tornado
+y comprobar de forma específica spawn bloqueado por terreno, expiración y HTML/móvil.

@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<map version="1.10" tiledversion="1.12.0" orientation="orthogonal" renderorder="right-down" width="18" height="23" tilewidth="16" tileheight="16" infinite="0" nextlayerid="6" nextobjectid="10">
+<map version="1.10" tiledversion="1.12.0" orientation="orthogonal" renderorder="right-down" width="18" height="23" tilewidth="16" tileheight="16" infinite="0" nextlayerid="7" nextobjectid="13">
  <tileset firstgid="1" name="materials" tilewidth="16" tileheight="16" tilecount="1" columns="1">
   <image source="material.png" width="16" height="16"/>
   <tile id="0">
@@ -43,6 +43,17 @@
   </object>
   <object id="9" name="N1" type="portal" x="255.333" y="171.333">
    <polyline points="-143.333,196.667 -79.3333,196.667"/>
+  </object>
+ </objectgroup>
+ <objectgroup color="#2666ff" id="6" name="bubbleEmitters">
+  <object id="10" name="Bubble_Empty_North" x="32" y="368">
+   <polyline points="0,0 32,0"/>
+  </object>
+  <object id="11" name="Bubble_Spikes_North" x="192" y="368">
+   <polyline points="0,0 32,0"/>
+  </object>
+  <object id="12" name="Bubble_Tornado_West" x="288" y="192">
+   <polyline points="0,0 0,32"/>
   </object>
  </objectgroup>
 </map>

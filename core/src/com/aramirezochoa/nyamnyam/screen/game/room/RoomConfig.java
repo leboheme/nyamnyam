@@ -17,6 +17,7 @@ public class RoomConfig {
     public RoomConnectorConfig[] connectors;
     public String[] playableCells;
     public RoomPortalConfig[] portals;
+    public RoomBubbleEmitterConfig[] bubbleEmitters;
 
     public RoomConfig() {
     }

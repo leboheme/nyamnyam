@@ -49,6 +49,7 @@ public final class PrototypeBalance {
 
     // Bubble lifetime phases (also select the existing cold/warm/hot atlas animation).
     // Empty and occupied bubbles currently share these phases: total lifetime = their sum.
+    public static final float BUBBLE_EMISSION_SECONDS = 3f;
     public static final float BUBBLE_COLD_SECONDS = 5f;
     public static final float BUBBLE_WARM_SECONDS = 3f;
     public static final float BUBBLE_HOT_SECONDS = 2f;

@@ -1,6 +1,8 @@
 package com.aramirezochoa.nyamnyam.screen.game.core.entity.bubble;
 
 import com.aramirezochoa.nyamnyam.Constant;
+import com.aramirezochoa.nyamnyam.screen.game.core.entity.EntityFactory;
+import com.aramirezochoa.nyamnyam.screen.game.core.entity.projectile.ProjectileType;
 import com.badlogic.gdx.graphics.g2d.Batch;
 import com.aramirezochoa.nyamnyam.screen.game.core.entity.state.EntityState;
 import com.aramirezochoa.nyamnyam.screen.game.core.entity.state.EntityStateFactory;
@@ -17,6 +19,11 @@ import static com.aramirezochoa.nyamnyam.screen.game.run.PrototypeBalance.*;
 /** Bubble used by the JSON room runtime, optionally carrying an enemy. */
 public class Bubble extends Entity {
 
+    public enum Content { EMPTY, SPIKES, TORNADO }
+    private Content content = Content.EMPTY;
+
+    public void setContent(Content content) { this.content = content; }
+
     private enum BubbleType implements EntityType {
         BUBBLE;
         @Override public Vector2 getDimension() { return Constant.CANDY_DIMENSION; }
@@ -30,6 +37,7 @@ public class Bubble extends Entity {
     private final Vector2 steering = new Vector2();
 
     public void init(float x, float y, DirectionType lookingAt, GameplayContext context) {
+        content = Content.EMPTY;
         impulse.setZero();
         pressure = 0;
         burstRequested = false;
@@ -45,7 +53,11 @@ public class Bubble extends Entity {
     }
 
     // Reuse the existing AIR atlas frames without identifying the entity as food.
-    @Override protected String getStatusCode() { return "AIR_" + currentState.getCode(); }
+    @Override protected String getStatusCode() {
+        if (currentState != floatingState || content == Content.EMPTY) return "AIR_" + currentState.getCode();
+        // The legacy spikes atlas only provides the cold animation.
+        return "AIR_" + content.name() + "_" + (content == Content.SPIKES ? "RAISE_COLD" : currentState.getCode());
+    }
 
     @Override protected void checkCollisions() { }
     @Override public void dampVelocity() { }
@@ -140,6 +152,13 @@ public class Bubble extends Entity {
         if (!isEnabled()) return;
         setEnabled(false);
         burstRequested = false;
+        if (content != Content.EMPTY && parent.getEntityWorld().getMainAvatar() != null) {
+            ProjectileType attack = content == Content.SPIKES
+                    ? ProjectileType.SPIKE_BALL
+                    : ProjectileType.TORNADO;
+            parent.addProjectile(EntityFactory.projectile(
+                    attack, this, parent.getEntityWorld().getMainAvatar(), true, false));
+        }
         Enemy enemy = capturedEnemy;
         capturedEnemy = null;
         if (enemy != null) parent.getCombatService().defeat(enemy);

@@ -52,6 +52,7 @@ public class RunRuntime implements GameplayContext {
     private final BubbleContactSystem bubbleContactSystem;
     private final BubbleTerrain bubbleTerrain;
     private final RoomPortalService portalService;
+    private final RoomBubbleEmitterService bubbleEmitterService;
     private final RunCombatService combatService;
     private final RunDropService dropService;
     private final RunSurvivalService survivalService;
@@ -90,6 +91,7 @@ public class RunRuntime implements GameplayContext {
         dropService = new RunDropService(this);
         survivalService = new RunSurvivalService(this, runState.getToothHealth());
         bubbleAttractionService = new BubbleAttractionService(runState.getCurrentRoom());
+        bubbleEmitterService = new RoomBubbleEmitterService(this);
         loadMainAvatar();
         loadEnemies();
         loadMeals(placement.getState() != null);
@@ -118,6 +120,7 @@ public class RunRuntime implements GameplayContext {
         float intendedX = player == null ? 0 : player.velocity.x;
         float intendedY = player == null ? 0 : player.velocity.y;
         lastIntendedX = intendedX;
+        bubbleEmitterService.update(deltaTime);
         entityWorld.update(deltaTime);
         if (runState.getToothHealth().isDefeated()) return;
         dropService.update(deltaTime);
@@ -261,6 +264,8 @@ public class RunRuntime implements GameplayContext {
     @Override public Array<Constant.Coordinates> getRightGuide() { return rightGuide; }
 
     @Override public RoomPortalService getPortalService() { return portalService; }
+
+    public RoomInstance getCurrentRoom() { return runState.getCurrentRoom(); }
 
     public BubbleTerrain getBubbleTerrain() { return bubbleTerrain; }
 

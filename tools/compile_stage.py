@@ -321,6 +321,38 @@ def read_portals(map_root, width, height, tile_size):
     return result
 
 
+def read_bubble_emitters(map_root, width, height, tile_size):
+    groups = map_root.findall("objectgroup[@name='bubbleEmitters']")
+    if len(groups) > 1:
+        raise ValueError("Room TMX may contain only one bubbleEmitters layer")
+    result = []
+    for obj in groups[0].findall("object") if groups else []:
+        name = obj.get("name", "")
+        label = re.fullmatch(r"Bubble_(Empty|Spikes|Tornado)_(North|South|East|West)", name)
+        line = obj.find("polyline")
+        if label is None or line is None or obj.get("gid") is not None or float(obj.get("rotation", "0")) != 0:
+            raise ValueError("Bubble emitter requires an unrotated segment named Bubble_<Empty|Spikes|Tornado>_<North|South|East|West>: " + name)
+        points = [tuple(float(v) for v in point.split(",")) for point in line.get("points", "").split()]
+        if len(points) != 2 or any(len(point) != 2 for point in points):
+            raise ValueError("Bubble emitter requires two points: " + name)
+        (x0, y0), (x1, y1) = points
+        kind, direction = label.groups()
+        vertical = direction in ("East", "West")
+        if (x0 == x1) == (y0 == y1) or vertical != (x0 == x1):
+            raise ValueError("Bubble emitter North/South must be horizontal and East/West vertical: " + name)
+        x = float(obj.get("x", "0")) + min(x0, x1)
+        y = height * tile_size - float(obj.get("y", "0")) - max(y0, y1)
+        length = abs(y1 - y0) if vertical else abs(x1 - x0)
+        if (any(not math.isfinite(v) or abs(v / tile_size - round(v / tile_size)) > 0.001 for v in (x, y, length))
+                or length < 2 * tile_size or x < 0 or y < 0
+                or x + (0 if vertical else length) > width * tile_size
+                or y + (length if vertical else 0) > height * tile_size):
+            raise ValueError("Bubble emitter must fit the room grid and span at least two tiles: " + name)
+        x, y, length = (round(v / tile_size) * tile_size for v in (x, y, length))
+        result.append({"type": kind.upper(), "direction": direction.upper(), "x": x, "y": y, "length": length})
+    return result
+
+
 def read_attractors(map_root, width, height, tile_width, tile_height, source_path):
     groups = [group for group in map_root.findall("objectgroup") if group.get("name") == "attractors"]
     if len(groups) > 1:
@@ -461,6 +493,7 @@ def compile_room(room_id, force=False):
         "layoutDefinitions": read_content_layouts(root, width, height, tile_width, tile_height, source),
         "attractors": read_attractors(root, width, height, tile_width, tile_height, source),
         "portals": read_portals(root, width, height, tile_width),
+        "bubbleEmitters": read_bubble_emitters(root, width, height, tile_width),
     }
     if footprint is not None:
         result["footprint"] = footprint

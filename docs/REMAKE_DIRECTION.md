@@ -181,3 +181,33 @@ No se ha introducido ECS ni sistema genérico de drops de calidad o efectos. Las
 - No convertir el diagrama en una obligación de crear clases o sistemas anticipadamente. El vocabulario de mundos/áreas del diseño no obliga a renombrar inmediatamente `FloorState`.
 
 El inventario de reglas TMX y las brechas observadas durante la migración se conservan como referencia histórica en [LEGACY_GAME_DESIGN.md](LEGACY_GAME_DESIGN.md#inventario-técnico-de-migración-referencia-histórica).
+
+
+### Emisores de burbujas en rooms JSON
+
+La capa opcional de objetos `bubbleEmitters` usa segmentos polyline de dos puntos,
+ortogonales, sin rotación y alineados a la rejilla. Color de autoría recomendado:
+azul `#2666ff`. El nombre es `Bubble_<Type>_<Direction>`:
+`Empty|Spikes|Tornado` y `North|South|East|West`, respetando mayúsculas.
+North/South requieren segmento horizontal; East/West, vertical. La longitud mínima
+actual es dos tiles, para alojar la burbuja. No hay parejas ni rutas `path`.
+
+El compilador exporta `bubbleEmitters` con tipo y dirección enum, posición y longitud
+en píxeles interiores. RoomLoader crea bocas inmutables con el margen implícito.
+RoomBubbleEmitterService genera una burbuja centrada tangencialmente en cada segmento,
+completamente fuera de la boca por su lado de salida; si el terreno impide alojarla,
+omite esa emisión. Las otras entidades no bloquean el spawn. Los segmentos se
+representan en azul con flecha de salida en el overlay provisional.
+
+El intervalo provisional está en `PrototypeBalance.BUBBLE_EMISSION_SECONDS` (3 s),
+con primera emisión tras ese intervalo y reinicio del temporizador al entrar en la
+room. No se emite durante la derrota. No hay límite adicional simultáneo ni
+persistencia de burbujas entre rooms; se usa su expiración normal. Cada emisor mantiene
+su tipo, sin alternancia legacy. El impulso inicial de salida usa el empuje normal
+de las burbujas y decae; los attractors siguen resolviendo su movimiento.
+
+Los tres tipos usan Bubble y sus contactos, presión y cadenas. Spikes y Tornado
+reutilizan sus frames y proyectiles legacy: al reventar generan SPIKE_BALL o TORNADO
+amistoso; al expirar no activan el efecto. Spikes conserva su animación cold porque
+el atlas actual no incluye warm/hot. El flujo TMX legacy queda independiente.
+La room de prueba `7.tmx` incluye un emisor de cada tipo.

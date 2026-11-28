@@ -1,6 +1,7 @@
 package com.aramirezochoa.nyamnyam.screen.game.run;
 
 import com.aramirezochoa.nyamnyam.screen.game.room.RoomConnector;
+import com.aramirezochoa.nyamnyam.screen.game.room.RoomBubbleEmitter;
 import com.aramirezochoa.nyamnyam.screen.game.room.RoomInstance;
 import com.aramirezochoa.nyamnyam.screen.game.room.RoomPortal;
 import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
@@ -46,9 +47,21 @@ final class NavigationDebugRenderer {
     }
 
     void renderPortals(RoomInstance room, Matrix4 projection) {
-        if (room.getPortals().size == 0) return;
+        if (room.getPortals().size == 0 && room.getBubbleEmitters().size == 0) return;
         renderer.setProjectionMatrix(projection);
         renderer.begin(ShapeRenderer.ShapeType.Line);
+        renderer.setColor(0.15f, 0.4f, 1f, 1f);
+        for (RoomBubbleEmitter emitter : room.getBubbleEmitters()) {
+            boolean vertical = emitter.direction.x != 0;
+            renderer.line(emitter.x, emitter.y, emitter.x + (vertical ? 0 : emitter.length),
+                    emitter.y + (vertical ? emitter.length : 0));
+            float cx = emitter.x + (vertical ? 0 : emitter.length / 2);
+            float cy = emitter.y + (vertical ? emitter.length / 2 : 0);
+            int dx = emitter.direction.x, dy = emitter.direction.y;
+            renderer.line(cx, cy, cx + dx * 8, cy + dy * 8);
+            renderer.line(cx + dx * 8, cy + dy * 8, cx + dx * 4 + dy * 3, cy + dy * 4 - dx * 3);
+            renderer.line(cx + dx * 8, cy + dy * 8, cx + dx * 4 - dy * 3, cy + dy * 4 + dx * 3);
+        }
         for (RoomPortal portal : room.getPortals()) {
             if (room.getPortals().indexOf(portal, true) % 2 == 0) renderer.setColor(1f, 0.55f, 0.15f, 1f);
             else renderer.setColor(0.2f, 0.85f, 1f, 1f);
