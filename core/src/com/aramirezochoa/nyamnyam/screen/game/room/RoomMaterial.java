@@ -8,7 +8,10 @@ public enum RoomMaterial {
         @Override
         public TileType getCollisionType(boolean covered, boolean left, boolean right) {
             if (covered) {
-                return TileType.NO_BLOCK;
+                if (left && right) return TileType.NO_BLOCK;
+                if (right) return TileType.LEFT;
+                if (left) return TileType.RIGHT;
+                return TileType.RIGHT_LEFT;
             }
             if (left && right) {
                 return TileType.TOP;

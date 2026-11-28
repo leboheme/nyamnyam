@@ -156,7 +156,7 @@ No se ha introducido ECS ni sistema genérico de drops de calidad o efectos. Las
 - Mantener el estado mutable de partida y sala separado de las definiciones de contenido.
 - Reutilizar las fronteras existentes (`GameplayContext`, `CollisionWorld`, factories y estados) cuando sean útiles, sin ampliar la refactorización TMX salvo que también beneficie al flujo JSON.
 - Configuración mediante JSON tipado y enums para conceptos cerrados; evitar capas de indirección sin uso.
-- La colisión se deriva del material y se cachea de forma que el terreno pueda mutar. Sombras y themes definitivos siguen pendientes.
+- La colisión se deriva del material y se cachea de forma que el terreno pueda mutar. `FLOOR` conserva la cara superior solo cuando no tiene material encima, y conserva cada lateral expuesto aunque esté cubierto por otro tile. Los interiores rodeados no generan caras; al mutar una celda se refrescan ella, sus vecinos horizontales y la celda inferior. Sombras y themes definitivos siguen pendientes.
 - Focos de atracción y destinos deterministas por entidad ya explorados sirven como base de movimiento de burbujas; verificar su implementación antes de extenderlos.
 - No convertir el diagrama en una obligación de crear clases o sistemas anticipadamente. El vocabulario de mundos/áreas del diseño no obliga a renombrar inmediatamente `FloorState`.
 
