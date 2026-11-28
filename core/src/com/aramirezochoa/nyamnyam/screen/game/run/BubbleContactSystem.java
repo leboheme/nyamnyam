@@ -20,7 +20,9 @@ public class BubbleContactSystem {
     }
 
     public void update(EntityWorld world, float deltaTime, boolean jumpRequested, float intendedX, float intendedY) {
-        for (int i = 0; i < world.getBubbles().size; i++) world.getBubbles().get(i).relaxPressure(deltaTime);
+        for (Bubble bubble : world.getBubbles()) {
+            if (!bubble.isPortalExitProtected()) bubble.relaxPressure(deltaTime);
+        }
         MainAvatar player = world.getMainAvatar();
         if (player != null && player.canPerformAction() && !player.isInPortalTransit()) {
             previousPlayer.set(player.box);

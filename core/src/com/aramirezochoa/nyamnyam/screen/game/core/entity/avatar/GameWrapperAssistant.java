@@ -56,7 +56,7 @@ public class GameWrapperAssistant {
         if (entity.getParent().getPortalService() != null
                 && entity.getParent().getPortalService().tryMove(entity,
                         entity.velocity.x * deltaTime, entity.velocity.y * deltaTime)) {
-            entity.dampVelocity();
+            if (!entity.isPortalExitProtected()) entity.dampVelocity();
             return;
         }
         entity.velocity.scl(deltaTime);

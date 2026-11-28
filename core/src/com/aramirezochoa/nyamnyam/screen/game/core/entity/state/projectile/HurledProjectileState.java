@@ -57,6 +57,7 @@ public class HurledProjectileState extends ProjectileState {
             float movementY = projectile.velocity.y * deltaTime;
             travelled += (float) Math.sqrt(movementX * movementX + movementY * movementY);
             if (runtime.getPortalService().tryMove(projectile, movementX, movementY)) {
+                if (projectile.isPortalExitProtected()) return false;
                 if (travelled >= distance && transformToCandy) delayTransform(projectile, false);
                 return false;
             }

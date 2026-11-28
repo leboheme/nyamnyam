@@ -21,6 +21,9 @@ public final class RoomPortalService {
         CollisionBody body;
         RoomPortal mouth;
         float width, height;
+        boolean exiting;
+        float remainingExit;
+        final Vector2 exitVelocity = new Vector2();
     }
 
     private final RoomInstance room;
@@ -40,6 +43,28 @@ public final class RoomPortalService {
     }
 
     public boolean isInTransit(CollisionBody body) { return find(body) != null; }
+
+    public boolean isExiting(CollisionBody body) {
+        Transit transit = find(body);
+        return transit != null && transit.exiting;
+    }
+
+    /** Only emergence is protected; entry continues using ordinary control and physics. */
+    void update(float deltaTime) {
+        for (int i = transits.size - 1; i >= 0; i--) {
+            Transit transit = transits.get(i);
+            if (!transit.exiting) continue;
+            int nx = transit.mouth.getDirection().x, ny = transit.mouth.getDirection().y;
+            float speed = transit.exitVelocity.dot(nx, ny);
+            float time = Math.min(Math.max(0, deltaTime), transit.remainingExit / speed);
+            bounds(transit.body);
+            float x = footprint.x, y = footprint.y;
+            place(transit, x + transit.exitVelocity.x * time, y + transit.exitVelocity.y * time, false);
+            transit.body.getCollisionVelocity().set(transit.exitVelocity);
+            transit.remainingExit = Math.max(0, transit.remainingExit - speed * time);
+            if (transit.remainingExit <= EPSILON) transits.removeIndex(i);
+        }
+    }
 
     private Transit find(CollisionBody body) {
         for (Transit transit : transits) if (transit.body == body) return transit;
@@ -62,6 +87,7 @@ public final class RoomPortalService {
     public boolean tryMove(CollisionBody body, float dx, float dy) {
         Transit transit = find(body);
         if (transit != null) {
+            if (transit.exiting) return true;
             move(transit, dx, dy);
             return true;
         }
@@ -214,8 +240,15 @@ public final class RoomPortalService {
         float tangent = -velocity.x * inY + velocity.y * inX;
         velocity.set(normal * outX - tangent * outY, normal * outY + tangent * outX);
         transit.mouth = exit;
+        transit.exiting = true;
+        transit.exitVelocity.set(velocity);
         float depth = exit.isVertical() ? transit.width : transit.height;
-        place(transit, exitPosition.x - outX * depth, exitPosition.y - outY * depth, true);
+        transit.remainingExit = depth;
+        // Anchor the end of emergence at the validated clear footprint. Any tangential
+        // velocity is retained too, without drifting the final body into the rim/terrain.
+        float duration = depth / transit.exitVelocity.dot(outX, outY);
+        place(transit, exitPosition.x - transit.exitVelocity.x * duration,
+                exitPosition.y - transit.exitVelocity.y * duration, true);
         if (transit.body instanceof MainAvatar) playerTeleported = true;
     }
 
@@ -262,6 +295,10 @@ public final class RoomPortalService {
         if (mouth.getDirection().x < 0) clip.width = mouth.getX();
         if (mouth.getDirection().y > 0) { clip.y = mouth.getY(); clip.height = height - clip.y; }
         if (mouth.getDirection().y < 0) clip.height = mouth.getY();
+        if (transit.exiting) {
+            if (mouth.isVertical()) { clip.y = mouth.getY(); clip.height = mouth.getLength(); }
+            else { clip.x = mouth.getX(); clip.width = mouth.getLength(); }
+        }
         ScissorStack.calculateScissors(viewport.getCamera(), viewport.getScreenX(), viewport.getScreenY(),
                 viewport.getScreenWidth(), viewport.getScreenHeight(), identity, clip, scissors);
         return ScissorStack.pushScissors(scissors);

@@ -29,7 +29,8 @@ public final class RunPhysicsSystem {
         for (RunPickup pickup : pickups) bodies.add(pickup);
 
         for (CollisionBody body : bodies) {
-            if ((body.isCollisionActive() || portals.isInTransit(body)) && body.getCollisionLayer().isAffectedByGravity()) {
+            if (!portals.isExiting(body) && (body.isCollisionActive() || portals.isInTransit(body))
+                    && body.getCollisionLayer().isAffectedByGravity()) {
                 updateFreeBody(body, deltaTime);
             }
         }

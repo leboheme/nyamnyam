@@ -43,6 +43,7 @@ final class DropLaunch implements CollisionBody {
     }
 
     boolean update(float delta, CollisionWorld world, RoomPortalService portals) {
+        if (portals.isExiting(this)) return false;
         velocity.y -= ROOM_FREE_ENTITY_GRAVITY * delta;
         int steps = Math.max(1, (int)Math.ceil(Math.max(Math.abs(velocity.x), Math.abs(velocity.y))
                 * delta / ROOM_PHYSICS_MAX_MOVEMENT_STEP));

@@ -110,6 +110,7 @@ public abstract class Entity implements Pool.Poolable, CollisionBody {
 
     public void update(float deltaTime) {
         previousPosition.set(position);
+        if (isPortalExitProtected()) return;
         updateState(deltaTime);
         updateBoxes();
         if (dead) {
@@ -275,6 +276,9 @@ public abstract class Entity implements Pool.Poolable, CollisionBody {
     @Override public void setCollisionRotation(float degrees) { setRenderRotation(degrees); }
     public boolean isInPortalTransit() {
         return parent.getPortalService() != null && parent.getPortalService().isInTransit(this);
+    }
+    public boolean isPortalExitProtected() {
+        return parent.getPortalService() != null && parent.getPortalService().isExiting(this);
     }
     @Override public boolean isCollisionActive() { return isEnabled() && !dead && !isInPortalTransit(); }
     @Override public void moveByCollision(float x, float y) {

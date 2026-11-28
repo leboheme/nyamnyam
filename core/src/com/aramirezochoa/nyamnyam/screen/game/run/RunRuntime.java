@@ -103,6 +103,7 @@ public class RunRuntime implements GameplayContext {
             dropService.update(deltaTime);
             combatService.update(deltaTime);
             physicsSystem.update(entityWorld, dropService.getPickups(), deltaTime, false);
+            portalService.update(deltaTime);
             survivalService.updateDefeat(deltaTime);
             return;
         }
@@ -124,6 +125,7 @@ public class RunRuntime implements GameplayContext {
         physicsSystem.update(entityWorld, dropService.getPickups(), deltaTime, true);
         bubbleContactSystem.update(entityWorld, deltaTime, jumpRequested, intendedX, intendedY);
         roomCompletionService.update();
+        portalService.update(deltaTime);
     }
 
     public void render(float deltaTime) {
