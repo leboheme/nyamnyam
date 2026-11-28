@@ -152,7 +152,7 @@ public class GameWrapperAssistant {
     private static void checkContainment(Entity entity, CollisionWorld world) {
         if (!world.isEnclosed()) return;
         float dx = entity.velocity.x;
-        float allowedX = containedMove(world, entity.position.x, entity.position.y,
+        float allowedX = containedMove(world, entity, entity.position.x, entity.position.y,
                 entity.dimension.x, entity.dimension.y, dx, true);
         if (allowedX != dx) {
             entity.position.x += allowedX;
@@ -160,7 +160,7 @@ public class GameWrapperAssistant {
             entity.notifyWall();
         }
         float dy = entity.velocity.y;
-        float allowedY = containedMove(world, entity.position.x, entity.position.y,
+        float allowedY = containedMove(world, entity, entity.position.x, entity.position.y,
                 entity.dimension.x, entity.dimension.y, dy, false);
         if (allowedY != dy) {
             entity.position.y += allowedY;
@@ -169,14 +169,14 @@ public class GameWrapperAssistant {
         }
     }
 
-    private static float containedMove(CollisionWorld world, float x, float y, float width, float height,
+    private static float containedMove(CollisionWorld world, Entity entity, float x, float y, float width, float height,
                                        float distance, boolean horizontal) {
         if (distance == 0) return 0;
         int steps = Math.max(1, (int) Math.ceil(Math.abs(distance) / (world.getTileSize() / 2f)));
         float lastValid = 0;
         for (int step = 1; step <= steps; step++) {
             float fraction = step / (float) steps;
-            if (world.containsBounds(x + (horizontal ? distance * fraction : 0),
+            if (world.containsBounds(entity, x + (horizontal ? distance * fraction : 0),
                     y + (horizontal ? 0 : distance * fraction), width, height)) {
                 lastValid = fraction;
                 continue;
@@ -184,7 +184,7 @@ public class GameWrapperAssistant {
             float firstInvalid = fraction;
             for (int refinement = 0; refinement < 10; refinement++) {
                 float middle = (lastValid + firstInvalid) / 2f;
-                if (world.containsBounds(x + (horizontal ? distance * middle : 0),
+                if (world.containsBounds(entity, x + (horizontal ? distance * middle : 0),
                         y + (horizontal ? 0 : distance * middle), width, height)) {
                     lastValid = middle;
                 } else {
@@ -340,6 +340,8 @@ public class GameWrapperAssistant {
     private static void checkSides(Entity entity) {
         CollisionWorld collisionWorld = entity.getParent().getCollisionWorld();
         float tileSize = collisionWorld.getTileSize();
+        if (collisionWorld.isEnclosed() && collisionWorld.containsBounds(entity,
+                entity.position.x, entity.position.y, entity.dimension.x, entity.dimension.y)) return;
         if (entity.position.x < tileSize) {
             entity.position.x = tileSize;
             entity.velocity.x = 0;

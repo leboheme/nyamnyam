@@ -78,7 +78,8 @@ public class RunRuntime implements GameplayContext {
         navigationDebugRenderer = navigation == null ? null : new NavigationDebugRenderer();
         textureAtlas = mediaManager.get("data/game/game.atlas");
         roomRenderer = new RoomRenderer(mediaManager.get("data/stages/tiles.png"));
-        collisionWorld = new RoomCollisionWorld(runState.getCurrentRoom());
+        collisionWorld = navigation == null ? new RoomCollisionWorld(runState.getCurrentRoom())
+                : new NavigationCollisionWorld(placement);
         physicsSystem = new RunPhysicsSystem(collisionWorld);
         bubbleTerrain = new BubbleTerrain(collisionWorld);
         bubbleContactSystem = new BubbleContactSystem(bubbleTerrain);

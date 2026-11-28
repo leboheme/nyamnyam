@@ -53,23 +53,27 @@ final class RoomNavigation {
         if (centerY < bottom || centerY > bottom + door.getHeight()) return false;
         if (side == 'W') return Math.abs(player.position.x - lineX) < player.dimension.x / 2f;
         if (side == 'E') return Math.abs(player.position.x + player.dimension.x - lineX) < player.dimension.x / 2f;
-        return touchesFrontPortal(player, door);
+        float centerX = door.getX() + tileSize + door.getWidth() / 2f;
+        return player.position.x <= centerX && player.position.x + player.dimension.x >= centerX;
     }
 
     private boolean atLateralEdge(MainAvatar player, RoomConnector door, boolean west) {
         float lineX = door.getX() + tileSize;
-        float edge = west ? player.position.x : player.position.x + player.dimension.x;
-        float centerY = player.position.y + player.dimension.y / 2f;
+        float centerX = player.position.x + player.dimension.x / 2f;
         float bottom = door.getY() + tileSize;
-        return Math.abs(edge - lineX) <= EDGE_TOLERANCE
-                && centerY >= bottom && centerY <= bottom + door.getHeight();
+        return (west ? centerX <= lineX + EDGE_TOLERANCE : centerX >= lineX - EDGE_TOLERANCE)
+                && player.position.y >= bottom
+                && player.position.y + player.dimension.y <= bottom + door.getHeight();
     }
 
     private boolean touchesFrontPortal(MainAvatar player, RoomConnector door) {
         float centerX = door.getX() + tileSize + door.getWidth() / 2f;
-        float centerY = player.position.y + player.dimension.y / 2f;
+        float playerCenter = player.position.x + player.dimension.x / 2f;
+        float previousCenter = player.previousPosition.x + player.dimension.x / 2f;
         float bottom = door.getY() + tileSize;
-        return player.position.x <= centerX && player.position.x + player.dimension.x >= centerX
-                && centerY >= bottom && centerY <= bottom + door.getHeight();
+        boolean crossed = (previousCenter < centerX && playerCenter >= centerX)
+                || (previousCenter > centerX && playerCenter <= centerX);
+        return crossed && player.position.y >= bottom
+                && player.position.y + player.dimension.y <= bottom + door.getHeight();
     }
 }
