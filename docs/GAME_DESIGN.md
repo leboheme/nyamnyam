@@ -157,7 +157,7 @@ Vocabulario de diseño compartido: NORMAL, ENFADADO, ATURDIDO y DERROTADO. Timeo
 
 Transiciones de referencia: NORMAL → ENFADADO; NORMAL/ENFADADO → ATURDIDO; ATURDIDO → ENFADADO al escapar por timeout; ATURDIDO → DERROTADO por remate válido.
 
-Se mantiene la utilidad de las burbujas como apoyo en plataformas. Las burbujas ambientales son una posibilidad futura, distinguible visualmente de las emitidas por personajes; no se generan ni se les asignan reglas nuevas en esta iteración.
+Se mantiene la utilidad de las burbujas como apoyo en plataformas. El prototipo incluye burbujas ambientales generadas por emisores de sala: vacías, de pinchos y de tornado. Comparten la física de las demás burbujas y siguen los attractors, sin pasillos de AIR. Los efectos especiales se reutilizan del legacy y quedan pendientes de refinar. La autoría y los parámetros provisionales están en [REMAKE_DIRECTION.md](REMAKE_DIRECTION.md#emisores-de-burbujas-en-rooms-json); el estado de validación, en [PROTOTYPE.md](PROTOTYPE.md#emisores-de-burbujas--primera-prueba-desktop-validada).
 
 Prototipo inicial: cuando una captura expira, el enemigo escapa y pasa a ENFADADO. Es una regla de prueba, no una reacción universal definitiva; las especies podrán reaccionar de otra forma más adelante. No hay resistencia que restaurar.
 
