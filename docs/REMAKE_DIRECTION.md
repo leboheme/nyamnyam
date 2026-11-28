@@ -211,3 +211,10 @@ reutilizan sus frames y proyectiles legacy: al reventar generan SPIKE_BALL o TOR
 amistoso; al expirar no activan el efecto. Spikes conserva su animación cold porque
 el atlas actual no incluye warm/hot. El flujo TMX legacy queda independiente.
 La room de prueba `7.tmx` incluye un emisor de cada tipo.
+
+Los proyectiles con colisión usan la física común en rooms JSON, incluyendo límites,
+áreas excluidas y portales. Spikes usa gravedad normal también tras rotar su velocidad
+por un portal; la bola y los pinchos esperan a aterrizar antes de desplegar/propagar.
+Cada bola y cada pincho tiene además un máximo absoluto de 10 s desde su creación
+(`PrototypeBalance.SPIKE_MAX_LIFETIME_SECONDS`), incluido el tránsito protegido por
+portales. Al agotarlo se retira sin germinar; los timers normales pueden retirarlo antes.

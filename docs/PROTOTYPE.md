@@ -83,5 +83,7 @@ Ampliar la validación manual con estos casos:
 
 Implementados los emisores por segmento en la room 7; contrato y límites provisionales
 en [REMAKE_DIRECTION.md](REMAKE_DIRECTION.md#emisores-de-burbujas-en-rooms-json).
-Primera prueba Desktop confirmada por el usuario. Pendiente afinar Spikes/Tornado
-y comprobar de forma específica spawn bloqueado por terreno, expiración y HTML/móvil.
+Primera prueba Desktop confirmada por el usuario, incluida la corrección de aterrizaje
+y caída de Spikes tras portales. Pendiente validar su retirada por tiempo en un bucle
+de portales, afinar los efectos Spikes/Tornado y comprobar spawn bloqueado por terreno,
+expiración de burbujas y HTML/móvil.

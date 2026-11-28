@@ -13,12 +13,19 @@ public class DropProjectileState extends ProjectileState {
         super.init();
         getProjectile().velocity.x = 0;
         getProjectile().velocity.y = getProjectile().getVelocity();
-        getProjectile().acceleration.y = -Constant.GRAVITY.y;
+        // Legacy drops use constant downward speed; JSON bodies obey world gravity,
+        // including after a portal has rotated that downward speed sideways.
+        getProjectile().acceleration.y = getProjectile().getParent().getCollisionWorld().isEnclosed()
+                ? 0 : -Constant.GRAVITY.y;
     }
 
     @Override
     public boolean update(float deltaTime) {
         GameWrapperAssistant.updateProjectile(getProjectile(), deltaTime, getProjectile().getType().isTileCollision());
+        if (getProjectile().getParent().getCollisionWorld().isEnclosed()) {
+            // A blocked ceiling or a portal transit is not a landing.
+            return !getProjectile().isInPortalTransit() && getProjectile().grounded;
+        }
         if (getProjectile().position.y < -getProjectile().dimension.y || getProjectile().velocity.y == 0) {
             return true;
         }

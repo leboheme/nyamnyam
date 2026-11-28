@@ -120,6 +120,11 @@ public class GameWrapperAssistant {
     }
 
     public static void updateProjectile(Projectile projectile, float deltaTime, boolean tileCollision) {
+        // Enclosed JSON rooms also have implicit walls and excluded areas, not just tiles.
+        if (tileCollision && projectile.getParent().getCollisionWorld().isEnclosed()) {
+            updateEntity(projectile, deltaTime, true);
+            return;
+        }
         BodyMotion motion = projectile.getMotion();
         if (motion != null) motion.beginStep(deltaTime);
         projectile.velocity.add(Constant.GRAVITY).add(projectile.acceleration);

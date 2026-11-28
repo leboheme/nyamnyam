@@ -3,6 +3,7 @@ package com.aramirezochoa.nyamnyam.screen.game.core.entity.projectile;
 import com.aramirezochoa.nyamnyam.screen.game.core.GameplayContext;
 import com.aramirezochoa.nyamnyam.screen.game.core.CollisionLayer;
 import com.aramirezochoa.nyamnyam.screen.game.run.RunRuntime;
+import com.aramirezochoa.nyamnyam.screen.game.run.PrototypeBalance;
 import com.aramirezochoa.nyamnyam.screen.game.run.RunCombatService;
 import com.badlogic.gdx.utils.LongSet;
 import com.aramirezochoa.nyamnyam.screen.game.core.entity.Entity;
@@ -26,10 +27,12 @@ public class Projectile extends Entity {
     private Avatar pitcher;
     private boolean friendly, transformToCandy;
     private int germination;
+    private float elapsedLifetime;
     private final LongSet impactedEnemies = new LongSet();
 
     public void init(EntityType type, float x, float y, DirectionType lookingAt, GameplayContext gameWrapper, boolean friendly, boolean transformToCandy, Avatar pitcher) {
         impactedEnemies.clear();
+        elapsedLifetime = 0;
         this.friendly = friendly;
         this.transformToCandy = transformToCandy;
         this.pitcher = pitcher;
@@ -40,11 +43,27 @@ public class Projectile extends Entity {
 
     public void init(EntityType type, float x, float y, DirectionType lookingAt, GameplayContext gameWrapper, boolean friendly, boolean transformToCandy, int germination) {
         impactedEnemies.clear();
+        elapsedLifetime = 0;
         this.friendly = friendly;
         this.transformToCandy = transformToCandy;
         super.init(type, x, y, lookingAt, gameWrapper);
         setCollisionLayer(type == ProjectileType.BOMB ? CollisionLayer.BOMB : CollisionLayer.NONE);
         this.germination = germination;
+    }
+
+    @Override
+    public void update(float deltaTime) {
+        if (parent.getCollisionWorld().isEnclosed()
+                && (getType() == ProjectileType.SPIKE_BALL || getType() == ProjectileType.SPIKE)) {
+            // Safety lifetime includes protected portal emergence, which skips Entity.update.
+            elapsedLifetime += deltaTime;
+            if (elapsedLifetime >= PrototypeBalance.SPIKE_MAX_LIFETIME_SECONDS) {
+                setEnabled(false);
+                remove(); // Also cancels portal transit and frees the pooled states/body.
+                return;
+            }
+        }
+        super.update(deltaTime);
     }
 
     @Override
