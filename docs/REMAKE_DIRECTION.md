@@ -91,7 +91,7 @@ El mapa modular de depuración se dibuja en la esquina superior derecha del HUD 
 
 ## Runtime JSON implementado
 
-El flujo JSON usa RunRuntime; GameWrapper conserva el flujo TMX para comparación. GameScreen selecciona el runtime y coordina UI/input, sin alojar las reglas nuevas de combate, recursos o resolución de sala.
+El flujo JSON usa RunRuntime; GameWrapper conserva el flujo TMX para comparación. `GameplayCamera` sigue el objetivo acotado a la sala con una velocidad máxima basada en el movimiento físico del protagonista (como mínimo su velocidad normal de marcha), más recuperación proporcional a la distancia pendiente. Usa `deltaTime`, no deriva velocidad de las correcciones de posición y se coloca directamente en el primer frame de cada runtime. Redimensionar conserva la posición. El seguimiento TMX mantiene su colocación inmediata; el usuario validó exploratoriamente que el suavizado JSON reduce los tirones por colisión. GameScreen selecciona el runtime y coordina UI/input, sin alojar las reglas nuevas de combate, recursos o resolución de sala.
 
 **Runtime tras las primeras cinco tarjetas arcade (27/11/2026):** esta sección describe la implementación actual; el objetivo pendiente y las pruebas manuales están en [PROTOTYPE.md](PROTOTYPE.md#objetivo-actual--recuperar-el-combate-arcade-de-nyam). Las reglas de diseño vigentes están en [GAME_DESIGN.md](GAME_DESIGN.md#p7--combate-recursos-y-supervivencia). Actualizar esta fotografía al cambiar el código, sin tratar decisiones provisionales como requisitos.
 

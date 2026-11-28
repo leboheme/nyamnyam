@@ -7,6 +7,9 @@ package com.aramirezochoa.nyamnyam.screen.game.run;
 public final class PrototypeBalance {
     private PrototypeBalance() { }
 
+    // Camera recovery adds this speed (px/s) per pixel of remaining distance to the target.
+    public static final float CAMERA_CATCHUP_PER_SECOND = 8f;
+
     // Health is stored in half teeth: 1 unit = 0.5 tooth. Normal containers reserve whole spaces.
     public static final int STARTING_TOOTH_CONTAINERS = 3;
     public static final int MAX_TOOTH_SPACES = 8;

@@ -135,7 +135,10 @@ public class RunRuntime implements GameplayContext {
         MainAvatar player = entityWorld.getMainAvatar();
         float targetX = player == null ? worldWidth / 2 : player.position.x + player.dimension.x / 2;
         float targetY = player == null ? worldHeight / 2 : player.position.y + player.dimension.y / 2;
-        camera.follow(targetX, targetY, worldWidth, worldHeight);
+        // Physical velocity excludes the position correction caused by collision resolution.
+        float movementSpeed = player == null ? Constant.AVATAR_WALK_VELOCITY
+                : Math.max(Constant.AVATAR_WALK_VELOCITY, player.velocity.len());
+        camera.follow(targetX, targetY, worldWidth, worldHeight, movementSpeed, deltaTime);
         camera.apply();
         OrthographicCamera orthoCamera = camera.getCamera();
         roomRenderer.render(room, orthoCamera.combined);
