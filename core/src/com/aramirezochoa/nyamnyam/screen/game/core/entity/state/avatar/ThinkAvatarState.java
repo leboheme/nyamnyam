@@ -18,7 +18,7 @@ public class ThinkAvatarState extends AvatarState {
 
     @Override
     public boolean update(float deltaTime) {
-        avatar.velocity.x = 0;
+        avatar.setMovementX(0);
         GameWrapperAssistant.updateEntity(avatar, deltaTime, false);
         if (timer < 0) {
             return true;

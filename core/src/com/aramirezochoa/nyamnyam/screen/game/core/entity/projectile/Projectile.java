@@ -140,6 +140,7 @@ public class Projectile extends Entity {
         RaiseType raiseType = getParent().getBubbleRaiseType();
         if (getParent() instanceof RunRuntime) {
             Bubble bubble = EntityFactory.bubble(position.x, position.y, getLookingAt(), getParent());
+            bubble.getMotion().addImpulse(bubble.velocity, getMotion().getInertiaX(), getMotion().getInertiaY());
             getParent().getEntityWorld().addBubble(bubble);
             // A blocked shot still bursts if the shooter has not cleared its spawn area.
             if (blocked && pitcher == getParent().getEntityWorld().getMainAvatar()

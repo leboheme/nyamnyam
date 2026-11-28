@@ -20,7 +20,7 @@ public class NyamAvatar extends MainAvatar {
     @Override
     public void left() {
         if (canPerformAction()) {
-            velocity.x = -(Constant.AVATAR_WALK_VELOCITY * (getParent().getGameStatus().isMovementBoost() ? Constant.MAIN_AVATAR_BOOST_MOVEMENT : 1f));
+            setMovementX(-(Constant.AVATAR_WALK_VELOCITY * (getParent().getGameStatus().isMovementBoost() ? Constant.MAIN_AVATAR_BOOST_MOVEMENT : 1f)));
             lookingAt = DirectionType.LEFT;
         }
     }
@@ -28,7 +28,7 @@ public class NyamAvatar extends MainAvatar {
     @Override
     public void right() {
         if (canPerformAction()) {
-            velocity.x = (Constant.AVATAR_WALK_VELOCITY * (getParent().getGameStatus().isMovementBoost() ? Constant.MAIN_AVATAR_BOOST_MOVEMENT : 1f));
+            setMovementX((Constant.AVATAR_WALK_VELOCITY * (getParent().getGameStatus().isMovementBoost() ? Constant.MAIN_AVATAR_BOOST_MOVEMENT : 1f)));
             lookingAt = DirectionType.RIGHT;
         }
     }

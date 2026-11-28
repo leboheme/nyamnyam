@@ -1,6 +1,7 @@
 package com.aramirezochoa.nyamnyam.screen.game.run;
 
 import com.aramirezochoa.nyamnyam.screen.game.gui.ToothShape;
+import com.aramirezochoa.nyamnyam.screen.game.core.BodyMotion;
 import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
 import com.badlogic.gdx.math.Rectangle;
 import com.badlogic.gdx.math.Vector2;
@@ -12,6 +13,8 @@ public class ToothPickup implements RunPickup {
     public final Rectangle box = new Rectangle();
     private final Vector2 position, velocity;
     private float rotation;
+    private final BodyMotion motion = new BodyMotion();
+    @Override public BodyMotion getMotion() { return motion; }
 
     public ToothPickup(PickupType type, float x, float y) {
         this.type = type;
@@ -21,7 +24,7 @@ public class ToothPickup implements RunPickup {
     }
 
     @Override public RoomState.Entry snapshot() {
-        return new RoomState.Tooth(type, position.x, position.y, velocity.x, velocity.y, rotation);
+        return new RoomState.Tooth(type, position.x, position.y, velocity.x, velocity.y, rotation, motion.getInertiaX(), motion.getInertiaY());
     }
 
     @Override public Rectangle getBox() { return box; }

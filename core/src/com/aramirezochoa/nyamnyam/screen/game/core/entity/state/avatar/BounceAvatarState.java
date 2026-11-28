@@ -31,18 +31,18 @@ public class BounceAvatarState extends AvatarState {
         timer -= deltaTime;
 
             if (DirectionType.RIGHT.equals(avatar.getLookingAt())) {
-                avatar.velocity.x = avatar.getVelocity();
+                avatar.setMovementX(avatar.getVelocity());
             } else {
-                avatar.velocity.x = -avatar.getVelocity();
+                avatar.setMovementX(-avatar.getVelocity());
             }
         if (avatar.velocity.y == 0) {
             if (avatar.grounded && timer < 0) {
                 return true;
             }
             if (bouncingToTop) {
-                avatar.velocity.y = -avatar.getVelocity();
+                avatar.setMovementY(-avatar.getVelocity());
             } else {
-                avatar.velocity.y = avatar.getVelocity();
+                avatar.setMovementY(avatar.getVelocity());
             }
             bouncingToTop = !bouncingToTop;
         }
@@ -60,7 +60,7 @@ public class BounceAvatarState extends AvatarState {
         bouncingToTop = false;
         timer = lastTimer;
         avatar.setLookingAt(avatar.getLookingAt().flip());
-        avatar.velocity.x = 0;
-        avatar.velocity.y = 0;
+        avatar.setMovementX(0);
+        avatar.setMovementY(0);
     }
 }

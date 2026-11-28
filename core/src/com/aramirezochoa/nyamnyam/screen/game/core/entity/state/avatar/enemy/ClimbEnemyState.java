@@ -22,9 +22,9 @@ public class ClimbEnemyState extends EnemyState {
         super.init();
         getEnemy().acceleration.y = -2 * Constant.GRAVITY.y;
         if (DirectionType.RIGHT.equals(avatar.getLookingAt())) {
-            avatar.velocity.x = getEnemy().getVelocity();
+            avatar.setMovementX(getEnemy().getVelocity());
         } else {
-            avatar.velocity.x = -getEnemy().getVelocity();
+            avatar.setMovementX(-getEnemy().getVelocity());
         }
     }
 
@@ -33,9 +33,9 @@ public class ClimbEnemyState extends EnemyState {
         GameWrapperAssistant.updateEntity(getEnemy(), deltaTime, true);
 
         if (getEnemy().getParent().getEntityWorld().getMainAvatar().position.x + (getEnemy().getParent().getEntityWorld().getMainAvatar().dimension.x / 2) < getEnemy().position.x) {
-            avatar.velocity.x = -getEnemy().getVelocity();
+            avatar.setMovementX(-getEnemy().getVelocity());
         } else if (getEnemy().getParent().getEntityWorld().getMainAvatar().position.x + (getEnemy().getParent().getEntityWorld().getMainAvatar().dimension.x / 2) > getEnemy().position.x + getEnemy().dimension.x) {
-            avatar.velocity.x = getEnemy().getVelocity();
+            avatar.setMovementX(getEnemy().getVelocity());
         } else {
             if (!firing && fireTimer < 0) {
                 firing = true;

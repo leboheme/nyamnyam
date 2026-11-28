@@ -7,6 +7,7 @@ import com.badlogic.gdx.math.Rectangle;
 import com.badlogic.gdx.math.Vector2;
 import com.aramirezochoa.nyamnyam.screen.game.core.entity.meal.MealType;
 import com.aramirezochoa.nyamnyam.screen.game.gui.ToothShape;
+import com.aramirezochoa.nyamnyam.screen.game.core.BodyMotion;
 import com.badlogic.gdx.graphics.g2d.Batch;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
@@ -22,6 +23,8 @@ final class DropLaunch implements CollisionBody {
     private final Vector2 velocity = new Vector2();
     private final Rectangle bounds = new Rectangle();
     private float rotation;
+    private final BodyMotion motion = new BodyMotion();
+    @Override public BodyMotion getMotion() { return motion; }
 
     DropLaunch(MealType mealType, PickupType pickupType, TextureRegion image,
                float size, float x, float y, float vx, float vy) {
@@ -35,7 +38,7 @@ final class DropLaunch implements CollisionBody {
     }
 
     RoomState.Launch snapshot() {
-        return new RoomState.Launch(mealType, pickupType, size, x, y, velocity.x, velocity.y, rotation);
+        return new RoomState.Launch(mealType, pickupType, size, x, y, velocity.x, velocity.y, rotation, motion.getInertiaX(), motion.getInertiaY());
     }
 
     void setRotation(float rotation) {
@@ -44,7 +47,9 @@ final class DropLaunch implements CollisionBody {
 
     boolean update(float delta, CollisionWorld world, RoomPortalService portals) {
         if (portals.isExiting(this)) return false;
+        motion.beginStep(delta);
         velocity.y -= ROOM_FREE_ENTITY_GRAVITY * delta;
+        motion.limitVertical(velocity, -ROOM_TERMINAL_FALL_SPEED, Float.MAX_VALUE);
         int steps = Math.max(1, (int)Math.ceil(Math.max(Math.abs(velocity.x), Math.abs(velocity.y))
                 * delta / ROOM_PHYSICS_MAX_MOVEMENT_STEP));
         float dt = delta / steps;
@@ -56,12 +61,14 @@ final class DropLaunch implements CollisionBody {
             float nx = x + dx * horizontal;
             if (horizontal < 1) {
                 velocity.x = -velocity.x * DROP_ROOM_RESTITUTION;
+                motion.contactTiles(true, false);
             }
             float dy = velocity.y * dt;
             float vertical = RoomContainment.movementFraction(world, nx, y, size, size, 0, dy);
             float ny = y + dy * vertical;
             if (dy > 0 && vertical < 1) {
                 velocity.y = -Math.abs(velocity.y) * DROP_ROOM_RESTITUTION;
+                motion.contactTiles(false, true);
             }
             if (dy < 0) {
                 float floor = vertical < 1 ? ny : Float.NEGATIVE_INFINITY;
@@ -77,12 +84,16 @@ final class DropLaunch implements CollisionBody {
                 if (floor != Float.NEGATIVE_INFINITY) {
                     x = nx;
                     y = floor;
+                    velocity.y = 0;
+                    motion.contactTiles(false, true);
+                    motion.finishStep(velocity);
                     return true;
                 }
             }
             x = nx;
             y = ny;
         }
+        if (!portals.isExiting(this)) motion.finishStep(velocity);
         rotation -= Math.signum(velocity.x) * DROP_SPIN_DEGREES_PER_SECOND * delta;
         return false;
     }

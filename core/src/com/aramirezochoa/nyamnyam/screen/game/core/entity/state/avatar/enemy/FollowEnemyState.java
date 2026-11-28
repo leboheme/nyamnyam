@@ -1,6 +1,8 @@
 package com.aramirezochoa.nyamnyam.screen.game.core.entity.state.avatar.enemy;
 
 import com.badlogic.gdx.math.Vector2;
+import com.aramirezochoa.nyamnyam.Constant;
+import com.aramirezochoa.nyamnyam.screen.game.core.entity.avatar.GameWrapperAssistant;
 import com.aramirezochoa.nyamnyam.screen.game.core.entity.avatar.types.DirectionType;
 
 /**
@@ -26,6 +28,17 @@ public class FollowEnemyState extends EnemyState {
 
     @Override
     public boolean update(float deltaTime) {
+        if (avatar.getMotion() != null) {
+            float dx = endX - avatar.position.x, dy = endY - avatar.position.y;
+            float distance = Vector2.len(dx, dy);
+            float speed = deltaTime > 0 ? Math.min(150, distance / deltaTime) : 0;
+            avatar.setMovementX(distance == 0 ? 0 : dx / distance * speed);
+            avatar.setMovementY(distance == 0 ? 0 : dy / distance * speed);
+            avatar.acceleration.y = -Constant.GRAVITY.y;
+            GameWrapperAssistant.updateEntity(avatar, deltaTime, true);
+            if (distance <= 1) stopTimer -= deltaTime;
+            return stopTimer < 0;
+        }
         if (totalTime != 0) {
             percent = partialTime / totalTime;
         } else {

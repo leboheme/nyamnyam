@@ -35,17 +35,17 @@ public class BossState extends EnemyState {
 
         if (avatar.velocity.x == 0) {
             if (DirectionType.RIGHT.equals(avatar.getLookingAt())) {
-                avatar.velocity.x = avatar.getVelocity();
+                avatar.setMovementX(avatar.getVelocity());
             } else {
-                avatar.velocity.x = -avatar.getVelocity();
+                avatar.setMovementX(-avatar.getVelocity());
             }
             shotChecked = false;
         }
         if (avatar.velocity.y == 0) {
             if (bouncingToTop) {
-                avatar.velocity.y = -avatar.getVelocity();
+                avatar.setMovementY(-avatar.getVelocity());
             } else {
-                avatar.velocity.y = avatar.getVelocity();
+                avatar.setMovementY(avatar.getVelocity());
             }
             bouncingToTop = !bouncingToTop;
         }
@@ -96,8 +96,8 @@ public class BossState extends EnemyState {
     public void reset() {
         bouncingToTop = false;
         avatar.setLookingAt(avatar.getLookingAt().flip());
-        avatar.velocity.x = 0;
-        avatar.velocity.y = 0;
+        avatar.setMovementX(0);
+        avatar.setMovementY(0);
         shotChecked = true;
     }
 

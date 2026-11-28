@@ -24,9 +24,9 @@ public class InvadeEnemyState extends EnemyState {
     public boolean update(float deltaTime) {
         GameWrapperAssistant.updateEntity(getEnemy(), deltaTime, true);
         if (DirectionType.RIGHT.equals(avatar.getLookingAt())) {
-            avatar.velocity.x = getEnemy().getVelocity();
+            avatar.setMovementX(getEnemy().getVelocity());
         } else {
-            avatar.velocity.x = -getEnemy().getVelocity();
+            avatar.setMovementX(-getEnemy().getVelocity());
         }
         if (!firing) {
             if (fireTimer < 0) {

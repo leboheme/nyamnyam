@@ -1,6 +1,7 @@
 package com.aramirezochoa.nyamnyam.screen.game.run;
 
 import com.aramirezochoa.nyamnyam.screen.game.core.CollisionBody;
+import com.aramirezochoa.nyamnyam.screen.game.core.BodyMotion;
 import com.aramirezochoa.nyamnyam.screen.game.core.CollisionLayer;
 import com.aramirezochoa.nyamnyam.screen.game.core.CollisionWorld;
 import com.aramirezochoa.nyamnyam.screen.game.core.EntityWorld;
@@ -48,7 +49,11 @@ public final class RunPhysicsSystem {
 
     private void updateFreeBody(CollisionBody body, float deltaTime) {
         Vector2 velocity = body.getCollisionVelocity();
+        BodyMotion motion = body.getMotion();
+        if (motion != null) motion.beginStep(deltaTime);
         velocity.y -= ROOM_FREE_ENTITY_GRAVITY * deltaTime;
+        if (motion == null) velocity.y = Math.max(-ROOM_TERMINAL_FALL_SPEED, velocity.y);
+        else motion.limitVertical(velocity, -ROOM_TERMINAL_FALL_SPEED, Float.MAX_VALUE);
         int steps = Math.max(1, (int) Math.ceil(Math.max(Math.abs(velocity.x), Math.abs(velocity.y))
                 * deltaTime / ROOM_PHYSICS_MAX_MOVEMENT_STEP));
         float stepTime = deltaTime / steps;
@@ -60,6 +65,7 @@ public final class RunPhysicsSystem {
             if (moveVertically(body, velocity, velocity.y * stepTime)) landed = true;
         }
 
+        if (motion != null && !portals.isExiting(body)) motion.finishStep(velocity);
         if (landed) body.setCollisionRotation(0);
 
     }
@@ -72,10 +78,12 @@ public final class RunPhysicsSystem {
         if (allowed < 1) {
             if (canOccupy(body, dx * allowed, 0)) body.moveByCollision(dx * allowed, 0);
             velocity.x = -velocity.x * DROP_ROOM_RESTITUTION;
+            if (body.getMotion() != null) body.getMotion().contactTiles(true, false);
         } else if (canOccupy(body, dx, 0)) {
             body.moveByCollision(dx, 0);
         } else {
             velocity.x = 0;
+            if (body.getMotion() != null) body.getMotion().contactTiles(true, false);
         }
     }
 
@@ -89,6 +97,7 @@ public final class RunPhysicsSystem {
         if (dy > 0 && allowed < 1) {
             if (canOccupy(body, 0, dy * allowed)) body.moveByCollision(0, dy * allowed);
             velocity.y = -Math.abs(velocity.y) * DROP_ROOM_RESTITUTION;
+            if (body.getMotion() != null) body.getMotion().contactTiles(false, true);
             return false;
         }
         if (dy < 0) {
@@ -99,12 +108,17 @@ public final class RunPhysicsSystem {
             }
             if (!Float.isNaN(floor)) {
                 body.moveByCollision(0, floor - bounds.y);
-                velocity.setZero();
+                velocity.y = 0;
+                velocity.x = body.getMotion() == null ? 0 : body.getMotion().getInertiaX();
+                if (body.getMotion() != null) body.getMotion().contactTiles(false, true);
                 return true;
             }
         }
         if (canOccupy(body, 0, dy)) body.moveByCollision(0, dy);
-        else velocity.y = 0;
+        else {
+            velocity.y = 0;
+            if (body.getMotion() != null) body.getMotion().contactTiles(false, true);
+        }
         return false;
     }
 
@@ -230,11 +244,11 @@ public final class RunPhysicsSystem {
                     horizontal ? 0 : -sign * (overlap + COLLISION_EPSILON));
         }
         if (horizontal) {
-            first.getCollisionVelocity().x = 0;
-            second.getCollisionVelocity().x = 0;
+            first.getCollisionVelocity().x = first.getMotion() == null ? 0 : first.getMotion().getInertiaX();
+            second.getCollisionVelocity().x = second.getMotion() == null ? 0 : second.getMotion().getInertiaX();
         } else {
-            first.getCollisionVelocity().y = 0;
-            second.getCollisionVelocity().y = 0;
+            first.getCollisionVelocity().y = first.getMotion() == null ? 0 : first.getMotion().getInertiaY();
+            second.getCollisionVelocity().y = second.getMotion() == null ? 0 : second.getMotion().getInertiaY();
         }
     }
 

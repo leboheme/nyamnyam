@@ -78,7 +78,7 @@ public class RunDropService {
             if (meal.isEnabled() && runtime.getEntityWorld().getFood().contains(meal, true)) {
                 state.add(new RoomState.Food((MealType) meal.getType(),
                         meal.position.x, meal.position.y, meal.velocity.x, meal.velocity.y,
-                        meal.getRenderRotation()));
+                        meal.getRenderRotation(), meal.getMotion().getInertiaX(), meal.getMotion().getInertiaY()));
             }
         }
     }
@@ -88,6 +88,7 @@ public class RunDropService {
                 launch.mealType == null ? null : runtime.getTextureAtlas().findRegion(launch.mealType.name()),
                 launch.size, launch.x, launch.y, launch.velocityX, launch.velocityY);
         restored.setRotation(launch.rotation);
+        restored.getMotion().setInertia(launch.inertiaX, launch.inertiaY);
         launches.add(restored);
     }
 
@@ -95,6 +96,7 @@ public class RunDropService {
         ToothPickup pickup = new ToothPickup(tooth.type, tooth.x, tooth.y);
         pickup.getVelocity().set(tooth.velocityX, tooth.velocityY);
         pickup.setCollisionRotation(tooth.rotation);
+        pickup.getMotion().setInertia(tooth.inertiaX, tooth.inertiaY);
         pickups.add(pickup);
     }
 
@@ -105,6 +107,7 @@ public class RunDropService {
         prepareFood(meal);
         meal.velocity.set(food.velocityX, food.velocityY);
         meal.setRenderRotation(food.rotation);
+        meal.getMotion().setInertia(food.inertiaX, food.inertiaY);
         runtime.addMeal(meal);
     }
 
@@ -197,12 +200,17 @@ public class RunDropService {
 
     private void materialize(DropLaunch launch) {
         if (launch.pickupType != null) {
-            pickups.add(new ToothPickup(launch.pickupType, launch.x, launch.y));
+            ToothPickup pickup = new ToothPickup(launch.pickupType, launch.x, launch.y);
+            pickup.getMotion().setInertia(launch.getMotion().getInertiaX(), launch.getMotion().getInertiaY());
+            pickup.getVelocity().set(launch.getMotion().getInertiaX(), launch.getMotion().getInertiaY());
+            pickups.add(pickup);
         } else {
             Meal meal = launch.mealType.isFruit()
                     ? EntityFactory.fruit(launch.x, launch.y, launch.mealType, runtime)
                     : EntityFactory.verdure(launch.x, launch.y, launch.mealType, runtime);
             prepareFood(meal);
+            meal.getMotion().setInertia(launch.getMotion().getInertiaX(), launch.getMotion().getInertiaY());
+            meal.velocity.set(launch.getMotion().getInertiaX(), launch.getMotion().getInertiaY());
             runtime.addMeal(meal);
         }
     }

@@ -81,7 +81,15 @@ El compilador traduce el nombre a los campos tipados del JSON: `portals` contien
 
 Avatares/burbujas, proyectiles, objetos físicos y drops en vuelo consultan el servicio. El vuelo decorativo del enemigo rematado sigue siendo una presentación independiente. Las entidades pooled cancelan su tránsito al liberarse. Antes de guardar los residentes de una room se sitúan en el lado accesible de su boca actual para no persistir coordenadas fuera del recinto. Si el terreno cambia y bloquea el destino durante una entrada, no se permite completar el cruce; la entidad puede retroceder.
 
-La `7.tmx` contiene la pareja `0`: boca central inferior `N0` y superior `S0`. Ambas admiten entrar y salir; el overlay naranja/azul y sus flechas son provisionales.
+La `7.tmx` contiene dos parejas de prueba: `N0` en una plataforma interior con `S0` en el borde superior, y `N1` en el borde inferior con `E1` en el lateral izquierdo. El overlay naranja/azul y sus flechas son provisionales.
+
+### Movimiento propio e inercia compartida
+
+`CollisionBody.getMotion()` expone el componente común `BodyMotion` para los cuerpos JSON: entidades, pickups y drops en vuelo. `velocity` sigue siendo la velocidad efectiva que leen cámara, contactos y estados. Los controles, estados de IA y el guiado de burbujas escriben su movimiento propio mediante `setMovementX/Y`, sin sobrescribir la inercia. FOLL conserva su trayectoria directa pero, en JSON, la expresa como movimiento físico desde su posición actual hacia el destino; el legacy mantiene su recorrido anterior.
+
+`BodyMotion.addImpulse` añade inercia y la misma variación a la velocidad efectiva. `inheritVelocity` convierte la velocidad reorientada del portal en inercia, sin sumarla de nuevo. `Entity.dampOwnVelocity` excluye temporalmente la inercia del frenado específico de cada comportamiento. `contactTiles` cancela la componente bloqueada y `finishStep` aplica `TILE_INERTIA_FRICTION` a la tangencial solo cuando hubo contacto con terreno, marco o contención. Pulsar en contra o chocar con otra entidad no disipa ese componente.
+
+La salida protegida conserva la composición sin actualizarla. `ROOM_TERMINAL_FALL_SPEED` limita la caída propia, no la inercia, en la locomoción compartida y los cuerpos libres; los límites de subida propios se conservan. Los valores de terminal y roce pertenecen a `PrototypeBalance`; las reglas jugables están en [P6.D](GAME_DESIGN.md#p6d--portales-dentro-de-una-sala). Los residentes guardan también sus componentes de inercia; esta se transfiere al materializar un drop y al cambiar el cuerpo físico entre enemigo y burbuja. No hay todavía zonas de viento ni autoría de fuerzas ambientales.
 
 ### Catálogos de mundo y compilación
 

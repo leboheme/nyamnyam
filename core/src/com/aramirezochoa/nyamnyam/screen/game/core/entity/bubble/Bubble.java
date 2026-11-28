@@ -27,6 +27,7 @@ public class Bubble extends Entity {
     private float pressure;
     private boolean burstRequested;
     private final Vector2 impulse = new Vector2();
+    private final Vector2 steering = new Vector2();
 
     public void init(float x, float y, DirectionType lookingAt, GameplayContext context) {
         impulse.setZero();
@@ -79,8 +80,10 @@ public class Bubble extends Entity {
             }
             acceleration.set(0, -Constant.GRAVITY.y);
             parent.getBubbleAttractionService().setVelocity(getId(), position.x + dimension.x / 2,
-                    position.y + dimension.y / 2, velocity);
-            velocity.add(impulse).limit(BUBBLE_MAX_PUSH_SPEED);
+                    position.y + dimension.y / 2, steering);
+            steering.add(impulse).limit(BUBBLE_MAX_PUSH_SPEED);
+            setMovementX(steering.x);
+            setMovementY(steering.y);
             GameWrapperAssistant.updateEntity(Bubble.this, deltaTime, true,
                     parent.getBubbleAttractionService().getBaseSpeed());
             impulse.scl(Math.max(0, 1 - BUBBLE_IMPULSE_DAMPING_PER_SECOND * deltaTime));
@@ -102,6 +105,9 @@ public class Bubble extends Entity {
             return false;
         }
         capturedEnemy = enemy;
+        if (getMotion() != null && enemy.getMotion() != null) {
+            getMotion().addImpulse(velocity, enemy.getMotion().getInertiaX(), enemy.getMotion().getInertiaY());
+        }
         enemy.captureInBubble();
         updateCapturedPosition();
         return true;
@@ -168,6 +174,9 @@ public class Bubble extends Entity {
             capturedEnemy = null;
             parent.getCombatService().release(enemy, position.x + (dimension.x - enemy.dimension.x) / 2,
                     position.y + (dimension.y - enemy.dimension.y) / 2, getLookingAt());
+            if (getMotion() != null && enemy.getMotion() != null) {
+                enemy.getMotion().addImpulse(enemy.velocity, getMotion().getInertiaX(), getMotion().getInertiaY());
+            }
         }
     }
 

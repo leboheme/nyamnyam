@@ -1,6 +1,7 @@
 package com.aramirezochoa.nyamnyam.screen.game.run;
 
 import com.aramirezochoa.nyamnyam.screen.game.core.CollisionBody;
+import com.aramirezochoa.nyamnyam.screen.game.core.BodyMotion;
 import com.aramirezochoa.nyamnyam.screen.game.core.entity.Entity;
 import com.aramirezochoa.nyamnyam.screen.game.core.entity.avatar.GameWrapperAssistant;
 import com.aramirezochoa.nyamnyam.screen.game.core.entity.avatar.main.MainAvatar;
@@ -168,6 +169,8 @@ public final class RoomPortalService {
                 else high = middle;
             }
             fraction = low;
+            BodyMotion motion = transit.body.getMotion();
+            if (motion != null) motion.contactTiles(horizontal, !horizontal);
             if (horizontal) transit.body.getCollisionVelocity().x = 0;
             else {
                 transit.body.getCollisionVelocity().y = 0;
@@ -239,6 +242,8 @@ public final class RoomPortalService {
         float normal = velocity.x * inX + velocity.y * inY;
         float tangent = -velocity.x * inY + velocity.y * inX;
         velocity.set(normal * outX - tangent * outY, normal * outY + tangent * outX);
+        BodyMotion motion = transit.body.getMotion();
+        if (motion != null) motion.inheritVelocity(velocity);
         transit.mouth = exit;
         transit.exiting = true;
         transit.exitVelocity.set(velocity);

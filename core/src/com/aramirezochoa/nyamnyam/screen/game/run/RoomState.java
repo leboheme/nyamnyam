@@ -19,15 +19,17 @@ final class RoomState {
 
     static final class Food implements Entry {
         final MealType type;
-        final float x, y, velocityX, velocityY, rotation;
+        final float x, y, velocityX, velocityY, rotation, inertiaX, inertiaY;
 
-        Food(MealType type, float x, float y, float velocityX, float velocityY, float rotation) {
+        Food(MealType type, float x, float y, float velocityX, float velocityY, float rotation, float inertiaX, float inertiaY) {
             this.type = type;
             this.x = x;
             this.y = y;
             this.velocityX = velocityX;
             this.velocityY = velocityY;
             this.rotation = rotation;
+            this.inertiaX = inertiaX;
+            this.inertiaY = inertiaY;
         }
 
         @Override public void restore(RunRuntime runtime) { runtime.getDropService().restoreFood(this); }
@@ -36,10 +38,10 @@ final class RoomState {
     static final class Launch implements Entry {
         final MealType mealType;
         final PickupType pickupType;
-        final float size, x, y, velocityX, velocityY, rotation;
+        final float size, x, y, velocityX, velocityY, rotation, inertiaX, inertiaY;
 
         Launch(MealType mealType, PickupType pickupType, float size, float x, float y,
-               float velocityX, float velocityY, float rotation) {
+               float velocityX, float velocityY, float rotation, float inertiaX, float inertiaY) {
             this.mealType = mealType;
             this.pickupType = pickupType;
             this.size = size;
@@ -48,6 +50,8 @@ final class RoomState {
             this.velocityX = velocityX;
             this.velocityY = velocityY;
             this.rotation = rotation;
+            this.inertiaX = inertiaX;
+            this.inertiaY = inertiaY;
         }
 
         @Override public void restore(RunRuntime runtime) { runtime.getDropService().restoreLaunch(this); }
@@ -55,15 +59,17 @@ final class RoomState {
 
     static final class Tooth implements Entry {
         final PickupType type;
-        final float x, y, velocityX, velocityY, rotation;
+        final float x, y, velocityX, velocityY, rotation, inertiaX, inertiaY;
 
-        Tooth(PickupType type, float x, float y, float velocityX, float velocityY, float rotation) {
+        Tooth(PickupType type, float x, float y, float velocityX, float velocityY, float rotation, float inertiaX, float inertiaY) {
             this.type = type;
             this.x = x;
             this.y = y;
             this.velocityX = velocityX;
             this.velocityY = velocityY;
             this.rotation = rotation;
+            this.inertiaX = inertiaX;
+            this.inertiaY = inertiaY;
         }
 
         @Override public void restore(RunRuntime runtime) { runtime.getDropService().restoreTooth(this); }

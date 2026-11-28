@@ -10,6 +10,11 @@ public final class PrototypeBalance {
     // Camera recovery adds this speed (px/s) per pixel of remaining distance to the target.
     public static final float CAMERA_CATCHUP_PER_SECOND = 8f;
 
+    // Shared JSON-world falling terminal speed (px/s); does not cap horizontal momentum or jumps.
+    public static final float ROOM_TERMINAL_FALL_SPEED = 200f;
+    // Terrain contact dissipates inertia tangent to the surface (px/s²), for every body.
+    public static final float TILE_INERTIA_FRICTION = 1800f;
+
     // Health is stored in half teeth: 1 unit = 0.5 tooth. Normal containers reserve whole spaces.
     public static final int STARTING_TOOTH_CONTAINERS = 3;
     public static final int MAX_TOOTH_SPACES = 8;

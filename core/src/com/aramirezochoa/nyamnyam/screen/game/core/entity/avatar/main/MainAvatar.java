@@ -193,7 +193,7 @@ public abstract class MainAvatar extends Avatar {
 
     protected void createJump() {
         getParent().getMediaManager().playSound(MediaManager.SOUND_JUMP);
-        velocity.y = getJumpVelocity();
+        setMovementY(getJumpVelocity());
     }
 
     private void checkBoost(Meal boost) {

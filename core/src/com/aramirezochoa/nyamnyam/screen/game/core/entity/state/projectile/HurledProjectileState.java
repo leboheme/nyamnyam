@@ -53,6 +53,7 @@ public class HurledProjectileState extends ProjectileState {
         }
         if (projectile.getParent() instanceof RunRuntime) {
             RunRuntime runtime = (RunRuntime) projectile.getParent();
+            projectile.getMotion().beginStep(deltaTime);
             float movementX = projectile.velocity.x * deltaTime;
             float movementY = projectile.velocity.y * deltaTime;
             travelled += (float) Math.sqrt(movementX * movementX + movementY * movementY);
@@ -86,7 +87,7 @@ public class HurledProjectileState extends ProjectileState {
                 return true;
             }
             projectile.setPosition(projectile.position.x + movementX, projectile.position.y + movementY);
-            projectile.dampVelocity();
+            projectile.dampOwnVelocity();
         } else {
             GameWrapperAssistant.updateEntity(projectile, deltaTime, false);
         }

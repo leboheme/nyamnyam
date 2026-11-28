@@ -17,13 +17,13 @@ public class JumpEnemyState extends EnemyState {
         GameWrapperAssistant.updateEntity(avatar, deltaTime, false);
         if (move) {
             if (DirectionType.RIGHT.equals(avatar.getLookingAt())) {
-                avatar.velocity.x = getEnemy().getVelocity();
+                avatar.setMovementX(getEnemy().getVelocity());
             } else {
-                avatar.velocity.x = -getEnemy().getVelocity();
+                avatar.setMovementX(-getEnemy().getVelocity());
             }
         }
         if (!jumped && avatar.grounded) {
-            avatar.velocity.y = avatar.getJumpVelocity();
+            avatar.setMovementY(avatar.getJumpVelocity());
             jumped = true;
             return false;
         }

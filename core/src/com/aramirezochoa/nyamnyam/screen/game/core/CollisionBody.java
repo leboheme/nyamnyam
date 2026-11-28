@@ -8,6 +8,7 @@ public interface CollisionBody {
     CollisionLayer getCollisionLayer();
     Rectangle getCollisionBounds();
     Vector2 getCollisionVelocity();
+    default BodyMotion getMotion() { return null; }
     float getCollisionRotation();
     void setCollisionRotation(float degrees);
     boolean isCollisionActive();

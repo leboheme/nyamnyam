@@ -28,7 +28,7 @@ final class DefeatedEnemyFlight {
 
     /** Returns true only when the enemy's body lands on room terrain. */
     boolean update(float deltaTime) {
-        velocityY -= DEFEAT_BODY_GRAVITY * deltaTime;
+        velocityY = Math.max(-ROOM_TERMINAL_FALL_SPEED, velocityY - DEFEAT_BODY_GRAVITY * deltaTime);
         int steps = Math.max(1, (int) Math.ceil(Math.max(Math.abs(velocityX), Math.abs(velocityY))
                 * deltaTime / ROOM_PHYSICS_MAX_MOVEMENT_STEP));
         float dt = deltaTime / steps;

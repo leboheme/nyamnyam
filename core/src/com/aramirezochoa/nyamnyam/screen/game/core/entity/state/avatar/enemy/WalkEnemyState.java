@@ -18,9 +18,9 @@ public class WalkEnemyState extends EnemyState {
     public void init() {
         super.init();
         if (DirectionType.RIGHT.equals(avatar.getLookingAt())) {
-            avatar.velocity.x = getEnemy().getVelocity();
+            avatar.setMovementX(getEnemy().getVelocity());
         } else {
-            avatar.velocity.x = -getEnemy().getVelocity();
+            avatar.setMovementX(-getEnemy().getVelocity());
         }
         timer = timerValue;
     }
@@ -50,9 +50,9 @@ public class WalkEnemyState extends EnemyState {
         }
         if (avatar.velocity.y == 0) {
             if (DirectionType.RIGHT.equals(avatar.getLookingAt())) {
-                avatar.velocity.x = getEnemy().getVelocity();
+                avatar.setMovementX(getEnemy().getVelocity());
             } else {
-                avatar.velocity.x = -getEnemy().getVelocity();
+                avatar.setMovementX(-getEnemy().getVelocity());
             }
             timer -= deltaTime;
         }

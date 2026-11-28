@@ -141,6 +141,10 @@ Cualquier entidad que quepa puede entrar. Una sola instancia y representación r
 
 Se conserva la posición proporcional sobre el segmento y se reorienta la velocidad según ambas bocas. La gravedad mantiene su dirección habitual fuera del tránsito. La salida debe admitir el cuerpo completo sin incrustarlo en terreno. La cámara se recoloca directamente al pasar el protagonista al destino; conserva el suavizado de pequeñas correcciones durante el movimiento normal.
 
+**Física compartida del prototipo:** la velocidad efectiva de cada cuerpo combina movimiento propio e inercia. El control del jugador, la IA y el guiado modifican el movimiento propio; los impulsos externos afectan a la inercia. Esta no se amortigua en el aire ni por pulsar en contra: ese control solo contrarresta el movimiento total. Un contacto con terreno bloquea la componente normal y el roce disipa la tangencial; las paredes implícitas del recinto y los marcos son superficies físicas, no los contactos entre entidades. El portal conserva la velocidad efectiva como inercia reorientada, sin duplicarla ni añadir una bonificación por cruce.
+
+La caída propia mantiene una velocidad terminal común del mundo, independiente de la inercia externa. Una caída a 200 px/s puede convertirse en 200 px/s de inercia lateral al atravesar una pareja girada; el movimiento propio se suma aparte. Los límites normales no deben borrar el componente de inercia. Las futuras fuerzas ambientales podrán usar el mismo componente, sin definir todavía corrientes ni sus reglas.
+
 ## P7 · Combate, recursos y supervivencia
 
 ### P7.A · Ciclo básico de combate

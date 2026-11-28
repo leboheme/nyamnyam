@@ -57,6 +57,7 @@ public abstract class Enemy extends Avatar {
         parent.getEntityWorld().removeEnemy(this);
         setEnabled(false);
         velocity.setZero();
+        if (getMotion() != null) getMotion().reset();
         acceleration.setZero();
         grounded = false;
     }
@@ -66,6 +67,7 @@ public abstract class Enemy extends Avatar {
         parent.getEntityWorld().removeEnemy(this);
         setEnabled(false);
         velocity.setZero();
+        if (getMotion() != null) getMotion().reset();
         acceleration.setZero();
         grounded = false;
     }
@@ -74,6 +76,7 @@ public abstract class Enemy extends Avatar {
         setPosition(x, y);
         setLookingAt(facing);
         velocity.setZero();
+        if (getMotion() != null) getMotion().reset();
         acceleration.setZero();
         grounded = false;
         setEnabled(true);

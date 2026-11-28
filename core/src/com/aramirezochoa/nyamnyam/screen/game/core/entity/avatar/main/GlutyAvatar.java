@@ -26,9 +26,9 @@ public class GlutyAvatar extends MainAvatar {
     public void left() {
         if (canPerformAction()) {
             if (firing && getParent().getGameStatus().isFireDistanceBoost()) {
-                velocity.x = -Constant.AVATAR_WALK_VELOCITY * Constant.GLUTY_BOOST_FIRE_DISTANCE;
+                setMovementX(-Constant.AVATAR_WALK_VELOCITY * Constant.GLUTY_BOOST_FIRE_DISTANCE);
             } else {
-                velocity.x = -(Constant.AVATAR_WALK_VELOCITY * (getParent().getGameStatus().isMovementBoost() ? Constant.MAIN_AVATAR_BOOST_MOVEMENT : 1f));
+                setMovementX(-(Constant.AVATAR_WALK_VELOCITY * (getParent().getGameStatus().isMovementBoost() ? Constant.MAIN_AVATAR_BOOST_MOVEMENT : 1f)));
             }
             lookingAt = DirectionType.LEFT;
         }
@@ -38,9 +38,9 @@ public class GlutyAvatar extends MainAvatar {
     public void right() {
         if (canPerformAction()) {
             if (firing && getParent().getGameStatus().isFireDistanceBoost()) {
-                velocity.x = Constant.AVATAR_WALK_VELOCITY * Constant.GLUTY_BOOST_FIRE_DISTANCE;
+                setMovementX(Constant.AVATAR_WALK_VELOCITY * Constant.GLUTY_BOOST_FIRE_DISTANCE);
             } else {
-                velocity.x = (Constant.AVATAR_WALK_VELOCITY * (getParent().getGameStatus().isMovementBoost() ? Constant.MAIN_AVATAR_BOOST_MOVEMENT : 1f));
+                setMovementX((Constant.AVATAR_WALK_VELOCITY * (getParent().getGameStatus().isMovementBoost() ? Constant.MAIN_AVATAR_BOOST_MOVEMENT : 1f)));
             }
             lookingAt = DirectionType.RIGHT;
         }
@@ -87,9 +87,9 @@ public class GlutyAvatar extends MainAvatar {
     protected void createJump() {
         getParent().getMediaManager().playSound(MediaManager.SOUND_JUMP);
         if (firing && getParent().getGameStatus().isFireDistanceBoost()) {
-            velocity.y = getJumpVelocity() * Constant.GLUTY_BOOST_FIRE_DISTANCE;
+            setMovementY(getJumpVelocity() * Constant.GLUTY_BOOST_FIRE_DISTANCE);
         } else {
-            velocity.y = getJumpVelocity();
+            setMovementY(getJumpVelocity());
         }
     }
 
