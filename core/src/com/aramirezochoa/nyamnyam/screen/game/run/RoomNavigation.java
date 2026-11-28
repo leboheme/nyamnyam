@@ -3,7 +3,7 @@ package com.aramirezochoa.nyamnyam.screen.game.run;
 import com.aramirezochoa.nyamnyam.screen.game.core.entity.avatar.main.MainAvatar;
 import com.aramirezochoa.nyamnyam.screen.game.room.RoomConnector;
 
-/** Detects only active portal crossings in the current generated room. */
+/** Detects linked portal crossings after the current room's combat has resolved. */
 final class RoomNavigation {
     private static final float EDGE_TOLERANCE = 1.5f;
 
@@ -24,6 +24,7 @@ final class RoomNavigation {
             if (entry != null && touchesEntry(player, entry)) return null;
             entrySlot = null;
         }
+        if (!placement.getRoom().isCombatCleared()) return null;
         for (RoomConnector door : placement.getRoom().getConnectors()) {
             RoomLink link = placement.getLink(door.getSlot());
             if (link == null) continue;

@@ -91,6 +91,7 @@ public class RunRuntime implements GameplayContext {
         loadEnemies();
         loadMeals(placement.getState() != null);
         if (placement.getState() != null) placement.getState().restore(this);
+        roomCompletionService.update();
     }
 
     public void update(float deltaTime) {

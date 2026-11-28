@@ -30,6 +30,7 @@ final class NavigationDebugRenderer {
         }
         for (RoomConnector door : room.getConnectors()) {
             if (placement.getLink(door.getSlot()) == null) renderer.setColor(0.5f, 0.5f, 0.5f, 1f);
+            else if (!room.isCombatCleared()) renderer.setColor(1f, 0.25f, 0.2f, 1f);
             else renderer.setColor(0.35f, 1f, 0.35f, 1f);
             float x = door.getX() + tile;
             float y = door.getY() + tile;

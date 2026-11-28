@@ -163,7 +163,7 @@ Reglas de interacción acordadas y probadas en el prototipo:
 - Expirar es distinto de estallar: elimina la burbuja, libera al cautivo si lo tiene y no inicia cadenas ni remata otras capturas.
 - El contacto de un enemigo con una burbuja existente, vacía, ocupada o ambiental, no constituye un ataque válido y nunca lo captura por sí solo.
 
-La sala queda con el combate resuelto cuando no quedan enemigos libres ni cautivos. La comida, los pickups y las burbujas vacías pendientes no lo bloquean. Resolver combate no decide por sí mismo la apertura de salidas: dependerá de las reglas del tipo de sala. En la sala de prueba se sigue jugando, sin mensaje, WIN, avance automático ni premio por convertir aire en verduras.
+La sala queda con el combate resuelto cuando no quedan enemigos libres ni cautivos. La comida, los pickups y las burbujas vacías pendientes no lo bloquean. En las salas de combate del área modular, las salidas enlazadas permanecen cerradas hasta resolver el combate, incluidos los cuerpos derrotados pendientes de aterrizar y terminar su desaparición. Entonces se abren y permanecen abiertas al regresar; las salas vacías permiten salir desde el inicio. Otras reglas de acceso por tipo de sala quedan para futuras iteraciones. No hay mensaje, WIN, avance automático ni premio por convertir aire en verduras.
 
 ### P7.B · Ataque libre y comida común
 

@@ -15,7 +15,7 @@ Orden de trabajo propuesto para incrementos comprobables:
 5. Eliminar todo score del flujo nuevo: generación, estado, HUD, mensajes y comandos relacionados. Comprobar que ni remates ni recogidas conceden puntos o vidas extra. Conservar compatibilidad TMX mientras siga disponible para comparación; su score es legacy, no una regla del remake.
 6. Verificar la regresión del combate y la navegación en Desktop y una sesión HTML/móvil representativa; actualizar el estado implementado y validado de la documentación con lo efectivamente comprobado.
 
-La navegación modular, footprints, máscaras, conectores y minimapa quedan fuera de este cambio. Los enemigos siguen bloqueando la resolución del combate mientras estén libres o cautivos; abrir/cerrar puertas por combate pertenece a una iteración posterior.
+La navegación modular, footprints, máscaras, conectores y minimapa quedan fuera de este cambio. Los enemigos siguen bloqueando la resolución del combate mientras estén libres o cautivos; las salidas del área modular ya se habilitan al resolver el combate, según [P7.A](GAME_DESIGN.md#p7a--ciclo-básico-de-combate); falta su validación manual.
 
 ### Estado implementado de esta iteración
 
@@ -57,4 +57,6 @@ La validación pendiente consiste en recorrer varias semillas con una rama y un 
 
 ## Después de validar el combate
 
-La primera integración usa el catálogo `world_01`, con diez adaptaciones de los originales 1–5 y áreas generadas que seleccionan parte del catálogo. La organización, compilación y comandos pertenecen al [contrato de catálogos](REMAKE_DIRECTION.md#catálogos-de-mundo-y-compilación). Validar primero las salas y sus accesos; después cerrar puertas durante el combate y abrirlas al resolverlo. Los drops ya persisten entre visitas; el combate parcial aún se reconstruye al regresar. La navegación con combate y esta selección de contenido requieren prueba manual. Las activas, otros personajes y el catálogo de mutaciones no forman parte de esta secuencia inmediata. La duración del tour se contrastará midiendo una sala y una primera área, según P6.
+La primera integración usa el catálogo `world_01`, con diez adaptaciones de los originales 1–5 y áreas generadas que seleccionan parte del catálogo. La organización, compilación y comandos pertenecen al [contrato de catálogos](REMAKE_DIRECTION.md#catálogos-de-mundo-y-compilación). Validar las salas, sus accesos y el cierre/apertura por combate ya implementado. Los drops ya persisten entre visitas; el combate parcial aún se reconstruye al regresar. La navegación con combate y esta selección de contenido requieren prueba manual. Comprobar salidas rojas durante combate, cautivos y vuelo/desaparición de derrotados; verdes al resolver; regreso sin respawn y con drops conservados; y navegación por salas vacías sin bloqueo.
+
+Siguiente ajuste solicitado: atravesar las puertas entrando parcialmente con el cuerpo, como un hueco físico, respetando las colisiones. El disparador actual de transición se conserva hasta abordar ese punto. Las activas, otros personajes y el catálogo de mutaciones no forman parte de esta secuencia inmediata. La duración del tour se contrastará midiendo una sala y una primera área, según P6.
