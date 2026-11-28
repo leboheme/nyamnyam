@@ -22,13 +22,13 @@ public class BubbleContactSystem {
     public void update(EntityWorld world, float deltaTime, boolean jumpRequested, float intendedX, float intendedY) {
         for (int i = 0; i < world.getBubbles().size; i++) world.getBubbles().get(i).relaxPressure(deltaTime);
         MainAvatar player = world.getMainAvatar();
-        if (player != null && player.canPerformAction()) {
+        if (player != null && player.canPerformAction() && !player.isInPortalTransit()) {
             previousPlayer.set(player.box);
             previousPlayer.x += player.previousPosition.x - player.position.x;
             previousPlayer.y += player.previousPosition.y - player.position.y;
             for (int i = 0; i < world.getBubbles().size; i++) {
                 Bubble bubble = world.getBubbles().get(i);
-                if (!bubble.isEnabled() || bubble.isBurstRequested()) continue;
+                if (!bubble.isCollisionActive() || bubble.isBurstRequested()) continue;
                 previousBubble.set(bubble.box);
                 previousBubble.x += bubble.previousPosition.x - bubble.position.x;
                 previousBubble.y += bubble.previousPosition.y - bubble.position.y;
@@ -153,7 +153,7 @@ public class BubbleContactSystem {
         Rectangle box = bubble.box;
         float total = 0;
         for (Bubble other : world.getBubbles()) {
-            if (other == bubble || !other.isEnabled() || other.isBurstRequested()) continue;
+            if (other == bubble || !other.isCollisionActive() || other.isBurstRequested()) continue;
             float overlapX = Math.min(box.x + dx + box.width, other.box.x + other.box.width)
                     - Math.max(box.x + dx, other.box.x);
             float overlapY = Math.min(box.y + dy + box.height, other.box.y + other.box.height)
@@ -170,14 +170,14 @@ public class BubbleContactSystem {
         bursts.clear();
         for (int i = 0; i < world.getBubbles().size; i++) {
             Bubble bubble = world.getBubbles().get(i);
-            if (bubble.isEnabled() && bubble.isBurstRequested()) bursts.add(bubble);
+            if (bubble.isCollisionActive() && bubble.isBurstRequested()) bursts.add(bubble);
         }
         // Discover neighbors before resolving. Bubble instances remain in the world until their animation ends.
         for (int i = 0; i < bursts.size; i++) {
             Bubble bubble = bursts.get(i);
             for (int j = 0; j < world.getBubbles().size; j++) {
                 Bubble candidate = world.getBubbles().get(j);
-                if (candidate.isEnabled() && !bursts.contains(candidate, true)
+                if (candidate.isCollisionActive() && !bursts.contains(candidate, true)
                         && connected(bubble, candidate)) bursts.add(candidate);
             }
             bubble.resolveBurst();

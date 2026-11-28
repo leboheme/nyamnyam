@@ -115,7 +115,7 @@ public abstract class Entity implements Pool.Poolable, CollisionBody {
         if (dead) {
             remove();
         } else {
-            checkCollisions();
+            if (!isInPortalTransit()) checkCollisions();
             try {
                 updateAnimation(deltaTime);
             } catch (Exception e) {
@@ -163,6 +163,7 @@ public abstract class Entity implements Pool.Poolable, CollisionBody {
     }
 
     public void free() {
+        if (parent.getPortalService() != null) parent.getPortalService().cancel(this);
         currentState.free();
         pool.free(this);
     }
@@ -272,7 +273,10 @@ public abstract class Entity implements Pool.Poolable, CollisionBody {
     @Override public Vector2 getCollisionVelocity() { return velocity; }
     @Override public float getCollisionRotation() { return renderRotation; }
     @Override public void setCollisionRotation(float degrees) { setRenderRotation(degrees); }
-    @Override public boolean isCollisionActive() { return isEnabled() && !dead; }
+    public boolean isInPortalTransit() {
+        return parent.getPortalService() != null && parent.getPortalService().isInTransit(this);
+    }
+    @Override public boolean isCollisionActive() { return isEnabled() && !dead && !isInPortalTransit(); }
     @Override public void moveByCollision(float x, float y) {
         setPosition(position.x + x, position.y + y);
     }

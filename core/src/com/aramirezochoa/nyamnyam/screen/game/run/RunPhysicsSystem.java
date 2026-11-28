@@ -15,10 +15,12 @@ public final class RunPhysicsSystem {
     private static final float COLLISION_EPSILON = 0.01f;
 
     private final CollisionWorld collisionWorld;
+    private final RoomPortalService portals;
     private final Array<CollisionBody> bodies = new Array<CollisionBody>();
 
-    public RunPhysicsSystem(CollisionWorld collisionWorld) {
+    public RunPhysicsSystem(CollisionWorld collisionWorld, RoomPortalService portals) {
         this.collisionWorld = collisionWorld;
+        this.portals = portals;
     }
 
     public void update(EntityWorld entityWorld, Array<RunPickup> pickups, float deltaTime,
@@ -27,17 +29,17 @@ public final class RunPhysicsSystem {
         for (RunPickup pickup : pickups) bodies.add(pickup);
 
         for (CollisionBody body : bodies) {
-            if (body.isCollisionActive() && body.getCollisionLayer().isAffectedByGravity()) {
+            if ((body.isCollisionActive() || portals.isInTransit(body)) && body.getCollisionLayer().isAffectedByGravity()) {
                 updateFreeBody(body, deltaTime);
             }
         }
 
         for (int i = 0; i < bodies.size; i++) {
             CollisionBody first = bodies.get(i);
-            if (!first.isCollisionActive()) continue;
+            if (!first.isCollisionActive() || portals.isInTransit(first)) continue;
             for (int j = i + 1; j < bodies.size; j++) {
                 CollisionBody second = bodies.get(j);
-                if (!second.isCollisionActive() || first == second || !canCollide(first, second)) continue;
+                if (!second.isCollisionActive() || portals.isInTransit(second) || first == second || !canCollide(first, second)) continue;
                 resolveContact(first, second, resolvePlayerContacts, deltaTime);
             }
         }
@@ -52,6 +54,7 @@ public final class RunPhysicsSystem {
         boolean landed = false;
 
         for (int i = 0; i < steps; i++) {
+            if (portals.tryMove(body, velocity.x * stepTime, velocity.y * stepTime)) continue;
             moveHorizontally(body, velocity, velocity.x * stepTime);
             if (moveVertically(body, velocity, velocity.y * stepTime)) landed = true;
         }

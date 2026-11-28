@@ -133,6 +133,14 @@ El minimapa debe mostrar huellas modulares, conexiones y sala actual de forma es
 
 La preferencia anterior por probar solo puertas laterales queda sustituida por la prueba de accesos N/S/E/O. Siguen pendientes las presentaciones visuales definitivas de puertas, secretos y salas exteriores; una sala secreta puede compartir la ambientación de su área.
 
+### P6.D · Portales dentro de una sala
+
+**Acordado para la primera prueba:** una room puede contener parejas de bocas ortogonales bidireccionales, independientes de las puertas entre rooms y disponibles durante el combate. Cada boca señala hacia fuera; se entra en sentido contrario. Las dos bocas deben tener el mismo tamaño, validado al compilar el TMX. Podrían representarse como tubos más adelante; no se fija ese arte ahora.
+
+Cualquier entidad que quepa puede entrar. Una sola instancia y representación recorre la boca: se ve entrar progresivamente y no aparece en el destino hasta haberse metido entera. Entonces sale progresivamente por la otra boca. El avance depende de la física y del control normales: no hay velocidad automática, bloqueo de acciones ni espera artificial. Se puede retroceder antes de atravesar la boca por completo. Los contactos con otras entidades se suspenden mientras el cuerpo atraviesa la boca; los temporizadores de comportamiento siguen avanzando.
+
+Se conserva la posición proporcional sobre el segmento y se reorienta la velocidad según ambas bocas. La gravedad mantiene su dirección habitual fuera del tránsito. La salida debe admitir el cuerpo completo sin incrustarlo en terreno. La cámara se recoloca directamente al pasar el protagonista al destino; conserva el suavizado de pequeñas correcciones durante el movimiento normal.
+
 ## P7 · Combate, recursos y supervivencia
 
 ### P7.A · Ciclo básico de combate

@@ -111,23 +111,23 @@ public class RunDropService {
     public void update(float deltaTime) {
         for (int i = launches.size - 1; i >= 0; i--) {
             DropLaunch launch = launches.get(i);
-            if (launch.update(deltaTime, runtime.getCollisionWorld())) {
+            if (launch.update(deltaTime, runtime.getCollisionWorld(), runtime.getPortalService())) {
                 materialize(launch);
                 launches.removeIndex(i);
             }
         }
         MainAvatar player = runtime.getMainAvatar();
-        if (player == null || runtime.getToothHealth().isDefeated()) return;
+        if (player == null || player.isInPortalTransit() || runtime.getToothHealth().isDefeated()) return;
         for (int i = pickups.size - 1; i >= 0; i--) {
             RunPickup pickup = pickups.get(i);
-            if (!pickup.canCollect() || !pickup.getBox().overlaps(player.box)) continue;
+            if (runtime.getPortalService().isInTransit(pickup) || !pickup.canCollect() || !pickup.getBox().overlaps(player.box)) continue;
             if (pickup.apply(runtime)) {
                 pickups.removeIndex(i);
                 runtime.getMediaManager().playSound(MediaManager.SOUND_NYAM_MEAL);
             }
         }
         for (Meal meal : runtime.getEntityWorld().getFood()) {
-            if (!meal.isEnabled() || !(meal.getType().isFruit() || meal.getType().isVerdure())
+            if (!meal.isCollisionActive() || !(meal.getType().isFruit() || meal.getType().isVerdure())
                     || !meal.box.overlaps(player.box)) continue;
             runtime.getMediaManager().playSound(MediaManager.SOUND_NYAM_MEAL);
             meal.setRenderRotation(0);
@@ -139,7 +139,14 @@ public class RunDropService {
     public void render(Batch batch) {
         if (launches.size == 0) return;
         batch.begin();
-        for (DropLaunch launch : launches) launch.render(batch);
+        for (DropLaunch launch : launches) {
+            batch.flush();
+            if (runtime.getPortalService().pushClip(launch)) {
+                launch.render(batch);
+                batch.flush();
+                runtime.getPortalService().popClip(launch);
+            }
+        }
         batch.setColor(1, 1, 1, 1);
         batch.end();
     }
@@ -163,8 +170,22 @@ public class RunDropService {
         if (pickups.size == 0 && launches.size == 0) return;
         pickupRenderer.setProjectionMatrix(projection);
         pickupRenderer.begin(ShapeRenderer.ShapeType.Filled);
-        for (RunPickup pickup : pickups) pickup.render(pickupRenderer);
-        for (DropLaunch launch : launches) launch.render(pickupRenderer);
+        for (RunPickup pickup : pickups) {
+            pickupRenderer.flush();
+            if (runtime.getPortalService().pushClip(pickup)) {
+                pickup.render(pickupRenderer);
+                pickupRenderer.flush();
+                runtime.getPortalService().popClip(pickup);
+            }
+        }
+        for (DropLaunch launch : launches) {
+            pickupRenderer.flush();
+            if (runtime.getPortalService().pushClip(launch)) {
+                launch.render(pickupRenderer);
+                pickupRenderer.flush();
+                runtime.getPortalService().popClip(launch);
+            }
+        }
         pickupRenderer.end();
     }
 
@@ -186,6 +207,12 @@ public class RunDropService {
         }
     }
 
-    public void clear() { launches.clear(); pickups.clear(); persistentFood.clear(); }
+    public void clear() {
+        for (DropLaunch launch : launches) runtime.getPortalService().cancel(launch);
+        for (RunPickup pickup : pickups) runtime.getPortalService().cancel(pickup);
+        launches.clear();
+        pickups.clear();
+        persistentFood.clear();
+    }
     public void dispose() { clear(); pickupRenderer.dispose(); }
 }

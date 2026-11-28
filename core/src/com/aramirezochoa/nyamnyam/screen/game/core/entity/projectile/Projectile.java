@@ -72,7 +72,8 @@ public class Projectile extends Entity {
                     }
                 }
             } else {
-                if (box.overlaps(getParent().getEntityWorld().getMainAvatar().box)) {
+                if (!getParent().getEntityWorld().getMainAvatar().isInPortalTransit()
+                        && box.overlaps(getParent().getEntityWorld().getMainAvatar().box)) {
                     getParent().getEntityWorld().getMainAvatar().hit();
                 }
             }

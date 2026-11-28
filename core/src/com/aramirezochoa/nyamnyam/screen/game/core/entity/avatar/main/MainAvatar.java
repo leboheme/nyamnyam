@@ -132,7 +132,7 @@ public abstract class MainAvatar extends Avatar {
                 }
             }
             for (int i = 0; i < getParent().getEntityWorld().getEnemies().size; i++) {
-                if (getParent().getEntityWorld().getEnemies().get(i).isEnabled()
+                if (getParent().getEntityWorld().getEnemies().get(i).isCollisionActive()
                         && (getParent().getDropService() == null
                         || CollisionLayer.canCollide(getCollisionLayer(), getParent().getEntityWorld().getEnemies().get(i).getCollisionLayer()))
                         && box.overlaps(getParent().getEntityWorld().getEnemies().get(i).box)) {

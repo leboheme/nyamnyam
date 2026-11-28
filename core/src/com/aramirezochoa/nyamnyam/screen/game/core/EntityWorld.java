@@ -1,6 +1,7 @@
 package com.aramirezochoa.nyamnyam.screen.game.core;
 
 import com.aramirezochoa.nyamnyam.screen.game.core.entity.avatar.Avatar;
+import com.aramirezochoa.nyamnyam.screen.game.core.entity.Entity;
 import com.aramirezochoa.nyamnyam.screen.game.core.entity.avatar.enemy.Enemy;
 import com.aramirezochoa.nyamnyam.screen.game.core.entity.avatar.main.MainAvatar;
 import com.aramirezochoa.nyamnyam.screen.game.core.entity.meal.Meal;
@@ -122,25 +123,30 @@ public class EntityWorld {
     }
 
     public void render(SpriteBatch batch) {
-        for (int i = 0; i < bubbles.size; i++) bubbles.get(i).render(batch);
+        for (int i = 0; i < bubbles.size; i++) renderEntity(bubbles.get(i), batch);
         for (int i = 0; i < food.size; i++) {
-            food.get(i).render(batch);
+            renderEntity(food.get(i), batch);
         }
         for (int i = 0; i < projectiles.size; i++) {
-            projectiles.get(i).render(batch);
+            renderEntity(projectiles.get(i), batch);
         }
         for (int i = 0; i < pets.size; i++) {
-            pets.get(i).render(batch);
+            renderEntity(pets.get(i), batch);
         }
         for (int i = 0; i < enemies.size; i++) {
-            enemies.get(i).render(batch);
+            renderEntity(enemies.get(i), batch);
         }
         if (mainAvatar != null) {
-            mainAvatar.render(batch);
+            renderEntity(mainAvatar, batch);
         }
         if (dark != null) {
-            dark.render(batch);
+            renderEntity(dark, batch);
         }
+    }
+
+    private void renderEntity(Entity entity, SpriteBatch batch) {
+        if (entity.getParent().getPortalService() == null) entity.render(batch);
+        else entity.getParent().getPortalService().renderEntity(entity, batch);
     }
 
     public boolean hasEnemies() {

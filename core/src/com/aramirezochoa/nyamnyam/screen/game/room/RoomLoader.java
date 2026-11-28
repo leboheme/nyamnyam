@@ -78,7 +78,42 @@ public class RoomLoader {
         Array<RoomConnector> connectors = loadConnectors(config, footprint, internalPath);
         boolean[][] playableCells = loadPlayableCells(config, materials, footprint, internalPath);
         return new RoomInstance(config.width, config.height, config.tileSize, materials, layout, attractors,
-                footprint, connectors, playableCells);
+                footprint, connectors, playableCells, loadPortals(config, internalPath));
+    }
+
+    private Array<RoomPortal> loadPortals(RoomConfig config, String path) {
+        Array<RoomPortal> result = new Array<RoomPortal>();
+        Map<String, Array<RoomPortal>> pairs = new HashMap<String, Array<RoomPortal>>();
+        if (config.portals == null) return result;
+        for (RoomPortalConfig portal : config.portals) {
+            if (portal == null || portal.pair == null || portal.pair.trim().isEmpty()
+                    || portal.direction == null
+                    || !Float.isFinite(portal.x) || !Float.isFinite(portal.y)
+                    || !Float.isFinite(portal.length) || portal.length <= 0
+                    || portal.x < 0 || portal.y < 0
+                    || portal.x + (portal.direction.x == 0 ? portal.length : 0) > config.width * config.tileSize
+                    || portal.y + (portal.direction.x != 0 ? portal.length : 0) > config.height * config.tileSize
+                    || portal.x % config.tileSize != 0 || portal.y % config.tileSize != 0
+                    || portal.length % config.tileSize != 0) {
+                throw new IllegalArgumentException("Invalid room portal: " + path);
+            }
+            RoomPortal endpoint = new RoomPortal(portal, config.tileSize);
+            result.add(endpoint);
+            Array<RoomPortal> pair = pairs.get(portal.pair);
+            if (pair == null) {
+                pair = new Array<RoomPortal>();
+                pairs.put(portal.pair, pair);
+            }
+            pair.add(endpoint);
+        }
+        for (Array<RoomPortal> pair : pairs.values()) {
+            if (pair.size != 2 || pair.first().getLength() != pair.peek().getLength()) {
+                throw new IllegalArgumentException("Portal pair requires two equal segments: " + path);
+            }
+            pair.first().connect(pair.peek());
+            pair.peek().connect(pair.first());
+        }
+        return result;
     }
 
     private boolean[][] loadPlayableCells(RoomConfig config, RoomMaterial[][] materials,

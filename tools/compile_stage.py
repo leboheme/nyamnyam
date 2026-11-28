@@ -2,6 +2,7 @@
 """Compile an authored room TMX into the runtime room JSON format."""
 
 import argparse
+import math
 import base64
 import gzip
 import json
@@ -271,6 +272,55 @@ def read_connectors(map_root, footprint, width, height, tile_size, rows, playabl
     return sorted(result, key=lambda item: item["slot"])
 
 
+def read_portals(map_root, width, height, tile_size):
+    groups = map_root.findall("objectgroup[@name='portals']")
+    if len(groups) > 1:
+        raise ValueError("Room TMX may contain only one portals layer")
+    result = []
+    pairs = {}
+    for obj in groups[0].findall("object") if groups else []:
+        name = obj.get("name", "")
+        line = obj.find("polyline")
+        if (obj.get("type", obj.get("class")) != "portal" or line is None
+                or obj.get("gid") is not None or float(obj.get("rotation", "0")) != 0):
+            raise ValueError("Portal must be an unrotated orthogonal two-point line: " + name)
+        points = [tuple(float(v) for v in point.split(",")) for point in line.get("points", "").split()]
+        if len(points) != 2 or any(len(point) != 2 for point in points):
+            raise ValueError("Portal requires two points: " + name)
+        x0, y0 = points[0]
+        x1, y1 = points[1]
+        if (x0 == x1) == (y0 == y1):
+            raise ValueError("Portal segment must be horizontal or vertical: " + name)
+        label = re.fullmatch(r"([NSEW])([0-9]+)", name)
+        if label is None:
+            raise ValueError("Portal name must be N/S/E/W followed by a pair number: " + name)
+        side, pair_number = label.groups()
+        pair = pair_number.lstrip("0") or "0"
+        direction = {"N": "UP", "S": "DOWN", "E": "RIGHT", "W": "LEFT"}[side]
+        vertical = x0 == x1
+        if vertical != (side in ("E", "W")):
+            raise ValueError("Portal N/S must be horizontal and E/W vertical: " + name)
+        x = float(obj.get("x", "0")) + min(x0, x1)
+        y = height * tile_size - float(obj.get("y", "0")) - max(y0, y1)
+        length = abs(y1 - y0) if vertical else abs(x1 - x0)
+        if (any(not math.isfinite(v) or abs(v / tile_size - round(v / tile_size)) > 0.001
+                for v in (x, y, length)) or x < 0 or y < 0
+                or x + (0 if vertical else length) > width * tile_size
+                or y + (length if vertical else 0) > height * tile_size):
+            raise ValueError("Portal must fit and align to the room grid: " + name)
+        # Tiled may store fractional object origins and relative points whose sums lie on
+        # the grid within the tolerance above. Export canonical grid coordinates so
+        # decimal round-off cannot make equally sized mouths compare differently.
+        x, y, length = (round(value / tile_size) * tile_size for value in (x, y, length))
+        portal = {"pair": pair, "x": x, "y": y, "length": length, "direction": direction}
+        result.append(portal)
+        pairs.setdefault(pair, []).append(portal)
+    for name, pair in pairs.items():
+        if len(pair) != 2 or pair[0]["length"] != pair[1]["length"]:
+            raise ValueError("Portal pair requires two equal segments: " + name)
+    return result
+
+
 def read_attractors(map_root, width, height, tile_width, tile_height, source_path):
     groups = [group for group in map_root.findall("objectgroup") if group.get("name") == "attractors"]
     if len(groups) > 1:
@@ -410,6 +460,7 @@ def compile_room(room_id, force=False):
         "cells": rows,
         "layoutDefinitions": read_content_layouts(root, width, height, tile_width, tile_height, source),
         "attractors": read_attractors(root, width, height, tile_width, tile_height, source),
+        "portals": read_portals(root, width, height, tile_width),
     }
     if footprint is not None:
         result["footprint"] = footprint

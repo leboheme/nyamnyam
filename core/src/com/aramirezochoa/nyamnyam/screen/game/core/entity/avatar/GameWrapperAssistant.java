@@ -16,6 +16,8 @@ import com.aramirezochoa.nyamnyam.screen.game.core.entity.projectile.Projectile;
  */
 public class GameWrapperAssistant {
 
+    public static final float FLOOR_SUPPORT_INSET = 5f;
+
     private static Pool<Rectangle> rectPool = new Pool<Rectangle>() {
         @Override
         protected Rectangle newObject() {
@@ -51,6 +53,12 @@ public class GameWrapperAssistant {
             entity.velocity.y = entity.getMaxPositiveVelocity();
         }
 
+        if (entity.getParent().getPortalService() != null
+                && entity.getParent().getPortalService().tryMove(entity,
+                        entity.velocity.x * deltaTime, entity.velocity.y * deltaTime)) {
+            entity.dampVelocity();
+            return;
+        }
         entity.velocity.scl(deltaTime);
         float requestedX = entity.velocity.x;
         float requestedY = entity.velocity.y;
@@ -269,8 +277,8 @@ public class GameWrapperAssistant {
         } else {
             startY = endY = (int) (avatarRect.y + avatarRect.height);
         }
-        startX = (int) avatarRect.x + 5;
-        endX = (int) (avatarRect.x + avatarRect.getWidth() - 5);
+        startX = (int) (avatarRect.x + FLOOR_SUPPORT_INSET);
+        endX = (int) (avatarRect.x + avatarRect.getWidth() - FLOOR_SUPPORT_INSET);
         getTiles(startX, startY, endX, endY, tiles, collisionWorld, entity.velocity.x >= 0);
 
         entity.grounded = collisionWorld.isEnclosed()

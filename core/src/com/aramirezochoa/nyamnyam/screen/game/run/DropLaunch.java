@@ -1,6 +1,10 @@
 package com.aramirezochoa.nyamnyam.screen.game.run;
 
 import com.aramirezochoa.nyamnyam.screen.game.core.CollisionWorld;
+import com.aramirezochoa.nyamnyam.screen.game.core.CollisionBody;
+import com.aramirezochoa.nyamnyam.screen.game.core.CollisionLayer;
+import com.badlogic.gdx.math.Rectangle;
+import com.badlogic.gdx.math.Vector2;
 import com.aramirezochoa.nyamnyam.screen.game.core.entity.meal.MealType;
 import com.aramirezochoa.nyamnyam.screen.game.gui.ToothShape;
 import com.badlogic.gdx.graphics.g2d.Batch;
@@ -8,14 +12,16 @@ import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
 import static com.aramirezochoa.nyamnyam.screen.game.run.PrototypeBalance.*;
 
-/** Visual reward in transit. Contains spawn data, never a live entity or physics body. */
-final class DropLaunch {
+/** Visual reward in transit. Contains spawn data, implements the shared portal body contract while in flight. */
+final class DropLaunch implements CollisionBody {
     final MealType mealType;
     final PickupType pickupType;
     private final TextureRegion image;
     final float size;
     float x, y;
-    private float velocityX, velocityY, rotation;
+    private final Vector2 velocity = new Vector2();
+    private final Rectangle bounds = new Rectangle();
+    private float rotation;
 
     DropLaunch(MealType mealType, PickupType pickupType, TextureRegion image,
                float size, float x, float y, float vx, float vy) {
@@ -25,36 +31,36 @@ final class DropLaunch {
         this.size = size;
         this.x = x;
         this.y = y;
-        velocityX = vx;
-        velocityY = vy;
+        velocity.set(vx, vy);
     }
 
     RoomState.Launch snapshot() {
-        return new RoomState.Launch(mealType, pickupType, size, x, y, velocityX, velocityY, rotation);
+        return new RoomState.Launch(mealType, pickupType, size, x, y, velocity.x, velocity.y, rotation);
     }
 
     void setRotation(float rotation) {
         this.rotation = rotation;
     }
 
-    boolean update(float delta, CollisionWorld world) {
-        velocityY -= ROOM_FREE_ENTITY_GRAVITY * delta;
-        int steps = Math.max(1, (int)Math.ceil(Math.max(Math.abs(velocityX), Math.abs(velocityY))
+    boolean update(float delta, CollisionWorld world, RoomPortalService portals) {
+        velocity.y -= ROOM_FREE_ENTITY_GRAVITY * delta;
+        int steps = Math.max(1, (int)Math.ceil(Math.max(Math.abs(velocity.x), Math.abs(velocity.y))
                 * delta / ROOM_PHYSICS_MAX_MOVEMENT_STEP));
         float dt = delta / steps;
         int tile = world.getTileSize();
         for (int i = 0; i < steps; i++) {
-            float dx = velocityX * dt;
+            if (portals.tryMove(this, velocity.x * dt, velocity.y * dt)) continue;
+            float dx = velocity.x * dt;
             float horizontal = RoomContainment.movementFraction(world, x, y, size, size, dx, 0);
             float nx = x + dx * horizontal;
             if (horizontal < 1) {
-                velocityX = -velocityX * DROP_ROOM_RESTITUTION;
+                velocity.x = -velocity.x * DROP_ROOM_RESTITUTION;
             }
-            float dy = velocityY * dt;
+            float dy = velocity.y * dt;
             float vertical = RoomContainment.movementFraction(world, nx, y, size, size, 0, dy);
             float ny = y + dy * vertical;
             if (dy > 0 && vertical < 1) {
-                velocityY = -Math.abs(velocityY) * DROP_ROOM_RESTITUTION;
+                velocity.y = -Math.abs(velocity.y) * DROP_ROOM_RESTITUTION;
             }
             if (dy < 0) {
                 float floor = vertical < 1 ? ny : Float.NEGATIVE_INFINITY;
@@ -76,9 +82,19 @@ final class DropLaunch {
             x = nx;
             y = ny;
         }
-        rotation -= Math.signum(velocityX) * DROP_SPIN_DEGREES_PER_SECOND * delta;
+        rotation -= Math.signum(velocity.x) * DROP_SPIN_DEGREES_PER_SECOND * delta;
         return false;
     }
+
+    @Override public CollisionLayer getCollisionLayer() {
+        return CollisionLayer.FREE;
+    }
+    @Override public Rectangle getCollisionBounds() { return bounds.set(x, y, size, size); }
+    @Override public Vector2 getCollisionVelocity() { return velocity; }
+    @Override public float getCollisionRotation() { return rotation; }
+    @Override public void setCollisionRotation(float degrees) { rotation = degrees; }
+    @Override public boolean isCollisionActive() { return true; }
+    @Override public void moveByCollision(float dx, float dy) { x += dx; y += dy; }
 
     void render(Batch batch) {
         if (image != null) batch.draw(image, x, y, size / 2, size / 2, size, size, 1, 1, rotation);

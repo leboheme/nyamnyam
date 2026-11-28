@@ -23,7 +23,7 @@ public class RunCombatService {
 
     /** Returns whether this attack applied a new impact; callers stop iterating after capture. */
     public boolean hit(Projectile attack, Enemy enemy) {
-        if (!enemy.isEnabled() || enemy.isBoss() || !attack.registerImpact(enemy.getId())) return false;
+        if (!enemy.isCollisionActive() || attack.isInPortalTransit() || enemy.isBoss() || !attack.registerImpact(enemy.getId())) return false;
         context.getMediaManager().playSound(MediaManager.SOUND_HIT_PROJECTILE);
         float size = Constant.CANDY_DIMENSION.x;
         float x = enemy.position.x + (enemy.dimension.x - size) / 2;

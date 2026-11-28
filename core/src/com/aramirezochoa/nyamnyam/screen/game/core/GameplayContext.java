@@ -9,6 +9,7 @@ import com.aramirezochoa.nyamnyam.screen.game.core.entity.projectile.Projectile;
 import com.aramirezochoa.nyamnyam.screen.game.core.entity.state.meal.common.RaiseType;
 import com.aramirezochoa.nyamnyam.screen.game.run.BubbleAttractionService;
 import com.aramirezochoa.nyamnyam.screen.game.run.RunCombatService;
+import com.aramirezochoa.nyamnyam.screen.game.run.RoomPortalService;
 import com.aramirezochoa.nyamnyam.screen.game.run.RunDropService;
 import com.aramirezochoa.nyamnyam.screen.game.run.RunSurvivalService;
 import com.aramirezochoa.nyamnyam.screen.game.status.GameStatus;
@@ -25,6 +26,7 @@ public interface GameplayContext {
     default RunDropService getDropService() { return null; }
     default RunCombatService getCombatService() { return null; }
     CollisionWorld getCollisionWorld();
+    default RoomPortalService getPortalService() { return null; }
     void addEnemy(Enemy enemy);
     void addMeal(Meal meal);
     void addProjectile(Projectile projectile);

@@ -51,6 +51,7 @@ public class RunRuntime implements GameplayContext {
     private final BubbleAttractionService bubbleAttractionService;
     private final BubbleContactSystem bubbleContactSystem;
     private final BubbleTerrain bubbleTerrain;
+    private final RoomPortalService portalService;
     private final RunCombatService combatService;
     private final RunDropService dropService;
     private final RunSurvivalService survivalService;
@@ -75,13 +76,14 @@ public class RunRuntime implements GameplayContext {
         this.spawnY = spawnY;
         PlacedRoom placement = runState.getCurrentFloor().getCurrentPlacement();
         navigation = placement.getTemplatePath() == null ? null : new RoomNavigation(placement, entrySlot);
-        navigationDebugRenderer = navigation == null ? null : new NavigationDebugRenderer();
+        navigationDebugRenderer = new NavigationDebugRenderer();
         textureAtlas = mediaManager.get("data/game/game.atlas");
         roomRenderer = new RoomRenderer(mediaManager.get("data/stages/tiles.png"));
         collisionWorld = navigation == null ? new RoomCollisionWorld(runState.getCurrentRoom())
                 : new NavigationCollisionWorld(placement);
-        physicsSystem = new RunPhysicsSystem(collisionWorld);
         bubbleTerrain = new BubbleTerrain(collisionWorld);
+        portalService = new RoomPortalService(runState.getCurrentRoom(), bubbleTerrain, camera.getViewport());
+        physicsSystem = new RunPhysicsSystem(collisionWorld, portalService);
         bubbleContactSystem = new BubbleContactSystem(bubbleTerrain);
         combatService = new RunCombatService(this);
         roomCompletionService = new RoomCompletionService(runState.getCurrentRoom(), entityWorld, combatService);
@@ -138,13 +140,15 @@ public class RunRuntime implements GameplayContext {
         // Physical velocity excludes the position correction caused by collision resolution.
         float movementSpeed = player == null ? Constant.AVATAR_WALK_VELOCITY
                 : Math.max(Constant.AVATAR_WALK_VELOCITY, player.velocity.len());
-        camera.follow(targetX, targetY, worldWidth, worldHeight, movementSpeed, deltaTime);
+        if (portalService.consumePlayerTeleport()) camera.follow(targetX, targetY, worldWidth, worldHeight);
+        else camera.follow(targetX, targetY, worldWidth, worldHeight, movementSpeed, deltaTime);
         camera.apply();
         OrthographicCamera orthoCamera = camera.getCamera();
         roomRenderer.render(room, orthoCamera.combined);
-        if (navigationDebugRenderer != null) {
+        if (navigation != null) {
             navigationDebugRenderer.render(runState.getCurrentFloor().getCurrentPlacement(), orthoCamera.combined);
         }
+        navigationDebugRenderer.renderPortals(room, orthoCamera.combined);
         entityBatch.setProjectionMatrix(orthoCamera.combined);
         entityWorld.render(entityBatch);
         combatService.render(entityBatch);
@@ -254,6 +258,8 @@ public class RunRuntime implements GameplayContext {
     @Override public Array<Constant.Coordinates> getLeftGuide() { return leftGuide; }
     @Override public Array<Constant.Coordinates> getRightGuide() { return rightGuide; }
 
+    @Override public RoomPortalService getPortalService() { return portalService; }
+
     public BubbleTerrain getBubbleTerrain() { return bubbleTerrain; }
 
     public MainAvatar getMainAvatar() {
@@ -261,6 +267,7 @@ public class RunRuntime implements GameplayContext {
     }
 
     public void saveRoomState() {
+        portalService.finishForSave();
         RoomState state = new RoomState();
         dropService.save(state);
         runState.getCurrentFloor().getCurrentPlacement().setState(state);
@@ -268,6 +275,7 @@ public class RunRuntime implements GameplayContext {
 
     public RoomLink findNavigationTransition() {
         return navigation == null || runState.getToothHealth().isDefeated()
+                || portalService.isInTransit(getMainAvatar())
                 ? null : navigation.findTransition(getMainAvatar(), lastIntendedX);
     }
 }

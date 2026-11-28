@@ -16,7 +16,7 @@ import static com.aramirezochoa.nyamnyam.screen.game.run.PrototypeBalance.BEAM_T
 public class HurledProjectileState extends ProjectileState {
 
     public static final String CODE = "HURLED";
-    private float initX, distance;
+    private float initX, distance, travelled;
     private boolean transformToCandy;
     private boolean startPending;
     private boolean transformPending, blockedAtEnd;
@@ -48,23 +48,35 @@ public class HurledProjectileState extends ProjectileState {
         // Projectile.init can widen a JSON shot after the legacy state is initialized.
         if (startPending) {
             initX = projectile.position.x;
+            travelled = 0;
             startPending = false;
         }
         if (projectile.getParent() instanceof RunRuntime) {
             RunRuntime runtime = (RunRuntime) projectile.getParent();
             float movementX = projectile.velocity.x * deltaTime;
+            float movementY = projectile.velocity.y * deltaTime;
+            travelled += (float) Math.sqrt(movementX * movementX + movementY * movementY);
+            if (runtime.getPortalService().tryMove(projectile, movementX, movementY)) {
+                if (travelled >= distance && transformToCandy) delayTransform(projectile, false);
+                return false;
+            }
             float collisionX = projectile.position.x;
             float collisionWidth = projectile.dimension.x;
+            float collisionY = projectile.position.y;
+            float collisionHeight = projectile.dimension.y;
             if (projectile.getType() == ProjectileType.BEAM) {
                 // The beam starts over the shooter. Only its advancing edge encounters new terrain;
                 // tiles already behind that edge must not stop a shot traveling away from them.
-                collisionWidth = 1;
-                if (projectile.getLookingAt() == DirectionType.RIGHT) {
-                    collisionX += projectile.dimension.x - collisionWidth;
+                if (Math.abs(movementX) >= Math.abs(movementY)) {
+                    collisionWidth = 1;
+                    if (movementX > 0) collisionX += projectile.dimension.x - collisionWidth;
+                } else {
+                    collisionHeight = 1;
+                    if (movementY > 0) collisionY += projectile.dimension.y - collisionHeight;
                 }
             }
-            if (!runtime.getBubbleTerrain().canTravel(collisionX, projectile.position.y,
-                    collisionWidth, projectile.dimension.y, movementX, 0)) {
+            if (!runtime.getBubbleTerrain().canTravel(collisionX, collisionY,
+                    collisionWidth, collisionHeight, movementX, movementY)) {
                 if (transformToCandy) {
                     delayTransform(projectile, true);
                     return false;
@@ -72,12 +84,14 @@ public class HurledProjectileState extends ProjectileState {
                 projectile.setEnabled(false);
                 return true;
             }
-            projectile.setPosition(projectile.position.x + movementX, projectile.position.y);
+            projectile.setPosition(projectile.position.x + movementX, projectile.position.y + movementY);
             projectile.dampVelocity();
         } else {
             GameWrapperAssistant.updateEntity(projectile, deltaTime, false);
         }
-        if ((getProjectile().velocity.x == 0 || Math.abs(getProjectile().position.x - initX) >= distance)) {
+        if (projectile.getParent() instanceof RunRuntime
+                ? projectile.velocity.isZero() || travelled >= distance
+                : projectile.velocity.x == 0 || Math.abs(projectile.position.x - initX) >= distance) {
             if (transformToCandy) {
                 if (projectile.getParent() instanceof RunRuntime) {
                     delayTransform(projectile, false);

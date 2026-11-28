@@ -18,11 +18,12 @@ public class RoomInstance {
     private final Array<RoomAttractor> attractors;
     private final Array<RoomModule> footprint;
     private final Array<RoomConnector> connectors;
+    private final Array<RoomPortal> portals;
     private final EnumMap<RoomMaterial, RoomAppearance> appearances = new EnumMap<RoomMaterial, RoomAppearance>(RoomMaterial.class);
 
     RoomInstance(int width, int height, int tileSize, RoomMaterial[][] sourceMaterials, RoomLayout layout,
                  Array<RoomAttractor> attractors, Array<RoomModule> footprint, Array<RoomConnector> connectors,
-                 boolean[][] playableCells) {
+                 boolean[][] playableCells, Array<RoomPortal> portals) {
         this.width = width;
         this.height = height;
         this.tileSize = tileSize;
@@ -31,6 +32,7 @@ public class RoomInstance {
         this.footprint = footprint;
         this.connectors = connectors;
         this.playableCells = playableCells;
+        this.portals = portals;
         materials = new RoomMaterial[height][width];
         collisionTypes = new TileType[height][width];
         for (int y = 0; y < height; y++) {
@@ -65,6 +67,8 @@ public class RoomInstance {
     public Array<RoomModule> getFootprint() { return footprint; }
 
     public Array<RoomConnector> getConnectors() { return connectors; }
+
+    public Array<RoomPortal> getPortals() { return portals; }
 
     /** Membership in the room area; terrain collision is queried separately. */
     public boolean isPlayableAt(int x, int y) {

@@ -16,6 +16,7 @@ public class RoomConfig {
     public RoomModuleConfig[] footprint;
     public RoomConnectorConfig[] connectors;
     public String[] playableCells;
+    public RoomPortalConfig[] portals;
 
     public RoomConfig() {
     }

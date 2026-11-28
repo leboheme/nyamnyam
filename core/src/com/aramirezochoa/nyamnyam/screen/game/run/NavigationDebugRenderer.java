@@ -2,6 +2,7 @@ package com.aramirezochoa.nyamnyam.screen.game.run;
 
 import com.aramirezochoa.nyamnyam.screen.game.room.RoomConnector;
 import com.aramirezochoa.nyamnyam.screen.game.room.RoomInstance;
+import com.aramirezochoa.nyamnyam.screen.game.room.RoomPortal;
 import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
 import com.badlogic.gdx.math.Matrix4;
 
@@ -40,6 +41,26 @@ final class NavigationDebugRenderer {
                 renderer.line(x + door.getWidth() / 2f, y,
                         x + door.getWidth() / 2f, y + door.getHeight());
             }
+        }
+        renderer.end();
+    }
+
+    void renderPortals(RoomInstance room, Matrix4 projection) {
+        if (room.getPortals().size == 0) return;
+        renderer.setProjectionMatrix(projection);
+        renderer.begin(ShapeRenderer.ShapeType.Line);
+        for (RoomPortal portal : room.getPortals()) {
+            if (room.getPortals().indexOf(portal, true) % 2 == 0) renderer.setColor(1f, 0.55f, 0.15f, 1f);
+            else renderer.setColor(0.2f, 0.85f, 1f, 1f);
+            float x = portal.getX(), y = portal.getY();
+            renderer.line(x, y, x + (portal.isVertical() ? 0 : portal.getLength()),
+                    y + (portal.isVertical() ? portal.getLength() : 0));
+            float cx = x + (portal.isVertical() ? 0 : portal.getLength() / 2);
+            float cy = y + (portal.isVertical() ? portal.getLength() / 2 : 0);
+            int dx = portal.getDirection().x, dy = portal.getDirection().y;
+            renderer.line(cx - dx * 5, cy - dy * 5, cx + dx * 5, cy + dy * 5);
+            renderer.line(cx + dx * 5, cy + dy * 5, cx + dy * 3, cy - dx * 3);
+            renderer.line(cx + dx * 5, cy + dy * 5, cx - dy * 3, cy + dx * 3);
         }
         renderer.end();
     }

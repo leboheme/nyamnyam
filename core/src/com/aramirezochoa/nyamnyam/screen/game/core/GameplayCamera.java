@@ -60,6 +60,8 @@ public class GameplayCamera {
         viewport.update(width, height, false);
     }
 
+    public FitViewport getViewport() { return viewport; }
+
     public OrthographicCamera getCamera() {
         return camera;
     }
