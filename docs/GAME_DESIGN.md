@@ -306,21 +306,35 @@ Se contempla una activa equipada, con recarga por salas y efectos excepcionalmen
 
 ## P10 · Percepción y primer perseguidor
 
-La percepción proporciona información; cada comportamiento decide qué hacer con ella. Las consultas deben servir para cualquier entidad, incluidos aliados y neutrales. Visión, sonido y olor son canales distintos que podrán combinarse; esta primera prueba implementa únicamente visión, sin fijar aún cómo se propagan sonidos u olores.
-
-La visión usa un campo triangular orientado. Primero se filtran los cuerpos candidatos por intersección con ese campo; después se comprueba la oclusión por terreno hacia cinco puntos repartidos verticalmente por el centro del cuerpo. Se detecta con al menos dos puntos dentro del campo y con línea libre, aunque no sean consecutivos. Es una aproximación por muestras, no una exigencia de ver media superficie ni una mitad continua. Las entidades no bloquean la vista en esta prueba. La opacidad del material es independiente de sus caras de colisión física.
-
-El Chaser inicial patrulla y persigue horizontalmente la última posición observada del protagonista, intentando saltar muros como Hopper. Si pierde la visión no conoce la nueva posición del objetivo. Al alcanzar la posición horizontal recordada mientras aún lo ve, espera. Si llega sin volver a verlo o se agota el recuerdo, al estar apoyado se detiene y busca mirando alternativamente a ambos lados, con dos giros de aproximadamente 0,5–1 s por lado. Sigue usando su visión durante esa búsqueda: si lo detecta retoma la persecución; si no, vuelve a patrullar. Los muros insuperables lo detienen durante la persecución. No busca rutas, plataformas superiores ni saltos sobre huecos. El alcance, ángulo, frecuencia de percepción, memoria y tolerancia horizontal son provisionales de prototipo.
+El primer bestiario se construye a partir de comportamientos sencillos. La variedad de encuentros debe surgir de combinar enemigos y geometría; cada especie no necesita una mecánica exclusiva. Los nombres son provisionales y no fijan su identidad temática ni apariencia final.
 
 ### Ritmo y personalidad de los primeros enemigos
 
-- Walker avanza en ráfagas cortas separadas por pausas breves; mantiene el rumbo salvo al encontrar paredes.
-- Turner comparte ese ritmo nervioso, pero cambia de sentido tras las pausas normales y sigue evitando bordes. Una pausa tras girar por un obstáculo no provoca un segundo giro.
-- BigWalker transmite más peso mediante marchas largas, descansos más largos y una pausa al girar. Mantiene su menor velocidad y puede caer de los bordes.
-- Hopper anticipa brevemente el salto y se recupera al aterrizar. La geometría se vuelve a consultar antes del despegue.
-- Chaser conserva una respuesta de salto inmediata y expresa su personalidad mediante la búsqueda visual descrita arriba.
+| Enemigo | Comportamiento y personalidad |
+| --- | --- |
+| **Walker** | Pequeño y decidido: avanza en ráfagas cortas, descansa brevemente y continúa en el mismo sentido. Gira ante paredes y cae por los bordes. No persigue al protagonista. |
+| **Turner** | Pequeño e inquieto: alterna ráfagas, pausas e idas y vueltas. Cambia de sentido al terminar un descanso normal, ante paredes y antes de perder el apoyo de su plataforma. La pausa posterior a un giro por obstáculo no provoca otro giro. |
+| **BigWalker** | Caminante más grande y lento, de apariencia pesada: mantiene marchas largas, hace descansos más prolongados y una pausa al girar. Cae por los bordes y no persigue al protagonista. |
+| **Hopper** | Caminante que intenta superar muros bajos. Se detiene para preparar el salto, conserva el rumbo en el aire y se recupera al aterrizar. Si descarta el obstáculo, gira; si choca durante el intento, gira al aterrizar. Puede caer por los bordes. |
+| **Chaser** | Patrulla y utiliza la visión para localizar al protagonista. Persigue horizontalmente su última posición observada e intenta saltar muros con una respuesta más inmediata que Hopper. Un muro que no considera saltable lo detiene durante la persecución. Si pierde la pista, investiga mirando a ambos lados antes de volver a patrullar; detectar de nuevo al objetivo interrumpe la búsqueda. |
 
-Las pequeñas variaciones de duración se eligen por fase, no cada frame. Las pausas afectan al movimiento propio; no suspenden gravedad, inercia, colisiones ni contactos de combate. Los tiempos son ajustes provisionales del prototipo.
+Las pequeñas variaciones de duración se eligen al empezar cada fase, no cada frame, para evitar movimientos sincronizados. Las pausas afectan al movimiento propio; no suspenden gravedad, inercia, colisiones ni contactos de combate. Los tiempos y velocidades siguen siendo ajustes de prototipo, no balance definitivo.
+
+Todos conservan el ciclo común de captura, escape enfadado y derrota definido en [P7.A](#p7a--ciclo-básico-de-combate). La personalidad de movimiento no introduce nuevas leyes físicas ni cambia sus hitboxes durante las pausas.
+
+### Percepción y búsqueda
+
+La percepción proporciona información; cada comportamiento decide qué hacer con ella. Las consultas sirven para cualquier entidad, incluidos aliados y neutrales. Visión, sonido y olor son canales distintos que podrán combinarse; esta primera prueba incorpora únicamente visión, sin fijar todavía cómo se propagan sonidos u olores.
+
+La visión usa un campo triangular orientado y comprueba la oclusión por terreno. La detección requiere varios puntos visibles del cuerpo, que no tienen que ser consecutivos: permite reconocer a un personaje parcialmente expuesto sin exigir una mitad continua. Las entidades no bloquean la vista en esta prueba. La opacidad del material es independiente de sus caras de colisión física. El muestreo y su umbral provisional se documentan en el [contrato técnico de visión](REMAKE_DIRECTION.md#visión-compartida-y-chaser).
+
+El Chaser solo actualiza la posición conocida cuando ve al protagonista. Si queda oculto, conserva esa información durante un tiempo limitado, sin acceder a su nueva posición. Si alcanza la posición horizontal recordada mientras aún lo ve, espera. Si llega sin volver a verlo o se agota el recuerdo, al estar apoyado se detiene y mira alternativamente hacia ambos lados. Sigue observando durante esas miradas: puede retomar la persecución o, si no lo encuentra, volver a patrullar.
+
+### Límites de esta iteración
+
+Este bestiario no incorpora tiradores. Los saltadores todavía no buscan plataformas superiores ni cruzan huecos intencionadamente. Los portales pueden afectarles físicamente, pero no los utilizan para planificar una ruta. No hay navegación global ni simulación de acciones futuras.
+
+Los comportamientos implementados y la autoría se describen en [REMAKE_DIRECTION.md](REMAKE_DIRECTION.md#ia-de-enemigos-json--primeros-caminantes). El alcance de las pruebas y qué se ha validado viven en [PROTOTYPE.md](PROTOTYPE.md#primera-prueba-de-ia-json--caminantes).
 
 ## Próximos temas de diseño
 

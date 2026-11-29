@@ -221,7 +221,7 @@ portales. Al agotarlo se retira sin germinar; los timers normales pueden retirar
 
 ## IA de enemigos JSON · primeros caminantes
 
-`WalkerEnemy` (`WALKER`) avanza, cae de los bordes y gira al chocar lateralmente; su ritmo se define en [GAME_DESIGN.md](GAME_DESIGN.md#ritmo-y-personalidad-de-los-primeros-enemigos). `TurnerEnemy` (`TURNER`) añade la decisión de girar antes de perder el apoyo. Son especies provisionales diferentes, no overrides de comportamiento en los layouts. BOOF conserva su IA anterior.
+`WalkerEnemy` (`WALKER`) y `TurnerEnemy` (`TURNER`) son especies provisionales diferentes, no overrides de comportamiento en los layouts. El catálogo y la descripción de sus conductas viven en [GAME_DESIGN.md](GAME_DESIGN.md#ritmo-y-personalidad-de-los-primeros-enemigos). BOOF conserva su IA anterior.
 
 Ambos tienen cuerpo y hitbox de 16×16 sin inset, representados por cuadrados rellenos: Walker azul claro, Turner azul oscuro. Sus frames provisionales son páginas del atlas de gameplay, por lo que captura y vuelo de derrota conservan esa representación. El tileset común `enemies` incluye previews en `entities.png` (tiles 62 y 63); sus celdas siguen siendo de 32×32, con el cuadrado de 16×16 en la esquina inferior izquierda para mantener el origen del objeto al diseñar.
 
@@ -229,7 +229,7 @@ Ambos tienen cuerpo y hitbox de 16×16 sin inset, representados por cuadrados re
 
 Turner usa `TerrainQueries.hasGroundAhead()` estando apoyado y fuera del tránsito de portal. El giro no elimina inercia externa: un impulso puede provocar una caída. El contrato compartido de consultas está en la sección siguiente.
 
-`BigWalkerEnemy` (`BIG_WALKER`) es la variante Normal A: reutiliza la base `WalkerBehavior` mediante `BigWalkerBehavior` y `WalkerEnemy`, con cuerpo/hitbox sin inset de 32×32, placeholder azul intermedio y velocidad propia en `PrototypeBalance.BIG_WALKER_SPEED` (mantiene el multiplicador de enfado común). Su preview ocupa el tile 60 del tileset `enemies`. No añade reglas de IA ni evita bordes.
+`BigWalkerEnemy` (`BIG_WALKER`) es la variante Normal A: reutiliza la base `WalkerBehavior` mediante `BigWalkerBehavior` y `WalkerEnemy`, con cuerpo/hitbox sin inset de 32×32, placeholder azul intermedio y velocidad propia en `PrototypeBalance.BIG_WALKER_SPEED` (mantiene el multiplicador de enfado común). Su preview ocupa el tile 60 del tileset `enemies`. Su ritmo se especializa mediante las fases descritas en [Ritmos de movimiento](#ritmos-de-movimiento).
 
 ### Hopper · salto local ante muros
 
