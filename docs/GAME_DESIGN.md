@@ -310,7 +310,17 @@ La percepción proporciona información; cada comportamiento decide qué hacer c
 
 La visión usa un campo triangular orientado. Primero se filtran los cuerpos candidatos por intersección con ese campo; después se comprueba la oclusión por terreno hacia cinco puntos repartidos verticalmente por el centro del cuerpo. Se detecta con al menos dos puntos dentro del campo y con línea libre, aunque no sean consecutivos. Es una aproximación por muestras, no una exigencia de ver media superficie ni una mitad continua. Las entidades no bloquean la vista en esta prueba. La opacidad del material es independiente de sus caras de colisión física.
 
-El Chaser inicial patrulla y persigue horizontalmente la última posición observada del protagonista, intentando saltar muros como Hopper. Si pierde la visión no conoce la nueva posición del objetivo. Al alcanzar la posición horizontal recordada espera; al olvidar vuelve a patrullar. Los muros insuperables lo detienen durante la persecución. No busca rutas, plataformas superiores ni saltos sobre huecos. El alcance, ángulo, frecuencia de percepción, memoria y tolerancia horizontal son provisionales de prototipo.
+El Chaser inicial patrulla y persigue horizontalmente la última posición observada del protagonista, intentando saltar muros como Hopper. Si pierde la visión no conoce la nueva posición del objetivo. Al alcanzar la posición horizontal recordada mientras aún lo ve, espera. Si llega sin volver a verlo o se agota el recuerdo, al estar apoyado se detiene y busca mirando alternativamente a ambos lados, con dos giros de aproximadamente 0,5–1 s por lado. Sigue usando su visión durante esa búsqueda: si lo detecta retoma la persecución; si no, vuelve a patrullar. Los muros insuperables lo detienen durante la persecución. No busca rutas, plataformas superiores ni saltos sobre huecos. El alcance, ángulo, frecuencia de percepción, memoria y tolerancia horizontal son provisionales de prototipo.
+
+### Ritmo y personalidad de los primeros enemigos
+
+- Walker avanza en ráfagas cortas separadas por pausas breves; mantiene el rumbo salvo al encontrar paredes.
+- Turner comparte ese ritmo nervioso, pero cambia de sentido tras las pausas normales y sigue evitando bordes. Una pausa tras girar por un obstáculo no provoca un segundo giro.
+- BigWalker transmite más peso mediante marchas largas, descansos más largos y una pausa al girar. Mantiene su menor velocidad y puede caer de los bordes.
+- Hopper anticipa brevemente el salto y se recupera al aterrizar. La geometría se vuelve a consultar antes del despegue.
+- Chaser conserva una respuesta de salto inmediata y expresa su personalidad mediante la búsqueda visual descrita arriba.
+
+Las pequeñas variaciones de duración se eligen por fase, no cada frame. Las pausas afectan al movimiento propio; no suspenden gravedad, inercia, colisiones ni contactos de combate. Los tiempos son ajustes provisionales del prototipo.
 
 ## Próximos temas de diseño
 

@@ -5,6 +5,7 @@ import com.aramirezochoa.nyamnyam.screen.game.core.entity.avatar.types.Direction
 import com.aramirezochoa.nyamnyam.screen.game.core.perception.VisionField;
 import com.aramirezochoa.nyamnyam.screen.game.core.perception.VisionQueries;
 import com.badlogic.gdx.math.Rectangle;
+import com.badlogic.gdx.math.MathUtils;
 
 import static com.aramirezochoa.nyamnyam.screen.game.run.PrototypeBalance.*;
 
@@ -12,7 +13,12 @@ import static com.aramirezochoa.nyamnyam.screen.game.run.PrototypeBalance.*;
 public class ChaserBehavior extends HopperBehavior {
     public static final VisionField VISION = new VisionField(CHASER_VISION_RANGE,
             CHASER_VISION_HALF_ANGLE_DEGREES, CHASER_VISIBLE_SAMPLES);
-    private float senseTimer, memoryLeft, lastSeenX, lastSeenY;
+    private enum Mode { PATROL, CHASE, SEARCH }
+
+    private Mode mode = Mode.PATROL;
+    private float senseTimer, memoryLeft, lastSeenX, lastSeenY, lookTimer;
+    private int looksLeft;
+    private boolean targetVisible;
     private boolean moving = true;
 
     @Override
@@ -26,8 +32,16 @@ public class ChaserBehavior extends HopperBehavior {
         if (avatar.isInPortalTransit()) return;
         memoryLeft = Math.max(0, memoryLeft - deltaTime);
         senseTimer -= deltaTime;
+        if (mode == Mode.SEARCH) {
+            lookTimer -= deltaTime;
+            if (lookTimer <= 0) {
+                if (--looksLeft == 0) mode = Mode.PATROL;
+                else turnToSearch();
+            }
+        }
         if (senseTimer <= 0) {
             senseTimer = CHASER_SENSE_INTERVAL_SECONDS;
+            targetVisible = false;
             MainAvatar target = avatar.getParent().getEntityWorld().getMainAvatar();
             if (target != null && target.isCollisionActive()) {
                 Rectangle eye = avatar.getCollisionBounds();
@@ -36,35 +50,60 @@ public class ChaserBehavior extends HopperBehavior {
                     lastSeenX = target.getCollisionBounds().x + target.getCollisionBounds().width / 2;
                     lastSeenY = target.getCollisionBounds().y + target.getCollisionBounds().height / 2;
                     memoryLeft = CHASER_MEMORY_SECONDS;
+                    targetVisible = true;
+                    mode = Mode.CHASE;
+                    looksLeft = 0;
                 }
             }
         }
-        moving = true;
-        if (memoryLeft > 0) {
+        moving = mode != Mode.SEARCH;
+        if (mode == Mode.CHASE) {
             Rectangle body = avatar.getCollisionBounds();
             float dx = lastSeenX - (body.x + body.width / 2);
-            if (Math.abs(dx) <= CHASER_TARGET_HORIZONTAL_TOLERANCE) moving = false;
-            else avatar.setLookingAt(dx > 0 ? DirectionType.RIGHT : DirectionType.LEFT);
+            boolean reached = Math.abs(dx) <= CHASER_TARGET_HORIZONTAL_TOLERANCE;
+            if (avatar.grounded && (memoryLeft <= 0 || reached && !targetVisible)) {
+                mode = Mode.SEARCH;
+                looksLeft = 2;
+                turnToSearch();
+                moving = false;
+            } else if (reached) {
+                moving = false;
+            } else {
+                avatar.setLookingAt(dx > 0 ? DirectionType.RIGHT : DirectionType.LEFT);
+            }
         }
     }
 
-    public boolean hasRememberedTarget() { return memoryLeft > 0; }
+    private void turnToSearch() {
+        avatar.setLookingAt(avatar.getLookingAt().flip());
+        lookTimer = MathUtils.random(CHASER_SEARCH_LOOK_MIN_SECONDS, CHASER_SEARCH_LOOK_MAX_SECONDS);
+        senseTimer = 0; // Evaluate the new side at the next observation opportunity.
+    }
+
+    public boolean hasRememberedTarget() { return mode != Mode.PATROL; }
     public float getLastSeenX() { return lastSeenX; }
     public float getLastSeenY() { return lastSeenY; }
+
+    // The pursuer keeps its immediate jump response; Hopper owns the deliberate rhythm.
+    @Override protected float prepareDuration() { return 0; }
+    @Override protected float recoverDuration() { return 0; }
 
     @Override
     protected boolean wantsToMove() { return moving; }
 
     @Override
     protected void handleWall() {
-        if (memoryLeft > 0) moving = false;
+        if (mode != Mode.PATROL) moving = false;
         else super.handleWall();
     }
 
     @Override
     public void reset() {
         super.reset();
-        senseTimer = memoryLeft = lastSeenX = lastSeenY = 0;
+        senseTimer = memoryLeft = lastSeenX = lastSeenY = lookTimer = 0;
+        looksLeft = 0;
+        mode = Mode.PATROL;
+        targetVisible = false;
         moving = true;
     }
 }

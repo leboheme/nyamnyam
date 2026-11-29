@@ -221,7 +221,7 @@ portales. Al agotarlo se retira sin germinar; los timers normales pueden retirar
 
 ## IA de enemigos JSON · primeros caminantes
 
-`WalkerEnemy` (`WALKER`) camina continuamente, cae de los bordes y gira al chocar lateralmente. `TurnerEnemy` (`TURNER`) añade la decisión de girar antes de perder el apoyo. Son especies provisionales diferentes, no overrides de comportamiento en los layouts. BOOF conserva su IA anterior.
+`WalkerEnemy` (`WALKER`) avanza, cae de los bordes y gira al chocar lateralmente; su ritmo se define en [GAME_DESIGN.md](GAME_DESIGN.md#ritmo-y-personalidad-de-los-primeros-enemigos). `TurnerEnemy` (`TURNER`) añade la decisión de girar antes de perder el apoyo. Son especies provisionales diferentes, no overrides de comportamiento en los layouts. BOOF conserva su IA anterior.
 
 Ambos tienen cuerpo y hitbox de 16×16 sin inset, representados por cuadrados rellenos: Walker azul claro, Turner azul oscuro. Sus frames provisionales son páginas del atlas de gameplay, por lo que captura y vuelo de derrota conservan esa representación. El tileset común `enemies` incluye previews en `entities.png` (tiles 62 y 63); sus celdas siguen siendo de 32×32, con el cuadrado de 16×16 en la esquina inferior izquierda para mantener el origen del objeto al diseñar.
 
@@ -229,7 +229,7 @@ Ambos tienen cuerpo y hitbox de 16×16 sin inset, representados por cuadrados re
 
 Turner usa `TerrainQueries.hasGroundAhead()` estando apoyado y fuera del tránsito de portal. El giro no elimina inercia externa: un impulso puede provocar una caída. El contrato compartido de consultas está en la sección siguiente.
 
-`BigWalkerEnemy` (`BIG_WALKER`) es la variante Normal A: reutiliza `WalkerBehavior` mediante `WalkerEnemy`, con cuerpo/hitbox sin inset de 32×32, placeholder azul intermedio y velocidad propia en `PrototypeBalance.BIG_WALKER_SPEED` (mantiene el multiplicador de enfado común). Su preview ocupa el tile 60 del tileset `enemies`. No añade reglas de IA ni evita bordes.
+`BigWalkerEnemy` (`BIG_WALKER`) es la variante Normal A: reutiliza la base `WalkerBehavior` mediante `BigWalkerBehavior` y `WalkerEnemy`, con cuerpo/hitbox sin inset de 32×32, placeholder azul intermedio y velocidad propia en `PrototypeBalance.BIG_WALKER_SPEED` (mantiene el multiplicador de enfado común). Su preview ocupa el tile 60 del tileset `enemies`. No añade reglas de IA ni evita bordes.
 
 ### Hopper · salto local ante muros
 
@@ -262,3 +262,11 @@ Las reglas jugables de percepción están en [P10](GAME_DESIGN.md#p10--percepci�
 `ChaserEnemy` (`CHASER`) tiene placeholder morado y cuerpo/hitbox de 32×32; preview en el tile 59 de `enemies`. `ChaserBehavior` reutiliza Hopper mediante puntos de extensión para intención, movimiento y reacción ante muros. Selecciona únicamente al protagonista activo como candidato. La observación guarda coordenadas, no una referencia que permita seguir al objetivo oculto. Los parámetros están en `PrototypeBalance.CHASER_*`. La primera evaluación se escalona según el ID estable del observador; después hay como máximo una evaluación por intervalo, sin ráfagas para recuperar frames perdidos. El tránsito protegido suspende la actualización como en las demás entidades.
 
 F10 se procesa en `RunRuntime` y activa el overlay JSON de `NavigationDebugRenderer`, que usa la proyección de la cámara activa y su propio renderer. No depende del flag ni del renderer estático de `GameWrapper`. Incluye hitboxes de protagonista/enemigos y el triángulo potencial del Chaser, sin recorte por obstáculos. Verde indica que conserva memoria de un objetivo, no necesariamente que lo esté viendo ahora; una cruz marca la posición observada. La room 7 incluye uno en la plataforma derecha bajo los caminantes pequeños. No hay oído, olfato, búsqueda entre todas las entidades ni mediciones de rendimiento móvil todavía.
+
+`ChaserBehavior` distingue PATROL, CHASE y SEARCH. SEARCH comienza al llegar sin visión a la posición recordada o al expirar la memoria, esperando a estar apoyado para iniciar las miradas. Hace dos giros alternos con duración sorteada una vez por lado entre `CHASER_SEARCH_LOOK_MIN_SECONDS` y `CHASER_SEARCH_LOOK_MAX_SECONDS`; detiene el movimiento propio sin anular inercia ni gravedad. Cada giro adelanta la próxima evaluación visual. Detectar al objetivo cancela la búsqueda; completar ambas miradas devuelve a patrulla. F10 conserva la cruz de última posición durante SEARCH. El pooling reinicia fases, temporizadores y observaciones.
+
+### Ritmos de movimiento
+
+Las reglas de personalidad viven en [GAME_DESIGN.md](GAME_DESIGN.md#ritmo-y-personalidad-de-los-primeros-enemigos). `WalkerBehavior` mantiene una fase de movimiento o pausa, su duración y si la pausa es un descanso normal o consecuencia de un giro. Los temporizadores avanzan estando apoyado y fuera del tránsito; la física continúa siempre. `TurnerBehavior.onRestFinished()` cambia de sentido solo tras descansos normales. `BigWalkerBehavior` especializa las duraciones de marcha, descanso y pausa de giro. Los rangos `WALKER_*` y `BIG_WALKER_*` se configuran en `PrototypeBalance` y se sortean una vez al iniciar la fase.
+
+`HopperBehavior` distingue WALK, PREPARE, JUMP y RECOVER. Durante PREPARE/RECOVER no solicita avance; antes de lanzar vuelve a comprobar muro y holgura. Perder apoyo o intención cancela la preparación. Los tiempos están en `HOPPER_JUMP_PREPARE_SECONDS` y `HOPPER_LANDING_RECOVER_SECONDS`. Chaser especializa ambas duraciones a cero para mantener la respuesta anterior. Los estados se reinician al devolverlos al pool; captura y salida protegida por portal suspenden las actualizaciones como antes.

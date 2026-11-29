@@ -15,6 +15,20 @@ public final class PrototypeBalance {
     // Terrain contact dissipates inertia tangent to the surface (px/s²), for every body.
     public static final float TILE_INERTIA_FRICTION = 1800f;
 
+    // Choose durations once on phase entry, not each frame.
+    public static final float WALKER_MOVE_MIN_SECONDS = 0.35f;
+    public static final float WALKER_MOVE_MAX_SECONDS = 0.8f;
+    public static final float WALKER_REST_MIN_SECONDS = 0.1f;
+    public static final float WALKER_REST_MAX_SECONDS = 0.25f;
+    public static final float WALKER_TURN_PAUSE_SECONDS = 0.1f;
+    public static final float BIG_WALKER_MOVE_MIN_SECONDS = 2f;
+    public static final float BIG_WALKER_MOVE_MAX_SECONDS = 4f;
+    public static final float BIG_WALKER_REST_MIN_SECONDS = 0.5f;
+    public static final float BIG_WALKER_REST_MAX_SECONDS = 0.9f;
+    public static final float BIG_WALKER_TURN_PAUSE_SECONDS = 0.3f;
+    public static final float HOPPER_JUMP_PREPARE_SECONDS = 0.18f;
+    public static final float HOPPER_LANDING_RECOVER_SECONDS = 0.15f;
+
     public static final float BIG_WALKER_SPEED = 50f;
 
     public static final float CHASER_SPEED = 65f;
@@ -23,6 +37,8 @@ public final class PrototypeBalance {
     public static final int CHASER_VISIBLE_SAMPLES = 2;
     public static final float CHASER_SENSE_INTERVAL_SECONDS = 0.1f;
     public static final float CHASER_MEMORY_SECONDS = 2f;
+    public static final float CHASER_SEARCH_LOOK_MIN_SECONDS = 0.5f;
+    public static final float CHASER_SEARCH_LOOK_MAX_SECONDS = 1f;
     public static final float CHASER_TARGET_HORIZONTAL_TOLERANCE = 4f;
 
     // Hopper perception limits (px), not simulated or guaranteed jump reach.
