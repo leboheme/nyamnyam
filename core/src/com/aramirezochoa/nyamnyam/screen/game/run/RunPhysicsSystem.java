@@ -30,7 +30,7 @@ public final class RunPhysicsSystem {
         for (RunPickup pickup : pickups) bodies.add(pickup);
 
         for (CollisionBody body : bodies) {
-            if (!portals.isExiting(body) && (body.isCollisionActive() || portals.isInTransit(body))
+            if ((body.isCollisionActive() || portals.isInTransit(body))
                     && body.getCollisionLayer().isAffectedByGravity()) {
                 updateFreeBody(body, deltaTime);
             }
@@ -66,7 +66,7 @@ public final class RunPhysicsSystem {
             if (moveVertically(body, velocity, velocity.y * stepTime)) landed = true;
         }
 
-        if (motion != null && !portals.isExiting(body)) motion.finishStep(velocity);
+        if (motion != null) motion.finishStep(velocity);
         if (landed) body.setCollisionRotation(0);
 
     }

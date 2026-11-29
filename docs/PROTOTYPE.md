@@ -65,14 +65,14 @@ Punto 6 implementado y validado exploratoriamente por el usuario: los tiles de m
 
 ## Cámara, portales e inercia compartida
 
-El suavizado de pequeñas recolocaciones por colisión, la entrada/salida progresiva de portales, la salida protegida y la física compartida de inercia han sido validados exploratoriamente por el usuario en Desktop. Se conserva esta base para seguir diseñando salas; el balance del roce sigue abierto. Esta validación no sustituye una sesión completa ni las pruebas HTML/móvil.
+El suavizado de pequeñas recolocaciones por colisión y la física compartida de inercia han sido validados exploratoriamente por el usuario en Desktop. La salida progresiva protegida de portales se ha sustituido por traslado instantáneo al cruzar el centro; esta nueva variante ha sido validada exploratoriamente por el usuario en Desktop, con mejor sensación general de movimiento. El balance del roce sigue abierto. Esta validación no sustituye una sesión completa ni las pruebas HTML/móvil.
 
 Las reglas están en [P6.D](GAME_DESIGN.md#p6d--portales-dentro-de-una-sala). La autoría y las parejas de ejemplo de `stage 7` están en el [contrato de portales](REMAKE_DIRECTION.md#portales-internos--autoría-y-runtime); los componentes y parámetros de física, en el [contrato de movimiento](REMAKE_DIRECTION.md#movimiento-propio-e-inercia-compartida).
 
 Ampliar la validación manual con estos casos:
 
 - Caminar, saltar y soltar el control antes de tocar portales; comprobar la caída propia y la recuperación suave de cámara ante correcciones, entradas de sala y resize.
-- Entrar parcialmente y retroceder; completar parejas paralelas y giradas en ambos sentidos, con protagonista y enemigos. Verificar que la salida protegida termina y que la IA no borra la inercia al retomar su estado.
+- Entrar parcialmente y retroceder; completar parejas paralelas y giradas en ambos sentidos, con protagonista y enemigos. Verificar el traslado al cruzar el centro, la aparición completa en destino y que gravedad e IA continúan sin salida protegida. Comprobar velocidades de entrada pequeñas y rebotes en burbujas tras el cruce.
 - Contrarrestar el impulso en el aire y soltar: la inercia debe seguir existiendo. Comparar roce con suelo, pared, techo y marcos; no confundirlo con contactos entre entidades.
 - Repetir con burbuja vacía/cautiva, disparo y drops; revisar pausa del tiempo de burbuja durante la salida, transformación y liberación del cautivo, y conservación de inercia de residentes al volver a una sala.
 - Revisar extremos de boca, acercamiento por detrás, cuerpos que no caben, destinos bloqueados y varios cruces sin duplicación del impulso. Confirmar contención fuera de las bocas y comportamiento de puertas entre rooms.

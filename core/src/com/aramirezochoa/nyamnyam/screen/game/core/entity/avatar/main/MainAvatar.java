@@ -318,7 +318,7 @@ public abstract class MainAvatar extends Avatar {
 
     public boolean canPerformAction() {
         synchronized (enabled) {
-            return enabled && !isPortalExitProtected() && !currentState.getCode().equals(SpawnEntityState.CODE);
+            return enabled && !currentState.getCode().equals(SpawnEntityState.CODE);
         }
     }
 
