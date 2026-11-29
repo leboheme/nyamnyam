@@ -1,6 +1,7 @@
 package com.aramirezochoa.nyamnyam.screen.game.core.entity.avatar.enemy;
 
 import com.badlogic.gdx.graphics.Color;
+import com.aramirezochoa.nyamnyam.screen.game.run.enemy.EnemyBehavior;
 import com.aramirezochoa.nyamnyam.Constant;
 import com.aramirezochoa.nyamnyam.media.MediaManager;
 import com.aramirezochoa.nyamnyam.screen.game.core.GameplayContext;
@@ -141,6 +142,10 @@ public abstract class Enemy extends Avatar {
     @Override
     public void notifyWall() {
         super.notifyWall();
-        lookingAt = lookingAt.flip();
+        if (currentState instanceof EnemyBehavior) {
+            ((EnemyBehavior) currentState).onWallContact();
+        } else {
+            lookingAt = lookingAt.flip();
+        }
     }
 }

@@ -218,3 +218,9 @@ por un portal; la bola y los pinchos esperan a aterrizar antes de desplegar/prop
 Cada bola y cada pincho tiene además un máximo absoluto de 10 s desde su creación
 (`PrototypeBalance.SPIKE_MAX_LIFETIME_SECONDS`), incluido el tránsito protegido por
 portales. Al agotarlo se retira sin germinar; los timers normales pueden retirarlo antes.
+
+## IA de enemigos JSON · primer caminante
+
+BOOF usa provisionalmente `WalkerBehavior` en rooms JSON; TMX conserva su secuencia legacy. El comportamiento solicita movimiento horizontal continuo con la velocidad del enemigo y gira una sola vez por actualización si recibe contacto lateral con terreno. No evita bordes, salta, hace pausas ni consulta al protagonista. Mantiene la física compartida, incluida la inercia y los portales, y la velocidad de enfado existente.
+
+`EnemyBehavior` adapta el comportamiento al ciclo de estados y pooling existente. `Enemy.notifyWall()` delega el contacto al comportamiento activo de este tipo; los estados anteriores conservan su giro legacy. La decisión de giro pertenece a `WalkerBehavior`, no al resolvedor físico. No se ha añadido todavía una API de percepción, navegación ni configuración de comportamientos en los layouts.
