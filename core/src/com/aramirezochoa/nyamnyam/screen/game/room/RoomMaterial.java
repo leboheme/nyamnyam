@@ -26,5 +26,8 @@ public enum RoomMaterial {
         }
     };
 
+    /** All current floor material is opaque, including one-way platform faces. */
+    public boolean blocksSight() { return true; }
+
     public abstract TileType getCollisionType(boolean covered, boolean left, boolean right);
 }

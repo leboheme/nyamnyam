@@ -28,6 +28,10 @@ public enum EnemyType implements EntityType {
         public Vector2 getDimension() { return new Vector2(32, 32); }
     },
 
+    CHASER(com.aramirezochoa.nyamnyam.screen.game.run.enemy.ChaserEnemy.class) {
+        public Vector2 getDimension() { return new Vector2(32, 32); }
+    },
+
     // Minions
     BOOF(BoofEnemy.class),
     PHANT(PhantEnemy.class) {

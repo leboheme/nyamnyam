@@ -1,6 +1,10 @@
 package com.aramirezochoa.nyamnyam.screen.game.run;
 
 import com.aramirezochoa.nyamnyam.screen.game.room.RoomConnector;
+import com.aramirezochoa.nyamnyam.screen.game.core.EntityWorld;
+import com.aramirezochoa.nyamnyam.screen.game.core.entity.avatar.enemy.Enemy;
+import com.aramirezochoa.nyamnyam.screen.game.run.enemy.ChaserEnemy;
+import com.badlogic.gdx.math.Rectangle;
 import com.aramirezochoa.nyamnyam.screen.game.room.RoomBubbleEmitter;
 import com.aramirezochoa.nyamnyam.screen.game.room.RoomInstance;
 import com.aramirezochoa.nyamnyam.screen.game.room.RoomPortal;
@@ -74,6 +78,23 @@ final class NavigationDebugRenderer {
             renderer.line(cx - dx * 5, cy - dy * 5, cx + dx * 5, cy + dy * 5);
             renderer.line(cx + dx * 5, cy + dy * 5, cx + dy * 3, cy - dx * 3);
             renderer.line(cx + dx * 5, cy + dy * 5, cx - dy * 3, cy + dx * 3);
+        }
+        renderer.end();
+    }
+
+    void renderPerception(EntityWorld world, Matrix4 projection) {
+        renderer.setProjectionMatrix(projection);
+        renderer.begin(ShapeRenderer.ShapeType.Line);
+        if (world.getMainAvatar() != null) {
+            renderer.setColor(1f, 0.7f, 0.1f, 1f);
+            Rectangle bounds = world.getMainAvatar().getCollisionBounds();
+            renderer.rect(bounds.x, bounds.y, bounds.width, bounds.height);
+        }
+        for (Enemy enemy : world.getEnemies()) {
+            renderer.setColor(0.3f, 0.6f, 1f, 1f);
+            Rectangle bounds = enemy.getCollisionBounds();
+            renderer.rect(bounds.x, bounds.y, bounds.width, bounds.height);
+            if (enemy instanceof ChaserEnemy) ((ChaserEnemy) enemy).renderVisionDebug(renderer);
         }
         renderer.end();
     }

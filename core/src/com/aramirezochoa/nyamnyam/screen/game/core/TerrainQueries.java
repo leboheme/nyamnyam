@@ -116,4 +116,39 @@ public final class TerrainQueries {
         }
         return true;
     }
+
+    /** Grid DDA: each crossed cell is checked once. Corner-touching opaque cells block sight. */
+    public static boolean hasLineOfSight(CollisionWorld world, float fromX, float fromY, float toX, float toY) {
+        int tile = world.getTileSize();
+        int col = (int) Math.floor(fromX / tile), row = (int) Math.floor(fromY / tile);
+        int endCol = (int) Math.floor(toX / tile), endRow = (int) Math.floor(toY / tile);
+        float dx = toX - fromX, dy = toY - fromY;
+        int sx = dx > 0 ? 1 : dx < 0 ? -1 : 0;
+        int sy = dy > 0 ? 1 : dy < 0 ? -1 : 0;
+        float stepX = sx == 0 ? Float.POSITIVE_INFINITY : Math.abs(tile / dx);
+        float stepY = sy == 0 ? Float.POSITIVE_INFINITY : Math.abs(tile / dy);
+        float nextX = sx == 0 ? Float.POSITIVE_INFINITY : ((col + (sx > 0 ? 1 : 0)) * tile - fromX) / dx;
+        float nextY = sy == 0 ? Float.POSITIVE_INFINITY : ((row + (sy > 0 ? 1 : 0)) * tile - fromY) / dy;
+        if (world.blocksSight(col, row)) return false;
+        while (col != endCol || row != endRow) {
+            float crossX = col == endCol ? Float.POSITIVE_INFINITY : nextX;
+            float crossY = row == endRow ? Float.POSITIVE_INFINITY : nextY;
+            if (crossX == crossY) {
+                if (world.blocksSight(col + sx, row) || world.blocksSight(col, row + sy)) return false;
+                col += sx;
+                row += sy;
+                nextX += stepX;
+                nextY += stepY;
+            } else if (crossX < crossY) {
+                col += sx;
+                nextX += stepX;
+            } else {
+                row += sy;
+                nextY += stepY;
+            }
+            if (world.blocksSight(col, row)) return false;
+        }
+        return true;
+    }
+
 }

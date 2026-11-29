@@ -62,6 +62,7 @@ public class RunRuntime implements GameplayContext {
     private final float spawnY;
     private float lastIntendedX;
     private long nextEntityId;
+    private boolean perceptionDebug;
 
     public RunRuntime(MediaManager mediaManager, RunState runState, GameStatus gameStatus) {
         this(mediaManager, runState, gameStatus,
@@ -100,6 +101,7 @@ public class RunRuntime implements GameplayContext {
     }
 
     public void update(float deltaTime) {
+        if (Gdx.input.isKeyJustPressed(Input.Keys.F10)) perceptionDebug = !perceptionDebug;
         if (runState.getToothHealth().isDefeated()) {
             entityWorld.getMainAvatar().update(deltaTime);
             dropService.update(deltaTime);
@@ -159,6 +161,7 @@ public class RunRuntime implements GameplayContext {
         combatService.render(entityBatch);
         dropService.render(entityBatch);
         dropService.renderPickups(orthoCamera.combined);
+        if (perceptionDebug) navigationDebugRenderer.renderPerception(entityWorld, orthoCamera.combined);
     }
 
     public void resize(int width, int height) {

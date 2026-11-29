@@ -105,3 +105,9 @@ Turner y Hopper usan ahora la [API geométrica común](REMAKE_DIRECTION.md#consu
 ### Normal A · caminante grande
 
 La room 7 incluye `BIG_WALKER`, azul intermedio de 32×32, en la plataforma izquierda por debajo de los caminantes pequeños. Validar su menor velocidad, caída de bordes, giro en paredes y captura/escape. Reutiliza el comportamiento básico; no introduce decisiones nuevas. Contrato en [REMAKE_DIRECTION.md](REMAKE_DIRECTION.md#ia-de-enemigos-json--primeros-caminantes).
+
+### Chaser y visión · primera prueba exploratoria
+
+La room 7 incluye un Chaser morado de 32×32. Validar adquisición frontal, objetivo fuera del triángulo, ocultación total/parcial con 2 de 5 muestras, pérdida y memoria de última posición, espera al alinearse y vuelta a patrulla al olvidar. Comprobar muros bajos/altos, captura/escape y portales, además de regresión de Hopper. Corregida la conexión de F10 al runtime JSON; validar que activa/desactiva hitboxes, campo potencial y posición recordada, también al desplazarse la cámara; su significado y contrato están en [REMAKE_DIRECTION.md](REMAKE_DIRECTION.md#visión-compartida-y-chaser). Las reglas están en [P10](GAME_DESIGN.md#p10--percepción-y-primer-perseguidor).
+
+El usuario confirma en una primera prueba exploratoria que el comportamiento observado cuadra con la patrulla, detección y persecución descritas. No equivale a validar por separado todos los casos anteriores. Quedan pendientes esas comprobaciones específicas y medir carga representativa en HTML/móvil.

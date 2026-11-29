@@ -304,8 +304,16 @@ Una mutación cuantitativa modifica stats; una mecánica añade, elimina o reemp
 
 Se contempla una activa equipada, con recarga por salas y efectos excepcionalmente fuertes que manipulan el combate. Capturar a todos los enemigos, alterar burbujas existentes o reventarlas son ejemplos exploratorios, no un catálogo ni reglas de activación definitivas. No forman parte de esta iteración.
 
+## P10 · Percepción y primer perseguidor
+
+La percepción proporciona información; cada comportamiento decide qué hacer con ella. Las consultas deben servir para cualquier entidad, incluidos aliados y neutrales. Visión, sonido y olor son canales distintos que podrán combinarse; esta primera prueba implementa únicamente visión, sin fijar aún cómo se propagan sonidos u olores.
+
+La visión usa un campo triangular orientado. Primero se filtran los cuerpos candidatos por intersección con ese campo; después se comprueba la oclusión por terreno hacia cinco puntos repartidos verticalmente por el centro del cuerpo. Se detecta con al menos dos puntos dentro del campo y con línea libre, aunque no sean consecutivos. Es una aproximación por muestras, no una exigencia de ver media superficie ni una mitad continua. Las entidades no bloquean la vista en esta prueba. La opacidad del material es independiente de sus caras de colisión física.
+
+El Chaser inicial patrulla y persigue horizontalmente la última posición observada del protagonista, intentando saltar muros como Hopper. Si pierde la visión no conoce la nueva posición del objetivo. Al alcanzar la posición horizontal recordada espera; al olvidar vuelve a patrullar. Los muros insuperables lo detienen durante la persecución. No busca rutas, plataformas superiores ni saltos sobre huecos. El alcance, ángulo, frecuencia de percepción, memoria y tolerancia horizontal son provisionales de prototipo.
+
 ## Próximos temas de diseño
 
 **Pendiente:** balance definitivo de valores, duraciones, probabilidades y distribución de dientes; escala de daño y drops por dificultad/contexto; HUD y arte definitivos. El prototipo ya fija una regla de derrota, medias piezas y una representación temporal, sin convertir sus números en balance final.
 
-**Pendiente tras P10:** diseñar enemigos y bosses, incluidas las reacciones por especie al escapar. Generación y navegación tienen dirección acordada en P6.C, pero sus reglas concretas y la duración efectiva de las runs requieren prototipos.
+**Pendiente:** continuar el diseño de enemigos y bosses, incluidas las reacciones por especie al escapar. Generación y navegación tienen dirección acordada en P6.C, pero sus reglas concretas y la duración efectiva de las runs requieren prototipos.

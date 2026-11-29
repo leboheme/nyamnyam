@@ -3185,3 +3185,37 @@ BIG_WALKER_FALL
   orig: 32, 32
   offset: 0, 0
   index: -1
+
+chaser.png
+size: 32,32
+format: RGBA8888
+filter: Nearest,Nearest
+repeat: none
+CHASER_STAND
+  rotate: false
+  xy: 0, 0
+  size: 32, 32
+  orig: 32, 32
+  offset: 0, 0
+  index: -1
+CHASER_WALK
+  rotate: false
+  xy: 0, 0
+  size: 32, 32
+  orig: 32, 32
+  offset: 0, 0
+  index: -1
+CHASER_JUMP
+  rotate: false
+  xy: 0, 0
+  size: 32, 32
+  orig: 32, 32
+  offset: 0, 0
+  index: -1
+CHASER_FALL
+  rotate: false
+  xy: 0, 0
+  size: 32, 32
+  orig: 32, 32
+  offset: 0, 0
+  index: -1

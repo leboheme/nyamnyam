@@ -17,6 +17,14 @@ public final class PrototypeBalance {
 
     public static final float BIG_WALKER_SPEED = 50f;
 
+    public static final float CHASER_SPEED = 65f;
+    public static final float CHASER_VISION_RANGE = 192f;
+    public static final float CHASER_VISION_HALF_ANGLE_DEGREES = 45f;
+    public static final int CHASER_VISIBLE_SAMPLES = 2;
+    public static final float CHASER_SENSE_INTERVAL_SECONDS = 0.1f;
+    public static final float CHASER_MEMORY_SECONDS = 2f;
+    public static final float CHASER_TARGET_HORIZONTAL_TOLERANCE = 4f;
+
     // Hopper perception limits (px), not simulated or guaranteed jump reach.
     public static final float HOPPER_MAX_WALL_HEIGHT = 32f;
     public static final float HOPPER_MAX_WALL_WIDTH = 16f;

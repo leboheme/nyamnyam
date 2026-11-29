@@ -12,13 +12,22 @@ public class HopperBehavior extends EnemyBehavior {
     private boolean jumping, wallContact, blockedJump;
     private DirectionType jumpDirection;
 
+    protected void updateIntent(float deltaTime) { }
+
+    protected boolean wantsToMove() { return true; }
+
+    protected void handleWall() {
+        avatar.setLookingAt(avatar.getLookingAt().flip());
+    }
+
     @Override
     public boolean update(float deltaTime) {
         if (avatar.isInPortalTransit()) {
             jumping = blockedJump = false;
             jumpDirection = null;
         }
-        if (!jumping && avatar.grounded && !avatar.isInPortalTransit()
+        updateIntent(deltaTime);
+        if (!jumping && wantsToMove() && avatar.grounded && !avatar.isInPortalTransit()
                 && TerrainQueries.hasWallAhead(avatar.getParent().getCollisionWorld(), avatar.getCollisionBounds(),
                         avatar.getLookingAt(), avatar.dimension.x)) {
             if (TerrainQueries.hasClearanceOverWall(avatar.getParent().getCollisionWorld(), avatar.getCollisionBounds(),
@@ -29,23 +38,24 @@ public class HopperBehavior extends EnemyBehavior {
                 jumping = true;
                 blockedJump = false;
             } else {
-                avatar.setLookingAt(avatar.getLookingAt().flip());
+                handleWall();
             }
         }
         if (jumping) avatar.setLookingAt(jumpDirection);
         float speed = getEnemy().getVelocity();
-        avatar.setMovementX(avatar.getLookingAt() == DirectionType.RIGHT ? speed : -speed);
+        avatar.setMovementX(wantsToMove() || jumping
+                ? (avatar.getLookingAt() == DirectionType.RIGHT ? speed : -speed) : 0);
         wallContact = false;
         GameWrapperAssistant.updateEntity(avatar, deltaTime, false);
         if (jumping) {
             blockedJump |= wallContact;
             if (avatar.grounded) {
                 jumping = false;
-                if (blockedJump) avatar.setLookingAt(avatar.getLookingAt().flip());
+                if (blockedJump) handleWall();
                 blockedJump = false;
             }
         } else if (wallContact) {
-            avatar.setLookingAt(avatar.getLookingAt().flip());
+            handleWall();
         }
         return false;
     }

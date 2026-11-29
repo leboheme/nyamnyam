@@ -1,6 +1,7 @@
 package com.aramirezochoa.nyamnyam.screen.game.core;
 
 import com.aramirezochoa.nyamnyam.screen.game.room.RoomInstance;
+import com.aramirezochoa.nyamnyam.screen.game.room.RoomMaterial;
 
 /** Collision-grid adapter for a room, with a one-tile implicit wall margin. */
 public class RoomCollisionWorld implements CollisionWorld {
@@ -28,6 +29,15 @@ public class RoomCollisionWorld implements CollisionWorld {
             return TileType.NO_BLOCK;
         }
         return room.getCollisionTypeAt(x - 1, room.getHeight() - y);
+    }
+
+    @Override
+    public boolean blocksSight(int x, int y) {
+        if (x <= 0 || x > room.getWidth() || y <= 0 || y > room.getHeight()) return true;
+        int col = x - 1, row = room.getHeight() - y;
+        if (!room.isPlayableAt(col, row)) return true;
+        RoomMaterial material = room.getMaterialAt(col, row);
+        return material != null && material.blocksSight();
     }
 
     @Override public boolean isEnclosed() { return true; }
