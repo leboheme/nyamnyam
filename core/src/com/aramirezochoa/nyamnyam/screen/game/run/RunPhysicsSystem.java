@@ -51,7 +51,8 @@ public final class RunPhysicsSystem {
         Vector2 velocity = body.getCollisionVelocity();
         BodyMotion motion = body.getMotion();
         if (motion != null) motion.beginStep(deltaTime);
-        velocity.y -= ROOM_FREE_ENTITY_GRAVITY * deltaTime;
+        if (motion == null) velocity.y -= ROOM_FREE_ENTITY_GRAVITY * deltaTime;
+        else motion.accelerateVertical(velocity, -ROOM_FREE_ENTITY_GRAVITY * deltaTime);
         if (motion == null) velocity.y = Math.max(-ROOM_TERMINAL_FALL_SPEED, velocity.y);
         else motion.limitVertical(velocity, -ROOM_TERMINAL_FALL_SPEED, Float.MAX_VALUE);
         int steps = Math.max(1, (int) Math.ceil(Math.max(Math.abs(velocity.x), Math.abs(velocity.y))

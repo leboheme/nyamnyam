@@ -42,7 +42,11 @@ public class GameWrapperAssistant {
         BodyMotion motion = entity.getMotion();
         if (motion != null) motion.beginStep(deltaTime);
 
-        entity.velocity.add(Constant.GRAVITY).add(entity.acceleration);
+        if (motion == null) entity.velocity.add(Constant.GRAVITY).add(entity.acceleration);
+        else {
+            entity.velocity.x += Constant.GRAVITY.x + entity.acceleration.x;
+            motion.accelerateVertical(entity.velocity, Constant.GRAVITY.y + entity.acceleration.y);
+        }
 
         float ownX = entity.velocity.x - (motion == null ? 0 : motion.getInertiaX());
         if (Math.abs(ownX) < 1) entity.setMovementX(0);
@@ -127,7 +131,11 @@ public class GameWrapperAssistant {
         }
         BodyMotion motion = projectile.getMotion();
         if (motion != null) motion.beginStep(deltaTime);
-        projectile.velocity.add(Constant.GRAVITY).add(projectile.acceleration);
+        if (motion == null) projectile.velocity.add(Constant.GRAVITY).add(projectile.acceleration);
+        else {
+            projectile.velocity.x += Constant.GRAVITY.x + projectile.acceleration.x;
+            motion.accelerateVertical(projectile.velocity, Constant.GRAVITY.y + projectile.acceleration.y);
+        }
 
         float ownX = projectile.velocity.x - (motion == null ? 0 : motion.getInertiaX());
         if (Math.abs(ownX) < 1) projectile.setMovementX(0);
@@ -153,7 +161,11 @@ public class GameWrapperAssistant {
 
         BodyMotion motion = entity.getMotion();
         if (motion != null) motion.beginStep(deltaTime);
-        entity.velocity.add(Constant.GRAVITY).add(entity.acceleration);
+        if (motion == null) entity.velocity.add(Constant.GRAVITY).add(entity.acceleration);
+        else {
+            entity.velocity.x += Constant.GRAVITY.x + entity.acceleration.x;
+            motion.accelerateVertical(entity.velocity, Constant.GRAVITY.y + entity.acceleration.y);
+        }
 
         float ownX = entity.velocity.x - (motion == null ? 0 : motion.getInertiaX());
         if (Math.abs(ownX) < 1) entity.setMovementX(0);

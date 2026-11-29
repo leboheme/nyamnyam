@@ -80,6 +80,13 @@ public class BubbleContactSystem {
                     // Only the contacted bubble moves: neighbors can overlap to form a cluster.
                     boolean blocked = pushBubble(world, bubble, 0, 0, outward * penetration);
                     bubble.press(blocked ? deltaTime : 0, relativeSpeed, blocked);
+                    if (blocked && !bubble.isBurstRequested()) {
+                        float remaining = playerOnLeft ? player.box.x + player.box.width - bubble.box.x
+                                : bubble.box.x + bubble.box.width - player.box.x;
+                        // Unabsorbed movement crushes the bubble instead of braking the player
+                        // or letting their centers cross and reverse the contact side.
+                        if (remaining > BUBBLE_CONTACT_MOVEMENT_EPSILON) bubble.burst();
+                    }
                 } else {
                     // The incoming bubble carries a stationary (or retreating) player with it.
                     movePlayerAsFarAsPossible(player, -outward * penetration);

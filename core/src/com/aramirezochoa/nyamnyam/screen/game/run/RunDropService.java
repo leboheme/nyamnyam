@@ -114,7 +114,7 @@ public class RunDropService {
     public void update(float deltaTime) {
         for (int i = launches.size - 1; i >= 0; i--) {
             DropLaunch launch = launches.get(i);
-            if (launch.update(deltaTime, runtime.getCollisionWorld(), runtime.getPortalService())) {
+            if (launch.update(deltaTime, runtime.getCollisionWorld())) {
                 materialize(launch);
                 launches.removeIndex(i);
             }
@@ -143,12 +143,7 @@ public class RunDropService {
         if (launches.size == 0) return;
         batch.begin();
         for (DropLaunch launch : launches) {
-            batch.flush();
-            if (runtime.getPortalService().pushClip(launch)) {
-                launch.render(batch);
-                batch.flush();
-                runtime.getPortalService().popClip(launch);
-            }
+            launch.render(batch);
         }
         batch.setColor(1, 1, 1, 1);
         batch.end();
@@ -182,12 +177,7 @@ public class RunDropService {
             }
         }
         for (DropLaunch launch : launches) {
-            pickupRenderer.flush();
-            if (runtime.getPortalService().pushClip(launch)) {
-                launch.render(pickupRenderer);
-                pickupRenderer.flush();
-                runtime.getPortalService().popClip(launch);
-            }
+            launch.render(pickupRenderer);
         }
         pickupRenderer.end();
     }
@@ -216,7 +206,6 @@ public class RunDropService {
     }
 
     public void clear() {
-        for (DropLaunch launch : launches) runtime.getPortalService().cancel(launch);
         for (RunPickup pickup : pickups) runtime.getPortalService().cancel(pickup);
         launches.clear();
         pickups.clear();

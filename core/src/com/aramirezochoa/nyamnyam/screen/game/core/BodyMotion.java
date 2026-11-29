@@ -5,7 +5,7 @@ import com.badlogic.gdx.math.Vector2;
 
 import static com.aramirezochoa.nyamnyam.screen.game.run.PrototypeBalance.TILE_INERTIA_FRICTION;
 
-/** Effective velocity = self movement + inertia. Only terrain contacts dissipate inertia. */
+/** Effective velocity = self movement + inertia. Terrain friction and opposing acceleration consume inertia. */
 public final class BodyMotion {
     private final Vector2 inertia = new Vector2();
     private boolean contactX, contactY;
@@ -28,6 +28,14 @@ public final class BodyMotion {
     public void addImpulse(Vector2 velocity, float x, float y) {
         inertia.add(x, y);
         velocity.add(x, y);
+    }
+
+    /** Opposing vertical acceleration consumes the external impulse before accelerating self movement. */
+    public void accelerateVertical(Vector2 velocity, float acceleration) {
+        if (inertia.y * acceleration < 0) {
+            inertia.y += Math.copySign(Math.min(Math.abs(inertia.y), Math.abs(acceleration)), acceleration);
+        }
+        velocity.y += acceleration;
     }
 
     public void inheritVelocity(Vector2 velocity) { inertia.set(velocity); }

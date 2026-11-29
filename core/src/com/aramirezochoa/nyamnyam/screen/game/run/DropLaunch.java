@@ -13,7 +13,7 @@ import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
 import static com.aramirezochoa.nyamnyam.screen.game.run.PrototypeBalance.*;
 
-/** Visual reward in transit. Contains spawn data, implements the shared portal body contract while in flight. */
+/** Initial reward launch: ignores portals and entity contacts until landing. */
 final class DropLaunch implements CollisionBody {
     final MealType mealType;
     final PickupType pickupType;
@@ -45,17 +45,15 @@ final class DropLaunch implements CollisionBody {
         this.rotation = rotation;
     }
 
-    boolean update(float delta, CollisionWorld world, RoomPortalService portals) {
-        if (portals.isExiting(this)) return false;
+    boolean update(float delta, CollisionWorld world) {
         motion.beginStep(delta);
-        velocity.y -= ROOM_FREE_ENTITY_GRAVITY * delta;
+        motion.accelerateVertical(velocity, -ROOM_FREE_ENTITY_GRAVITY * delta);
         motion.limitVertical(velocity, -ROOM_TERMINAL_FALL_SPEED, Float.MAX_VALUE);
         int steps = Math.max(1, (int)Math.ceil(Math.max(Math.abs(velocity.x), Math.abs(velocity.y))
                 * delta / ROOM_PHYSICS_MAX_MOVEMENT_STEP));
         float dt = delta / steps;
         int tile = world.getTileSize();
         for (int i = 0; i < steps; i++) {
-            if (portals.tryMove(this, velocity.x * dt, velocity.y * dt)) continue;
             float dx = velocity.x * dt;
             float horizontal = RoomContainment.movementFraction(world, x, y, size, size, dx, 0);
             float nx = x + dx * horizontal;
@@ -93,7 +91,7 @@ final class DropLaunch implements CollisionBody {
             x = nx;
             y = ny;
         }
-        if (!portals.isExiting(this)) motion.finishStep(velocity);
+        motion.finishStep(velocity);
         rotation -= Math.signum(velocity.x) * DROP_SPIN_DEGREES_PER_SECOND * delta;
         return false;
     }
