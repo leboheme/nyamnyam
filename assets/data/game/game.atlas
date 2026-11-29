@@ -3117,3 +3117,37 @@ TURNER_FALL
   orig: 16, 16
   offset: 0, 0
   index: -1
+
+hopper.png
+size: 32,32
+format: RGBA8888
+filter: Nearest,Nearest
+repeat: none
+HOPPER_STAND
+  rotate: false
+  xy: 0, 0
+  size: 32, 32
+  orig: 32, 32
+  offset: 0, 0
+  index: -1
+HOPPER_WALK
+  rotate: false
+  xy: 0, 0
+  size: 32, 32
+  orig: 32, 32
+  offset: 0, 0
+  index: -1
+HOPPER_JUMP
+  rotate: false
+  xy: 0, 0
+  size: 32, 32
+  orig: 32, 32
+  offset: 0, 0
+  index: -1
+HOPPER_FALL
+  rotate: false
+  xy: 0, 0
+  size: 32, 32
+  orig: 32, 32
+  offset: 0, 0
+  index: -1

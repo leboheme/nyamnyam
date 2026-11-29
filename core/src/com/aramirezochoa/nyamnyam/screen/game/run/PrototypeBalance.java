@@ -15,6 +15,10 @@ public final class PrototypeBalance {
     // Terrain contact dissipates inertia tangent to the surface (px/s²), for every body.
     public static final float TILE_INERTIA_FRICTION = 1800f;
 
+    // Hopper perception limits (px), not simulated or guaranteed jump reach.
+    public static final float HOPPER_MAX_WALL_HEIGHT = 32f;
+    public static final float HOPPER_MAX_WALL_WIDTH = 16f;
+
     // Health is stored in half teeth: 1 unit = 0.5 tooth. Normal containers reserve whole spaces.
     public static final int STARTING_TOOTH_CONTAINERS = 3;
     public static final int MAX_TOOTH_SPACES = 8;

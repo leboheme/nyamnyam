@@ -93,3 +93,7 @@ expiración de burbujas y HTML/móvil.
 La room 7 compara `WALKER` (azul claro, derecha) y `TURNER` (azul oscuro, izquierda), ambos de 16×16. El primero cae de los bordes; el segundo intenta conservar su plataforma. Contrato y autoría en [REMAKE_DIRECTION.md](REMAKE_DIRECTION.md#ia-de-enemigos-json--primeros-caminantes).
 
 Pendiente de validación manual: marcha y giro ante paredes, suelo implícito y exclusiones; diferencias ante bordes; captura, escape enfadado, tránsito de portales e impulsos externos. Comprobar representación al quedar capturados y durante el vuelo de derrota, y que BOOF conserva su IA anterior. Los demás enemigos no cambian.
+
+### Hopper · primera prueba visual
+
+La franja superior de la room 7 incluye tres Hopper verdes de 32×32 y, de izquierda a derecha, un muro de un tile, uno de seis tiles y otro bajo con techo. El usuario confirma que se ve bien tras ampliar Hopper a 32×32. Queda pendiente validar explícitamente que el primero intenta saltar y los otros giran; comprobar ambos sentidos, enfado, fallo de salto, captura/escape y tránsito por portales. La consulta es una heurística local, no garantiza llegar a un punto concreto. Contrato en [REMAKE_DIRECTION.md](REMAKE_DIRECTION.md#hopper--salto-local-ante-muros). No hay navegación global ni simulación de acciones.
