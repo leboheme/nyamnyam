@@ -8,13 +8,13 @@ Fuente de verdad de posibilidades futuras **sin compromiso de implementación**.
 - Saliva en el suelo como arma o cebo. Esta idea no implica recuperar un recurso de salivación: el ataque básico del remake no consume ninguno.
 - Reacciones específicas al escapar: enemigos más furiosos y resistentes, débiles, asustados que huyen del jugador o sin cambios de comportamiento. Son alternativas para P10, no estados nuevos obligatorios. La regla base vigente está en GAME_DESIGN.md, P7.A.
 
-## Tour y eventos
+## Mundo y eventos
 
-- Otros guías, versiones especiales e impostores para eventos o rutas alternativas.
+- Personajes que ofrecen guiar al protagonista y posibles impostores para eventos o rutas alternativas; no presuponen un tour turístico operativo.
 - Repartidor vengativo: cobra si gana; si pierde, puede inducir una ruta trampa con guía impostor.
 - Comida clandestina que conduce a un mundo de mafia de órganos.
 - Conectores verticales tematizados como tubos neumáticos gastronómicos, montacargas, trampillas o cintas transportadoras. La navegación base por huecos no depende de ellos.
-- Zonas de mantenimiento o backstage, salas secretas premium y rutas ocultas. Una secreta también puede reutilizar la ambientación normal del área.
+- Zonas de mantenimiento o backstage, antiguas salas de acceso restringido y rutas ocultas. Una secreta también puede reutilizar la ambientación normal del área.
 - Áreas opcionales de tejados, calles o cloacas y salas visualmente abiertas dentro del parque; no exigen tres conjuntos de arte para la primera área.
 
 ## Transformaciones gastronómicas

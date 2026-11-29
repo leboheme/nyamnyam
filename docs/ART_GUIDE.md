@@ -45,7 +45,7 @@ Son observaciones visuales, no una medición final de todas las animaciones ni d
 
 ## Lenguaje de los glotones
 
-Criaturas caricaturescas y cómicas, viajeras del tour gastronómico. Pensarlas como **cabezones glotones bípedos con cuerpo sugerido**, no como humanoides pequeños llenos de detalle.
+Criaturas caricaturescas y cómicas. El contexto narrativo y el tono del mundo se definen en [GAME_DESIGN.md](GAME_DESIGN.md#p1--premisa-global). Pensarlas como **cabezones glotones bípedos con cuerpo sugerido**, no como humanoides pequeños llenos de detalle.
 
 - Cabeza dominante: referencia aproximada del 65–75 % de la altura percibida, flexible según la silueta.
 - Cuerpo y barriga simples, brazos y piernas cortos, pies mínimos.

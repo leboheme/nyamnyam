@@ -61,7 +61,7 @@ La primera integración usa el catálogo `world_01`, con diez adaptaciones de lo
 
 La entrada parcial por puertas está implementada y validada exploratoriamente por el usuario: laterales abiertas permiten introducir medio cuerpo antes de la transición; los portales frontales esperan al cruce del centro del cuerpo. Verificar la altura del marco, puertas cerradas/no enlazadas y el retorno sin transición inmediata.
 
-Punto 6 implementado y validado exploratoriamente por el usuario: los tiles de material cubiertos por otros conservan sus laterales expuestos. Verificar las paredes de las «E» desde ambos lados, caminando y saltando, además de los apoyos superiores y el paso desde abajo. Referencia del fallo: vídeo del 28/11/2026 a las 01:19:39. Las activas, otros personajes y el catálogo de mutaciones no forman parte de esta secuencia inmediata. La duración del tour se contrastará midiendo una sala y una primera área, según P6.
+Punto 6 implementado y validado exploratoriamente por el usuario: los tiles de material cubiertos por otros conservan sus laterales expuestos. Verificar las paredes de las «E» desde ambos lados, caminando y saltando, además de los apoyos superiores y el paso desde abajo. Referencia del fallo: vídeo del 28/11/2026 a las 01:19:39. Las activas, otros personajes y el catálogo de mutaciones no forman parte de esta secuencia inmediata. La duración de la run se contrastará midiendo una sala y una primera área, según P6.
 
 ## Cámara, portales e inercia compartida
 

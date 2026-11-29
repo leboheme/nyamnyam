@@ -1,6 +1,6 @@
 # Nyam Nyam — Game Design
 
-> Fuente de verdad del diseño del remake. Reconciliado el 27/11/2026 con la iteración de combate arcade y las decisiones sobre el parque y la navegación. No describe necesariamente lo ya implementado.
+> Fuente de verdad del diseño del remake. Actualizado con el lore del parque subterráneo abandonado y la iteración de combate arcade. No describe necesariamente lo ya implementado.
 
 ## Cómo leer este documento
 
@@ -14,41 +14,43 @@ La escala visual, anatomía compartida y convenciones de producción de assets s
 
 ## Visión general
 
-Un glotón visita un gigantesco parque gastronómico de experiencias peligrosas. Explora sus hábitats, captura y remata criaturas, recoge comida y obtiene platos que transforman su build. Objetivo de ritmo: tours estándar de unos 15–20 minutos, ampliables mediante rutas extra.
+Nyam, un pequeño glotón que acaba de quedarse solo, sale de su hogar para buscarse la vida en un gigantesco parque temático subterráneo abandonado. Explora sus barrios, captura y remata criaturas, recoge comida y obtiene platos que transforman su build. El objetivo aspiracional de duración de una run se define en P6.A.
 
 El remake no tiene score: ningún combate, recogida ni otro evento concede puntos, y no hay recompensa, vida extra ni progresión vinculada a puntuación. El score del TMX legacy es comportamiento histórico pendiente de retirar al completar la migración.
 
 ## P1 · Premisa global
 
-«Un glotón se apunta a un tour por un gigantesco parque gastronómico de experiencias peligrosas, dispuesto a probarlo todo sin imaginar lo que habita en sus recintos».
+Todo sucede en un gigantesco parque temático subterráneo, abandonado hace mucho tiempo. Las criaturas supervivientes de sus diferentes mundos han formado barrios, sociedades y ecosistemas entre las antiguas instalaciones. El parque ya no funciona como tal: sus habitantes han hecho de él su mundo.
 
-Se elige un único personaje por run; la mini-intro del folleto funciona con cualquiera.
+Nyam es un chiquitín adorable y glotón que habita este lugar. No pretende salvar el mundo, descubrir su origen ni resolver el misterio del parque: simplemente tiene que buscarse la vida. El hambre le empuja a salir; la glotonería es un rasgo de personalidad, no la explicación de todo el universo.
 
-La motivación es absurda y sencilla: probar comida extraordinaria, no salvar el mundo. El parque contiene hábitats auténticos, artificiales o importados de lugares extraordinarios. Puede haber conexiones reales con otros universos, pero no hace falta explicarlas ahora. Sus límites y bloqueos de seguridad justifican salas independientes incluso en ambientes que parecen abiertos.
+Se elige un único personaje por run. Nyam, Gluty y Tfly son variantes del protagonista: comparten su lugar en la premisa y el arranque narrativo, con apariencia, personalidad y habilidades propias. No implica que sean compañeros que coexisten ni transformaciones literales de Nyam; no es necesario explicar su relación dentro del mundo.
 
-Esta premisa del parque sustituye como marco principal al tour libre entre universos; conserva su libertad temática.
+### Comienzo, tono y narrativa
 
-Nombre y organización del parque, origen de las criaturas, motivación de los enemigos y desenlaces quedan abiertos. Una intro breve puede mostrar la oferta del parque y la glotonería del protagonista; su guion y duración no están decididos. «All you can eat… as long as you can eat» es un lema candidato, no texto final.
+La primera room de cada run representa el hogar del protagonista. Contiene al personaje, el cadáver de quien había sido su dueño, mentor o cuidador, y algunos drops junto al cuerpo. Su identidad, relación exacta y circunstancias de la muerte quedan abiertas. El tratamiento de esta escena y la intro se resolverán al final del desarrollo; esta premisa no amplía el alcance inmediato del prototipo.
+
+El tono combina criaturas adorables y un mundo hostil, humor absurdo, negro y grotesco, decadencia y caricatura. La narrativa será visual: cinemáticas breves al inicio y al final, escenarios, personajes y detalles ambientales. No habrá conversaciones ni exposición narrativa mediante textos; se conservan los textos funcionales de objetos y gameplay. Mostrar hechos sin explicar necesariamente su significado, confiando en la interpretación del jugador.
+
+Quién construyó el parque, por qué era subterráneo, qué provocó su abandono, qué existe fuera, el origen del protagonista y su destino final son incógnitas deliberadamente abiertas. No es necesario resolverlas para desarrollar el juego.
+
+Esta premisa sustituye al parque gastronómico operativo y su tour turístico. El folleto, el guía recurrente y la progresión de empleados disfrazados a fauna real dejan de formar parte de la dirección vigente.
 
 ## P2 · Mundos y transiciones
 
-Zonas temáticas de libertad caricaturesca: calles arcade, cavernas, bosques, mundos tecnológicos, etc. Una zona puede representar un lugar aparentemente externo sin dejar de ser un recinto del parque. La distinción entre mundo temático y área procedural se mantiene; no está fijado cuántas áreas forman un mundo ni cuántos mundos entran en una run.
+Los mundos representan diferentes barrios y ecosistemas subterráneos del antiguo parque, con libertad temática: calles arcade, cavernas, bosques, zonas tecnológicas, etc. Algunos son salvajes; otros tienen sociedades más civilizadas. Unos conservan las instalaciones originales y otros han sido transformados por sus habitantes. En todos puede haber enfrentamientos. Comparten pasado y geografía sin exigir una apariencia uniforme.
 
-Guía turístico recurrente vinculado al parque: criatura con gorro, banderilla o paraguas. Espera profesionalmente a sus clientes; su historia sigue abierta.
+Las rooms corresponden a antiguos recintos e instalaciones. Los enemigos son habitantes salvajes o civilizados; los bosses, grandes criaturas o habitantes singulares. Comerciantes locales, espacios olvidados y recorridos alternativos encajan en este mundo. La expresión visual del antiguo parque se concretará en el diseño artístico.
 
-**Candidato narrativo:** empezar por recintos cutres con empleados disfrazados de monstruos y progresar hacia fauna auténtica, peligro y ambientes cada vez más disparatados. No es una regla de generación ni fija la historia de los empleados.
+La distinción entre mundo temático y área procedural se mantiene; su organización se define en P6. Las transiciones pueden usar puertas, persianas, ascensores u otros pasos, sin fijar una presentación única. Los portales podrían ser tecnología heredada del parque, pero esa justificación sigue siendo candidata.
 
-Como posibilidad para una transición entre zonas, el guía engulle al personaje y lo deja caer cómicamente en el siguiente destino. No se fija todavía una presentación única.
-
-Entre áreas puede abrir puertas, persianas, ascensores u otros pasos; no se fija un tipo único. Las tiendas, restaurantes, máquinas expendedoras, chefs y vendedores clandestinos encajan como servicios o actividades del complejo.
-
-Posibilidades futuras relacionadas: [IDEAS.md](IDEAS.md).
+**Posibilidad narrativa:** rutas entre mundos que determinen historias y desenlaces distintos, independientemente de la build. Cada recorrido podría revelar fragmentos del pasado, incluso interpretaciones aparentemente contradictorias. No se fija todavía árbol de rutas, revelaciones ni finales.
 
 Mecánicas de navegación específicas por mundo son posibles; el wrap-around vertical de Bubble Bobble queda como opción temática, no regla universal.
 
 ## P3 · Bosses y manjares
 
-Dirección preferida: safari culinario. Los bosses pueden ser criaturas extraordinarias o guardianes de un manjar (por ejemplo, una dragona que protege un huevo).
+Los bosses pueden custodiar manjares (por ejemplo, una dragona que protege un huevo).
 
 El boss entrega una recompensa gastronómica que afecta a la build. No hay crafting.
 
@@ -87,19 +89,19 @@ Primero, salas independientes que ofrecen objetos. Las situaciones cómicas perm
 
 Posibilidades futuras relacionadas: [IDEAS.md](IDEAS.md).
 
-## P6 · Tours, áreas y generación
+## P6 · Runs, áreas y generación
 
 ### P6.A · Estructura y ritmo
 
 Hipótesis NO comprometida: 3 mundos
 
-Run = tour; mundo = destino temático del parque; área = grupo conectado de salas generadas con ambientación y catálogo de contenido coherentes; sala = arena independiente de exploración, combate o evento. Cada sala tiene un único desafío y estado aunque ocupe varios módulos en el mapa. La cantidad de áreas por mundo y mundos por run sigue abierta.
+Run = recorrido del protagonista; mundo = barrio o ecosistema del parque; área = grupo conectado de salas generadas con ambientación y catálogo de contenido coherentes; sala = arena independiente de exploración, combate o evento. Cada sala tiene un único desafío y estado aunque ocupe varios módulos en el mapa. La cantidad de áreas por mundo y mundos por run sigue abierta.
 
 En el juego final, las salidas de una sala de combate se bloquean mientras su desafío está pendiente y se habilitan al resolverlo; tipos de sala especiales podrán tener otras reglas. Solo hay una sala activa a la vez. Al regresar durante la misma run se conservan sus cambios relevantes; el contenido exacto a persistir se decidirá al incorporarlo. La prueba inicial de navegación no incluye enemigos ni bloqueos.
 
 Un área puede favorecer recorridos horizontales o verticales sin prohibir ramificaciones en el otro eje. Se busca una geografía legible en el minimapa, con callejones sin salida y regresos comprensibles.
 
-Objetivo aspiracional de tour estándar: 15–20 min, aún no contrastado con contenido ni ritmo real.
+Objetivo aspiracional de run estándar: 15–20 min, aún no contrastado con contenido ni ritmo real.
 
 Builds OP pueden ser rapidísimas; una build mediocre puede ser difícil, pero no debería forzar runs normales de ~40 min por falta de poder.
 
@@ -185,7 +187,7 @@ Frutas y verduras siguen apareciendo como drops y conservan su vuelo, aterrizaje
 
 ### P7.C · Supervivencia: cuatro dientes
 
-Concepto: cuando el protagonista se queda sin dientes, no puede continuar comiendo en el tour. Los cuatro tipos previstos se describen abajo; el prototipo empieza con **tres contenedores normales llenos**, no cuatro. Límite provisional: ocho espacios en total.
+Concepto: cuando el protagonista se queda sin dientes, no puede continuar la aventura. Los cuatro tipos previstos se describen abajo; el prototipo empieza con **tres contenedores normales llenos**, no cuatro. Límite provisional: ocho espacios en total.
 
 Para normales y caries se acuerdan medias piezas: salud y pickups pueden representar medio diente o uno entero. El daño básico inicial es medio diente; sus cantidades y futura escala se ajustarán por configuración y contexto de partida.
 
@@ -257,7 +259,7 @@ Posibilidades futuras relacionadas: [IDEAS.md](IDEAS.md).
 | Refrescos agitados | Consumibles relativamente escasos; se colocan a los pies y explotan tras aviso. Herramienta ofensiva y para abrir caminos. |
 | Platos preparados | Pasivas de estadísticas y mutaciones; identidad gastronómica se asignará después de definir los efectos. |
 | Cócteles | Objetos de una pool especial de coctelería, no clase mecánica exclusiva. |
-| Tickets | Vales oficiales del parque válidos en todas sus zonas; economía aún sin implementar. |
+| Tickets | Moneda candidata: tickets restaurante heredados del antiguo parque. Su justificación, aceptación y economía siguen pendientes; no están implementados. |
 | Aires | Elementos ambientales; los efectos especiales (tornado, pinchos, etc.) podrán reutilizarse como mutaciones o activas. |
 
 Presentación de recompensas acordada para el prototipo: al rematar, el cuerpo del enemigo sale en parábola, gira y puede rebotar en los límites laterales de la sala, atravesando su geometría interior. Es un efecto visual breve que se desvanece, sin IA, colisiones de combate ni espera para resolver al enemigo.
