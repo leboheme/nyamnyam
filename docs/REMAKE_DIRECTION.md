@@ -229,6 +229,8 @@ Ambos tienen cuerpo y hitbox de 16×16 sin inset, representados por cuadrados re
 
 Turner usa `TerrainQueries.hasGroundAhead()` estando apoyado y fuera del tránsito de portal. El giro no elimina inercia externa: un impulso puede provocar una caída. El contrato compartido de consultas está en la sección siguiente.
 
+`BigWalkerEnemy` (`BIG_WALKER`) es la variante Normal A: reutiliza `WalkerBehavior` mediante `WalkerEnemy`, con cuerpo/hitbox sin inset de 32×32, placeholder azul intermedio y velocidad propia en `PrototypeBalance.BIG_WALKER_SPEED` (mantiene el multiplicador de enfado común). Su preview ocupa el tile 60 del tileset `enemies`. No añade reglas de IA ni evita bordes.
+
 ### Hopper · salto local ante muros
 
 `HopperEnemy` (`HOPPER`) usa cuerpo, hitbox sin inset y placeholder verde de 32×32, incluido en el tileset común `enemies` (tile 61). Su comportamiento camina, cae de los bordes y evalúa muros estando apoyado. `TerrainQueries.hasWallAhead()` consulta terreno y recinto; `hasClearanceOverWall()` describe la viabilidad geométrica local del obstáculo. Los máximos de altura y anchura son criterios conservadores de percepción en `PrototypeBalance`, no una garantía física de alcance. La holgura superior es de dos alturas de cuerpo. Se descartan geometrías ocupadas incluso si sus plataformas permitirían atravesarlas desde abajo.

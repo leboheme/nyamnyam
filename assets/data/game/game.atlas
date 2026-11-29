@@ -3151,3 +3151,37 @@ HOPPER_FALL
   orig: 32, 32
   offset: 0, 0
   index: -1
+
+big-walker.png
+size: 32,32
+format: RGBA8888
+filter: Nearest,Nearest
+repeat: none
+BIG_WALKER_STAND
+  rotate: false
+  xy: 0, 0
+  size: 32, 32
+  orig: 32, 32
+  offset: 0, 0
+  index: -1
+BIG_WALKER_WALK
+  rotate: false
+  xy: 0, 0
+  size: 32, 32
+  orig: 32, 32
+  offset: 0, 0
+  index: -1
+BIG_WALKER_JUMP
+  rotate: false
+  xy: 0, 0
+  size: 32, 32
+  orig: 32, 32
+  offset: 0, 0
+  index: -1
+BIG_WALKER_FALL
+  rotate: false
+  xy: 0, 0
+  size: 32, 32
+  orig: 32, 32
+  offset: 0, 0
+  index: -1

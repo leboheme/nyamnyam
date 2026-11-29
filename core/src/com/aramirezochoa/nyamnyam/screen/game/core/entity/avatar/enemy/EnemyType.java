@@ -17,6 +17,9 @@ public enum EnemyType implements EntityType {
     WALKER(com.aramirezochoa.nyamnyam.screen.game.run.enemy.WalkerEnemy.class) {
         public Vector2 getDimension() { return new Vector2(16, 16); }
     },
+    BIG_WALKER(com.aramirezochoa.nyamnyam.screen.game.run.enemy.BigWalkerEnemy.class) {
+        public Vector2 getDimension() { return new Vector2(32, 32); }
+    },
     TURNER(com.aramirezochoa.nyamnyam.screen.game.run.enemy.TurnerEnemy.class) {
         public Vector2 getDimension() { return new Vector2(16, 16); }
     },

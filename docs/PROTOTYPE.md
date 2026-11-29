@@ -101,3 +101,7 @@ La franja superior de la room 7 incluye tres Hopper verdes de 32×32 y, de izqui
 ### Extracción de consultas compartidas · pendiente de regresión manual
 
 Turner y Hopper usan ahora la [API geométrica común](REMAKE_DIRECTION.md#consultas-de-terreno-y-capacidades-compartidas), independiente de enemigos y sin asignaciones temporales. Repetir las pruebas anteriores de bordes, muros, techos, exclusiones y tránsito; verificar también colisiones TOP/laterales en JSON y TMX tras centralizar sus caras. La detección de pared cubre ahora toda la altura del cuerpo. No se ha ejecutado la aplicación ni medido rendimiento en móvil.
+
+### Normal A · caminante grande
+
+La room 7 incluye `BIG_WALKER`, azul intermedio de 32×32, en la plataforma izquierda por debajo de los caminantes pequeños. Validar su menor velocidad, caída de bordes, giro en paredes y captura/escape. Reutiliza el comportamiento básico; no introduce decisiones nuevas. Contrato en [REMAKE_DIRECTION.md](REMAKE_DIRECTION.md#ia-de-enemigos-json--primeros-caminantes).
