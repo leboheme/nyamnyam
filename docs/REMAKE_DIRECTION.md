@@ -219,8 +219,12 @@ Cada bola y cada pincho tiene además un máximo absoluto de 10 s desde su creac
 (`PrototypeBalance.SPIKE_MAX_LIFETIME_SECONDS`), incluido el tránsito protegido por
 portales. Al agotarlo se retira sin germinar; los timers normales pueden retirarlo antes.
 
-## IA de enemigos JSON · primer caminante
+## IA de enemigos JSON · primeros caminantes
 
-BOOF usa provisionalmente `WalkerBehavior` en rooms JSON; TMX conserva su secuencia legacy. El comportamiento solicita movimiento horizontal continuo con la velocidad del enemigo y gira una sola vez por actualización si recibe contacto lateral con terreno. No evita bordes, salta, hace pausas ni consulta al protagonista. Mantiene la física compartida, incluida la inercia y los portales, y la velocidad de enfado existente.
+`WalkerEnemy` (`WALKER`) camina continuamente, cae de los bordes y gira al chocar lateralmente. `TurnerEnemy` (`TURNER`) añade la decisión de girar antes de perder el apoyo. Son especies provisionales diferentes, no overrides de comportamiento en los layouts. BOOF conserva su IA anterior.
 
-`EnemyBehavior` adapta el comportamiento al ciclo de estados y pooling existente. `Enemy.notifyWall()` delega el contacto al comportamiento activo de este tipo; los estados anteriores conservan su giro legacy. La decisión de giro pertenece a `WalkerBehavior`, no al resolvedor físico. No se ha añadido todavía una API de percepción, navegación ni configuración de comportamientos en los layouts.
+Ambos tienen cuerpo y hitbox de 16×16 sin inset, representados por cuadrados rellenos: Walker azul claro, Turner azul oscuro. Sus frames provisionales son páginas del atlas de gameplay, por lo que captura y vuelo de derrota conservan esa representación. El tileset común `enemies` incluye previews en `entities.png` (tiles 62 y 63); sus celdas siguen siendo de 32×32, con el cuadrado de 16×16 en la esquina inferior izquierda para mantener el origen del objeto al diseñar.
+
+`EnemyBehavior` adapta las decisiones al ciclo de estados y pooling. `Enemy.notifyWall()` delega el contacto al comportamiento activo de este tipo; las IA anteriores conservan su giro legacy. `WalkerBehavior` decide el giro tras colisionar y `TurnerBehavior` añade la consulta de borde. No hay navegación global.
+
+`EnemyPerception.hasGroundAhead()` consulta el apoyo del pie delantero tras el paso voluntario solicitado, según el tamaño corporal y las caras superiores del terreno, suelo implícito y exclusiones. Solo se usa estando apoyado y fuera del tránsito de portal. No modifica el cuerpo ni elimina inercia externa: un impulso puede provocar una caída. No incluye entidades o burbujas como apoyo anticipado ni planificación de portales.

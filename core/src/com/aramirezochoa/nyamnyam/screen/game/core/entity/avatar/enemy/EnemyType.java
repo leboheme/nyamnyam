@@ -14,6 +14,13 @@ import com.aramirezochoa.nyamnyam.screen.game.core.entity.avatar.enemy.dark.Dark
  */
 public enum EnemyType implements EntityType {
 
+    WALKER(com.aramirezochoa.nyamnyam.screen.game.run.enemy.WalkerEnemy.class) {
+        public Vector2 getDimension() { return new Vector2(16, 16); }
+    },
+    TURNER(com.aramirezochoa.nyamnyam.screen.game.run.enemy.TurnerEnemy.class) {
+        public Vector2 getDimension() { return new Vector2(16, 16); }
+    },
+
     // Minions
     BOOF(BoofEnemy.class),
     PHANT(PhantEnemy.class) {

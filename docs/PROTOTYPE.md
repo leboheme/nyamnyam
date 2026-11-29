@@ -88,6 +88,8 @@ y caída de Spikes tras portales. Pendiente validar su retirada por tiempo en un
 de portales, afinar los efectos Spikes/Tornado y comprobar spawn bloqueado por terreno,
 expiración de burbujas y HTML/móvil.
 
-## Primera prueba de IA JSON · caminante
+## Primera prueba de IA JSON · caminantes
 
-Alcance actual: probar BOOF como caminante básico según el [contrato implementado](REMAKE_DIRECTION.md#ia-de-enemigos-json--primer-caminante). Pendiente de validación manual: marcha continua sin perseguir ni saltar; giro ante paredes, límites y exclusiones; caída desde plataformas; captura y escape enfadado; tránsito por portales. Comprobar también que BOOF en TMX conserva su comportamiento anterior. Los demás enemigos no cambian en esta prueba.
+La room 7 compara `WALKER` (azul claro, derecha) y `TURNER` (azul oscuro, izquierda), ambos de 16×16. El primero cae de los bordes; el segundo intenta conservar su plataforma. Contrato y autoría en [REMAKE_DIRECTION.md](REMAKE_DIRECTION.md#ia-de-enemigos-json--primeros-caminantes).
+
+Pendiente de validación manual: marcha y giro ante paredes, suelo implícito y exclusiones; diferencias ante bordes; captura, escape enfadado, tránsito de portales e impulsos externos. Comprobar representación al quedar capturados y durante el vuelo de derrota, y que BOOF conserva su IA anterior. Los demás enemigos no cambian.

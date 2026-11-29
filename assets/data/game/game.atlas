@@ -3049,3 +3049,71 @@ VERDURE_LETTUCE
   orig: 32, 32
   offset: 0, 0
   index: -1
+
+walker.png
+size: 16,16
+format: RGBA8888
+filter: Nearest,Nearest
+repeat: none
+WALKER_STAND
+  rotate: false
+  xy: 0, 0
+  size: 16, 16
+  orig: 16, 16
+  offset: 0, 0
+  index: -1
+WALKER_WALK
+  rotate: false
+  xy: 0, 0
+  size: 16, 16
+  orig: 16, 16
+  offset: 0, 0
+  index: -1
+WALKER_JUMP
+  rotate: false
+  xy: 0, 0
+  size: 16, 16
+  orig: 16, 16
+  offset: 0, 0
+  index: -1
+WALKER_FALL
+  rotate: false
+  xy: 0, 0
+  size: 16, 16
+  orig: 16, 16
+  offset: 0, 0
+  index: -1
+
+turner.png
+size: 16,16
+format: RGBA8888
+filter: Nearest,Nearest
+repeat: none
+TURNER_STAND
+  rotate: false
+  xy: 0, 0
+  size: 16, 16
+  orig: 16, 16
+  offset: 0, 0
+  index: -1
+TURNER_WALK
+  rotate: false
+  xy: 0, 0
+  size: 16, 16
+  orig: 16, 16
+  offset: 0, 0
+  index: -1
+TURNER_JUMP
+  rotate: false
+  xy: 0, 0
+  size: 16, 16
+  orig: 16, 16
+  offset: 0, 0
+  index: -1
+TURNER_FALL
+  rotate: false
+  xy: 0, 0
+  size: 16, 16
+  orig: 16, 16
+  offset: 0, 0
+  index: -1

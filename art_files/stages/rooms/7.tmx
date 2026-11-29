@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<map version="1.10" tiledversion="1.12.0" orientation="orthogonal" renderorder="right-down" width="38" height="48" tilewidth="16" tileheight="16" infinite="0" nextlayerid="7" nextobjectid="13">
+<map version="1.10" tiledversion="1.12.0" orientation="orthogonal" renderorder="right-down" width="38" height="48" tilewidth="16" tileheight="16" infinite="0" nextlayerid="7" nextobjectid="14">
  <properties>
   <property name="footprint" value="0,0;0,1;1,0;1,1" />
  </properties>
@@ -22,12 +22,17 @@
  </layer>
  <group id="2" name="content">
   <objectgroup id="3" name="0">
-   <object id="1" gid="2" x="400" y="368" width="32" height="32">
+   <object id="1" gid="64" x="400" y="368" width="32" height="32">
     <properties>
      <property name="facing" value="LEFT" />
     </properties>
    </object>
    <object id="2" gid="94" x="64" y="640" width="32" height="32" />
+   <object id="13" gid="65" x="64" y="368" width="32" height="32">
+    <properties>
+     <property name="facing" value="RIGHT" />
+    </properties>
+   </object>
   </objectgroup>
  </group>
  <objectgroup id="4" name="attractors">

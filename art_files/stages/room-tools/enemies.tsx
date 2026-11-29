@@ -8,4 +8,6 @@
  <tile id="4"><properties><property name="kind" value="enemy"/><property name="enemyType" value="FOLL"/></properties></tile>
  <tile id="5"><properties><property name="kind" value="enemy"/><property name="enemyType" value="MBER"/></properties></tile>
  <tile id="6"><properties><property name="kind" value="enemy"/><property name="enemyType" value="BANQUI"/></properties></tile>
+ <tile id="62"><properties><property name="kind" value="enemy"/><property name="enemyType" value="WALKER"/></properties></tile>
+ <tile id="63"><properties><property name="kind" value="enemy"/><property name="enemyType" value="TURNER"/></properties></tile>
 </tileset>
