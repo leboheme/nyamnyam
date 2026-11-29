@@ -160,6 +160,22 @@ public final class RoomPortalService {
         bounds(transit.body);
         float x = footprint.x, y = footprint.y;
         float dx = horizontal ? distance : 0, dy = horizontal ? 0 : distance;
+        boolean blockedByRim = false;
+        RoomPortal mouth = transit.mouth;
+        if (horizontal != mouth.isVertical()) {
+            // The rim is an exact support surface. Do not let occupancy epsilon
+            // leave the body slightly below it when ordinary terrain resumes.
+            float start = horizontal ? mouth.getX() : mouth.getY();
+            float span = horizontal ? transit.width : transit.height;
+            float inset = horizontal ? supportInset(transit.body) : 0;
+            float along = horizontal ? x : y;
+            float target = Math.max(start - inset,
+                    Math.min(start + mouth.getLength() - span + inset, along + distance));
+            float allowed = target - along;
+            blockedByRim = allowed != distance;
+            if (horizontal) dx = allowed;
+            else dy = allowed;
+        }
         float fraction = 1;
         if (!canOccupy(transit, x + dx, y + dy)) {
             float low = 0, high = 1;
@@ -169,6 +185,8 @@ public final class RoomPortalService {
                 else high = middle;
             }
             fraction = low;
+        }
+        if (blockedByRim || fraction < 1) {
             BodyMotion motion = transit.body.getMotion();
             if (motion != null) motion.contactTiles(horizontal, !horizontal);
             if (horizontal) transit.body.getCollisionVelocity().x = 0;
@@ -177,7 +195,7 @@ public final class RoomPortalService {
             }
         }
         place(transit, x + dx * fraction, y + dy * fraction, false);
-        if (!horizontal && distance < 0 && fraction < 1 && transit.body instanceof Entity) {
+        if (!horizontal && distance < 0 && (blockedByRim || fraction < 1) && transit.body instanceof Entity) {
             ((Entity) transit.body).grounded = true;
         }
     }
@@ -240,8 +258,8 @@ public final class RoomPortalService {
         int outX = exit.getDirection().x, outY = exit.getDirection().y;
         Vector2 velocity = transit.body.getCollisionVelocity();
         float normal = velocity.x * inX + velocity.y * inY;
-        float tangent = -velocity.x * inY + velocity.y * inX;
-        velocity.set(normal * outX - tangent * outY, normal * outY + tangent * outX);
+        // Only motion through the mouth transfers; parallel motion is discarded.
+        velocity.set(normal * outX, normal * outY);
         BodyMotion motion = transit.body.getMotion();
         if (motion != null) motion.inheritVelocity(velocity);
         transit.mouth = exit;
@@ -249,8 +267,8 @@ public final class RoomPortalService {
         transit.exitVelocity.set(velocity);
         float depth = exit.isVertical() ? transit.width : transit.height;
         transit.remainingExit = depth;
-        // Anchor the end of emergence at the validated clear footprint. Any tangential
-        // velocity is retained too, without drifting the final body into the rim/terrain.
+        // Anchor the end of emergence at the validated clear footprint,
+        // moving only along the exit normal.
         float duration = depth / transit.exitVelocity.dot(outX, outY);
         place(transit, exitPosition.x - transit.exitVelocity.x * duration,
                 exitPosition.y - transit.exitVelocity.y * duration, true);

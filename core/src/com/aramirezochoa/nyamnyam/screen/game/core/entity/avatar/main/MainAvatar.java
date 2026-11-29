@@ -274,6 +274,7 @@ public abstract class MainAvatar extends Avatar {
     }
 
     public void rebound() {
+        if (getMotion() != null) getMotion().stopVertical(velocity);
         createJump();
         grounded = false;
         secondJump = false;

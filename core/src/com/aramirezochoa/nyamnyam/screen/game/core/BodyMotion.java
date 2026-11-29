@@ -38,6 +38,12 @@ public final class BodyMotion {
         velocity.y += acceleration;
     }
 
+    /** A vertical impact stops both self motion and the external normal component, without terrain friction. */
+    public void stopVertical(Vector2 velocity) {
+        inertia.y = 0;
+        velocity.y = 0;
+    }
+
     public void inheritVelocity(Vector2 velocity) { inertia.set(velocity); }
 
     public void beginStep(float deltaTime) {

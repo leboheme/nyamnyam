@@ -64,7 +64,7 @@ public class BubbleContactSystem {
                     if (risingSpeed > 0 || jumpRequested || dense) bubble.press(deltaTime, impactSpeed, blocked);
                     if (!bubble.isBurstRequested()) {
                         movePlayer(player, 0, Math.min(0, newHeadGap));
-                        player.velocity.y = Math.min(0, player.velocity.y);
+                        if (player.velocity.y > 0) player.getMotion().stopVertical(player.velocity);
                     }
                     continue;
                 }
