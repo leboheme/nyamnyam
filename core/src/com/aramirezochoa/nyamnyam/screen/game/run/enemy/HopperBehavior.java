@@ -1,6 +1,8 @@
 package com.aramirezochoa.nyamnyam.screen.game.run.enemy;
 
 import com.aramirezochoa.nyamnyam.screen.game.core.entity.avatar.GameWrapperAssistant;
+import com.aramirezochoa.nyamnyam.screen.game.core.TerrainQueries;
+import com.aramirezochoa.nyamnyam.screen.game.core.entity.avatar.AvatarLocomotion;
 import static com.aramirezochoa.nyamnyam.screen.game.run.PrototypeBalance.HOPPER_MAX_WALL_HEIGHT;
 import static com.aramirezochoa.nyamnyam.screen.game.run.PrototypeBalance.HOPPER_MAX_WALL_WIDTH;
 import com.aramirezochoa.nyamnyam.screen.game.core.entity.avatar.types.DirectionType;
@@ -17,9 +19,12 @@ public class HopperBehavior extends EnemyBehavior {
             jumpDirection = null;
         }
         if (!jumping && avatar.grounded && !avatar.isInPortalTransit()
-                && EnemyPerception.hasWallAhead(getEnemy(), avatar.dimension.x)) {
-            if (EnemyPerception.canJumpOverWall(getEnemy(), HOPPER_MAX_WALL_HEIGHT, HOPPER_MAX_WALL_WIDTH)
-                    && EnemyLocomotion.jump(getEnemy())) {
+                && TerrainQueries.hasWallAhead(avatar.getParent().getCollisionWorld(), avatar.getCollisionBounds(),
+                        avatar.getLookingAt(), avatar.dimension.x)) {
+            if (TerrainQueries.hasClearanceOverWall(avatar.getParent().getCollisionWorld(), avatar.getCollisionBounds(),
+                    avatar.getLookingAt(), avatar.dimension.x, HOPPER_MAX_WALL_HEIGHT,
+                    HOPPER_MAX_WALL_WIDTH, avatar.dimension.y * 2)
+                    && AvatarLocomotion.jump(avatar)) {
                 jumpDirection = avatar.getLookingAt();
                 jumping = true;
                 blockedJump = false;

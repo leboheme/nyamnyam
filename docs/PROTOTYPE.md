@@ -97,3 +97,7 @@ Pendiente de validación manual: marcha y giro ante paredes, suelo implícito y 
 ### Hopper · primera prueba visual
 
 La franja superior de la room 7 incluye tres Hopper verdes de 32×32 y, de izquierda a derecha, un muro de un tile, uno de seis tiles y otro bajo con techo. El usuario confirma que se ve bien tras ampliar Hopper a 32×32. Queda pendiente validar explícitamente que el primero intenta saltar y los otros giran; comprobar ambos sentidos, enfado, fallo de salto, captura/escape y tránsito por portales. La consulta es una heurística local, no garantiza llegar a un punto concreto. Contrato en [REMAKE_DIRECTION.md](REMAKE_DIRECTION.md#hopper--salto-local-ante-muros). No hay navegación global ni simulación de acciones.
+
+### Extracción de consultas compartidas · pendiente de regresión manual
+
+Turner y Hopper usan ahora la [API geométrica común](REMAKE_DIRECTION.md#consultas-de-terreno-y-capacidades-compartidas), independiente de enemigos y sin asignaciones temporales. Repetir las pruebas anteriores de bordes, muros, techos, exclusiones y tránsito; verificar también colisiones TOP/laterales en JSON y TMX tras centralizar sus caras. La detección de pared cubre ahora toda la altura del cuerpo. No se ha ejecutado la aplicación ni medido rendimiento en móvil.

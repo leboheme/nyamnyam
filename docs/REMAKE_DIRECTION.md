@@ -227,10 +227,26 @@ Ambos tienen cuerpo y hitbox de 16×16 sin inset, representados por cuadrados re
 
 `EnemyBehavior` adapta las decisiones al ciclo de estados y pooling. `Enemy.notifyWall()` delega el contacto al comportamiento activo de este tipo; las IA anteriores conservan su giro legacy. `WalkerBehavior` decide el giro tras colisionar y `TurnerBehavior` añade la consulta de borde. No hay navegación global.
 
-`EnemyPerception.hasGroundAhead()` consulta el apoyo del pie delantero tras el paso voluntario solicitado, según el tamaño corporal y las caras superiores del terreno, suelo implícito y exclusiones. Solo se usa estando apoyado y fuera del tránsito de portal. No modifica el cuerpo ni elimina inercia externa: un impulso puede provocar una caída. No incluye entidades o burbujas como apoyo anticipado ni planificación de portales.
+Turner usa `TerrainQueries.hasGroundAhead()` estando apoyado y fuera del tránsito de portal. El giro no elimina inercia externa: un impulso puede provocar una caída. El contrato compartido de consultas está en la sección siguiente.
 
 ### Hopper · salto local ante muros
 
-`HopperEnemy` (`HOPPER`) usa cuerpo, hitbox sin inset y placeholder verde de 32×32, incluido en el tileset común `enemies` (tile 61). Su comportamiento camina, cae de los bordes y evalúa muros estando apoyado. `EnemyPerception.hasWallAhead()` consulta contactos laterales del terreno y recinto; `canJumpOverWall()` mide un obstáculo a la altura de los pies dentro de un ancho de cuerpo, comprueba sus dimensiones y espacio libre en el despegue y encima. Los máximos de altura y anchura son criterios conservadores de percepción en `PrototypeBalance`, no una garantía física de alcance. La holgura superior es de dos alturas de cuerpo. Se descartan geometrías ocupadas incluso si sus plataformas permitirían atravesarlas desde abajo.
+`HopperEnemy` (`HOPPER`) usa cuerpo, hitbox sin inset y placeholder verde de 32×32, incluido en el tileset común `enemies` (tile 61). Su comportamiento camina, cae de los bordes y evalúa muros estando apoyado. `TerrainQueries.hasWallAhead()` consulta terreno y recinto; `hasClearanceOverWall()` describe la viabilidad geométrica local del obstáculo. Los máximos de altura y anchura son criterios conservadores de percepción en `PrototypeBalance`, no una garantía física de alcance. La holgura superior es de dos alturas de cuerpo. Se descartan geometrías ocupadas incluso si sus plataformas permitirían atravesarlas desde abajo.
 
-La consulta no simula pasos físicos ni predice un destino. `EnemyLocomotion.jump()` inicia el salto solo estando apoyado y fuera de un portal; la física habitual lo ejecuta. Hopper conserva la dirección durante el intento y gira al aterrizar si chocó lateralmente. Si descarta el muro, gira sin saltar. No busca plataformas elevadas ni cruza huecos intencionadamente ni planifica portales; entrar en uno cancela el intento. No se cambia la física compartida.
+La consulta no simula pasos físicos ni predice un destino. `AvatarLocomotion.jump()` inicia el salto solo estando apoyado y fuera de un portal; la física habitual lo ejecuta. Hopper conserva la dirección durante el intento y gira al aterrizar si chocó lateralmente. Si descarta el muro, gira sin saltar. No busca plataformas elevadas ni cruza huecos intencionadamente ni planifica portales; entrar en uno cancela el intento. No se cambia la física compartida.
+
+### Consultas de terreno y capacidades compartidas
+
+`TerrainQueries`, en `game/core`, sustituye a `EnemyPerception`. No depende de `Enemy`, facción, objetivo, estado ni contexto de run. Recibe un `CollisionWorld`, la geometría del cuerpo y una dirección explícita; no retiene ni modifica el rectángulo recibido. Las posiciones y distancias están en píxeles del mundo, con distancias no negativas. Cualquier entidad puede usarla, incluidos aliados y neutrales. Los comportamientos nuevos pasan su rectángulo de colisión existente sin crear uno por consulta.
+
+- `hasSupportAt()`: cara de apoyo bajo un punto dentro del recinto, incluyendo suelo implícito y superficies de exclusión.
+- `hasGroundAhead()`: aplica la consulta de apoyo al pie delantero tras un desplazamiento solicitado; el inset se proporciona explícitamente.
+- `hasWallAhead()`: comprueba el recinto barrido y las caras laterales en las filas que ocupa el cuerpo completo.
+- `hasClearanceOverWall()`: mide el muro desde los pies dentro de la distancia dada, limita anchura/altura y comprueba espacio sobre el despegue y el obstáculo. No comprueba grounded, habilidades ni estados; esas condiciones pertenecen a decisión/ejecución.
+- `isAreaClear()`: espacio sin material ni exclusiones; deliberadamente más restrictivo que la colisión de plataformas atravesables desde abajo.
+
+Las consultas recorren directamente filas y columnas afectadas, sin barridos por píxel, simulación, objetos temporales ni recorridos de toda la sala. Usan materiales, área jugable y tipos de colisión ya disponibles en `CollisionWorld`; no mantienen una segunda caché geométrica. Los cambios de material siguen siendo visibles mediante la actualización local de colisiones de `RoomInstance`. Esto no representa una medición de rendimiento en HTML/móvil.
+
+`TileType` declara una única vez sus caras de apoyo y bloqueo lateral. Sus métodos de colisión y las consultas leen esas mismas propiedades; se mantienen los códigos y las reglas de colisión anteriores. La percepción no confunde celda ocupada con bloqueo en todas las direcciones. La consulta de recinto es geométrica general; no aplica la excepción específica del protagonista al atravesar parcialmente puertas abiertas.
+
+`AvatarLocomotion` sustituye a `EnemyLocomotion`: la capacidad de salto sirve para cualquier `Avatar`, no solo enemigos. No se atribuye esa capacidad a todas las entidades. Las decisiones de patrulla, enfado, captura o salto siguen en los comportamientos correspondientes. No se añade un framework universal de IA ni un grafo de navegación.

@@ -5,102 +5,44 @@ import com.badlogic.gdx.math.Intersector;
 import com.badlogic.gdx.math.Rectangle;
 import com.badlogic.gdx.math.Vector2;
 
-/**
- * Created by boheme on 13/01/15.
- */
+/** Directional terrain faces shared by collision resolution and read-only queries. */
 public enum TileType {
-    NO_BLOCK("NB"),
-    TOP("TOP") {
-        @Override
-        public Vector2 checkCollisionY(float x0, float y0, float x1, float y1, Rectangle tile) {
-            return checkCollisionTOP(x0, y0, x1, y1, tile, ZERO_UNO, UNO_UNO);
-        }
-    },
-    TOP_LEFT("TOPL") {
-        @Override
-        public boolean checkCollisionX(float x0, float y0, float x1, float y1, Rectangle tile) {
-            return LEFT.checkCollisionX(x0, y0, x1, y1, tile);
-        }
-
-        @Override
-        public Vector2 checkCollisionY(float x0, float y0, float x1, float y1, Rectangle tile) {
-            return checkCollisionTOP(x0, y0, x1, y1, tile, ZERO_UNO, UNO_UNO);
-        }
-    },
-    TOP_RIGHT("TOPR") {
-        @Override
-        public boolean checkCollisionX(float x0, float y0, float x1, float y1, Rectangle tile) {
-            return RIGHT.checkCollisionX(x0, y0, x1, y1, tile);
-        }
-
-        @Override
-        public Vector2 checkCollisionY(float x0, float y0, float x1, float y1, Rectangle tile) {
-            return checkCollisionTOP(x0, y0, x1, y1, tile, ZERO_UNO, UNO_UNO);
-        }
-    },
-    TOP_BOTH("TOPRL") {
-        @Override
-        public boolean checkCollisionX(float x0, float y0, float x1, float y1, Rectangle tile) {
-            if (x0 < x1) {
-                return LEFT.checkCollisionX(x0, y0, x1, y1, tile);
-            } else {
-                return RIGHT.checkCollisionX(x0, y0, x1, y1, tile);
-            }
-        }
-
-        @Override
-        public Vector2 checkCollisionY(float x0, float y0, float x1, float y1, Rectangle tile) {
-            return checkCollisionTOP(x0, y0, x1, y1, tile, ZERO_UNO, UNO_UNO);
-        }
-    },
-    LEFT("LEFT") {
-        @Override
-        public boolean checkCollisionX(float x0, float y0, float x1, float y1, Rectangle tile) {
-            if (x0 < x1 && tile.contains(x1, y1)) {
-                return true;
-            }
-            return false;
-        }
-    },
-    RIGHT("RIGHT") {
-        @Override
-        public boolean checkCollisionX(float x0, float y0, float x1, float y1, Rectangle tile) {
-            if (x0 > x1 && tile.contains(x1, y1)) {
-                return true;
-            }
-            return false;
-        }
-    },
-    RIGHT_LEFT("RL") {
-        @Override
-        public boolean checkCollisionX(float x0, float y0, float x1, float y1, Rectangle tile) {
-            if (x0 < x1) {
-                return LEFT.checkCollisionX(x0, y0, x1, y1, tile);
-            } else {
-                return RIGHT.checkCollisionX(x0, y0, x1, y1, tile);
-            }
-        }
-    },;
+    NO_BLOCK("NB", false, false, false),
+    TOP("TOP", true, false, false),
+    TOP_LEFT("TOPL", true, true, false),
+    TOP_RIGHT("TOPR", true, false, true),
+    TOP_BOTH("TOPRL", true, true, true),
+    LEFT("LEFT", false, true, false),
+    RIGHT("RIGHT", false, false, true),
+    RIGHT_LEFT("RL", false, true, true);
 
     private static Vector2 ZERO_UNO = new Vector2(0, 1);
     private static Vector2 UNO_UNO = new Vector2(1, 1);
 
     private final String code;
+    private final boolean top, left, right;
 
-    TileType(String code) {
+    TileType(String code, boolean top, boolean left, boolean right) {
         this.code = code;
+        this.top = top;
+        this.left = left;
+        this.right = right;
     }
+
+    public boolean supportsTop() { return top; }
+    public boolean blocksFromLeft() { return left; }
+    public boolean blocksFromRight() { return right; }
 
     public String getCode() {
         return code;
     }
 
     public boolean checkCollisionX(float x0, float y0, float x1, float y1, Rectangle tile) {
-        return false;
+        return (x0 < x1 && left || x0 > x1 && right) && tile.contains(x1, y1);
     }
 
     public Vector2 checkCollisionY(float x0, float y0, float x1, float y1, Rectangle tile) {
-        return null;
+        return top ? checkCollisionTOP(x0, y0, x1, y1, tile, ZERO_UNO, UNO_UNO) : null;
     }
 
     protected Vector2 checkCollisionTOP(float x0, float y0, float x1, float y1, Rectangle tile, Vector2 origin, Vector2 end) {
