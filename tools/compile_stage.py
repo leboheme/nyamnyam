@@ -533,7 +533,7 @@ def compile_room(room_id, force=False):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("room", help="Room path, for example 7 or world_01/room_01")
+    parser.add_argument("room", help="Piece path, for example world_01/1x1/shelves or prototype_v1/room_01")
     parser.add_argument("--force", action="store_true", help="Replace an existing room JSON")
     args = parser.parse_args()
     if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_-]*(?:/[A-Za-z0-9][A-Za-z0-9_-]*)*", args.room):

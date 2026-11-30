@@ -28,6 +28,8 @@ split
 
 ### Evidencia y límites de validación
 
+Tras la reorganización por tamaño se validaron las referencias de Tiled y las composiciones, se recompiló el catálogo y se cargaron `split`, cuatro seeds y las diez salas archivadas desde sus nuevas rutas. Pasan el build completo y la actualización del runtime web. No cambia la geometría ni se ha ejecutado el juego para esta reorganización. Las rutas vigentes pertenecen al [contrato de contenido](REMAKE_DIRECTION.md#catálogos-de-mundo-y-compilación).
+
 Se comprobaron 1.004 seeds dos veces cada una, incluyendo negativas y extremos de `long`: coincidencia de composiciones, posiciones, layouts y enlaces; ausencia de solapamientos; formato nuevo; llegadas despejadas y todas las áreas alcanzables. También se comprobó el rechazo explícito del catálogo antiguo y de un perfil sin composición capaz de ramificar, además de la protección de `compile-world` contra sobrescrituras sin `FORCE`. La comprobación carga datos Java sin iniciar la aplicación. No equivale a probar movimiento, combate o rendimiento de navegador.
 
 Pasan `./gradlew build`, `:html:prepareWebRuntime`, la recompilación completa del catálogo nuevo y `git diff --check`. No se ha lanzado el juego. La ejecución manual del nuevo generador y su rendimiento móvil quedan pendientes.

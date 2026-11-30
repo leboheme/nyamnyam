@@ -1,11 +1,11 @@
 {
   "areas": [
     {
-      "piece": "world_01/areas/terraces",
+      "piece": "world_01/1x1/terraces",
       "layout": "0"
     },
     {
-      "piece": "world_01/areas/terraces",
+      "piece": "world_01/1x1/terraces",
       "layout": "1"
     }
   ]

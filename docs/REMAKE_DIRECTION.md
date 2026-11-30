@@ -62,7 +62,7 @@ La selección procedural de piezas sigue pendiente y el recorrido de prueba cons
 
 ### Primer catálogo de áreas pequeñas para revisión
 
-Las cuatro piezas nuevas están en `art_files/stages/rooms/world_01/areas/`: `shelves.tmx`, `islands.tmx`, `steps.tmx` y `pockets.tmx`. Sus materiales y dos layers `content/0` y `content/1` se compilan individualmente con `make compile-room ROOM=world_01/areas/<pieza> FORCE=1`. El layout 1 está oculto inicialmente en Tiled para no superponer las poblaciones; esa visibilidad de edición no impide compilarlo. Cada mapa conserva el motivo de diseño y el stage de inspiración en sus propiedades. Los archivos anteriores de experimentación y de world_01 permanecen como referencia.
+Las cuatro piezas nuevas están en `art_files/stages/rooms/world_01/1x1/`: `shelves.tmx`, `islands.tmx`, `steps.tmx` y `pockets.tmx`. Sus materiales y dos layers `content/0` y `content/1` se compilan individualmente con `make compile-room ROOM=world_01/1x1/<pieza> FORCE=1`. El layout 1 está oculto inicialmente en Tiled para no superponer las poblaciones; esa visibilidad de edición no impide compilarlo. Cada mapa conserva el motivo de diseño y el stage de inspiración en sus propiedades. Los archivos anteriores de experimentación y de world_01 permanecen como referencia.
 
 Las composiciones `world_01/shelves_islands_0`, `world_01/steps_pockets_0`, `world_01/shelves_islands_1` y `world_01/steps_pockets_1` aportan las cuatro casillas divididas del recorrido de revisión. La incorporación de la galería y sus enlaces se describe en el siguiente apartado. Las dos últimas repiten geometrías con la otra población, sin duplicar los TMX. Cada composición elige explícitamente el layout de cada pieza. Las áreas de abajo tienen una boca en el techo y las de arriba una en el suelo; `steps` incluye un emisor `Bubble_Empty_North` como apoyo de movilidad. No hay población ni selección aleatoria nuevas.
 
@@ -70,7 +70,7 @@ Las ocho poblaciones usan únicamente el bestiario JSON provisional y colocan a 
 
 ### Área grande y conexiones a distintas alturas
 
-`art_files/stages/rooms/world_01/areas/gallery.tmx` define una pieza grande de 18×23 con dos poblaciones. Las composiciones `world_01/gallery_0` y `world_01/gallery_1` seleccionan cada layout sobre instancias independientes. Tiene plataformas escalonadas y apoyos para llegar a los accesos superiores; no incluye portales internos. Compilación: `make compile-room ROOM=world_01/areas/gallery FORCE=1`.
+`art_files/stages/rooms/world_01/1x2/gallery.tmx` define una pieza grande de 18×23 con dos poblaciones. Las composiciones `world_01/gallery_0` y `world_01/gallery_1` seleccionan cada layout sobre instancias independientes. Tiene plataformas escalonadas y apoyos para llegar a los accesos superiores; no incluye portales internos. Compilación: `make compile-room ROOM=world_01/1x2/gallery FORCE=1`.
 
 En piezas de 18×23 sin footprint legacy, `W0/E0` y `W1/E1` son slots locales ordenados de abajo arriba en cada lateral, no aristas de módulos diferentes. Pueden omitirse slots. `N0/S0` conservan el acceso frontal rectangular de 2×3 tiles existente; su detección sigue siendo el cruce horizontal del centro, no un agujero físico en techo/suelo. El compilador valida huecos despejados, perímetro, alineación, no solapamiento y orden de slots laterales. El loader acepta esta numeración local sin alterar el contrato de las plantillas legacy con footprint explícito. El minimapa conserva una única área de color para la galería y separa las marcas de sus dos puertas laterales.
 
@@ -80,11 +80,11 @@ La resolución del combate de gallery es única para toda esa área y gobierna t
 
 ### Room dividida sin conexión interna
 
-`world_01/areas/terraces.tmx` añade una pieza de 18×11 sin bocas de portal, con dos poblaciones. La composición `world_01/terraces_separate` la instancia abajo con el layout 0 y arriba con el 1. Las dos áreas conservan sus puertas, combate y persistencia independientes; no se añade una excepción física ni una opción que desactive portales declarados. El comportamiento deriva de la ausencia de bocas en los datos.
+`world_01/1x1/terraces.tmx` añade una pieza de 18×11 sin bocas de portal, con dos poblaciones. La composición `world_01/terraces_separate` la instancia abajo con el layout 0 y arriba con el 1. Las dos áreas conservan sus puertas, combate y persistencia independientes; no se añade una excepción física ni una opción que desactive portales declarados. El comportamiento deriva de la ausencia de bocas en los datos.
 
 Esta composición queda a la izquierda de shelves/islands 0 en `split`, precedida ahora por la zona opcional descrita más abajo. Sus dos puertas derechas enlazan con las mitades correspondientes de shelves/islands 0. Para cambiar de mitad se sale hacia esa vecina, se cruza su portal interno y se vuelve por la otra puerta izquierda. Las puertas izquierdas de terraces quedan sin enlace y cerradas. El recorrido de revisión conserva ese tramo y gallery 1 encima de gallery 0; el siguiente caso añade una casilla opcional al inicio.
 
-La pieza se compila con `make compile-room ROOM=world_01/areas/terraces FORCE=1`. Los archivos anteriores permanecen sin cambios. Build completo y llegadas inspeccionadas correctos; circulación y regresión de persistencia pendientes de prueba jugable.
+La pieza se compila con `make compile-room ROOM=world_01/1x1/terraces FORCE=1`. Los archivos anteriores permanecen sin cambios. Build completo y llegadas inspeccionadas correctos; circulación y regresión de persistencia pendientes de prueba jugable.
 
 ### Llegada fuera de las puertas y reentrada inmediata
 
@@ -94,7 +94,7 @@ El bloqueo de reentrada se elimina por geometría de llegada, sin cooldown, movi
 
 ### Área opcional sin puertas exteriores
 
-`world_01/areas/alcove.tmx` define una pieza pequeña sin capa `connectors`, con una boca en el suelo y dos layouts de dos enemigos. Cada layout contiene una manzana sobre la plataforma central. La composición `world_01/steps_alcove` coloca Steps abajo y Alcove arriba, ambas con layout 0. Se compila la pieza con `make compile-room ROOM=world_01/areas/alcove FORCE=1`.
+`world_01/1x1/alcove.tmx` define una pieza pequeña sin capa `connectors`, con una boca en el suelo y dos layouts de dos enemigos. Cada layout contiene una manzana sobre la plataforma central. La composición `world_01/steps_alcove` coloca Steps abajo y Alcove arriba, ambas con layout 0. Se compila la pieza con `make compile-room ROOM=world_01/1x1/alcove FORCE=1`.
 
 Esta composición es la primera casilla de `split`: únicamente la puerta derecha de Steps enlaza con la mitad inferior de terraces_separate. El resto del recorrido conserva sus enlaces. La zona superior se visita y abandona solo por el portal interno, sin que su combate bloquee la salida exterior de Steps. No hay cambio de física, de persistencia ni de reglas de apertura: el caso surge de los conectores declarados y de los estados de combate por área.
 
@@ -203,11 +203,13 @@ La `7.tmx` contiene dos parejas de prueba: `N0` en una plataforma interior con `
 
 ### Catálogos de mundo y compilación
 
-`assets/data/worlds/<world>.json` contiene `compositions` (rutas relativas a `assets/data/room-compositions/`, sin extensión) y `theme` (`RoomAppearance`). `WorldLoader` rechaza catálogos vacíos, nombres inválidos, duplicados y catálogos antiguos de `rooms` para el comando `area`. `world_01` referencia únicamente las composiciones de una casilla ya probadas. Las adaptaciones `room_01`–`room_10`, las plantillas `nav_*` y el generador `AreaGenerator` se conservan fuera de esa ruta; no participan en `area <seed>`.
+Las áreas actuales se agrupan en `art_files/stages/rooms/world_01/1x1/` (pequeñas) y `1x2/` (grandes), con la misma estructura en `assets/data/rooms/`. En estos nombres, 1×1 significa un área de 18×11 y 1×2 una de 18×23: son unidades de área, no las antiguas huellas de casillas del mapa. Las composiciones permanecen en `assets/data/room-compositions/world_01/` y referencian esas piezas sin copiarlas.
+
+`assets/data/worlds/<world>.json` contiene `compositions` (rutas relativas a `assets/data/room-compositions/`, sin extensión) y `theme` (`RoomAppearance`). `WorldLoader` rechaza catálogos vacíos, nombres inválidos, duplicados y catálogos antiguos de `rooms` para el comando `area`. `world_01` referencia únicamente las composiciones de una casilla ya probadas. Las adaptaciones `room_01`–`room_10` están archivadas en `art_files/stages/rooms/prototype_v1/` y `assets/data/rooms/prototype_v1/`. Las plantillas `nav_*` y el generador `AreaGenerator` se conservan fuera de esa ruta; no participan en `area <seed>`.
 
 `RoomCompositionLoader` comparte la carga entre el recorrido fijo y la generación. Crea estados independientes por colocación, aplica el theme y valida el [formato de composición](#composición-declarada-como-contenido). Los JSON fuente no se conservan dentro del estado vivo. No se duplican materiales ni poblaciones en el catálogo de mundo.
 
-`make compile-world WORLD=world_01 FORCE=1` recorre las composiciones y recompila una sola vez cada pieza TMX referenciada, incluyendo sus alternativas de layout. Mantiene la subcarpeta en `assets/data/rooms/`; no modifica las composiciones ni el catálogo. `make compile-room ROOM=world_01/areas/gallery FORCE=1` continúa permitiendo recompilar una pieza. Sin `FORCE` se rechaza sobrescribir JSON existentes. La herramienta Python conserva la lectura de catálogos históricos `rooms` para compilar archivos de referencia, sin habilitarlos en el generador nuevo. Las imágenes/tilesets siguen siendo previews de autoría.
+`make compile-world WORLD=world_01 FORCE=1` recorre las composiciones y recompila una sola vez cada pieza TMX referenciada, incluyendo sus alternativas de layout. Mantiene la subcarpeta en `assets/data/rooms/`; no modifica las composiciones ni el catálogo. `make compile-room ROOM=world_01/1x2/gallery FORCE=1` continúa permitiendo recompilar una pieza. Sin `FORCE` se rechaza sobrescribir JSON existentes. La herramienta Python conserva la lectura de catálogos históricos `rooms` para compilar archivos de referencia, sin habilitarlos en el generador nuevo. Las imágenes/tilesets siguen siendo previews de autoría.
 
 ### Generación de rooms con seed
 
