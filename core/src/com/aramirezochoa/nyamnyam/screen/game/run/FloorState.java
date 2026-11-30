@@ -40,7 +40,12 @@ public class FloorState {
         if (room == null) {
             throw new IllegalArgumentException("Room is required");
         }
-        rooms.add(new PlacedRoom(templatePath, room, moduleX, moduleY));
+        return addPlacement(new PlacedRoom(templatePath, room, moduleX, moduleY));
+    }
+
+    int addPlacement(PlacedRoom placement) {
+        if (placement == null) throw new IllegalArgumentException("Room placement is required");
+        rooms.add(placement);
         return rooms.size - 1;
     }
 

@@ -4,10 +4,8 @@ import com.aramirezochoa.nyamnyam.screen.game.room.RoomAppearance;
 import com.aramirezochoa.nyamnyam.screen.game.room.RoomInstance;
 import com.aramirezochoa.nyamnyam.screen.game.room.RoomLoader;
 import com.aramirezochoa.nyamnyam.screen.game.room.RoomMaterial;
-import com.badlogic.gdx.Gdx;
-import com.badlogic.gdx.utils.Json;
 
-/** Creates either the existing single-room JSON run or a seeded navigation area. */
+/** Creates the single-room comparison flow or fixed/seeded room-composition floors. */
 public class RunFactory {
 
     private final RoomLoader roomLoader;
@@ -60,36 +58,10 @@ public class RunFactory {
     }
 
     private void addComposition(FloorState floor, String name, int moduleX, int moduleY, RoomAppearance theme) {
-        RoomCompositionConfig config = new Json().fromJson(RoomCompositionConfig.class,
-                Gdx.files.internal("data/room-compositions/" + name + ".json"));
-        if (config.areas == null || config.areas.length < 1 || config.areas.length > 2) {
-            throw new IllegalArgumentException("Composition requires one full area or two small areas: " + name);
-        }
-        RoomInstance[] rooms = new RoomInstance[config.areas.length];
-        for (int i = 0; i < config.areas.length; i++) {
-            RoomCompositionConfig.Area area = config.areas[i];
-            String path = area == null ? null : area.piece;
-            if (path == null || !path.matches("[A-Za-z0-9][A-Za-z0-9_-]*(/[A-Za-z0-9][A-Za-z0-9_-]*)*")) {
-                throw new IllegalArgumentException("Invalid area path in composition " + name + ": " + path);
-            }
-            RoomInstance room = roomLoader.load("data/rooms/" + path + ".json", area.layout);
-            int expectedHeight = rooms.length == 1 ? 23 : 11;
-            if (room.getWidth() != 18 || room.getHeight() != expectedHeight
-                    || i > 0 && room.getTileSize() != rooms[0].getTileSize()) {
-                throw new IllegalArgumentException("Composition requires 18x" + expectedHeight + " pieces: " + name);
-            }
-            room.setAppearance(RoomMaterial.FLOOR, theme);
-            rooms[i] = room;
-        }
-        if (rooms.length == 2 && rooms[0].getPortals().size == 1 && rooms[1].getPortals().size == 1
-                && rooms[0].getPortals().first().getLength() != rooms[1].getPortals().first().getLength()) {
-            throw new IllegalArgumentException("Composition portal mouths must have equal lengths: " + name);
-        }
-        floor.addRoom(name, rooms[0], moduleX, moduleY);
-        if (rooms.length == 2) floor.getRooms().peek().addUpperArea(rooms[1]);
+        floor.addPlacement(new RoomCompositionLoader(roomLoader).load(name, moduleX, moduleY, theme));
     }
 
-    /** Builds data for a navigation area without changing the active single-room game flow. */
+    /** Loads a generated composition floor into the run state. */
     public void populateGenerated(RunState runState, long seed) {
         FloorState floor = createGeneratedFloor(seed);
         runState.setCurrentRoom(null);
@@ -98,7 +70,7 @@ public class RunFactory {
 
     public FloorState createGeneratedFloor(long seed, String worldName) {
         WorldConfig world = new WorldLoader().load(worldName);
-        return new AreaGenerator(roomLoader, world).generate(seed);
+        return new RoomGenerator(new RoomCompositionLoader(roomLoader), world).generate(seed);
     }
 
     public FloorState createGeneratedFloor(long seed) {

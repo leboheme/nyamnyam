@@ -3,7 +3,7 @@ package com.aramirezochoa.nyamnyam.screen.game.debug;
 import java.util.function.BiConsumer;
 import java.util.function.Supplier;
 
-/** Starts a seeded modular area from a world catalog. */
+/** Starts a seeded one-cell composition world from its authored catalog. */
 public final class AreaCommand implements DebugCommand {
     private final BiConsumer<Long, String> loader;
     private final Supplier<String> status;
@@ -15,7 +15,7 @@ public final class AreaCommand implements DebugCommand {
 
     @Override public String name() { return "area"; }
 
-    @Override public String description() { return "Show current area or load one by seed"; }
+    @Override public String description() { return "Show current generated route or load one by seed"; }
 
     @Override
     public String execute(String[] arguments) {

@@ -184,10 +184,10 @@ public class GameScreen extends AbstractScreen {
     }
 
     private void loadArea(long seed, String worldName) {
-        splitPreview = false;
         FloorState floor = runFactory.createGeneratedFloor(seed, worldName);
         Vector2 spawn = RoomEntryResolver.initial(floor.getCurrentRoom(),
                 Constant.AVATAR_DIMENSION.x, Constant.AVATAR_DIMENSION.y);
+        splitPreview = false;
         runState.getToothHealth().reset();
         if (runRuntime != null) runRuntime.dispose();
         gameWrapper.unloadLegacyStage();
@@ -206,8 +206,11 @@ public class GameScreen extends AbstractScreen {
     private String areaStatus() {
         if (navigationSeed == null) return "No generated area loaded";
         FloorState floor = runState.getCurrentFloor();
-        return "World " + areaWorld + ", area seed " + floor.getSeed() + ", room "
-                + (floor.getCurrentRoomIndex() + 1) + "/" + floor.getRooms().size;
+        return "World " + areaWorld + ", seed " + floor.getSeed() + ", room "
+                + (floor.getCurrentRoomIndex() + 1) + "/" + floor.getRooms().size
+                + ", area " + (runRuntime.getCurrentAreaIndex() + 1) + "/"
+                + floor.getCurrentPlacement().getAreas().size
+                + " (" + floor.getCurrentPlacement().getTemplatePath() + ")";
     }
 
     private void changeRoomIfRequested() {

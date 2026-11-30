@@ -14,14 +14,14 @@ final class WorldLoader {
         }
         WorldConfig config = new Json().fromJson(WorldConfig.class,
                 Gdx.files.internal("data/worlds/" + name + ".json"));
-        if (config.rooms == null || config.rooms.length == 0 || config.theme == null) {
-            throw new IllegalArgumentException("World requires a theme and a nonempty room catalog: " + name);
+        if (config.compositions == null || config.compositions.length == 0 || config.theme == null) {
+            throw new IllegalArgumentException("World requires a theme and a nonempty composition catalog (legacy room catalogs are not supported by area): " + name);
         }
         Set<String> names = new HashSet<String>();
-        for (String room : config.rooms) {
-            if (room == null || !room.matches("[A-Za-z0-9][A-Za-z0-9_-]*(/[A-Za-z0-9][A-Za-z0-9_-]*)*")
-                    || !names.add(room)) {
-                throw new IllegalArgumentException("Invalid or duplicate room in world " + name + ": " + room);
+        for (String composition : config.compositions) {
+            if (composition == null || !composition.matches("[A-Za-z0-9][A-Za-z0-9_-]*(/[A-Za-z0-9][A-Za-z0-9_-]*)*")
+                    || !names.add(composition)) {
+                throw new IllegalArgumentException("Invalid or duplicate composition in world " + name + ": " + composition);
             }
         }
         return config;

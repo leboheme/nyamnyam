@@ -101,7 +101,7 @@ public final class FloorConnectivityValidator {
             PlacedArea target = destination.getAreas().get(link.getAreaIndex());
             RoomConnector exit = connector(target, link.getSlot());
             if (exit == null) throw new IllegalStateException("Destination door does not exist for " + source);
-            if (!opposite(entrance.getSlot().charAt(0), exit.getSlot().charAt(0))) {
+            if (entrance.getSide().opposite() != exit.getSide()) {
                 throw new IllegalStateException("Linked doors must face opposite sides: " + source);
             }
             RoomLink reverse = target.getLink(link.getSlot());
@@ -117,11 +117,6 @@ public final class FloorConnectivityValidator {
             if (connector.getSlot().equals(slot)) return connector;
         }
         return null;
-    }
-
-    private static boolean opposite(char first, char second) {
-        return first == 'W' && second == 'E' || first == 'E' && second == 'W'
-                || first == 'N' && second == 'S' || first == 'S' && second == 'N';
     }
 
     private static String describe(FloorState floor, int roomIndex, int areaIndex) {

@@ -110,6 +110,8 @@ public class RunRuntime {
         return areas.first();
     }
 
+    public int getCurrentAreaIndex() { return areas.indexOf(playerArea(), true); }
+
     public MainAvatar getMainAvatar() { return playerArea().getMainAvatar(); }
     public RunDropService getDropService() { return playerArea().getDropService(); }
     public RunCombatService getCombatService() { return playerArea().getCombatService(); }

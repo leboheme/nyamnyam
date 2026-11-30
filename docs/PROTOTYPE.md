@@ -1,46 +1,40 @@
 # Nyam Nyam — Prototipo
 
-Fuente de verdad del **alcance inmediato y la validación**. Las reglas jugables pertenecen a [GAME_DESIGN.md](GAME_DESIGN.md); el contrato del código implementado, a [REMAKE_DIRECTION.md](REMAKE_DIRECTION.md). Actualizado el 30/11/2026 tras acordar la prueba de rooms compuestas.
+Fuente de verdad del **alcance inmediato y la validación**. Las reglas jugables pertenecen a [GAME_DESIGN.md](GAME_DESIGN.md); el contrato del código implementado, a [REMAKE_DIRECTION.md](REMAKE_DIRECTION.md). Actualizado el 30/11/2026 tras implementar la primera generación de rooms compuestas.
 
-## Objetivo actual — probar rooms compuestas
+## Objetivo actual — recorridos con seed
 
-Las decisiones viven en [P6](GAME_DESIGN.md#p6--runs-áreas-y-generación). La composición todavía no está implementada; el primer incremento de extracción está terminado y pendiente de validación jugable. El historial de combate y navegación que sigue describe las iteraciones anteriores, no un contrato alternativo a P6.
+Los seis pasos acordados están implementados: catálogo de composiciones, compatibilidad de accesos, generación acotada, reproducibilidad, integración de debug y verificación de datos/build. El contrato y sus límites provisionales viven en [REMAKE_DIRECTION.md](REMAKE_DIRECTION.md#generación-de-rooms-con-seed); las reglas de producto, en [P6](GAME_DESIGN.md#p6--runs-áreas-y-generación).
 
-Secuencia propuesta:
+El recorrido generado usa únicamente el formato nuevo de una casilla por room, con una o dos áreas. Las geometrías y poblaciones siguen siendo las diseñadas; no se mezclan piezas ni se sortean layouts independientemente. `split` conserva el recorrido fijo usado para validar los casos básicos.
 
-1. Separar la coordinación de pantalla del contexto de simulación de cada área, conservando el caso de una sola área.
-2. Cargar una composición fija de dos piezas TMX independientes, actualizar ambas y dibujarlas con una sola cámara; validar contención y límites con el theme.
-3. Conectar las mitades para Nyam y comprobar que el cruce conserva ambas simulaciones y su combate independiente.
-4. Al salir de la room, reiniciar encuentros pendientes sin duplicar recompensas ni perder drops pendientes.
-5. Ampliar después conectores y minimapa, y probar al menos dos poblaciones por geometría. No automatizar todavía la composición.
+### Cómo probar al volver
 
-Segundo incremento implementado y validado exploratoriamente: desde una sala JSON, ejecutar `split` en la consola. Carga una composición fija; comprobar que Nyam permanece abajo, los enemigos de arriba se mueven y no detectan al protagonista, y nadie atraviesa el separador. F10 muestra ambas simulaciones. `stage 7` o `restart` sale del experimento y vuelve al flujo normal. El segundo incremento ya fue validado exploratoriamente por el usuario. El quinto incremento incorpora puertas y minimapa adaptado. El build completo pasó; no equivale a validar ejecución HTML/móvil.
+En la consola de Desktop:
 
-Tercer incremento implementado; cruce validado exploratoriamente por el usuario tras corregir la aproximación al marco apoyado en el suelo: en `split`, caminar hacia la boca naranja del extremo inferior izquierdo permite pasar al extremo inferior derecho del área superior; retroceder hacia esa boca devuelve a la inferior. Comprobar cruces repetidos, disparos y salto tras cruzar, captura/escape, recogidas y conservación de los enemigos de ambas mitades. Solo Nyam puede cruzar; enemigos, proyectiles y burbujas deben seguir contenidos. Revisar el recorte visual durante la entrada en ambas mitades. El build completo pasa; no se ha lanzado la aplicación.
+```text
+area 1
+area
+area 42
+restart
+split
+```
 
-Cuarto incremento implementado, pendiente de prueba manual: repetir `split` simula abandonar y volver a la room completa. Derrotar solo un enemigo, dejar sus drops y repetir el comando: el encuentro pendiente debe reconstruirse, los drops deben seguir presentes y derrotar al mismo spawn no debe sortear recompensas otra vez. Comprobar también tras recoger el drop y después de varias reentradas. Limpiar una mitad por completo, esperar a que termine el vuelo/desaparición y repetir `split`: esa mitad debe seguir resuelta aunque la otra se reinicie. Cruzar el portal entre mitades no reinicia ninguna. La salud se conserva. `stage`/`restart` abandonan y descartan este experimento aislado; no son una prueba de persistencia entre rooms conectadas. `core:compileJava` pasa.
+- Recorrer distintas semillas y consultar `area` para identificar mundo, seed, room, área y composición actuales. Repetir una seed debe reproducir el recorrido; reiniciar comienza una run nueva y restaura salud.
+- Revisar minimapa, ramas, callejones y puertas laterales de ambas alturas. En N/S se conserva el acceso frontal: cruzar horizontalmente el centro del rectángulo. Comprobar llegada despejada y vuelta inmediata por la misma puerta.
+- Limpiar un área y salir dejando la otra pendiente; regresar y comprobar combate resuelto, reconstrucción del pendiente y conservación de drops. No debe repetirse la recompensa de un enemigo reiniciado ni reaparecer comida recogida.
+- Cuando la selección incluya una zona sin portal, comprobar el rodeo exterior. Cuando incluya una zona sin puertas, visitarla por su portal sin bloquear las salidas del área principal. No todas las seeds contienen todos los casos; `split` permite revisarlos juntos.
+- Usar `killall` para revisar conexiones rápidamente, esperando a terminar el vuelo y desaparición antes de salir. Después probar también combate normal y una sesión HTML/móvil representativa.
 
-Quinto incremento implementado y validado exploratoriamente por el usuario: `split` carga dos casillas, cada una con dos áreas. Las puertas derechas de la primera enlazan con las izquierdas de la segunda, mitad inferior con inferior y superior con superior. Cada puerta enlazada pasa de roja a verde solo al resolver su área; las no enlazadas siguen grises y bloqueadas. `killall` actúa únicamente en la mitad de Nyam; esperar el aterrizaje y desaparición de los derrotados antes de comprobar la salida. Cruzar, resolver la zona de llegada y regresar debe conservar drops y áreas resueltas, reiniciando únicamente los encuentros pendientes de la room abandonada. Repetir `split` revisita la casilla actual usando los mismos estados.
+### Evidencia y límites de validación
 
-El minimapa muestra dos casillas con un color por área, división discontinua y accesos a las dos alturas. Para no superponer puertas y portales, la conexión interna se sitúa ahora entre el centro del techo inferior y el suelo superior. Revisar el salto hacia la boca inferior y el regreso al caer por la superior. Comprobar regresión con `stage 7` y navegación `area <seed>`; el generador sigue seleccionando las plantillas anteriores de una sola área. La inspección de datos confirma enlaces y llegadas despejadas; el build completo pasa, sin ejecutar el juego.
+Se comprobaron 1.004 seeds dos veces cada una, incluyendo negativas y extremos de `long`: coincidencia de composiciones, posiciones, layouts y enlaces; ausencia de solapamientos; formato nuevo; llegadas despejadas y todas las áreas alcanzables. También se comprobó el rechazo explícito del catálogo antiguo y de un perfil sin composición capaz de ramificar, además de la protección de `compile-world` contra sobrescrituras sin `FORCE`. La comprobación carga datos Java sin iniciar la aplicación. No equivale a probar movimiento, combate o rendimiento de navegador.
 
-Revisión de contenido actual: `split` carga un recorrido fijo con las cuatro áreas pequeñas nuevas y dos poblaciones por geometría. Su organización y selección están en [REMAKE_DIRECTION.md](REMAKE_DIRECTION.md#primer-catálogo-de-áreas-pequeñas-para-revisión). Revisar una casilla cada vez: llegar a todas las plataformas con el movimiento base, cruzar entre mitades, poder capturar/rematar a cada enemigo y acceder a las puertas de salida. Comparar después la misma geometría con su otra población, y valorar si queda espacio para combatir lateralmente. En Steps, comprobar que las burbujas ambientales ayudan al movimiento sin bloquear el paso ni trivializar el encuentro. No se presupone validación de accesibilidad completa por inspección.
+Pasan `./gradlew build`, `:html:prepareWebRuntime`, la recompilación completa del catálogo nuevo y `git diff --check`. No se ha lanzado el juego. La ejecución manual del nuevo generador y su rendimiento móvil quedan pendientes.
 
-El build completo pasa y la inspección de datos confirma dos layouts por pieza, spawns apoyados y llegadas despejadas en las cuatro casillas. El usuario valida exploratoriamente el recorrido y la sensación de juego; quedan ajustes de posiciones y una revisión más detallada de dificultad para después. La selección aleatoria y el ejemplo grande siguen fuera de este incremento.
+El usuario ya validó exploratoriamente en el recorrido fijo: doble simulación, portales entre áreas, persistencia y recompensas únicas, puertas independientes, minimapa por áreas, cuatro geometrías con dos poblaciones, sala grande, room sin portal y zona opcional sin puertas. Quedan posiciones por refinar y dificultad por explorar. Estas comprobaciones previas son la referencia para detectar regresiones; no se atribuyen al generador nuevo antes de jugarlo.
 
-Prueba actual de área grande: `split` incluye una galería vertical y una segunda instancia con la otra población. El recorrido y el contrato de sus seis accesos pertenecen a [REMAKE_DIRECTION.md](REMAKE_DIRECTION.md#área-grande-y-conexiones-a-distintas-alturas). El recorrido alinea ahora los accesos laterales por altura, manteniendo la capacidad técnica de enlazarlos de forma irregular. Comprobar que las entradas llegan a la altura y área esperadas; que todas sus puertas dependen de un único combate; que plataformas, enemigos y accesos altos son alcanzables con el movimiento base; y que el minimapa distingue una casilla entera de las divididas. Para probar rápido los enlaces, `killall` y esperar a terminar vuelo/desaparición. En norte/sur se conserva la mecánica frontal actual: cruzar horizontalmente el centro del rectángulo. Build y llegadas inspeccionadas correctos. El usuario valida exploratoriamente la sala grande y la presentación del conjunto; los casos detallados de circulación y conexiones siguen como guía de regresión.
-
-Prueba sin portal interno: el recorrido de `split` incluye la composición [descrita en REMAKE_DIRECTION.md](REMAKE_DIRECTION.md#room-dividida-sin-conexión-interna). Limpiar abajo, salir a la derecha, subir mediante el portal de la vecina y volver por su puerta izquierda superior. Confirmar que la mitad superior inicial se alcanza únicamente mediante ese rodeo, que sigue su propio combate y que el área inferior resuelta y sus drops se conservan. `killall` permite revisar el recorrido sin combatir; cada salida exige esperar a terminar vuelo y desaparición. Build completo correcto; pendiente de validación del usuario. El siguiente caso comprueba el área sin puertas exteriores.
-
-Corrección validada exploratoriamente por el usuario: ida/vuelta inmediata por las puertas, sin alejarse primero. La llegada debe dejar todo el cuerpo fuera del hueco y no provocar una transición automática de regreso. Se ha eliminado el bloqueo `entrySlot`; el detalle pertenece a [REMAKE_DIRECTION.md](REMAKE_DIRECTION.md#llegada-fuera-de-las-puertas-y-reentrada-inmediata). Validar laterales de ambas alturas y accesos frontales norte/sur, además del recorrido sin portal interno. Build y comprobación de llegadas correctos.
-
-Prueba actual de zona opcional: `split` comienza en [Steps/Alcove](REMAKE_DIRECTION.md#área-opcional-sin-puertas-exteriores). Resolver abajo debe abrir su salida derecha aunque arriba siga habiendo enemigos. Visitar arriba por el portal, recoger la manzana de prueba y regresar por la misma conexión; no debe existir salida exterior de esa mitad. Salir a la room vecina y volver: comprobar estados resueltos, reinicio del combate pendiente, conservación de drops y ausencia de otra manzana tras recogerla. La manzana no tiene efecto ni espera a resolver el combate. Build y comprobación de datos correctos; el usuario valida exploratoriamente el caso opcional.
-
-Paso actual hacia generación: el recorrido fijo valida automáticamente la conectividad de todas sus áreas antes de crear el runtime. El alcance exacto y los límites están en [REMAKE_DIRECTION.md](REMAKE_DIRECTION.md#validación-topológica-por-áreas). La inspección de datos confirma el recorrido actual válido y la compilación pasa. El usuario confirma que no aprecia regresiones en `split`. Quedan pendientes selección con seed y validación física de los diseños; no se añade navegación de NPCs ni pathfinding.
-
-Primer incremento: compilación de core correcta tras extraer `AreaRuntime`. Comprobar con el contenido actual movimiento y salto, disparo y conversión a burbuja, captura/remate, drops, portales, puertas, retorno a rooms, derrota y F10. No se ha lanzado la aplicación. El detalle implementado pertenece a [REMAKE_DIRECTION.md](REMAKE_DIRECTION.md#primer-incremento-implementado--una-sola-área).
-
-Validar que la mitad sin Nyam sigue viva sin requerir un protagonista local, que no hay contactos físicos entre recintos y que las puertas responden solo a su combate. Revisar la jugabilidad horizontal y comparar con un área grande. No se ha ejecutado ni validado esta prueba.
+No se incluyen aún combinación libre de piezas, selección independiente de poblaciones, variantes de theme, director de dificultad, bosses, economía ni objetos nuevos. La validación de conectividad tampoco demuestra que un salto o un encuentro concreto sean resolubles.
 
 ## Iteración anterior — recuperar el combate arcade de Nyam
 
@@ -81,7 +75,7 @@ En Desktop, stage 7 recarga la sala conservando la salud; restart la reinicia co
 
 ## Experimento modular anterior — navegación sin combate
 
-La prueba de navegación ya tiene plantillas, generación con semilla, conectores, transiciones y minimapa de depuración implementados; la validación manual completa sigue pendiente. Se pausa su ampliación hasta validar el combate arcade. Las reglas de diseño están en [P6.C](GAME_DESIGN.md#p6c--mapa-modular-y-salas-artesanales); el contrato implementado, en [REMAKE_DIRECTION.md](REMAKE_DIRECTION.md#autoría-modular--contrato-inicial-de-huellas-y-conectores).
+Registro histórico del formato multimódulo anterior, fuera del comando `area` actual. Conserva plantillas, generación, conectores y minimapa como referencia; no es el alcance del generador nuevo. Las reglas de diseño están en [P6.C](GAME_DESIGN.md#p6c--mapa-modular-y-salas-artesanales); el contrato implementado, en [REMAKE_DIRECTION.md](REMAKE_DIRECTION.md#autoría-modular--contrato-inicial-de-huellas-y-conectores).
 
 La validación pendiente consiste en recorrer varias semillas con una rama y un callejón sin salida, cruzar N/S/E/O, regresar y comprobar puntos seguros de entrada. En esta prueba no hay enemigos ni bloqueo por combate. El mapa de depuración muestra huellas, conexiones y sala actual; no es el HUD final.
 
@@ -95,9 +89,9 @@ La validación pendiente consiste en recorrer varias semillas con una rama y un 
 
 **Fuera de esta prueba:** enemigos, loot, cierre/apertura por combate, bosses, salas especiales, tiendas, secretos funcionales, economía, plataformas generadas tile a tile, arte final y nuevos personajes. La sesión larga y la comprobación HTML/móvil del combate siguen pendientes.
 
-## Después de validar el combate
+## Integración anterior del catálogo — histórico
 
-La primera integración usa el catálogo `world_01`, con diez adaptaciones de los originales 1–5 y áreas generadas que seleccionan parte del catálogo. La organización, compilación y comandos pertenecen al [contrato de catálogos](REMAKE_DIRECTION.md#catálogos-de-mundo-y-compilación). Validar las salas, sus accesos y el cierre/apertura por combate ya implementado. Los drops ya persisten entre visitas; el combate parcial aún se reconstruye al regresar. La navegación con combate y esta selección de contenido requieren prueba manual. Comprobar salidas rojas durante combate, cautivos y vuelo/desaparición de derrotados; verdes al resolver; regreso sin respawn y con drops conservados; y navegación por salas vacías sin bloqueo.
+La primera integración utilizó diez adaptaciones de los originales 1–5. Sus archivos permanecen como referencia; `world_01` selecciona ahora composiciones del formato nuevo. La organización, compilación y comandos pertenecen al [contrato de catálogos](REMAKE_DIRECTION.md#catálogos-de-mundo-y-compilación). Validar las salas, sus accesos y el cierre/apertura por combate ya implementado. Los drops ya persisten entre visitas; el combate parcial aún se reconstruye al regresar. La navegación con combate y esta selección de contenido requieren prueba manual. Comprobar salidas rojas durante combate, cautivos y vuelo/desaparición de derrotados; verdes al resolver; regreso sin respawn y con drops conservados; y navegación por salas vacías sin bloqueo.
 
 La entrada parcial por puertas está implementada y validada exploratoriamente por el usuario: laterales abiertas permiten introducir medio cuerpo antes de la transición; los portales frontales esperan al cruce del centro del cuerpo. Verificar la altura del marco, puertas cerradas/no enlazadas y el retorno sin transición inmediata.
 
