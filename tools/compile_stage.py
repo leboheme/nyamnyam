@@ -457,7 +457,7 @@ def read_layer(layer, width, height):
     return [list(values[y * width:(y + 1) * width]) for y in range(height)]
 
 
-def compile_room(room_id, force=False):
+def read_room(room_id):
     if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_-]*(?:/[A-Za-z0-9][A-Za-z0-9_-]*)*", room_id):
         raise ValueError("Room ID must be a relative room path without traversal")
     source = DESIGN_DIR / (room_id + ".tmx")
@@ -522,6 +522,13 @@ def compile_room(room_id, force=False):
         result["connectors"] = connectors
         result["playableCells"] = playable_cells
 
+    return result
+
+
+def compile_room(room_id, force=False):
+    if len(room_id.split("/")) >= 3 and room_id.split("/")[1] in ("1x1", "1x2"):
+        raise ValueError("World areas are bundled; use make compile-world WORLD=" + room_id.split("/")[0] + " FORCE=1")
+    result = read_room(room_id)
     OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
     target = OUTPUT_DIR / (room_id + ".json")
     if target.exists() and not force:

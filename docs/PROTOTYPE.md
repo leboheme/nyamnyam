@@ -6,7 +6,7 @@ Fuente de verdad del **alcance inmediato y la validación**. Las reglas jugables
 
 Los seis pasos acordados están implementados: pool independiente de áreas, compatibilidad de accesos, generación acotada, reproducibilidad, integración de debug y verificación de datos/build. El contrato y sus límites provisionales viven en [REMAKE_DIRECTION.md](REMAKE_DIRECTION.md#generación-de-rooms-con-seed); las reglas de producto, en [P6](GAME_DESIGN.md#p6--runs-áreas-y-generación).
 
-El recorrido generado usa únicamente el formato nuevo de una casilla por room, con una o dos áreas. Las geometrías y alternativas de población siguen siendo artesanales; ahora se sortean ambas áreas pequeñas sin parejas ni posiciones fijas, y el layout de cada área de manera independiente. `split` conserva el recorrido fijo usado para validar los casos básicos.
+El recorrido generado usa únicamente el formato nuevo de una casilla por room, con una o dos áreas. Las geometrías y alternativas de población siguen siendo artesanales; ahora se sortean ambas áreas pequeñas sin parejas ni posiciones fijas, y el layout de cada área de manera independiente.
 
 ### Cómo probar al volver
 
@@ -17,20 +17,25 @@ area 1
 area
 area 42
 restart
-split
 ```
 
-- Recorrer distintas semillas y consultar `area` para identificar mundo, seed, room, área, pieza y layout actuales. Repetir una seed debe reproducir el recorrido; reiniciar comienza una run nueva y restaura salud.
+- Recorrer distintas semillas y consultar `seed` para identificar mundo, seed, room, área, pieza y layout actuales. Repetir una seed debe reproducir el recorrido; reiniciar comienza una run nueva y restaura salud.
 - Revisar minimapa, ramas, callejones y puertas laterales de ambas alturas. En N/S se conserva el acceso frontal: cruzar horizontalmente el centro del rectángulo. Comprobar llegada despejada y vuelta inmediata por la misma puerta.
 - Limpiar un área y salir dejando la otra pendiente; regresar y comprobar combate resuelto, reconstrucción del pendiente y conservación de drops. No debe repetirse la recompensa de un enemigo reiniciado ni reaparecer comida recogida.
-- Cuando la selección incluya una zona sin portal, comprobar el rodeo exterior. Cuando incluya una zona sin puertas, visitarla por su portal sin bloquear las salidas del área principal. No todas las seeds contienen todos los casos; `split` permite revisarlos juntos.
+- Cuando la selección incluya una zona sin portal, comprobar el rodeo exterior. Cuando incluya una zona sin puertas, visitarla por su portal sin bloquear las salidas del área principal. No todas las seeds contienen todos los casos.
 - Usar `killall` para revisar conexiones rápidamente, esperando a terminar el vuelo y desaparición antes de salir. Después probar también combate normal y una sesión HTML/móvil representativa.
 
 ### Evidencia y límites de validación
 
-Para comprobar la independencia, revisar varias seeds y consultar `area` en ambas mitades: una misma pieza debe poder aparecer arriba y abajo, con compañeras y layouts diferentes. Volver a una room debe mantener las elecciones iniciales y la persistencia previa. `split` sigue cargando sus combinaciones explícitas para comparar. Las limitaciones del perfil de generación y los motivos de rechazo pertenecen a REMAKE_DIRECTION.md.
+Para comprobar la independencia, revisar varias seeds y consultar `seed` en ambas mitades: una misma pieza debe poder aparecer arriba y abajo, con compañeras y layouts diferentes. Volver a una room debe mantener las elecciones iniciales y la persistencia previa. Las limitaciones del perfil de generación y los motivos de rechazo pertenecen a REMAKE_DIRECTION.md.
 
 Tras la reorganización por tamaño se validaron las referencias de Tiled y las composiciones, se recompiló el catálogo y se cargaron `split`, cuatro seeds y las diez salas archivadas desde sus nuevas rutas. Pasan el build completo y la actualización del runtime web. No cambia la geometría ni se ha ejecutado el juego para esta reorganización. Las rutas vigentes pertenecen al [contrato de contenido](REMAKE_DIRECTION.md#catálogos-de-mundo-y-compilación).
+
+Entrada desde menú pendiente de validación manual: tanto empezar como continuar deben abrir `world_01` con una seed nueva, incluso con una campaña legacy terminada. Consultar `seed`, ejecutar `seed <n>` y `restart`; comprobar salud inicial, estado de rooms/drops limpio y reproducibilidad. `area` deja de ser un comando.
+
+Limpieza de assets: se retiran los JSON antiguos de navegación, `prototype_v1`, el primer experimento de dos áreas y todas las composiciones fijas. El comando `split` y su carga se han eliminado. Las fuentes TMX siguen disponibles para consulta; se prueba mediante `seed` y se conserva `stage` para comparación individual. Las menciones al recorrido fijo en la evidencia histórica corresponden a comprobaciones anteriores a su retirada.
+
+El contenido vigente se empaqueta en un único JSON de mundo; la estructura y el comando de compilación pertenecen al [contrato de contenido](REMAKE_DIRECTION.md#catálogos-de-mundo-y-compilación). Se retiran los JSON individuales y el índice de archivos anterior. Se verificaron 1.004 seeds dos veces cargando desde el JAR: las 33 parejas alcanzables, ambos layouts y posiciones, instancias independientes, llegadas, conectividad y reproducibilidad. Las siete definiciones empaquetadas coinciden con el contenido anterior y se comprobó la protección frente a sobrescritura sin FORCE. Pasan el build completo y la preparación web; la ejecución jugable en navegador queda pendiente.
 
 En la generación independiente se observaron las 33 parejas ordenadas alcanzables del catálogo: cada área pequeña apareció en ambas posiciones y cada pieza con sus dos layouts. Las instancias de las dos mitades son distintas incluso al reutilizar la misma pieza.
 
@@ -81,7 +86,7 @@ En Desktop, stage 7 recarga la sala conservando la salud; restart la reinicia co
 
 ## Experimento modular anterior — navegación sin combate
 
-Registro histórico del formato multimódulo anterior, fuera del comando `area` actual. Conserva plantillas, generación, conectores y minimapa como referencia; no es el alcance del generador nuevo. Las reglas de diseño están en [P6.C](GAME_DESIGN.md#p6c--mapa-modular-y-salas-artesanales); el contrato implementado, en [REMAKE_DIRECTION.md](REMAKE_DIRECTION.md#autoría-modular--contrato-inicial-de-huellas-y-conectores).
+Registro histórico del formato multimódulo anterior, fuera del comando `seed` actual. Conserva plantillas, generación, conectores y minimapa como referencia; no es el alcance del generador nuevo. Las reglas de diseño están en [P6.C](GAME_DESIGN.md#p6c--mapa-modular-y-salas-artesanales); el contrato implementado, en [REMAKE_DIRECTION.md](REMAKE_DIRECTION.md#autoría-modular--contrato-inicial-de-huellas-y-conectores).
 
 La validación pendiente consiste en recorrer varias semillas con una rama y un callejón sin salida, cruzar N/S/E/O, regresar y comprobar puntos seguros de entrada. En esta prueba no hay enemigos ni bloqueo por combate. El mapa de depuración muestra huellas, conexiones y sala actual; no es el HUD final.
 

@@ -8,7 +8,7 @@ La referencia de escala y las convenciones de producción de arte viven en [ART_
 
 ## Rooms compuestas — evolución implementada
 
-Las reglas y medidas pertenecen a [P6](GAME_DESIGN.md#p6--runs-áreas-y-generación); la secuencia de validación, a [PROTOTYPE.md](PROTOTYPE.md#objetivo-actual--recorridos-con-seed). Los primeros incrementos que siguen describen la evolución histórica hacia el contrato actual. «Área» designa ahora el recinto de simulación dentro de una room, no el antiguo conjunto procedural de salas.
+Las reglas y medidas pertenecen a [P6](GAME_DESIGN.md#p6--runs-áreas-y-generación); la secuencia de validación, a [PROTOTYPE.md](PROTOTYPE.md#objetivo-actual--recorridos-con-seed). Los primeros incrementos que siguen describen la evolución histórica hacia el contrato actual. El comando `split`, sus composiciones JSON y sus clases de carga se han retirado; las referencias a ellos en esta historia describen pruebas anteriores, no funcionalidad disponible. «Área» designa ahora el recinto de simulación dentro de una room, no el antiguo conjunto procedural de salas.
 
 ### Primer incremento implementado — una sola área
 
@@ -18,7 +18,7 @@ En aquel primer incremento el comportamiento seguía siendo de una sola área co
 
 ### Segundo incremento implementado — composición fija de depuración
 
-`split` sustituye temporalmente la simulación visible por dos `AreaRuntime`, con protagonista únicamente en la inferior. Las piezas independientes son `art_files/stages/rooms/experiments/lower.tmx` y `upper.tmx`, compilables con los comandos existentes a `assets/data/rooms/experiments/`. No tienen footprint ni conectores y no alteran el catálogo de mundo ni la room 7.
+En este incremento histórico, `split` sustituía temporalmente la simulación visible por dos `AreaRuntime`, con protagonista únicamente en la inferior. Las piezas independientes son `art_files/stages/rooms/experiments/lower.tmx` y `upper.tmx`, conservadas como fuentes de diseño; sus JSON experimentales ya no se distribuyen en assets. No tienen footprint ni conectores y no alteran el catálogo de mundo ni la room 7.
 
 Ambas simulaciones se actualizan; la mitad sin protagonista no procesa recogidas ni percepción de Nyam. En derrota se evita actualizar un protagonista inexistente. La misma cámara y los renderers compartidos dibujan coordenadas locales: la pieza superior se desplaza doce tiles, compartiendo su borde inferior con el superior de la pieza inferior. Los límites se dibujan con la apariencia asignada a FLOOR, provisionalmente la misma del terreno. Son contención implícita, no material añadido al TMX.
 
@@ -56,13 +56,13 @@ En ese incremento la selección procedural de piezas todavía no existía y el r
 
 **Referencia fija para `split`, no catálogo del generador:** `assets/data/room-compositions/<nombre>.json` referencia las piezas compiladas mediante `areas`. Cada entrada es un objeto con `piece` (ruta relativa a `assets/data/rooms/`, sin extensión) y `layout` opcional (nombre del layer de contenido). Una entrada representa un área grande de 18×23; dos entradas representan áreas pequeñas de 18×11, ordenadas de abajo arriba. El archivo no copia geometría, layouts, medidas, offsets ni theme: esos datos pertenecen a las piezas, al formato estándar y al mundo respectivamente. Cada colocación carga instancias independientes, incluso si reutiliza el mismo archivo.
 
-`assets/data/room-compositions/experiments/split.json` conserva la composición de referencia anterior. `RunFactory` valida cantidad, rutas, dimensiones, escala común y longitud compatible cuando ambas piezas declaran boca. Dos piezas sin pareja completa no activan conexión interna. `make compile-room ROOM=experiments/lower FORCE=1` y su equivalente para `upper` recompilan las piezas sin sobrescribir la composición.
+La composición experimental anterior y sus JSON `lower/upper` se han retirado de assets; los TMX permanecen como referencia de diseño. El recorrido vigente de `split` utiliza únicamente las composiciones de `world_01`. `RoomCompositionLoader` valida cantidad, rutas, dimensiones, escala común y longitud compatible cuando ambas piezas declaran boca. Dos piezas sin pareja completa no activan conexión interna.
 
 `createSplitPreview()` conserva un recorrido fijo. La generación con seed ya no consume esos archivos ni sus parejas: selecciona áreas independientes del pool de mundo, según el contrato más abajo. No hay todavía un editor de composiciones. El layout nombrado se resuelve mediante `RoomLoader.load(path, layoutName)`; si falta o su nombre está duplicado, se rechaza el contenido. Omitirlo mantiene la selección del primer layout para los consumidores existentes. La selección queda fijada al crear la instancia y se conserva al reentrar, sin interferir con el registro de recompensas por spawn.
 
 ### Primer catálogo de áreas pequeñas para revisión
 
-Las cuatro piezas nuevas están en `art_files/stages/rooms/world_01/1x1/`: `shelves.tmx`, `islands.tmx`, `steps.tmx` y `pockets.tmx`. Sus materiales y dos layers `content/0` y `content/1` se compilan individualmente con `make compile-room ROOM=world_01/1x1/<pieza> FORCE=1`. El layout 1 está oculto inicialmente en Tiled para no superponer las poblaciones; esa visibilidad de edición no impide compilarlo. Cada mapa conserva el motivo de diseño y el stage de inspiración en sus propiedades. Los archivos anteriores de experimentación y de world_01 permanecen como referencia.
+Las cuatro piezas nuevas están en `art_files/stages/rooms/world_01/1x1/`: `shelves.tmx`, `islands.tmx`, `steps.tmx` y `pockets.tmx`. Sus materiales y dos layers `content/0` y `content/1` se compilan individualmente con `make compile-world WORLD=world_01 FORCE=1`. El layout 1 está oculto inicialmente en Tiled para no superponer las poblaciones; esa visibilidad de edición no impide compilarlo. Cada mapa conserva el motivo de diseño y el stage de inspiración en sus propiedades. Los archivos anteriores de experimentación y de world_01 permanecen como referencia.
 
 Las composiciones `world_01/shelves_islands_0`, `world_01/steps_pockets_0`, `world_01/shelves_islands_1` y `world_01/steps_pockets_1` aportan las cuatro casillas divididas del recorrido de revisión. La incorporación de la galería y sus enlaces se describe en el siguiente apartado. Las dos últimas repiten geometrías con la otra población, sin duplicar los TMX. Cada composición elige explícitamente el layout de cada pieza. Las áreas de abajo tienen una boca en el techo y las de arriba una en el suelo; `steps` incluye un emisor `Bubble_Empty_North` como apoyo de movilidad. No hay población ni selección aleatoria nuevas.
 
@@ -70,7 +70,7 @@ Las ocho poblaciones usan únicamente el bestiario JSON provisional y colocan a 
 
 ### Área grande y conexiones a distintas alturas
 
-`art_files/stages/rooms/world_01/1x2/gallery.tmx` define una pieza grande de 18×23 con dos poblaciones. Las composiciones `world_01/gallery_0` y `world_01/gallery_1` seleccionan cada layout sobre instancias independientes. Tiene plataformas escalonadas y apoyos para llegar a los accesos superiores; no incluye portales internos. Compilación: `make compile-room ROOM=world_01/1x2/gallery FORCE=1`.
+`art_files/stages/rooms/world_01/1x2/gallery.tmx` define una pieza grande de 18×23 con dos poblaciones. Las composiciones `world_01/gallery_0` y `world_01/gallery_1` seleccionan cada layout sobre instancias independientes. Tiene plataformas escalonadas y apoyos para llegar a los accesos superiores; no incluye portales internos. Compilación: `make compile-world WORLD=world_01 FORCE=1`.
 
 En piezas de 18×23 sin footprint legacy, `W0/E0` y `W1/E1` son slots locales ordenados de abajo arriba en cada lateral, no aristas de módulos diferentes. Pueden omitirse slots. `N0/S0` conservan el acceso frontal rectangular de 2×3 tiles existente; su detección sigue siendo el cruce horizontal del centro, no un agujero físico en techo/suelo. El compilador valida huecos despejados, perímetro, alineación, no solapamiento y orden de slots laterales. El loader acepta esta numeración local sin alterar el contrato de las plantillas legacy con footprint explícito. El minimapa conserva una única área de color para la galería y separa las marcas de sus dos puertas laterales.
 
@@ -94,7 +94,7 @@ El bloqueo de reentrada se elimina por geometría de llegada, sin cooldown, movi
 
 ### Área opcional sin puertas exteriores
 
-`world_01/1x1/alcove.tmx` define una pieza pequeña sin capa `connectors`, con una boca en el suelo y dos layouts de dos enemigos. Cada layout contiene una manzana sobre la plataforma central. La composición `world_01/steps_alcove` coloca Steps abajo y Alcove arriba, ambas con layout 0. Se compila la pieza con `make compile-room ROOM=world_01/1x1/alcove FORCE=1`.
+`world_01/1x1/alcove.tmx` define una pieza pequeña sin capa `connectors`, con una boca en el suelo y dos layouts de dos enemigos. Cada layout contiene una manzana sobre la plataforma central. La composición `world_01/steps_alcove` coloca Steps abajo y Alcove arriba, ambas con layout 0. Se compila la pieza con `make compile-world WORLD=world_01 FORCE=1`.
 
 Esta composición es la primera casilla de `split`: únicamente la puerta derecha de Steps enlaza con la mitad inferior de terraces_separate. El resto del recorrido conserva sus enlaces. La zona superior se visita y abandona solo por el portal interno, sin que su combate bloquee la salida exterior de Steps. No hay cambio de física, de persistencia ni de reglas de apertura: el caso surge de los conectores declarados y de los estados de combate por área.
 
@@ -163,7 +163,7 @@ En el TMX de una room, la capa `room` define el material. El grupo `content` con
 
 ### Autoría modular — contrato inicial de huellas y conectores
 
-**Contrato histórico fuera de `area`:** este apartado conserva las plantillas multimódulo anteriores. El formato vigente de generación está en [catálogos](#catálogos-de-mundo-y-compilación); no usa esas huellas ni sus máscaras.
+**Contrato histórico fuera de la generación vigente:** este apartado conserva las plantillas multimódulo anteriores. El formato vigente de generación está en [catálogos](#catálogos-de-mundo-y-compilación); no usa esas huellas ni sus máscaras.
 
 El área usa una cuadrícula **lógica**: cada sala declara su huella como módulos locales conexos y conectores disponibles en aristas exteriores, identificados por módulo local y dirección cardinal. Una sala 2×2 puede ofrecer dos conectores oeste; el generador puede enlazarlos a dos salas distintas. El enlace usa vecindad modular y direcciones opuestas; **no compara filas, columnas ni píxeles** entre las dos puertas. Así, `E0` puede enlazar con `W1` aunque estén a alturas distintas. Solo la sala activa se carga y simula; la transición entra por la geometría del conector de destino.
 
@@ -177,7 +177,7 @@ La línea lateral o el borde exterior del rectángulo frontal toca el perímetro
 
 Cada módulo ocupado aporta su superficie al recinto. Una capa de objetos opcional `exclusions` puede contener rectángulos alineados a la cuadrícula de 16 px, cada uno dentro de **un solo módulo ocupado**, para recortar franjas o regiones irregulares. Los objetos pueden tener un nombre descriptivo, pero no necesitan un tipo ni propiedades. El módulo ausente de una L queda fuera automáticamente y no requiere un objeto `void`. El compilador combina estas áreas en `playableCells`: `1` indica pertenencia al recinto, incluso si la celda contiene suelo; `0` indica exterior o exclusión. Las exclusiones no pueden cubrir material ni puertas, no cambian la huella lógica ni los slots, no son tiles `SOLID` y no pueden destruirse. Los objetos `room` siguen definiendo el terreno por separado. `RoomInstance` carga el área; la contención usa `playableCells`, mientras los enlaces y las transiciones pertenecen a navegación.
 
-Para el primer recorrido sin combate hay plantillas en `art_files/stages/rooms/nav_*.tmx`, compiladas a `assets/data/rooms/nav_*.json`: `nav_1x1` (18×23), `nav_1x2` (18×48), `nav_2x1` (38×23), `nav_2x2` (38×48) y `nav_l_gap_bl`, `nav_l_gap_br`, `nav_l_gap_tl`, `nav_l_gap_tr` (38×48; el sufijo indica el **módulo ausente**). Las cuatro L ofrecen slots en su entrante. `nav_l_gap_tr` añade una muesca de exclusión de 2×4 tiles en el borde izquierdo del módulo inferior izquierdo; sirve como ejemplo de máscara local, independiente del módulo superior derecho ausente.
+Para el primer recorrido sin combate hay plantillas en `art_files/stages/rooms/nav_*.tmx`, cuyos JSON compilados se han retirado de assets: `nav_1x1` (18×23), `nav_1x2` (18×48), `nav_2x1` (38×23), `nav_2x2` (38×48) y `nav_l_gap_bl`, `nav_l_gap_br`, `nav_l_gap_tl`, `nav_l_gap_tr` (38×48; el sufijo indica el **módulo ausente**). Las cuatro L ofrecen slots en su entrante. `nav_l_gap_tr` añade una muesca de exclusión de 2×4 tiles en el borde izquierdo del módulo inferior izquierdo; sirve como ejemplo de máscara local, independiente del módulo superior derecho ausente.
 
 `nav_1x1_corridor.tmx` es otro ejemplo: `footprint=0,0` conserva el módulo lógico 1×1, pero dos rectángulos `upper_exclusion` y `lower_exclusion` en `exclusions` dejan únicamente las filas 15–18 del TMX como área jugable. La fila 18 contiene suelo; `W0` y `E0` son los únicos conectores. Para modificar el pasillo en Tiled, cambia esos rectángulos y los tiles de suelo manteniendo libre el paso de tres tiles de alto junto a cada puerta. Ninguna plantilla contiene enemigos, comidas o loot. Recorrido, salto, contención y transiciones requieren validación manual cuando el runtime aplique los límites y abra los enlaces.
 
@@ -203,13 +203,15 @@ La `7.tmx` contiene dos parejas de prueba: `N0` en una plataforma interior con `
 
 ### Catálogos de mundo y compilación
 
-Las áreas actuales se agrupan en `art_files/stages/rooms/world_01/1x1/` (pequeñas) y `1x2/` (grandes), con la misma estructura en `assets/data/rooms/`. En estos nombres, 1×1 significa un área de 18×11 y 1×2 una de 18×23: son unidades de área, no las antiguas huellas de casillas del mapa. Las composiciones permanecen en `assets/data/room-compositions/world_01/` y referencian esas piezas sin copiarlas.
+Los TMX de diseño siguen separados en `art_files/stages/rooms/world_01/1x1/` (áreas pequeñas) y `1x2/` (grandes). En estos nombres, 1×1 significa 18×11 y 1×2 significa 18×23: son unidades de área, no las antiguas huellas de casillas del mapa.
 
-`assets/data/worlds/<world>.json` contiene `areas` (rutas de piezas relativas a `assets/data/rooms/`, sin extensión) y `theme` (`RoomAppearance`). Es un pool plano: no hay parejas, roles arriba/abajo ni layouts preseleccionados en el catálogo. Las dimensiones de las piezas determinan si son pequeñas o grandes. `WorldLoader` rechaza pools vacíos, rutas inválidas, duplicados y formatos de catálogo anteriores para `area`. Las adaptaciones `room_01`–`room_10` están archivadas en `art_files/stages/rooms/prototype_v1/` y `assets/data/rooms/prototype_v1/`. Las plantillas `nav_*` y el generador `AreaGenerator` se conservan fuera de esa ruta; no participan en `area <seed>`.
+`make compile-world WORLD=world_01 FORCE=1` descubre todos los TMX de esas carpetas y subcarpetas, ordena sus rutas y genera un único `assets/data/worlds/world_01.json`. Sin `FORCE`, rechaza sobrescribir el mundo existente. Primero convierte todas las piezas en memoria; si alguna falla, no sobrescribe el paquete anterior. Las imágenes/tilesets son solo previews de autoría. Para actualizar una pieza del mundo se recompila el mundo completo; `compile-room` queda para las pruebas individuales fuera del paquete.
 
-`RoomCompositionLoader` conserva la carga de las composiciones fijas de `split` y comparte la validación del formato de pieza con el generador. `RoomGenerator` carga directamente las áreas del pool con `RoomLoader`. Ambos crean instancias independientes, aplican el theme y no conservan los JSON fuente en el estado vivo. Cada `PlacedArea` registra su ruta de pieza, además de la instancia con el layout elegido; una room generada no necesita una ruta de composición ficticia. No se duplican materiales ni poblaciones en el catálogo.
+El archivo declara `format: "nyam-world"`, `version: 1`, `theme: "STATIC_TILES"` y `areas`: un objeto cuyas claves son nombres locales como `1x1/shelves` y cuyos valores contienen la definición completa de cada área (materiales, geometría, conectores, portales, focos, emisores y todos los layouts). No referencia JSON externos, no necesita índice ni carpetas compiladas por pieza. Las parejas, posiciones y layouts se eligen al generar la partida, no se fijan en el paquete. Las dimensiones determinan el formato pequeño/grande.
 
-`make compile-world WORLD=world_01 FORCE=1` recorre `areas` y recompila cada pieza TMX del pool, incluyendo todas sus alternativas de layout. Mantiene la subcarpeta en `assets/data/rooms/`; no modifica las composiciones ni el catálogo. `make compile-room ROOM=world_01/1x2/gallery FORCE=1` continúa permitiendo recompilar una pieza. Sin `FORCE` se rechaza sobrescribir JSON existentes. La herramienta Python conserva la lectura de catálogos históricos `rooms` y `compositions` para compilar referencias, sin habilitarlos en el generador nuevo. Las imágenes/tilesets siguen siendo previews de autoría.
+`WorldLoader` carga y valida el paquete con LibGDX Json. `RoomGenerator` recorre sus claves en orden estable y usa `RoomLoader` para crear instancias independientes desde las definiciones en memoria, tanto para inspección como para cada colocación. Valida dimensiones, escala, portales y llegadas; aplica el theme sin retener la configuración en el estado vivo. Cada `PlacedArea` guarda el nombre local de su pieza y la instancia con el layout elegido.
+
+Los prototipos anteriores se conservan como fuentes TMX, no como assets compilados. Se han retirado `7.json`, los JSON `nav_*`, `prototype_v1`, los experimentos, las composiciones fijas y sus generadores/cargas específicos. `stage 7` carga ahora el TMX legacy; la room JSON de laboratorio ya no forma parte de la distribución.
 
 ### Generación de rooms con seed
 
@@ -231,13 +233,13 @@ La validación no hace pathfinding ni demuestra que todos los saltos o combates 
 
 ### Navegación y persistencia del recorrido
 
-En Desktop, `area <seed>` carga el catálogo nuevo de `world_01`; `area <seed> <world>` acepta otro pool de áreas. `area` consulta mundo, seed, room, área actual, ruta de pieza y layout. `restart` reconstruye el mismo recorrido con salud y estados de una run nueva. `split` conserva el recorrido fijo de referencia; no usa el generador aleatorio.
+Empezar o continuar desde el menú inicia una partida nueva en `world_01` con una seed aleatoria, sin restaurar la campaña legacy ni pasar por la intro. `seed <n>` utiliza el mismo inicio con una seed explícita; `seed` consulta mundo, seed, room, área actual, ruta de pieza y layout. El comando ya no acepta otro mundo. `restart` reconstruye el mismo recorrido con salud y estados de una run nueva. `stage <n>` permite seguir comparando con las salas individuales y el legacy.
 
 `FloorState` conserva la seed y las colocaciones. Solo la room visitada tiene runtime, con todas sus áreas vivas. Las transiciones por puerta guardan los residentes de todas ellas y crean las simulaciones de la room de destino; Nyam llega al área y acceso indicados por el enlace. Se conservan salud, material, áreas resueltas, drops y evaluaciones de recompensas; los encuentros pendientes se reconstruyen al abandonar la room completa según [P6.A](GAME_DESIGN.md#p6a--estructura-y-ritmo). Cruzar un portal interno no reinicia encuentros.
 
 Las puertas consultan exclusivamente el combate de su área: rojo mientras está pendiente, verde al resolver y gris sin enlace. Los cautivos y cuerpos rematados pendientes de terminar su vuelo/desaparición bloquean la resolución; los drops y burbujas vacías no. La contención lateral permite introducir medio cuerpo antes de cruzar por el centro. Norte/sur conservan el paso frontal del rectángulo 2×3. La llegada y reentrada siguen el [contrato de puertas](#llegada-fuera-de-las-puertas-y-reentrada-inmediata), sin bloquear input ni desarmar temporalmente la entrada.
 
-El minimapa se muestra en `area` y `split`, ocupando provisionalmente el espacio del botón de pausa. Cada room ocupa una casilla, con un color por área y división discontinua si son dos. Las marcas distinguen los accesos laterales por altura; el encabezado muestra seed y room actual. Sigue siendo una vista completa de debug sin niebla de exploración. El procedimiento y los resultados de verificación viven en [PROTOTYPE.md](PROTOTYPE.md#objetivo-actual--recorridos-con-seed).
+El minimapa se muestra en las partidas generadas, ocupando provisionalmente el espacio del botón de pausa. Cada room ocupa una casilla, con un color por área y división discontinua si son dos. Las marcas distinguen los accesos laterales por altura; el encabezado muestra seed y room actual. Sigue siendo una vista completa de debug sin niebla de exploración. El procedimiento y los resultados de verificación viven en [PROTOTYPE.md](PROTOTYPE.md#objetivo-actual--recorridos-con-seed).
 
 ## Runtime JSON implementado
 

@@ -9,6 +9,7 @@ import com.aramirezochoa.nyamnyam.screen.game.room.RoomConnector.Side;
 
 import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.Collections;
 import java.util.EnumSet;
 import java.util.HashSet;
 import java.util.List;
@@ -34,10 +35,12 @@ final class RoomGenerator {
     RoomGenerator(RoomLoader loader, WorldConfig world) {
         this.loader = loader;
         this.world = world;
-        for (String path : world.areas) {
-            RoomInstance preview = loader.load("data/rooms/" + path + ".json");
+        List<String> paths = new ArrayList<String>(world.areas.keySet());
+        Collections.sort(paths);
+        for (String path : paths) {
+            RoomInstance preview = loader.create(world.areas.get(path), path, null);
             int height = preview.getHeight() == 11 ? 11 : 23;
-            RoomCompositionLoader.validateArea(preview, height, path);
+            validateArea(preview, height, path);
             AreaTemplate template = new AreaTemplate(path, preview);
             (height == 11 ? small : large).add(template);
             EnumSet<Side> sides = EnumSet.noneOf(Side.class);
@@ -152,11 +155,11 @@ final class RoomGenerator {
     }
 
     private PlacedRoom createRoom(AreaTemplate first, AreaTemplate second, int x, int y, Random random) {
-        RoomInstance lower = loader.loadRandom("data/rooms/" + first.path + ".json", random);
+        RoomInstance lower = loader.createRandom(world.areas.get(first.path), first.path, random);
         lower.setAppearance(RoomMaterial.FLOOR, world.theme);
         PlacedRoom room = new PlacedRoom(null, first.path, lower, x, y);
         if (second != null) {
-            RoomInstance upper = loader.loadRandom("data/rooms/" + second.path + ".json", random);
+            RoomInstance upper = loader.createRandom(world.areas.get(second.path), second.path, random);
             upper.setAppearance(RoomMaterial.FLOOR, world.theme);
             room.addUpperArea(second.path, upper);
         }
@@ -269,4 +272,15 @@ final class RoomGenerator {
             this.band = band;
         }
     }
+    private static void validateArea(RoomInstance room, int expectedHeight, String path) {
+        if (room.getWidth() != 18 || room.getHeight() != expectedHeight || room.getTileSize() != Constant.TILE_SIZE) {
+            throw new IllegalArgumentException("Area requires 18x" + expectedHeight
+                    + " cells with " + Constant.TILE_SIZE + "px tiles: " + path);
+        }
+        int mouths = room.getPortals().size;
+        if (expectedHeight == 23 ? mouths != 0 && mouths != 2 : mouths > 1) {
+            throw new IllegalArgumentException("Invalid portal count for area: " + path);
+        }
+    }
+
 }

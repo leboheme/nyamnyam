@@ -1,12 +1,14 @@
 package com.aramirezochoa.nyamnyam.screen.game.run;
 
 import com.aramirezochoa.nyamnyam.screen.game.room.RoomAppearance;
+import com.aramirezochoa.nyamnyam.screen.game.room.RoomConfig;
+import java.util.HashMap;
 
-/** Independent area pool and visual theme, loaded directly by LibGDX Json. */
+/** Complete authored world data, used only while generating mutable room instances. */
 public class WorldConfig {
-    public String[] areas;
-    /** Compatibility data for the retired multi-module generator, not consumed by area. */
-    public String[] rooms;
+    public String format;
+    public int version;
+    public HashMap<String, RoomConfig> areas;
     public RoomAppearance theme;
 
     public WorldConfig() {

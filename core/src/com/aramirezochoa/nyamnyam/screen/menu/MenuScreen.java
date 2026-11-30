@@ -322,22 +322,14 @@ public class MenuScreen extends AbstractScreen {
         if (continueGame) {
             if (playTimer < 0) {
                 ActivityManager.INSTANCE.trackContinue();
-                if (DataManager.INSTANCE.getGameStatus().isFinished()) {
-                    ScreenManager.INSTANCE.changeTo(ScreenType.END);
-                } else {
-                    ScreenManager.INSTANCE.changeTo(ScreenType.GAME);
-                }
+                ScreenManager.INSTANCE.changeTo(ScreenType.GAME);
             } else {
                 playTimer -= delta;
             }
         } else if (newGame) {
             if (playTimer < 0) {
                 ActivityManager.INSTANCE.trackNewGame();
-                if (DataManager.INSTANCE.getCurrentCharacter().equals(MainAvatarType.NYAM)) {
-                    ScreenManager.INSTANCE.changeTo(ScreenType.INTRO);
-                } else {
-                    ScreenManager.INSTANCE.changeTo(ScreenType.GAME);
-                }
+                ScreenManager.INSTANCE.changeTo(ScreenType.GAME);
             } else {
                 playTimer -= delta;
             }

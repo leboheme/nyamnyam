@@ -3,10 +3,7 @@ package com.aramirezochoa.nyamnyam.screen.game.run;
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.utils.Json;
 
-import java.util.HashSet;
-import java.util.Set;
-
-/** Loads a world catalog without retaining its config in the live run. */
+/** Loads all area definitions from a single compiled world asset. */
 final class WorldLoader {
     WorldConfig load(String name) {
         if (name == null || !name.matches("[A-Za-z0-9][A-Za-z0-9_-]*")) {
@@ -14,14 +11,14 @@ final class WorldLoader {
         }
         WorldConfig config = new Json().fromJson(WorldConfig.class,
                 Gdx.files.internal("data/worlds/" + name + ".json"));
-        if (config.areas == null || config.areas.length == 0 || config.theme == null) {
-            throw new IllegalArgumentException("World requires a theme and a nonempty area pool (legacy room catalogs are not supported by area): " + name);
+        if (!"nyam-world".equals(config.format) || config.version != 1 || config.theme == null
+                || config.areas == null || config.areas.isEmpty()) {
+            throw new IllegalArgumentException("Invalid or empty world: " + name);
         }
-        Set<String> names = new HashSet<String>();
-        for (String area : config.areas) {
+        for (String area : config.areas.keySet()) {
             if (area == null || !area.matches("[A-Za-z0-9][A-Za-z0-9_-]*(/[A-Za-z0-9][A-Za-z0-9_-]*)*")
-                    || !names.add(area)) {
-                throw new IllegalArgumentException("Invalid or duplicate area in world " + name + ": " + area);
+                    || config.areas.get(area) == null) {
+                throw new IllegalArgumentException("Invalid area in world " + name + ": " + area);
             }
         }
         return config;

@@ -33,8 +33,7 @@ public class RoomLoader {
     }
 
     /** Select once at placement creation; revisiting keeps the chosen instance and layout. */
-    public RoomInstance loadRandom(String internalPath, Random random) {
-        RoomConfig config = json.fromJson(RoomConfig.class, Gdx.files.internal(internalPath));
+    public RoomInstance createRandom(RoomConfig config, String internalPath, Random random) {
         String layout = null;
         if (config.layoutDefinitions != null && config.layoutDefinitions.length > 0) {
             Set<String> names = new HashSet<String>();
@@ -48,7 +47,7 @@ public class RoomLoader {
         return create(config, internalPath, layout);
     }
 
-    private RoomInstance create(RoomConfig config, String internalPath, String layoutName) {
+    public RoomInstance create(RoomConfig config, String internalPath, String layoutName) {
         if (!"nyam-room".equals(config.format) || config.version != 1) {
             throw new IllegalArgumentException("Unsupported room format in " + internalPath);
         }

@@ -11,7 +11,7 @@ import com.aramirezochoa.nyamnyam.screen.ScreenType;
 import com.aramirezochoa.nyamnyam.screen.game.core.GameWrapper;
 import com.aramirezochoa.nyamnyam.screen.game.debug.DebugConsole;
 import com.aramirezochoa.nyamnyam.screen.game.debug.AreaMapDebugRenderer;
-import com.aramirezochoa.nyamnyam.screen.game.debug.AreaCommand;
+import com.aramirezochoa.nyamnyam.screen.game.debug.SeedCommand;
 import com.aramirezochoa.nyamnyam.screen.game.debug.StageCommand;
 import com.aramirezochoa.nyamnyam.screen.game.debug.KillAllCommand;
 import com.aramirezochoa.nyamnyam.screen.game.debug.SpawnCommand;
@@ -38,6 +38,7 @@ import com.badlogic.gdx.InputAdapter;
 import com.badlogic.gdx.InputMultiplexer;
 import com.badlogic.gdx.graphics.GL20;
 import com.badlogic.gdx.math.Vector2;
+import com.badlogic.gdx.math.MathUtils;
 import com.badlogic.gdx.utils.viewport.ExtendViewport;
 
 /**
@@ -58,7 +59,6 @@ public class GameScreen extends AbstractScreen {
     private boolean hasJsonRoom;
     private boolean useLegacyFlow;
     private Long navigationSeed;
-    private boolean splitPreview;
     private String areaWorld;
     private int loadedLevel = -1;
 
@@ -96,23 +96,13 @@ public class GameScreen extends AbstractScreen {
         debugConsole = new DebugConsole(getMediaManager(), hudViewport);
         areaMapDebugRenderer = new AreaMapDebugRenderer(getMediaManager(), hudViewport);
         debugConsole.registerCommand(new StageCommand(this::loadStage));
-        debugConsole.registerCommand(new AreaCommand(this::loadArea, this::areaStatus));
+        debugConsole.registerCommand(new SeedCommand(this::startRun, this::areaStatus));
         debugConsole.registerCommand(new RestartCommand(this::restartRun));
         debugConsole.registerCommand(new SpawnCommand(id -> runRuntime == null
                 ? -1 : runRuntime.getDropService().spawnPickup(id)));
         debugConsole.registerCommand(new KillAllCommand(() -> runRuntime == null
                 ? -1 : runRuntime.getCombatService().defeatAllEnemies()));
         debugConsole.registerCommand(new StatsCommand(() -> runRuntime));
-        debugConsole.registerCommand(new com.aramirezochoa.nyamnyam.screen.game.debug.DebugCommand() {
-            @Override public String name() { return "split"; }
-            @Override public String description() { return "Enter/revisit the two-area preview, preserving drops and rewards"; }
-            @Override public String execute(String[] arguments) {
-                if (arguments.length != 0) return "Usage: split";
-                if (runRuntime == null) return "split requires a JSON room";
-                loadSplitPreview();
-                return "Split preview entered/revisited; unfinished encounters reset; stage 7 leaves the experiment";
-            }
-        });
 
         InputMultiplexer im = new InputMultiplexer();
         im.addProcessor(debugConsole);
@@ -123,12 +113,11 @@ public class GameScreen extends AbstractScreen {
 
         StoreManager.INSTANCE.checkExtraItems();
 
-        init(gameStatus);
+        startRun(MathUtils.random.nextLong());
     }
 
     private void init(GameStatus gameStatus) {
         navigationSeed = null;
-        splitPreview = false;
         areaWorld = null;
         gameUserInterface.setPauseButtonVisible(true);
         if (loadedLevel != gameStatus.getLevel()) {
@@ -155,46 +144,24 @@ public class GameScreen extends AbstractScreen {
 
     private void restartRun() {
         if (navigationSeed != null) {
-            loadArea(navigationSeed, areaWorld);
+            startRun(navigationSeed);
             return;
         }
         runState.getToothHealth().reset();
         init(gameStatus);
     }
 
-    private void loadSplitPreview() {
-        if (splitPreview) runRuntime.saveRoomState();
-        if (runRuntime != null) runRuntime.dispose();
-        if (!splitPreview) {
-            runState.setCurrentRoom(null);
-            runState.addFloor(runFactory.createSplitPreview());
-        }
-        splitPreview = true;
-        navigationSeed = null;
-        areaWorld = null;
-        hasJsonRoom = true;
-        useLegacyFlow = false;
-        gameWrapper.unloadLegacyStage();
-        gameUserInterface.initForJson();
-        gameUserInterface.setPauseButtonVisible(false);
-        RoomInstance room = runState.getCurrentFloor().getCurrentPlacement().getAreas().first().getRoom();
-        Vector2 spawn = RoomEntryResolver.initial(room, Constant.AVATAR_DIMENSION.x, Constant.AVATAR_DIMENSION.y);
-        runRuntime = new RunRuntime(getMediaManager(), runState, gameStatus, spawn.x, spawn.y);
-        gameStatus.setGameState(GameState.IN_GAME);
-    }
-
-    private void loadArea(long seed, String worldName) {
-        FloorState floor = runFactory.createGeneratedFloor(seed, worldName);
+    private void startRun(long seed) {
+        FloorState floor = runFactory.createGeneratedFloor(seed);
         Vector2 spawn = RoomEntryResolver.initial(floor.getCurrentRoom(),
                 Constant.AVATAR_DIMENSION.x, Constant.AVATAR_DIMENSION.y);
-        splitPreview = false;
         runState.getToothHealth().reset();
         if (runRuntime != null) runRuntime.dispose();
         gameWrapper.unloadLegacyStage();
         runState.setCurrentRoom(null);
         runState.addFloor(floor);
         navigationSeed = seed;
-        areaWorld = worldName;
+        areaWorld = "world_01";
         hasJsonRoom = true;
         useLegacyFlow = false;
         gameUserInterface.initForJson();
@@ -249,7 +216,7 @@ public class GameScreen extends AbstractScreen {
             delta = Constant.GAME_MAX_LAG;
         }
 
-        if (hasJsonRoom && navigationSeed == null && !splitPreview && Gdx.input.isKeyJustPressed(Input.Keys.F11)) {
+        if (hasJsonRoom && navigationSeed == null && Gdx.input.isKeyJustPressed(Input.Keys.F11)) {
             useLegacyFlow = !useLegacyFlow;
             init(gameStatus);
         }
@@ -258,7 +225,7 @@ public class GameScreen extends AbstractScreen {
         if (!gameStatus.isPaused()) {
             if (runRuntime != null) {
                 runRuntime.update(delta);
-                if (navigationSeed != null || splitPreview) changeRoomIfRequested();
+                if (navigationSeed != null) changeRoomIfRequested();
                 gamePad.update(delta);
             } else {
                 gameWrapper.update(delta);
@@ -281,10 +248,10 @@ public class GameScreen extends AbstractScreen {
         if (!gameStatus.isPaused()) {
             gamePad.render(delta);
         }
-        if (navigationSeed != null || splitPreview) areaMapDebugRenderer.render(runState.getCurrentFloor());
+        if (navigationSeed != null) areaMapDebugRenderer.render(runState.getCurrentFloor());
         debugConsole.render();
 
-        if (DataManager.INSTANCE.getGameStatus().getLevel() > Constant.GAME_LEVELS) {
+        if (runRuntime == null && DataManager.INSTANCE.getGameStatus().getLevel() > Constant.GAME_LEVELS) {
             ActivityManager.INSTANCE.showBannerAd(false);
             ScreenManager.INSTANCE.changeTo(ScreenType.END);
         } else {
