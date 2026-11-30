@@ -154,6 +154,7 @@ public class AreaRuntime implements GameplayContext {
             Enemy enemy = EntityFactory.enemy(spawn.getType(),
                     (spawn.getX() + 1) * tileSize, (spawn.getY() + 1) * tileSize,
                     spawn.getFacing(), this);
+            enemy.setLayoutSpawnIndex(i);
             addEnemy(enemy);
         }
     }
@@ -223,6 +224,10 @@ public class AreaRuntime implements GameplayContext {
 
     public MainAvatar getMainAvatar() {
         return entityWorld.getMainAvatar();
+    }
+
+    boolean claimEnemyReward(Enemy enemy) {
+        return placement.claimEnemyReward(enemy.getLayoutSpawnIndex());
     }
 
     boolean transferPlayerTo(AreaRuntime destination) {

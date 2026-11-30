@@ -21,6 +21,8 @@ public class RunRuntime {
     private final RunState runState;
     private AreaRuntime area;
     private AreaRuntime upperArea;
+    private PlacedRoom previewLower;
+    private PlacedRoom previewUpper;
     private final MediaManager mediaManager;
     private final GameStatus gameStatus;
     private final Matrix4 upperProjection = new Matrix4();
@@ -106,19 +108,27 @@ public class RunRuntime {
 
     /** Fixed experiment, deliberately separate from the generated map and its persistence. */
     public void previewSplitRoom() {
-        RoomLoader loader = new RoomLoader();
-        RoomInstance lower = loader.load("data/rooms/experiments/lower.json");
-        RoomInstance upper = loader.load("data/rooms/experiments/upper.json");
-        lower.setAppearance(RoomMaterial.FLOOR,
-                RoomAppearance.STATIC_TILES);
-        upper.setAppearance(RoomMaterial.FLOOR,
-                RoomAppearance.STATIC_TILES);
+        if (upperArea == null) {
+            RoomLoader loader = new RoomLoader();
+            RoomInstance lower = loader.load("data/rooms/experiments/lower.json");
+            RoomInstance upper = loader.load("data/rooms/experiments/upper.json");
+            lower.setAppearance(RoomMaterial.FLOOR, RoomAppearance.STATIC_TILES);
+            upper.setAppearance(RoomMaterial.FLOOR, RoomAppearance.STATIC_TILES);
+            previewLower = new PlacedRoom(null, lower, 0, 0);
+            previewUpper = new PlacedRoom(null, upper, 0, 0);
+        } else {
+            // Debug re-entry boundary: snapshots survive, incomplete encounters are reconstructed.
+            area.saveRoomState();
+            upperArea.saveRoomState();
+        }
+        RoomInstance lower = previewLower.getRoom();
+        RoomInstance upper = previewUpper.getRoom();
         area.dispose();
         if (upperArea != null) upperArea.dispose();
         area = new AreaRuntime(mediaManager, gameStatus, runState.getToothHealth(),
-                new PlacedRoom(null, lower, 0, 0), camera.getViewport(), 144, 16, null, true);
+                previewLower, camera.getViewport(), 144, 16, null, true);
         upperArea = new AreaRuntime(mediaManager, gameStatus, runState.getToothHealth(),
-                new PlacedRoom(null, upper, 0, 0), camera.getViewport(), 0, 0, null, false);
+                previewUpper, camera.getViewport(), 0, 0, null, false);
         upperArea.getPortalService().setRenderOffset(0, 12 * lower.getTileSize());
         if (lower.getPortals().size == 1 && upper.getPortals().size == 1) {
             area.getPortalService().connectPlayerDestination(upperArea.getPortalService());

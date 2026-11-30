@@ -2,6 +2,8 @@ package com.aramirezochoa.nyamnyam.screen.game.run;
 
 import com.aramirezochoa.nyamnyam.screen.game.room.RoomInstance;
 
+import com.badlogic.gdx.utils.IntSet;
+
 import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.Map;
@@ -14,6 +16,12 @@ public class PlacedRoom {
     private final int moduleY;
     private final Map<String, RoomLink> links = new LinkedHashMap<String, RoomLink>();
     private RoomState state;
+    private final IntSet evaluatedEnemyRewards = new IntSet();
+
+    /** Record evaluation, including no-drop outcomes; never reroll an authored spawn on re-entry. */
+    boolean claimEnemyReward(int layoutSpawnIndex) {
+        return layoutSpawnIndex < 0 || evaluatedEnemyRewards.add(layoutSpawnIndex);
+    }
 
     PlacedRoom(String templatePath, RoomInstance room, int moduleX, int moduleY) {
         this.templatePath = templatePath;

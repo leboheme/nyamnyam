@@ -38,6 +38,7 @@ public class RunDropService {
     }
 
     public void onDefeat(Enemy enemy) {
+        if (!runtime.claimEnemyReward(enemy)) return;
         MainAvatar player = runtime.getMainAvatar();
         float direction = player == null || enemy.position.x >= player.position.x ? 1 : -1;
         EnemyDropConfig.Profile profile = EnemyDropConfig.resolve((EnemyType) enemy.getType());

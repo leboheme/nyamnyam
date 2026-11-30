@@ -19,11 +19,17 @@ import com.aramirezochoa.nyamnyam.screen.game.core.entity.state.EntityState;
 public abstract class Enemy extends Avatar {
 
     private boolean angry, scared;
+    private int layoutSpawnIndex = -1;
+
+    /** Stable within the selected authored layout; -1 denotes a runtime-created enemy. */
+    public int getLayoutSpawnIndex() { return layoutSpawnIndex; }
+    public void setLayoutSpawnIndex(int index) { layoutSpawnIndex = index; }
 
     @Override
     public void init(EntityType type, float x, float y, DirectionType lookingAt, GameplayContext gameWrapper) {
         super.init(type, x, y, lookingAt, gameWrapper);
         setCollisionLayer(CollisionLayer.ENEMY);
+        layoutSpawnIndex = -1;
         angry = false;
         scared = false;
     }
