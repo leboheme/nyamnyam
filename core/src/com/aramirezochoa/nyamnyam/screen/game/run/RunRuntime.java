@@ -92,7 +92,10 @@ public class RunRuntime {
             PlacedArea placedArea = placement.getAreas().get(i);
             areaProjection.set(camera.getCamera().combined).translate(0, placedArea.getOffsetY(), 0);
             roomRenderer.render(placedArea.getRoom(), areaProjection);
-            if (areas.size == 2) roomRenderer.renderBoundary(placedArea.getRoom(), areaProjection);
+            if (placedArea.getRoom().getWidth() == 18
+                    && (placedArea.getRoom().getHeight() == 11 || placedArea.getRoom().getHeight() == 23)) {
+                roomRenderer.renderBoundary(placedArea.getRoom(), areaProjection);
+            }
             if (runtime.hasNavigation()) navigationDebugRenderer.render(placedArea, areaProjection);
             navigationDebugRenderer.renderPortals(placedArea.getRoom(), areaProjection);
             entityBatch.setProjectionMatrix(areaProjection);

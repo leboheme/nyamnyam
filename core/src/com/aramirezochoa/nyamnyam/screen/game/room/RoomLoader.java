@@ -186,7 +186,7 @@ public class RoomLoader {
     private Array<RoomModule> loadFootprint(RoomConfig config, String path) {
         Array<RoomModule> result = new Array<RoomModule>();
         if (config.footprint == null) {
-            if ((config.connectors != null && !(config.width == 18 && config.height == 11)) || config.playableCells != null) {
+            if ((config.connectors != null && !(config.width == 18 && (config.height == 11 || config.height == 23))) || config.playableCells != null) {
                 throw new IllegalArgumentException("Connectors and playable area require a footprint: " + path);
             }
             result.add(new RoomModule(0, 0)); // Existing rooms predate modular authoring.
@@ -264,7 +264,11 @@ public class RoomLoader {
                 if (!cells.contains((mx + dx) + "," + (my + dy))
                         && (side == 'W' || side == 'E' ? my < y : mx < x)) index++;
             }
-            if (index != connector.slot.charAt(1) - '0') {
+            boolean localFullArea = config.footprint == null && config.width == 18 && config.height == 23;
+            if (localFullArea && (side == 'N' || side == 'S') && connector.slot.charAt(1) != '0') {
+                throw new IllegalArgumentException("Full area has a single north/south slot: " + path);
+            }
+            if (!(localFullArea && (side == 'W' || side == 'E')) && index != connector.slot.charAt(1) - '0') {
                 throw new IllegalArgumentException("Connector slot index does not match footprint: " + path);
             }
             float limitX = config.width * config.tileSize;
@@ -280,6 +284,18 @@ public class RoomLoader {
                 throw new IllegalArgumentException("Invalid physical connector coordinates: " + path);
             }
             result.add(new RoomConnector(connector));
+        }
+        if (config.footprint == null && config.width == 18 && config.height == 23) {
+            for (RoomConnector lower : result) {
+                for (int i = 0; i < result.size; i++) {
+                    RoomConnector upper = result.get(i);
+                    if ((lower.getSlot().equals("W0") && upper.getSlot().equals("W1")
+                            || lower.getSlot().equals("E0") && upper.getSlot().equals("E1"))
+                            && lower.getY() + lower.getHeight() > upper.getY()) {
+                        throw new IllegalArgumentException("Area lateral slots must be ordered bottom to top: " + path);
+                    }
+                }
+            }
         }
         return result;
     }

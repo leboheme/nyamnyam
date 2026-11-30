@@ -33,15 +33,22 @@ public class RunFactory {
     /** Fixed content review: compare both populations of each geometry without random selection. */
     public FloorState createSplitPreview() {
         FloorState floor = new FloorState();
-        String[] compositions = {"world_01/shelves_islands_0", "world_01/steps_pockets_0",
-                "world_01/shelves_islands_1", "world_01/steps_pockets_1"};
+        String[] compositions = {"world_01/shelves_islands_0", "world_01/gallery_0",
+                "world_01/steps_pockets_0", "world_01/shelves_islands_1", "world_01/steps_pockets_1"};
         for (int x = 0; x < compositions.length; x++) {
             addComposition(floor, compositions[x], x, 0, RoomAppearance.STATIC_TILES);
-            if (x > 0) {
-                floor.connectAreas(x - 1, 0, "E0", x, 0, "W0");
-                floor.connectAreas(x - 1, 1, "E0", x, 1, "W0");
-            }
         }
+        addComposition(floor, "world_01/gallery_1", 1, 1, RoomAppearance.STATIC_TILES);
+        // Explicit links deliberately cross the visual heights of neighboring rooms.
+        floor.connectAreas(0, 0, "E0", 1, 0, "W1");
+        floor.connectAreas(0, 1, "E0", 1, 0, "W0");
+        floor.connectAreas(1, 0, "E1", 2, 0, "W0");
+        floor.connectAreas(1, 0, "E0", 2, 1, "W0");
+        for (int x = 2; x < 4; x++) {
+            floor.connectAreas(x, 0, "E0", x + 1, 0, "W0");
+            floor.connectAreas(x, 1, "E0", x + 1, 1, "W0");
+        }
+        floor.connectAreas(1, 0, "N0", 5, 0, "S0");
         return floor;
     }
 

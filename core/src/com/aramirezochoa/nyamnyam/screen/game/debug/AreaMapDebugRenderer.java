@@ -127,6 +127,15 @@ public final class AreaMapDebugRenderer {
                     float marker = Math.max(2f, cell / 4f);
                     if (room.getAreas().size == 2) y += (areaIndex == 0 ? -0.25f : 0.25f) * cell;
                     char side = connector.getSlot().charAt(0);
+                    if (room.getAreas().size == 1 && (side == 'W' || side == 'E')) {
+                        for (int slotIndex = 0; slotIndex < area.getRoom().getConnectors().size; slotIndex++) {
+                            RoomConnector other = area.getRoom().getConnectors().get(slotIndex);
+                            if (other.getSlot().equals(side + "1")) {
+                                y += (connector.getSlot().charAt(1) == '0' ? -0.25f : 0.25f) * cell;
+                                break;
+                            }
+                        }
+                    }
                     if (side == 'W' || side == 'E') {
                         float edge = x + (side == 'E' ? cell : 0);
                         shapes.rect(edge - marker / 2f, y + (cell - marker) / 2f, marker, marker);

@@ -48,7 +48,7 @@ final class NavigationDebugRenderer {
             }
         }
         renderer.end();
-        if (room.getHeight() == 11) {
+        if (room.getWidth() == 18 && (room.getHeight() == 11 || room.getHeight() == 23)) {
             renderer.begin(ShapeRenderer.ShapeType.Filled);
             for (RoomConnector door : room.getConnectors()) {
                 if (placement.getLink(door.getSlot()) != null && room.isCombatCleared()) continue;

@@ -104,8 +104,8 @@ def read_properties(element):
 def read_footprint(map_root, source_path):
     value = read_properties(map_root).get("footprint")
     if value is None:
-        small_area = (int(map_root.get("width", "0")), int(map_root.get("height", "0"))) == (18, 11)
-        if ((map_root.find("objectgroup[@name='connectors']") is not None and not small_area)
+        area_piece = (int(map_root.get("width", "0")), int(map_root.get("height", "0"))) in ((18, 11), (18, 23))
+        if ((map_root.find("objectgroup[@name='connectors']") is not None and not area_piece)
                 or map_root.find("objectgroup[@name='exclusions']") is not None):
             raise ValueError("Connectors and exclusions require a footprint in " + str(source_path))
         return None  # Pre-modular rooms, including room 7.
@@ -186,13 +186,15 @@ def read_playable_cells(map_root, footprint, width, height, tile_size, rows):
     return ["".join("1" if cell else "0" for cell in row) for row in mask]
 
 
-def read_connectors(map_root, footprint, width, height, tile_size, rows, playable_cells):
+def read_connectors(map_root, footprint, width, height, tile_size, rows, playable_cells, area_piece=False):
     groups = map_root.findall("objectgroup[@name='connectors']")
     if len(groups) > 1:
         raise ValueError("Room TMX may contain only one connectors layer")
     if not groups:
         return []
     slots = connector_slots(footprint)
+    if area_piece and height == 23:
+        slots.update({"W1": (0, 0), "E1": (0, 0)})
     doors = {}
     for obj in groups[0].findall("object"):
         name = obj.get("name", "")
@@ -270,6 +272,12 @@ def read_connectors(map_root, footprint, width, height, tile_size, rows, playabl
         result.append({"slot": name, "moduleX": module_x, "moduleY": module_y,
                        "x": x, "y": height * tile_size - (y + door_h),
                        "width": door_w, "height": door_h})
+    if area_piece:
+        for side in ("W", "E"):
+            lower = next((door for door in result if door["slot"] == side + "0"), None)
+            upper = next((door for door in result if door["slot"] == side + "1"), None)
+            if lower and upper and lower["y"] + lower["height"] > upper["y"]:
+                raise ValueError("Area lateral slots must be ordered bottom to top: " + side)
     return sorted(result, key=lambda item: item["slot"])
 
 
@@ -488,10 +496,10 @@ def compile_room(room_id, force=False):
     playable_cells = read_playable_cells(root, footprint, width, height, tile_width, rows) if footprint is not None else None
     connectors = read_connectors(root, footprint, width, height, tile_width, rows, playable_cells) if footprint is not None else None
 
-    if footprint is None and (width, height) == (18, 11):
+    if footprint is None and (width, height) in ((18, 11), (18, 23)):
         connectors = read_connectors(root, [{"x": 0, "y": 0}], width, height, tile_width,
-                                     rows, ["1" * width] * height)
-        if any(item["slot"] not in ("W0", "E0") for item in connectors):
+                                     rows, ["1" * width] * height, area_piece=True)
+        if height == 11 and any(item["slot"] not in ("W0", "E0") for item in connectors):
             raise ValueError("Small area currently supports lateral connectors only")
 
     result = {
