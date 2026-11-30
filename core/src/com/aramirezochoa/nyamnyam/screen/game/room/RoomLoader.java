@@ -9,6 +9,7 @@ import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Map;
 import java.util.Set;
+import java.util.Random;
 
 /**
  * Loads a compiled room config and creates a mutable runtime instance.
@@ -28,6 +29,26 @@ public class RoomLoader {
 
     public RoomInstance load(String internalPath, String layoutName) {
         RoomConfig config = json.fromJson(RoomConfig.class, Gdx.files.internal(internalPath));
+        return create(config, internalPath, layoutName);
+    }
+
+    /** Select once at placement creation; revisiting keeps the chosen instance and layout. */
+    public RoomInstance loadRandom(String internalPath, Random random) {
+        RoomConfig config = json.fromJson(RoomConfig.class, Gdx.files.internal(internalPath));
+        String layout = null;
+        if (config.layoutDefinitions != null && config.layoutDefinitions.length > 0) {
+            Set<String> names = new HashSet<String>();
+            for (RoomLayoutDefinition definition : config.layoutDefinitions) {
+                if (definition == null || definition.name == null || !names.add(definition.name)) {
+                    throw new IllegalArgumentException("Random layouts require unique names: " + internalPath);
+                }
+            }
+            layout = config.layoutDefinitions[random.nextInt(config.layoutDefinitions.length)].name;
+        }
+        return create(config, internalPath, layout);
+    }
+
+    private RoomInstance create(RoomConfig config, String internalPath, String layoutName) {
         if (!"nyam-room".equals(config.format) || config.version != 1) {
             throw new IllegalArgumentException("Unsupported room format in " + internalPath);
         }

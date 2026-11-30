@@ -110,6 +110,8 @@ public class RunRuntime {
         return areas.first();
     }
 
+    public String getCurrentLayoutName() { return playerArea().getCurrentRoom().getLayout().getName(); }
+
     public int getCurrentAreaIndex() { return areas.indexOf(playerArea(), true); }
 
     public MainAvatar getMainAvatar() { return playerArea().getMainAvatar(); }

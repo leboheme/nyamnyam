@@ -31,15 +31,7 @@ final class RoomCompositionLoader {
                 throw new IllegalArgumentException("Invalid area path in composition " + name + ": " + path);
             }
             RoomInstance room = roomLoader.load("data/rooms/" + path + ".json", area.layout);
-            int expectedHeight = rooms.length == 1 ? 23 : 11;
-            if (room.getWidth() != 18 || room.getHeight() != expectedHeight
-                    || room.getTileSize() != Constant.TILE_SIZE) {
-                throw new IllegalArgumentException("Composition requires 18x" + expectedHeight
-                        + " pieces with " + Constant.TILE_SIZE + "px tiles: " + name);
-            }
-            if (rooms.length == 1 && room.getPortals().size != 0 && room.getPortals().size != 2) {
-                throw new IllegalArgumentException("Full area permits zero or two portal mouths: " + name);
-            }
+            validateArea(room, rooms.length == 1 ? 23 : 11, path);
             room.setAppearance(RoomMaterial.FLOOR, theme);
             rooms[i] = room;
         }
@@ -47,8 +39,19 @@ final class RoomCompositionLoader {
                 && rooms[0].getPortals().first().getLength() != rooms[1].getPortals().first().getLength()) {
             throw new IllegalArgumentException("Composition portal mouths must have equal lengths: " + name);
         }
-        PlacedRoom placement = new PlacedRoom(name, rooms[0], moduleX, moduleY);
-        if (rooms.length == 2) placement.addUpperArea(rooms[1]);
+        PlacedRoom placement = new PlacedRoom(name, config.areas[0].piece, rooms[0], moduleX, moduleY);
+        if (rooms.length == 2) placement.addUpperArea(config.areas[1].piece, rooms[1]);
         return placement;
     }
+    static void validateArea(RoomInstance room, int expectedHeight, String path) {
+        if (room.getWidth() != 18 || room.getHeight() != expectedHeight || room.getTileSize() != Constant.TILE_SIZE) {
+            throw new IllegalArgumentException("Area requires 18x" + expectedHeight
+                    + " cells with " + Constant.TILE_SIZE + "px tiles: " + path);
+        }
+        int mouths = room.getPortals().size;
+        if (expectedHeight == 23 ? mouths != 0 && mouths != 2 : mouths > 1) {
+            throw new IllegalArgumentException("Invalid portal count for area: " + path);
+        }
+    }
+
 }

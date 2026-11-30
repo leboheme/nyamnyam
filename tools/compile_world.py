@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Compile area pieces referenced by a composition catalog (or archived legacy rooms)."""
+"""Compile authored area pieces from a world pool (or archived composition/room catalogs)."""
 
 import argparse
 import json
@@ -13,6 +13,13 @@ CONTENT_PATH = r"[A-Za-z0-9][A-Za-z0-9_-]*(?:/[A-Za-z0-9][A-Za-z0-9_-]*)*"
 
 def catalog_pieces(catalog):
     data = json.loads(catalog.read_text(encoding="utf-8"))
+    areas = data.get("areas")
+    if areas is not None:
+        if (not isinstance(areas, list) or not areas
+                or any(not isinstance(p, str) or not re.fullmatch(CONTENT_PATH, p) for p in areas)
+                or len(set(areas)) != len(areas)):
+            raise ValueError("World areas must be nonempty, valid and unique")
+        return areas
     compositions = data.get("compositions")
     if compositions is None:
         # Preserve compilation of old catalogs; the new runtime generator never consumes them.

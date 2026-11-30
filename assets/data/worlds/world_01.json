@@ -1,13 +1,12 @@
 {
-  "compositions": [
-    "world_01/shelves_islands_0",
-    "world_01/steps_pockets_0",
-    "world_01/gallery_0",
-    "world_01/terraces_separate",
-    "world_01/steps_alcove",
-    "world_01/shelves_islands_1",
-    "world_01/steps_pockets_1",
-    "world_01/gallery_1"
+  "areas": [
+    "world_01/1x1/shelves",
+    "world_01/1x1/islands",
+    "world_01/1x1/steps",
+    "world_01/1x1/pockets",
+    "world_01/1x1/terraces",
+    "world_01/1x1/alcove",
+    "world_01/1x2/gallery"
   ],
   "theme": "STATIC_TILES"
 }

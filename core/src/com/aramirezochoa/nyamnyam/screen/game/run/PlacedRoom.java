@@ -11,18 +11,21 @@ public class PlacedRoom {
     private final Array<PlacedArea> areas = new Array<PlacedArea>();
 
     PlacedRoom(String templatePath, RoomInstance room, int moduleX, int moduleY) {
+        this(templatePath, null, room, moduleX, moduleY);
+    }
+    PlacedRoom(String templatePath, String piecePath, RoomInstance room, int moduleX, int moduleY) {
         this.templatePath = templatePath;
         this.moduleX = moduleX;
         this.moduleY = moduleY;
-        areas.add(new PlacedArea(room, 0));
+        areas.add(new PlacedArea(piecePath, room, 0));
     }
-    void addUpperArea(RoomInstance room) {
+    void addUpperArea(String piecePath, RoomInstance room) {
         RoomInstance lower = getRoom();
         if (areas.size != 1 || lower.getWidth() != 18 || lower.getHeight() != 11
                 || room.getWidth() != 18 || room.getHeight() != 11 || lower.getTileSize() != room.getTileSize()) {
             throw new IllegalArgumentException("Split composition requires two 18x11 areas with the same tile size");
         }
-        areas.add(new PlacedArea(room, 12 * room.getTileSize()));
+        areas.add(new PlacedArea(piecePath, room, 12 * room.getTileSize()));
     }
     /** A shared screen is connected internally only when both small pieces offer matching mouths. */
     public boolean hasInternalPortalConnection() {

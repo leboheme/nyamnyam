@@ -26,8 +26,8 @@ public final class FloorConnectivityValidator {
                     && room.getAreas().get(0).getRoom().getPortals().size == 1
                     && room.getAreas().get(1).getRoom().getPortals().size == 1
                     && !room.hasInternalPortalConnection()) {
-                throw new IllegalStateException("Incompatible internal portal mouths in room[" + r
-                        + "] '" + room.getTemplatePath() + "'");
+                throw new IllegalStateException("Incompatible internal portal mouths: " + describe(floor, r, 0)
+                        + " and " + describe(floor, r, 1));
             }
             for (int a = 0; a < room.getAreas().size; a++) {
                 validateDoors(floor, r, a);
@@ -120,7 +120,9 @@ public final class FloorConnectivityValidator {
     }
 
     private static String describe(FloorState floor, int roomIndex, int areaIndex) {
-        return "room[" + roomIndex + "] '" + floor.getRooms().get(roomIndex).getTemplatePath()
-                + "' area[" + areaIndex + "]";
+        PlacedRoom room = floor.getRooms().get(roomIndex);
+        String composition = room.getTemplatePath() == null ? "generated" : room.getTemplatePath();
+        return "room[" + roomIndex + "] '" + composition + "' area[" + areaIndex + "] '"
+                + room.getAreas().get(areaIndex).getPiecePath() + "'";
     }
 }

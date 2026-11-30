@@ -4,9 +4,9 @@ Fuente de verdad del **alcance inmediato y la validación**. Las reglas jugables
 
 ## Objetivo actual — recorridos con seed
 
-Los seis pasos acordados están implementados: catálogo de composiciones, compatibilidad de accesos, generación acotada, reproducibilidad, integración de debug y verificación de datos/build. El contrato y sus límites provisionales viven en [REMAKE_DIRECTION.md](REMAKE_DIRECTION.md#generación-de-rooms-con-seed); las reglas de producto, en [P6](GAME_DESIGN.md#p6--runs-áreas-y-generación).
+Los seis pasos acordados están implementados: pool independiente de áreas, compatibilidad de accesos, generación acotada, reproducibilidad, integración de debug y verificación de datos/build. El contrato y sus límites provisionales viven en [REMAKE_DIRECTION.md](REMAKE_DIRECTION.md#generación-de-rooms-con-seed); las reglas de producto, en [P6](GAME_DESIGN.md#p6--runs-áreas-y-generación).
 
-El recorrido generado usa únicamente el formato nuevo de una casilla por room, con una o dos áreas. Las geometrías y poblaciones siguen siendo las diseñadas; no se mezclan piezas ni se sortean layouts independientemente. `split` conserva el recorrido fijo usado para validar los casos básicos.
+El recorrido generado usa únicamente el formato nuevo de una casilla por room, con una o dos áreas. Las geometrías y alternativas de población siguen siendo artesanales; ahora se sortean ambas áreas pequeñas sin parejas ni posiciones fijas, y el layout de cada área de manera independiente. `split` conserva el recorrido fijo usado para validar los casos básicos.
 
 ### Cómo probar al volver
 
@@ -20,7 +20,7 @@ restart
 split
 ```
 
-- Recorrer distintas semillas y consultar `area` para identificar mundo, seed, room, área y composición actuales. Repetir una seed debe reproducir el recorrido; reiniciar comienza una run nueva y restaura salud.
+- Recorrer distintas semillas y consultar `area` para identificar mundo, seed, room, área, pieza y layout actuales. Repetir una seed debe reproducir el recorrido; reiniciar comienza una run nueva y restaura salud.
 - Revisar minimapa, ramas, callejones y puertas laterales de ambas alturas. En N/S se conserva el acceso frontal: cruzar horizontalmente el centro del rectángulo. Comprobar llegada despejada y vuelta inmediata por la misma puerta.
 - Limpiar un área y salir dejando la otra pendiente; regresar y comprobar combate resuelto, reconstrucción del pendiente y conservación de drops. No debe repetirse la recompensa de un enemigo reiniciado ni reaparecer comida recogida.
 - Cuando la selección incluya una zona sin portal, comprobar el rodeo exterior. Cuando incluya una zona sin puertas, visitarla por su portal sin bloquear las salidas del área principal. No todas las seeds contienen todos los casos; `split` permite revisarlos juntos.
@@ -28,15 +28,19 @@ split
 
 ### Evidencia y límites de validación
 
+Para comprobar la independencia, revisar varias seeds y consultar `area` en ambas mitades: una misma pieza debe poder aparecer arriba y abajo, con compañeras y layouts diferentes. Volver a una room debe mantener las elecciones iniciales y la persistencia previa. `split` sigue cargando sus combinaciones explícitas para comparar. Las limitaciones del perfil de generación y los motivos de rechazo pertenecen a REMAKE_DIRECTION.md.
+
 Tras la reorganización por tamaño se validaron las referencias de Tiled y las composiciones, se recompiló el catálogo y se cargaron `split`, cuatro seeds y las diez salas archivadas desde sus nuevas rutas. Pasan el build completo y la actualización del runtime web. No cambia la geometría ni se ha ejecutado el juego para esta reorganización. Las rutas vigentes pertenecen al [contrato de contenido](REMAKE_DIRECTION.md#catálogos-de-mundo-y-compilación).
 
-Se comprobaron 1.004 seeds dos veces cada una, incluyendo negativas y extremos de `long`: coincidencia de composiciones, posiciones, layouts y enlaces; ausencia de solapamientos; formato nuevo; llegadas despejadas y todas las áreas alcanzables. También se comprobó el rechazo explícito del catálogo antiguo y de un perfil sin composición capaz de ramificar, además de la protección de `compile-world` contra sobrescrituras sin `FORCE`. La comprobación carga datos Java sin iniciar la aplicación. No equivale a probar movimiento, combate o rendimiento de navegador.
+En la generación independiente se observaron las 33 parejas ordenadas alcanzables del catálogo: cada área pequeña apareció en ambas posiciones y cada pieza con sus dos layouts. Las instancias de las dos mitades son distintas incluso al reutilizar la misma pieza.
+
+Se comprobaron 1.004 seeds dos veces cada una, incluyendo negativas y extremos de `long`: coincidencia de áreas, posiciones, layouts y enlaces; ausencia de solapamientos; formato nuevo; llegadas despejadas y todas las áreas alcanzables. También se comprobó el rechazo explícito del catálogo antiguo y de un perfil sin área grande capaz de ramificar, además de la protección de `compile-world` contra sobrescrituras sin `FORCE`. La comprobación carga datos Java sin iniciar la aplicación. No equivale a probar movimiento, combate o rendimiento de navegador.
 
 Pasan `./gradlew build`, `:html:prepareWebRuntime`, la recompilación completa del catálogo nuevo y `git diff --check`. No se ha lanzado el juego. La ejecución manual del nuevo generador y su rendimiento móvil quedan pendientes.
 
 El usuario ya validó exploratoriamente en el recorrido fijo: doble simulación, portales entre áreas, persistencia y recompensas únicas, puertas independientes, minimapa por áreas, cuatro geometrías con dos poblaciones, sala grande, room sin portal y zona opcional sin puertas. Quedan posiciones por refinar y dificultad por explorar. Estas comprobaciones previas son la referencia para detectar regresiones; no se atribuyen al generador nuevo antes de jugarlo.
 
-No se incluyen aún combinación libre de piezas, selección independiente de poblaciones, variantes de theme, director de dificultad, bosses, economía ni objetos nuevos. La validación de conectividad tampoco demuestra que un salto o un encuentro concreto sean resolubles.
+No se incluyen aún variantes de theme, director de dificultad, bosses, economía ni objetos nuevos. La validación de conectividad tampoco demuestra que un salto o un encuentro concreto sean resolubles.
 
 ## Iteración anterior — recuperar el combate arcade de Nyam
 

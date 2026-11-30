@@ -70,7 +70,7 @@ public class RunFactory {
 
     public FloorState createGeneratedFloor(long seed, String worldName) {
         WorldConfig world = new WorldLoader().load(worldName);
-        return new RoomGenerator(new RoomCompositionLoader(roomLoader), world).generate(seed);
+        return new RoomGenerator(roomLoader, world).generate(seed);
     }
 
     public FloorState createGeneratedFloor(long seed) {

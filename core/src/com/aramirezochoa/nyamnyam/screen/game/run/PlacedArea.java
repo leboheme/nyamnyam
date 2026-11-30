@@ -9,6 +9,7 @@ import java.util.Map;
 /** Local geometry, combat residents, rewards and exits of one area in a placed room. */
 public final class PlacedArea {
     private final RoomInstance room;
+    private final String piecePath;
     private final float offsetY;
     private final Map<String, RoomLink> links = new LinkedHashMap<String, RoomLink>();
     private RoomState state;
@@ -19,7 +20,12 @@ public final class PlacedArea {
         return layoutSpawnIndex < 0 || evaluatedEnemyRewards.add(layoutSpawnIndex);
     }
 
-    PlacedArea(RoomInstance room, float offsetY) { this.room = room; this.offsetY = offsetY; }
+    PlacedArea(String piecePath, RoomInstance room, float offsetY) {
+        this.piecePath = piecePath;
+        this.room = room;
+        this.offsetY = offsetY;
+    }
+    public String getPiecePath() { return piecePath; }
     public RoomInstance getRoom() { return room; }
     public float getOffsetY() { return offsetY; }
     public Map<String, RoomLink> getLinks() { return Collections.unmodifiableMap(links); }

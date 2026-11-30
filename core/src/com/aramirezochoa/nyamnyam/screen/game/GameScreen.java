@@ -210,7 +210,8 @@ public class GameScreen extends AbstractScreen {
                 + (floor.getCurrentRoomIndex() + 1) + "/" + floor.getRooms().size
                 + ", area " + (runRuntime.getCurrentAreaIndex() + 1) + "/"
                 + floor.getCurrentPlacement().getAreas().size
-                + " (" + floor.getCurrentPlacement().getTemplatePath() + ")";
+                + " (" + floor.getCurrentPlacement().getAreas().get(runRuntime.getCurrentAreaIndex()).getPiecePath()
+                + ", layout " + runRuntime.getCurrentLayoutName() + ")";
     }
 
     private void changeRoomIfRequested() {
