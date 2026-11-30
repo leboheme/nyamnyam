@@ -179,7 +179,7 @@ public class GameScreen extends AbstractScreen {
         gameUserInterface.setPauseButtonVisible(false);
         RoomInstance room = runState.getCurrentFloor().getCurrentPlacement().getAreas().first().getRoom();
         Vector2 spawn = RoomEntryResolver.initial(room, Constant.AVATAR_DIMENSION.x, Constant.AVATAR_DIMENSION.y);
-        runRuntime = new RunRuntime(getMediaManager(), runState, gameStatus, spawn.x, spawn.y, null);
+        runRuntime = new RunRuntime(getMediaManager(), runState, gameStatus, spawn.x, spawn.y);
         gameStatus.setGameState(GameState.IN_GAME);
     }
 
@@ -199,7 +199,7 @@ public class GameScreen extends AbstractScreen {
         useLegacyFlow = false;
         gameUserInterface.initForJson();
         gameUserInterface.setPauseButtonVisible(false);
-        runRuntime = new RunRuntime(getMediaManager(), runState, gameStatus, spawn.x, spawn.y, null);
+        runRuntime = new RunRuntime(getMediaManager(), runState, gameStatus, spawn.x, spawn.y);
         gameStatus.setGameState(GameState.IN_GAME);
     }
 
@@ -230,7 +230,7 @@ public class GameScreen extends AbstractScreen {
         runRuntime.dispose();
         floor.setCurrentRoomIndex(link.getRoomIndex());
         runRuntime = new RunRuntime(getMediaManager(), runState, gameStatus,
-                spawn.x, spawn.y, link.getSlot(), link.getAreaIndex());
+                spawn.x, spawn.y, link.getAreaIndex());
     }
 
     private void loadStage(int stageNumber) {

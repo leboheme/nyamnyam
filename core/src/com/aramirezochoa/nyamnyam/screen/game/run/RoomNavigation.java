@@ -9,21 +9,14 @@ final class RoomNavigation {
 
     private final PlacedArea placement;
     private final float tileSize;
-    private String entrySlot;
 
-    RoomNavigation(PlacedArea placement, String entrySlot) {
+    RoomNavigation(PlacedArea placement) {
         this.placement = placement;
         this.tileSize = placement.getRoom().getTileSize();
-        this.entrySlot = entrySlot;
     }
 
     RoomLink findTransition(MainAvatar player, float intendedX) {
         if (player == null) return null;
-        if (entrySlot != null) {
-            RoomConnector entry = connector(entrySlot);
-            if (entry != null && touchesEntry(player, entry)) return null;
-            entrySlot = null;
-        }
         if (!placement.getRoom().isCombatCleared()) return null;
         for (RoomConnector door : placement.getRoom().getConnectors()) {
             RoomLink link = placement.getLink(door.getSlot());
@@ -36,25 +29,6 @@ final class RoomNavigation {
             }
         }
         return null;
-    }
-
-    private RoomConnector connector(String slot) {
-        for (RoomConnector door : placement.getRoom().getConnectors()) {
-            if (door.getSlot().equals(slot)) return door;
-        }
-        return null;
-    }
-
-    private boolean touchesEntry(MainAvatar player, RoomConnector door) {
-        char side = door.getSlot().charAt(0);
-        float lineX = door.getX() + tileSize;
-        float centerY = player.position.y + player.dimension.y / 2f;
-        float bottom = door.getY() + tileSize;
-        if (centerY < bottom || centerY > bottom + door.getHeight()) return false;
-        if (side == 'W') return Math.abs(player.position.x - lineX) < player.dimension.x / 2f;
-        if (side == 'E') return Math.abs(player.position.x + player.dimension.x - lineX) < player.dimension.x / 2f;
-        float centerX = door.getX() + tileSize + door.getWidth() / 2f;
-        return player.position.x <= centerX && player.position.x + player.dimension.x >= centerX;
     }
 
     private boolean atLateralEdge(MainAvatar player, RoomConnector door, boolean west) {

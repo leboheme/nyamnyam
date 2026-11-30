@@ -66,7 +66,7 @@ Las cuatro piezas nuevas están en `art_files/stages/rooms/world_01/areas/`: `sh
 
 Las composiciones `world_01/shelves_islands_0`, `world_01/steps_pockets_0`, `world_01/shelves_islands_1` y `world_01/steps_pockets_1` aportan las cuatro casillas divididas del recorrido de revisión. La incorporación de la galería y sus enlaces se describe en el siguiente apartado. Las dos últimas repiten geometrías con la otra población, sin duplicar los TMX. Cada composición elige explícitamente el layout de cada pieza. Las áreas de abajo tienen una boca en el techo y las de arriba una en el suelo; `steps` incluye un emisor `Bubble_Empty_North` como apoyo de movilidad. No hay población ni selección aleatoria nuevas.
 
-Las ocho poblaciones usan únicamente el bestiario JSON provisional y colocan a los enemigos apoyados en suelo o plataformas. Se han comprobado los archivos y las llegadas de los conectores sin lanzar el juego; el interés de los encuentros, saltos y resolubilidad requieren revisión manual. Las composiciones sin conexión interna o sin puertas exteriores siguen pendientes; el siguiente apartado incorpora el área grande.
+Las ocho poblaciones usan únicamente el bestiario JSON provisional y colocan a los enemigos apoyados en suelo o plataformas. Se han comprobado los archivos y las llegadas de los conectores sin lanzar el juego; el interés de los encuentros, saltos y resolubilidad requieren revisión manual. El área sin puertas exteriores sigue pendiente; los siguientes apartados incorporan el área grande y la composición sin conexión interna.
 
 ### Área grande y conexiones a distintas alturas
 
@@ -74,9 +74,23 @@ Las ocho poblaciones usan únicamente el bestiario JSON provisional y colocan a 
 
 En piezas de 18×23 sin footprint legacy, `W0/E0` y `W1/E1` son slots locales ordenados de abajo arriba en cada lateral, no aristas de módulos diferentes. Pueden omitirse slots. `N0/S0` conservan el acceso frontal rectangular de 2×3 tiles existente; su detección sigue siendo el cruce horizontal del centro, no un agujero físico en techo/suelo. El compilador valida huecos despejados, perímetro, alineación, no solapamiento y orden de slots laterales. El loader acepta esta numeración local sin alterar el contrato de las plantillas legacy con footprint explícito. El minimapa conserva una única área de color para la galería y separa las marcas de sus dos puertas laterales.
 
-El recorrido fijo de `split` contiene cinco casillas en fila: shelves/islands 0, gallery 0, steps/pockets 0, shelves/islands 1 y steps/pockets 1. Una sexta casilla gallery 1 queda encima de gallery 0. La mitad inferior de la primera room enlaza con `W1` de gallery 0 y la superior con `W0`; `E1` de gallery 0 lleva a la mitad inferior de steps/pockets y `E0` a la superior. `N0` de gallery 0 enlaza con `S0` de gallery 1. Los demás enlaces laterales conservan su mitad; las puertas disponibles sin enlace siguen cerradas.
+El tramo de revisión de la galería conserva la fila shelves/islands 0, gallery 0, steps/pockets 0, shelves/islands 1 y steps/pockets 1; gallery 1 queda encima de gallery 0. En el recorrido actual, la mitad inferior de shelves/islands 0 enlaza con `W0` de gallery 0 y la superior con `W1`; `E0` de gallery 0 lleva a la mitad inferior de steps/pockets y `E1` a la superior. La prueba anterior usaba esos enlaces cruzados; se han alineado por petición del usuario, sin restringir la capacidad de enlazar alturas distintas. `N0` de gallery 0 enlaza con `S0` de gallery 1. Los demás enlaces laterales conservan su mitad; las puertas disponibles sin enlace siguen cerradas.
 
-La resolución del combate de gallery es única para toda esa área y gobierna todas sus puertas. No hay selección procedural ni inferencia de enlaces por altura. El build completo pasa y la inspección de datos confirma seis accesos y llegadas despejadas, incluidos los enlaces cruzados y norte/sur; la circulación vertical y los encuentros necesitan prueba jugable.
+La resolución del combate de gallery es única para toda esa área y gobierna todas sus puertas. No hay selección procedural ni inferencia de enlaces por altura. El build completo pasa y la inspección de datos confirma seis accesos y llegadas despejadas, incluidos los enlaces norte/sur. La sala fue validada exploratoriamente; la corrección posterior del recorrido y la reentrada de puertas necesitan comprobación jugable.
+
+### Room dividida sin conexión interna
+
+`world_01/areas/terraces.tmx` añade una pieza de 18×11 sin bocas de portal, con dos poblaciones. La composición `world_01/terraces_separate` la instancia abajo con el layout 0 y arriba con el 1. Las dos áreas conservan sus puertas, combate y persistencia independientes; no se añade una excepción física ni una opción que desactive portales declarados. El comportamiento deriva de la ausencia de bocas en los datos.
+
+Esta composición es ahora la primera casilla de `split`, a la izquierda del tramo anterior. Sus dos puertas derechas enlazan con las mitades correspondientes de shelves/islands 0. Para cambiar de mitad se sale hacia esa vecina, se cruza su portal interno y se vuelve por la otra puerta izquierda. Las puertas izquierdas de terraces quedan sin enlace y cerradas. El recorrido completo tiene seis casillas en fila y gallery 1 encima de gallery 0.
+
+La pieza se compila con `make compile-room ROOM=world_01/areas/terraces FORCE=1`. Los archivos anteriores permanecen sin cambios. Build completo y llegadas inspeccionadas correctos; circulación y regresión de persistencia pendientes de prueba jugable.
+
+### Llegada fuera de las puertas y reentrada inmediata
+
+`RoomNavigation` ya no conserva `entrySlot` ni obliga a abandonar un radio de llegada antes de volver a detectar la puerta. `RoomEntryResolver` coloca todo el cuerpo al lado interior de la boca lateral; la condición de cruce por el centro basta para evitar retornos automáticos. En puertas frontales N/S, la llegada queda a un lado del rectángulo completo, preferentemente con apoyo, y con el cuerpo despejado de terreno. Se conserva la posibilidad de llegada aérea que ya existía para esos accesos si no hay apoyo lateral. El apoyo superior de gallery se ha ensanchado para admitir esa llegada sin caída.
+
+El bloqueo de reentrada se elimina por geometría de llegada, sin cooldown, movimiento forzado ni excepción de input. El build completo y la inspección de llegadas pasan; pendiente de validar ida/vuelta en juego, incluidas puertas frontales.
 
 La revisión previa identificó estos límites (la extracción anterior resuelve únicamente la separación del coordinador):
 

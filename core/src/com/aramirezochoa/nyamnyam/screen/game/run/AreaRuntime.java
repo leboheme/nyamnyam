@@ -60,7 +60,7 @@ public class AreaRuntime implements GameplayContext {
 
     AreaRuntime(MediaManager mediaManager, GameStatus gameStatus, ToothHealth health,
                 PlacedArea placement, Viewport viewport,
-                float spawnX, float spawnY, String entrySlot, boolean withPlayer) {
+                float spawnX, float spawnY, boolean withPlayer) {
         this.health = health;
         this.room = placement.getRoom();
         this.placement = placement;
@@ -68,7 +68,7 @@ public class AreaRuntime implements GameplayContext {
         this.mediaManager = mediaManager;
         this.spawnX = spawnX;
         this.spawnY = spawnY;
-        navigation = placement.getRoom().getConnectors().size == 0 ? null : new RoomNavigation(placement, entrySlot);
+        navigation = placement.getRoom().getConnectors().size == 0 ? null : new RoomNavigation(placement);
         textureAtlas = mediaManager.get("data/game/game.atlas");
         collisionWorld = navigation == null ? new RoomCollisionWorld(room)
                 : new NavigationCollisionWorld(placement);

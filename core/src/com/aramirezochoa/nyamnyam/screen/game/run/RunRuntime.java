@@ -27,23 +27,23 @@ public class RunRuntime {
 
     public RunRuntime(MediaManager mediaManager, RunState runState, GameStatus gameStatus) {
         this(mediaManager, runState, gameStatus,
-                Constant.MAIN_AVATAR_SPAWN_POSITION.x, Constant.MAIN_AVATAR_SPAWN_POSITION.y, null);
+                Constant.MAIN_AVATAR_SPAWN_POSITION.x, Constant.MAIN_AVATAR_SPAWN_POSITION.y);
     }
 
     public RunRuntime(MediaManager mediaManager, RunState runState, GameStatus gameStatus,
-                      float spawnX, float spawnY, String entrySlot) {
-        this(mediaManager, runState, gameStatus, spawnX, spawnY, entrySlot, 0);
+                      float spawnX, float spawnY) {
+        this(mediaManager, runState, gameStatus, spawnX, spawnY, 0);
     }
 
     public RunRuntime(MediaManager mediaManager, RunState runState, GameStatus gameStatus,
-                      float spawnX, float spawnY, String entrySlot, int entryArea) {
+                      float spawnX, float spawnY, int entryArea) {
         this.runState = runState;
         placement = runState.getCurrentFloor().getCurrentPlacement();
         roomRenderer = new RoomRenderer(mediaManager.get("data/stages/tiles.png"));
         for (int i = 0; i < placement.getAreas().size; i++) {
             PlacedArea placedArea = placement.getAreas().get(i);
             AreaRuntime runtime = new AreaRuntime(mediaManager, gameStatus, runState.getToothHealth(),
-                    placedArea, camera.getViewport(), spawnX, spawnY, i == entryArea ? entrySlot : null, i == entryArea);
+                    placedArea, camera.getViewport(), spawnX, spawnY, i == entryArea);
             runtime.getPortalService().setRenderOffset(0, placedArea.getOffsetY());
             areas.add(runtime);
         }

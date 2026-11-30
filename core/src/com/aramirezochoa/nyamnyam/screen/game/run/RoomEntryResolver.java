@@ -26,9 +26,17 @@ public final class RoomEntryResolver {
                 }
             }
         } else {
-            float x = left + (connector.getWidth() - width) / 2f;
-            float y = side == 'N' ? bottom : bottom + connector.getHeight() - height;
-            if (clear(world, x, y, width, height)) return new Vector2(x, y);
+            // Front doors trigger on a horizontal crossing. Emerge beside the entire
+            // rectangle, rather than inside it and waiting for an entry lock to clear.
+            float[] sides = {left - width - EDGE_INSET, left + connector.getWidth() + EDGE_INSET};
+            for (float x : sides) {
+                if (clear(world, x, bottom, width, height) && supported(world, x, bottom, width)) {
+                    return new Vector2(x, bottom);
+                }
+            }
+            for (float x : sides) {
+                if (clear(world, x, bottom, width, height)) return new Vector2(x, bottom);
+            }
         }
         throw new IllegalStateException("No clear entry at connector " + connector.getSlot());
     }
