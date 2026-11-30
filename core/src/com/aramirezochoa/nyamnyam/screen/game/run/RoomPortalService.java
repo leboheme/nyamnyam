@@ -22,6 +22,7 @@ public final class RoomPortalService {
         CollisionBody body;
         RoomPortal mouth;
         float width, height;
+        float transferSpeed;
     }
 
     private final RoomInstance room;
@@ -33,6 +34,28 @@ public final class RoomPortalService {
     private final Matrix4 identity = new Matrix4();
     private final Viewport viewport;
     private boolean playerTeleported;
+    private RoomPortalService playerDestination;
+    private Transit pendingPlayerTransfer;
+
+    /** Composition owns this link; local portals remain open to all fitting bodies. */
+    void connectPlayerDestination(RoomPortalService other) {
+        if (room.getPortals().size != 1 || other.room.getPortals().size != 1) {
+            throw new IllegalArgumentException("Inter-area connection requires one mouth in each area");
+        }
+        room.getPortals().first().connect(other.room.getPortals().first());
+        playerDestination = other;
+    }
+
+    void setRenderOffset(float x, float y) { identity.setToTranslation(x, y, 0); }
+
+    /** Called after both simulations, so the same avatar cannot update twice during a crossing. */
+    MainAvatar completePlayerTransfer() {
+        Transit transit = pendingPlayerTransfer;
+        if (transit == null) return null;
+        pendingPlayerTransfer = null;
+        transferNow(transit, transit.transferSpeed);
+        return isInTransit(transit.body) ? null : (MainAvatar) transit.body;
+    }
 
     RoomPortalService(RoomInstance room, BubbleTerrain terrain, Viewport viewport) {
         this.room = room;
@@ -50,6 +73,7 @@ public final class RoomPortalService {
     public void cancel(CollisionBody body) {
         Transit transit = find(body);
         if (transit != null) transits.removeValue(transit, true);
+        if (pendingPlayerTransfer == transit) pendingPlayerTransfer = null;
     }
 
     private void bounds(CollisionBody body) {
@@ -63,6 +87,7 @@ public final class RoomPortalService {
     public boolean tryMove(CollisionBody body, float dx, float dy) {
         Transit transit = find(body);
         if (transit != null) {
+            if (transit == pendingPlayerTransfer) return true;
             move(transit, dx, dy);
             return true;
         }
@@ -71,7 +96,9 @@ public final class RoomPortalService {
         float x = footprint.x, y = footprint.y, width = footprint.width, height = footprint.height;
         RoomPortal entrance = null;
         float firstTime = Float.POSITIVE_INFINITY;
+        float entranceX = x, entranceY = y;
         for (RoomPortal portal : room.getPortals()) {
+            if (portal.getDestination() == null || playerDestination != null && !(body instanceof MainAvatar)) continue;
             int nx = portal.getEntryX(), ny = portal.getEntryY();
             float travel = dx * nx + dy * ny;
             if (travel <= 0) continue;
@@ -86,11 +113,22 @@ public final class RoomPortalService {
             float span = portal.isVertical() ? height : width;
             // Use the same support inset as ordinary avatar floor collisions.
             float inset = portal.isVertical() ? 0 : supportInset(body);
+            float initialAlong = portal.isVertical() ? y : x;
+            // Resolve the tangential rim before testing the approach. Gravity against
+            // a supporting rim must not invalidate horizontal entry a fraction away.
+            if (span <= portal.getLength() && initialAlong + inset >= start - EPSILON
+                    && initialAlong + span - inset <= start + portal.getLength() + EPSILON) {
+                along = Math.max(start - inset, Math.min(start + portal.getLength() - span + inset, along));
+            }
             if (span > portal.getLength() || along + inset < start - EPSILON
                     || along + span - inset > start + portal.getLength() + EPSILON) continue;
-            if (!terrain.canTravel(x, y, width, height, dx * time, dy * time)) continue;
+            float approachX = portal.isVertical() ? x + dx * time : along;
+            float approachY = portal.isVertical() ? along : y + dy * time;
+            if (!terrain.canTravel(x, y, width, height, approachX - x, approachY - y)) continue;
             if (!canExit(portal, along, width, height)) continue;
             entrance = portal;
+            entranceX = approachX;
+            entranceY = approachY;
             firstTime = time;
         }
         if (entrance == null) return false;
@@ -100,7 +138,7 @@ public final class RoomPortalService {
         transit.width = width;
         transit.height = height;
         transits.add(transit);
-        place(transit, x + dx * firstTime, y + dy * firstTime, false);
+        place(transit, entranceX, entranceY, false);
         move(transit, dx * (1 - firstTime), dy * (1 - firstTime));
         return true;
     }
@@ -199,7 +237,8 @@ public final class RoomPortalService {
 
     private boolean canExit(RoomPortal entrance, float along, float width, float height) {
         return exitPosition(entrance, along, width, height)
-                && terrain.canOccupy(exitPosition.x, exitPosition.y, width, height);
+                && (playerDestination == null ? terrain : playerDestination.terrain)
+                        .canOccupy(exitPosition.x, exitPosition.y, width, height);
     }
 
     private final Vector2 exitPosition = new Vector2();
@@ -228,14 +267,20 @@ public final class RoomPortalService {
     }
 
     private void transfer(Transit transit) {
+        float normal = transit.body.getCollisionVelocity().dot(transit.mouth.getEntryX(), transit.mouth.getEntryY());
+        if (playerDestination != null) {
+            transit.transferSpeed = normal;
+            pendingPlayerTransfer = transit;
+        } else transferNow(transit, normal);
+    }
+
+    private void transferNow(Transit transit, float normal) {
         bounds(transit.body);
         float along = transit.mouth.isVertical() ? footprint.y : footprint.x;
         if (!canExit(transit.mouth, along, transit.width, transit.height)) return;
         RoomPortal entrance = transit.mouth, exit = entrance.getDestination();
-        int inX = entrance.getEntryX(), inY = entrance.getEntryY();
         int outX = exit.getDirection().x, outY = exit.getDirection().y;
         Vector2 velocity = transit.body.getCollisionVelocity();
-        float normal = velocity.x * inX + velocity.y * inY;
         // Only motion through the mouth transfers; parallel motion is discarded.
         velocity.set(normal * outX, normal * outY);
         BodyMotion motion = transit.body.getMotion();
@@ -269,6 +314,7 @@ public final class RoomPortalService {
             place(transit, x, y, true);
         }
         transits.clear();
+        pendingPlayerTransfer = null;
     }
 
     public void renderEntity(Entity entity, Batch batch) {

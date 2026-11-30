@@ -67,6 +67,7 @@ final class NavigationDebugRenderer {
             renderer.line(cx + dx * 8, cy + dy * 8, cx + dx * 4 - dy * 3, cy + dy * 4 + dx * 3);
         }
         for (RoomPortal portal : room.getPortals()) {
+            if (portal.getDestination() == null) continue;
             if (room.getPortals().indexOf(portal, true) % 2 == 0) renderer.setColor(1f, 0.55f, 0.15f, 1f);
             else renderer.setColor(0.2f, 0.85f, 1f, 1f);
             float x = portal.getX(), y = portal.getY();

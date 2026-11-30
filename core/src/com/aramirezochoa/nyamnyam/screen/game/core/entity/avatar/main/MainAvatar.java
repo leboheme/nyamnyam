@@ -60,6 +60,13 @@ public abstract class MainAvatar extends Avatar {
         radians = 0;
     }
 
+    /** Preserve the avatar and its state when a room composition transfers ownership. */
+    public void moveToContext(GameplayContext context) {
+        if (context == null) throw new IllegalArgumentException("Destination context is required");
+        if (parent.getPortalService() != null) parent.getPortalService().cancel(this);
+        parent = context;
+    }
+
     @Override
     public float getSpawnTime() {
         return Constant.MAIN_AVATAR_TIME_SPAWN;

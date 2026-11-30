@@ -124,6 +124,10 @@ public class RoomLoader {
             }
             pair.add(endpoint);
         }
+        if (config.width == 18 && config.height == 11) {
+            if (result.size > 1) throw new IllegalArgumentException("Small area permits at most one portal mouth: " + path);
+            return result; // An unpaired mouth remains inactive until composition connects it.
+        }
         for (Array<RoomPortal> pair : pairs.values()) {
             if (pair.size != 2 || pair.first().getLength() != pair.peek().getLength()) {
                 throw new IllegalArgumentException("Portal pair requires two equal segments: " + path);

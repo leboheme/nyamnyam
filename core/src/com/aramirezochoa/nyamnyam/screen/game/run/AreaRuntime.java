@@ -225,6 +225,16 @@ public class AreaRuntime implements GameplayContext {
         return entityWorld.getMainAvatar();
     }
 
+    boolean transferPlayerTo(AreaRuntime destination) {
+        if (getMainAvatar() == null || destination.getMainAvatar() != null) return false;
+        MainAvatar player = portalService.completePlayerTransfer();
+        if (player == null) return false;
+        entityWorld.setMainAvatar(null);
+        player.moveToContext(destination);
+        destination.entityWorld.setMainAvatar(player);
+        return true;
+    }
+
     public void saveRoomState() {
         portalService.finishForSave();
         RoomState state = new RoomState();

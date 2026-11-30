@@ -315,6 +315,11 @@ def read_portals(map_root, width, height, tile_size):
         portal = {"pair": pair, "x": x, "y": y, "length": length, "direction": direction}
         result.append(portal)
         pairs.setdefault(pair, []).append(portal)
+    # Small pieces expose one unpaired mouth; composition supplies its destination.
+    if (width, height) == (18, 11):
+        if len(result) > 1:
+            raise ValueError("Small area permits at most one portal mouth")
+        return result
     for name, pair in pairs.items():
         if len(pair) != 2 or pair[0]["length"] != pair[1]["length"]:
             raise ValueError("Portal pair requires two equal segments: " + name)

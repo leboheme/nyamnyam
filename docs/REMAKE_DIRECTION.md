@@ -22,7 +22,15 @@ El comportamiento sigue siendo de una sola área con protagonista, usando la con
 
 Ambas simulaciones se actualizan; la mitad sin protagonista no procesa recogidas ni percepción de Nyam. En derrota se evita actualizar un protagonista inexistente. La misma cámara y los renderers compartidos dibujan coordenadas locales: la pieza superior se desplaza doce tiles, compartiendo su borde inferior con el superior de la pieza inferior. Los límites se dibujan con la apariencia asignada a FLOOR, provisionalmente la misma del terreno. Son contención implícita, no material añadido al TMX.
 
-Es una prueba fija, no el formato definitivo de composición. Se deshabilitan navegación y guardado sobre el placement original mientras está activa, para no guardar los residentes experimentales en otra sala. Reiniciar o recargar una stage abandona el experimento. No están implementados el cruce entre áreas, los accesos múltiples, el registro de recompensas ni la persistencia de la composición. Las especies legacy que exigen un objetivo local no se incluyen en estas piezas; el soporte sin protagonista se comprueba aquí con el bestiario JSON actual.
+Es una prueba fija, no el formato definitivo de composición. Se deshabilitan navegación y guardado sobre el placement original mientras está activa, para no guardar los residentes experimentales en otra sala. Reiniciar o recargar una stage abandona el experimento. Los accesos múltiples, el registro de recompensas y la persistencia de la composición siguen pendientes. El cruce se incorpora en el siguiente incremento. Las especies legacy que exigen un objetivo local no se incluyen en estas piezas; el soporte sin protagonista se comprueba aquí con el bestiario JSON actual.
+
+### Tercer incremento implementado — cruce entre áreas
+
+Las piezas de 18×11 aceptan cero o una boca en `portals`, usando la nomenclatura cardinal existente. El compilador y el loader rechazan varias bocas en una pieza pequeña; su boca única queda sin destino e inactiva hasta que la composición encuentra otra. Las parejas de portales en geometrías existentes conservan su validación y comportamiento. En `split`, las dos piezas se enlazan en ambos sentidos y deben tener bocas de igual longitud.
+
+`RoomPortalService` reutiliza entrada parcial, marco, cruce del centro y proyección de velocidad; para una conexión entre contextos consulta el terreno del destino y admite únicamente `MainAvatar`. El cruce pendiente guarda la velocidad normal y se completa después de actualizar ambas simulaciones. `AreaRuntime` retira la misma instancia de su mundo, cambia su contexto y la entrega al destino. No reinicia estado, salud ni temporizadores y no actualiza a Nyam dos veces en el frame. Los demás residentes permanecen en su área. El render de entrada usa también el desplazamiento de presentación para calcular el scissor de la mitad superior.
+
+El ejemplo conecta el lateral izquierdo inferior con el lateral derecho superior, en sus corredores bajos. Los comandos de drops y combate se dirigen al área que contiene al protagonista. No hay todavía un archivo de composición general, navegación exterior del experimento ni persistencia. Build completo correcto; cruce y regresión jugable pendientes de prueba manual.
 
 La revisión previa identificó estos límites (la extracción anterior resuelve únicamente la separación del coordinador):
 

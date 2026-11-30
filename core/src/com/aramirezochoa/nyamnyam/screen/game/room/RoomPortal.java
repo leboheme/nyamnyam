@@ -19,7 +19,12 @@ public final class RoomPortal {
         direction = config.direction;
     }
 
-    void connect(RoomPortal other) { destination = other; }
+    public void connect(RoomPortal other) {
+        if (other == null || other == this || length != other.length) {
+            throw new IllegalArgumentException("Portal connection requires two equally sized mouths");
+        }
+        destination = other;
+    }
     public RoomPortal getDestination() { return destination; }
     public float getX() { return x; }
     public float getY() { return y; }

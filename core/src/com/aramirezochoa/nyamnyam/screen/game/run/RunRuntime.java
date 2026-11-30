@@ -55,7 +55,11 @@ public class RunRuntime {
             if (Gdx.input.isKeyPressed(Input.Keys.SPACE)) player.fire();
         }
         area.update(deltaTime);
-        if (upperArea != null) upperArea.update(deltaTime);
+        if (upperArea != null) {
+            upperArea.update(deltaTime);
+            if (area.getMainAvatar() != null) area.transferPlayerTo(upperArea);
+            else upperArea.transferPlayerTo(area);
+        }
     }
 
     public void render(float deltaTime) {
@@ -66,13 +70,16 @@ public class RunRuntime {
         float tileSize = room.getTileSize();
         float worldWidth = (room.getWidth() + 2) * tileSize;
         float worldHeight = upperArea == null ? (room.getHeight() + 2) * tileSize : 25 * tileSize;
-        MainAvatar player = area.getMainAvatar();
+        MainAvatar player = getMainAvatar();
         float targetX = player == null ? worldWidth / 2 : player.position.x + player.dimension.x / 2;
         float targetY = player == null ? worldHeight / 2 : player.position.y + player.dimension.y / 2;
+        if (upperArea != null && upperArea.getMainAvatar() != null) targetY += 12 * tileSize;
         // Physical velocity excludes the position correction caused by collision resolution.
         float movementSpeed = player == null ? Constant.AVATAR_WALK_VELOCITY
                 : Math.max(Constant.AVATAR_WALK_VELOCITY, player.velocity.len());
-        if (area.getPortalService().consumePlayerTeleport()) camera.follow(targetX, targetY, worldWidth, worldHeight);
+        boolean teleported = area.getPortalService().consumePlayerTeleport();
+        if (upperArea != null) teleported |= upperArea.getPortalService().consumePlayerTeleport();
+        if (teleported) camera.follow(targetX, targetY, worldWidth, worldHeight);
         else camera.follow(targetX, targetY, worldWidth, worldHeight, movementSpeed, deltaTime);
         camera.apply();
         OrthographicCamera orthoCamera = camera.getCamera();
@@ -90,6 +97,7 @@ public class RunRuntime {
             upperProjection.set(orthoCamera.combined).translate(0, 12 * tileSize, 0);
             roomRenderer.render(upperArea.getCurrentRoom(), upperProjection);
             roomRenderer.renderBoundary(upperArea.getCurrentRoom(), upperProjection);
+            navigationDebugRenderer.renderPortals(upperArea.getCurrentRoom(), upperProjection);
             entityBatch.setProjectionMatrix(upperProjection);
             upperArea.renderEntities(entityBatch, upperProjection);
             if (perceptionDebug) navigationDebugRenderer.renderPerception(upperArea.getEntityWorld(), upperProjection);
@@ -111,13 +119,22 @@ public class RunRuntime {
                 new PlacedRoom(null, lower, 0, 0), camera.getViewport(), 144, 16, null, true);
         upperArea = new AreaRuntime(mediaManager, gameStatus, runState.getToothHealth(),
                 new PlacedRoom(null, upper, 0, 0), camera.getViewport(), 0, 0, null, false);
+        upperArea.getPortalService().setRenderOffset(0, 12 * lower.getTileSize());
+        if (lower.getPortals().size == 1 && upper.getPortals().size == 1) {
+            area.getPortalService().connectPlayerDestination(upperArea.getPortalService());
+            upperArea.getPortalService().connectPlayerDestination(area.getPortalService());
+        }
     }
 
     public void resize(int width, int height) { camera.resize(width, height); }
 
-    public MainAvatar getMainAvatar() { return area.getMainAvatar(); }
-    public RunDropService getDropService() { return area.getDropService(); }
-    public RunCombatService getCombatService() { return area.getCombatService(); }
+    private AreaRuntime playerArea() {
+        return area.getMainAvatar() != null || upperArea == null ? area : upperArea;
+    }
+
+    public MainAvatar getMainAvatar() { return playerArea().getMainAvatar(); }
+    public RunDropService getDropService() { return playerArea().getDropService(); }
+    public RunCombatService getCombatService() { return playerArea().getCombatService(); }
     public void saveRoomState() { if (upperArea == null) area.saveRoomState(); }
     public RoomLink findNavigationTransition() { return upperArea == null ? area.findNavigationTransition() : null; }
 
