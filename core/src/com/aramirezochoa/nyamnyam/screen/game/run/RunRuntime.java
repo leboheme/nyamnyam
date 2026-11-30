@@ -47,8 +47,7 @@ public class RunRuntime {
             runtime.getPortalService().setRenderOffset(0, placedArea.getOffsetY());
             areas.add(runtime);
         }
-        if (areas.size == 2 && areas.get(0).getCurrentRoom().getPortals().size == 1
-                && areas.get(1).getCurrentRoom().getPortals().size == 1) {
+        if (placement.hasInternalPortalConnection()) {
             areas.get(0).getPortalService().connectPlayerDestination(areas.get(1).getPortalService());
             areas.get(1).getPortalService().connectPlayerDestination(areas.get(0).getPortalService());
         }

@@ -24,6 +24,14 @@ public class PlacedRoom {
         }
         areas.add(new PlacedArea(room, 12 * room.getTileSize()));
     }
+    /** A shared screen is connected internally only when both small pieces offer matching mouths. */
+    public boolean hasInternalPortalConnection() {
+        return areas.size == 2 && areas.get(0).getRoom().getPortals().size == 1
+                && areas.get(1).getRoom().getPortals().size == 1
+                && areas.get(0).getRoom().getPortals().first().getLength()
+                == areas.get(1).getRoom().getPortals().first().getLength();
+    }
+
     public Array<PlacedArea> getAreas() { return areas; }
     public String getTemplatePath() { return templatePath; }
     /** Primary geometry retained for the existing single-area map generator. */

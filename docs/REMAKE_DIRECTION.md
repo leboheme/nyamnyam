@@ -100,6 +100,16 @@ Esta composición es la primera casilla de `split`: únicamente la puerta derech
 
 La manzana es comida existente sin efecto, disponible desde el comienzo, no una recompensa nueva bloqueada por resolver el encuentro. Su recogida y los drops usan la persistencia actual; al abandonar la room se reconstruyen los encuentros pendientes, sin reponer comida recogida ni volver a sortear recompensas evaluadas. El recorrido tiene siete casillas en fila y gallery 1 encima de gallery 0. Build completo y llegadas inspeccionadas correctos; validación jugable pendiente.
 
+### Validación topológica por áreas
+
+`FloorConnectivityValidator.validate(floor, entryRoom, entryArea)` comprueba el recorrido antes de crear sistemas vivos. Cada área colocada es un nodo distinto, incluso cuando comparte pantalla con otra. Las puertas enlazadas crean aristas entre áreas de rooms diferentes; dentro de una room solo hay arista si ambas piezas pequeñas ofrecen bocas compatibles. `PlacedRoom.hasInternalPortalConnection()` comparte esa condición con `RunRuntime`, evitando que el validador y la simulación interpreten de forma distinta una composición. Una boca huérfana no conecta nada, y los portales de una pieza grande no crean un área adicional.
+
+La validación revisa puertas de origen y destino, índices de destino, lados opuestos y reciprocidad de cada enlace, sin exigir igualdad de altura ni de slot. Recorre después las áreas desde la entrada indicada e informa de todas las inaccesibles con room, ruta de composición y área, usando índices cero-based. Las áreas opcionales deben ser alcanzables aunque el jugador pueda decidir no visitarlas. El cierre temporal por combate no elimina una conexión potencial del recorrido.
+
+La comprobación se aplica por ahora a `createSplitPreview()`, después de establecer sus enlaces. El recorrido actual tiene ocho rooms y catorce áreas alcanzables. Se usan arrays temporales para recorrer los enlaces existentes; no se conserva otra copia del grafo ni se trabaja cada frame. El generador anterior no se modifica en esta iteración.
+
+Esto valida conectividad topológica, no caminos físicos dentro de un área, saltos, colocación de enemigos, clearance de bocas ni resolución de combate. Tampoco decide emparejamientos o selecciona piezas con seed; esas capacidades siguen pendientes. `core:compileJava` pasa y la inspección de datos carga el recorrido completo con la validación activada, sin lanzar el juego.
+
 La revisión previa identificó estos límites (la extracción anterior resuelve únicamente la separación del coordinador):
 
 - `RunRuntime` implementa `GameplayContext` y posee tanto input, cámara y recursos de render como un único `EntityWorld`, `CollisionWorld`, combate, drops y portales. No se puede duplicar entero sin duplicar al protagonista y los recursos de pantalla.

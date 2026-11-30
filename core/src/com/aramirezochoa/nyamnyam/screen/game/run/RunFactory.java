@@ -55,6 +55,7 @@ public class RunFactory {
             floor.connectAreas(x, 1, "E0", x + 1, 1, "W0");
         }
         floor.connectAreas(3, 0, "N0", 7, 0, "S0");
+        FloorConnectivityValidator.validate(floor, floor.getCurrentRoomIndex(), 0);
         return floor;
     }
 
