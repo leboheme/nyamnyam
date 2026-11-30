@@ -1,0 +1,10 @@
+{
+  "areas": [
+    {
+      "piece": "experiments/lower"
+    },
+    {
+      "piece": "experiments/upper"
+    }
+  ]
+}

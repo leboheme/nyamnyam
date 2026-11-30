@@ -1,0 +1,12 @@
+{
+  "areas": [
+    {
+      "piece": "world_01/areas/steps",
+      "layout": "1"
+    },
+    {
+      "piece": "world_01/areas/pockets",
+      "layout": "1"
+    }
+  ]
+}

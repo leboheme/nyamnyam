@@ -23,6 +23,10 @@ public class RoomLoader {
     }
 
     public RoomInstance load(String internalPath) {
+        return load(internalPath, null);
+    }
+
+    public RoomInstance load(String internalPath, String layoutName) {
         RoomConfig config = json.fromJson(RoomConfig.class, Gdx.files.internal(internalPath));
         if (!"nyam-room".equals(config.format) || config.version != 1) {
             throw new IllegalArgumentException("Unsupported room format in " + internalPath);
@@ -62,7 +66,7 @@ public class RoomLoader {
             }
         }
 
-        RoomLayout layout = loadFirstLayout(config, internalPath);
+        RoomLayout layout = loadLayout(config, internalPath, layoutName);
         Array<RoomAttractor> attractors = new Array<RoomAttractor>();
         if (config.attractors != null) {
             for (RoomAttractorConfig attractor : config.attractors) {
@@ -280,12 +284,23 @@ public class RoomLoader {
         return result;
     }
 
-    private RoomLayout loadFirstLayout(RoomConfig config, String internalPath) {
+    private RoomLayout loadLayout(RoomConfig config, String internalPath, String layoutName) {
         RoomLayout layout = new RoomLayout(null);
         if (config.layoutDefinitions == null || config.layoutDefinitions.length == 0) {
+            if (layoutName != null) throw new IllegalArgumentException("Missing layout " + layoutName + " in " + internalPath);
             return layout;
         }
         RoomLayoutDefinition source = config.layoutDefinitions[0];
+        if (layoutName != null) {
+            source = null;
+            for (RoomLayoutDefinition candidate : config.layoutDefinitions) {
+                if (candidate != null && layoutName.equals(candidate.name)) {
+                    if (source != null) throw new IllegalArgumentException("Duplicate layout " + layoutName + " in " + internalPath);
+                    source = candidate;
+                }
+            }
+            if (source == null) throw new IllegalArgumentException("Missing layout " + layoutName + " in " + internalPath);
+        }
         if (source == null) {
             return layout;
         }
