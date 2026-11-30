@@ -66,7 +66,7 @@ Las cuatro piezas nuevas están en `art_files/stages/rooms/world_01/areas/`: `sh
 
 Las composiciones `world_01/shelves_islands_0`, `world_01/steps_pockets_0`, `world_01/shelves_islands_1` y `world_01/steps_pockets_1` aportan las cuatro casillas divididas del recorrido de revisión. La incorporación de la galería y sus enlaces se describe en el siguiente apartado. Las dos últimas repiten geometrías con la otra población, sin duplicar los TMX. Cada composición elige explícitamente el layout de cada pieza. Las áreas de abajo tienen una boca en el techo y las de arriba una en el suelo; `steps` incluye un emisor `Bubble_Empty_North` como apoyo de movilidad. No hay población ni selección aleatoria nuevas.
 
-Las ocho poblaciones usan únicamente el bestiario JSON provisional y colocan a los enemigos apoyados en suelo o plataformas. Se han comprobado los archivos y las llegadas de los conectores sin lanzar el juego; el interés de los encuentros, saltos y resolubilidad requieren revisión manual. El área sin puertas exteriores sigue pendiente; los siguientes apartados incorporan el área grande y la composición sin conexión interna.
+Las ocho poblaciones usan únicamente el bestiario JSON provisional y colocan a los enemigos apoyados en suelo o plataformas. Se han comprobado los archivos y las llegadas de los conectores sin lanzar el juego; el interés de los encuentros, saltos y resolubilidad requieren revisión manual. Los siguientes apartados incorporan el área grande y las composiciones sin conexión interna o sin puertas exteriores.
 
 ### Área grande y conexiones a distintas alturas
 
@@ -82,7 +82,7 @@ La resolución del combate de gallery es única para toda esa área y gobierna t
 
 `world_01/areas/terraces.tmx` añade una pieza de 18×11 sin bocas de portal, con dos poblaciones. La composición `world_01/terraces_separate` la instancia abajo con el layout 0 y arriba con el 1. Las dos áreas conservan sus puertas, combate y persistencia independientes; no se añade una excepción física ni una opción que desactive portales declarados. El comportamiento deriva de la ausencia de bocas en los datos.
 
-Esta composición es ahora la primera casilla de `split`, a la izquierda del tramo anterior. Sus dos puertas derechas enlazan con las mitades correspondientes de shelves/islands 0. Para cambiar de mitad se sale hacia esa vecina, se cruza su portal interno y se vuelve por la otra puerta izquierda. Las puertas izquierdas de terraces quedan sin enlace y cerradas. El recorrido completo tiene seis casillas en fila y gallery 1 encima de gallery 0.
+Esta composición queda a la izquierda de shelves/islands 0 en `split`, precedida ahora por la zona opcional descrita más abajo. Sus dos puertas derechas enlazan con las mitades correspondientes de shelves/islands 0. Para cambiar de mitad se sale hacia esa vecina, se cruza su portal interno y se vuelve por la otra puerta izquierda. Las puertas izquierdas de terraces quedan sin enlace y cerradas. El recorrido de revisión conserva ese tramo y gallery 1 encima de gallery 0; el siguiente caso añade una casilla opcional al inicio.
 
 La pieza se compila con `make compile-room ROOM=world_01/areas/terraces FORCE=1`. Los archivos anteriores permanecen sin cambios. Build completo y llegadas inspeccionadas correctos; circulación y regresión de persistencia pendientes de prueba jugable.
 
@@ -91,6 +91,14 @@ La pieza se compila con `make compile-room ROOM=world_01/areas/terraces FORCE=1`
 `RoomNavigation` ya no conserva `entrySlot` ni obliga a abandonar un radio de llegada antes de volver a detectar la puerta. `RoomEntryResolver` coloca todo el cuerpo al lado interior de la boca lateral; la condición de cruce por el centro basta para evitar retornos automáticos. En puertas frontales N/S, la llegada queda a un lado del rectángulo completo, preferentemente con apoyo, y con el cuerpo despejado de terreno. Se conserva la posibilidad de llegada aérea que ya existía para esos accesos si no hay apoyo lateral. El apoyo superior de gallery se ha ensanchado para admitir esa llegada sin caída.
 
 El bloqueo de reentrada se elimina por geometría de llegada, sin cooldown, movimiento forzado ni excepción de input. El build completo y la inspección de llegadas pasan; pendiente de validar ida/vuelta en juego, incluidas puertas frontales.
+
+### Área opcional sin puertas exteriores
+
+`world_01/areas/alcove.tmx` define una pieza pequeña sin capa `connectors`, con una boca en el suelo y dos layouts de dos enemigos. Cada layout contiene una manzana sobre la plataforma central. La composición `world_01/steps_alcove` coloca Steps abajo y Alcove arriba, ambas con layout 0. Se compila la pieza con `make compile-room ROOM=world_01/areas/alcove FORCE=1`.
+
+Esta composición es la primera casilla de `split`: únicamente la puerta derecha de Steps enlaza con la mitad inferior de terraces_separate. El resto del recorrido conserva sus enlaces. La zona superior se visita y abandona solo por el portal interno, sin que su combate bloquee la salida exterior de Steps. No hay cambio de física, de persistencia ni de reglas de apertura: el caso surge de los conectores declarados y de los estados de combate por área.
+
+La manzana es comida existente sin efecto, disponible desde el comienzo, no una recompensa nueva bloqueada por resolver el encuentro. Su recogida y los drops usan la persistencia actual; al abandonar la room se reconstruyen los encuentros pendientes, sin reponer comida recogida ni volver a sortear recompensas evaluadas. El recorrido tiene siete casillas en fila y gallery 1 encima de gallery 0. Build completo y llegadas inspeccionadas correctos; validación jugable pendiente.
 
 La revisión previa identificó estos límites (la extracción anterior resuelve únicamente la separación del coordinador):
 
