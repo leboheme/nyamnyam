@@ -16,6 +16,14 @@ Las reglas y medidas pertenecen a [P6](GAME_DESIGN.md#p6--runs-áreas-y-generaci
 
 El comportamiento sigue siendo de una sola área con protagonista, usando la configuración y persistencia anteriores. No hay aún composición de dos piezas, transferencia de protagonista, simulación sin protagonista ni registro persistente de recompensas. La separación no implica que esos casos estén soportados. `core:compileJava` pasa; la regresión jugable está pendiente.
 
+### Segundo incremento implementado — composición fija de depuración
+
+`split` sustituye temporalmente la simulación visible por dos `AreaRuntime`, con protagonista únicamente en la inferior. Las piezas independientes son `art_files/stages/rooms/experiments/lower.tmx` y `upper.tmx`, compilables con los comandos existentes a `assets/data/rooms/experiments/`. No tienen footprint ni conectores y no alteran el catálogo de mundo ni la room 7.
+
+Ambas simulaciones se actualizan; la mitad sin protagonista no procesa recogidas ni percepción de Nyam. En derrota se evita actualizar un protagonista inexistente. La misma cámara y los renderers compartidos dibujan coordenadas locales: la pieza superior se desplaza doce tiles, compartiendo su borde inferior con el superior de la pieza inferior. Los límites se dibujan con la apariencia asignada a FLOOR, provisionalmente la misma del terreno. Son contención implícita, no material añadido al TMX.
+
+Es una prueba fija, no el formato definitivo de composición. Se deshabilitan navegación y guardado sobre el placement original mientras está activa, para no guardar los residentes experimentales en otra sala. Reiniciar o recargar una stage abandona el experimento. No están implementados el cruce entre áreas, los accesos múltiples, el registro de recompensas ni la persistencia de la composición. Las especies legacy que exigen un objetivo local no se incluyen en estas piezas; el soporte sin protagonista se comprueba aquí con el bestiario JSON actual.
+
 La revisión previa identificó estos límites (la extracción anterior resuelve únicamente la separación del coordinador):
 
 - `RunRuntime` implementa `GameplayContext` y posee tanto input, cámara y recursos de render como un único `EntityWorld`, `CollisionWorld`, combate, drops y portales. No se puede duplicar entero sin duplicar al protagonista y los recursos de pantalla.

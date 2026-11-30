@@ -43,6 +43,23 @@ public class RoomRenderer {
         batch.end();
     }
 
+    /** Draws implicit enclosure tiles; adjacent areas share the same separator row. */
+    public void renderBoundary(RoomInstance room, Matrix4 projection) {
+        RoomAppearance appearance = room.getBoundaryAppearance();
+        if (appearance == null) return;
+        int tile = room.getTileSize();
+        batch.setProjectionMatrix(projection);
+        batch.begin();
+        for (int y = 0; y < room.getHeight() + 2; y++) {
+            for (int x = 0; x < room.getWidth() + 2; x++) {
+                if (x == 0 || y == 0 || x == room.getWidth() + 1 || y == room.getHeight() + 1) {
+                    batch.draw(tileRegions[appearance.getTileIndex()], x * tile, y * tile);
+                }
+            }
+        }
+        batch.end();
+    }
+
     public void dispose() {
         batch.dispose();
     }

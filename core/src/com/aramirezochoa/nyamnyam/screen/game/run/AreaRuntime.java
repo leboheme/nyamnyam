@@ -60,7 +60,7 @@ public class AreaRuntime implements GameplayContext {
 
     AreaRuntime(MediaManager mediaManager, GameStatus gameStatus, ToothHealth health,
                 PlacedRoom placement, Viewport viewport,
-                float spawnX, float spawnY, String entrySlot) {
+                float spawnX, float spawnY, String entrySlot, boolean withPlayer) {
         this.health = health;
         this.room = placement.getRoom();
         this.placement = placement;
@@ -82,7 +82,7 @@ public class AreaRuntime implements GameplayContext {
         survivalService = new RunSurvivalService(this, health);
         bubbleAttractionService = new BubbleAttractionService(room);
         bubbleEmitterService = new RoomBubbleEmitterService(this);
-        loadMainAvatar();
+        if (withPlayer) loadMainAvatar();
         loadEnemies();
         loadMeals(placement.getState() != null);
         if (placement.getState() != null) placement.getState().restore(this);
@@ -91,11 +91,11 @@ public class AreaRuntime implements GameplayContext {
 
     public void update(float deltaTime) {
         if (health.isDefeated()) {
-            entityWorld.getMainAvatar().update(deltaTime);
+            if (getMainAvatar() != null) getMainAvatar().update(deltaTime);
             dropService.update(deltaTime);
             combatService.update(deltaTime);
             physicsSystem.update(entityWorld, dropService.getPickups(), deltaTime, false);
-            survivalService.updateDefeat(deltaTime);
+            if (getMainAvatar() != null) survivalService.updateDefeat(deltaTime);
             return;
         }
         MainAvatar player = entityWorld.getMainAvatar();

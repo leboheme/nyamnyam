@@ -102,6 +102,16 @@ public class GameScreen extends AbstractScreen {
         debugConsole.registerCommand(new KillAllCommand(() -> runRuntime == null
                 ? -1 : runRuntime.getCombatService().defeatAllEnemies()));
         debugConsole.registerCommand(new StatsCommand(() -> runRuntime));
+        debugConsole.registerCommand(new com.aramirezochoa.nyamnyam.screen.game.debug.DebugCommand() {
+            @Override public String name() { return "split"; }
+            @Override public String description() { return "Preview two independent areas"; }
+            @Override public String execute(String[] arguments) {
+                if (arguments.length != 0) return "Usage: split";
+                if (runRuntime == null) return "split requires a JSON room";
+                runRuntime.previewSplitRoom();
+                return "Split preview loaded; stage 7 returns to normal gameplay";
+            }
+        });
 
         InputMultiplexer im = new InputMultiplexer();
         im.addProcessor(debugConsole);

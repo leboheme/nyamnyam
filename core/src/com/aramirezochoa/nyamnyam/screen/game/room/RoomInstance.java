@@ -97,6 +97,8 @@ public class RoomInstance {
         appearances.put(material, appearance);
     }
 
+    public RoomAppearance getBoundaryAppearance() { return appearances.get(RoomMaterial.FLOOR); }
+
     public RoomAppearance getAppearanceAt(int x, int y) {
         RoomMaterial material = getMaterialAt(x, y);
         return material == null ? null : appearances.get(material);

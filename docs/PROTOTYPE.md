@@ -14,6 +14,8 @@ Secuencia propuesta:
 4. Al salir de la room, reiniciar encuentros pendientes sin duplicar recompensas ni perder drops pendientes.
 5. Ampliar después conectores y minimapa, y probar al menos dos poblaciones por geometría. No automatizar todavía la composición.
 
+Segundo incremento implementado, pendiente de prueba manual: desde una sala JSON, ejecutar `split` en la consola. Carga una composición fija; comprobar que Nyam permanece abajo, los enemigos de arriba se mueven y no detectan al protagonista, y nadie atraviesa el separador. F10 muestra ambas simulaciones. `stage 7` o `restart` sale del experimento y vuelve al flujo normal. No hay todavía conexión interna, puertas, minimapa adaptado ni persistencia del experimento. El build completo pasó; no equivale a validar ejecución HTML/móvil.
+
 Primer incremento: compilación de core correcta tras extraer `AreaRuntime`. Comprobar con el contenido actual movimiento y salto, disparo y conversión a burbuja, captura/remate, drops, portales, puertas, retorno a rooms, derrota y F10. No se ha lanzado la aplicación. El detalle implementado pertenece a [REMAKE_DIRECTION.md](REMAKE_DIRECTION.md#primer-incremento-implementado--una-sola-área).
 
 Validar que la mitad sin Nyam sigue viva sin requerir un protagonista local, que no hay contactos físicos entre recintos y que las puertas responden solo a su combate. Revisar la jugabilidad horizontal y comparar con un área grande. No se ha ejecutado ni validado esta prueba.

@@ -5,6 +5,10 @@ import com.aramirezochoa.nyamnyam.media.MediaManager;
 import com.aramirezochoa.nyamnyam.screen.game.core.GameplayCamera;
 import com.aramirezochoa.nyamnyam.screen.game.core.entity.avatar.main.MainAvatar;
 import com.aramirezochoa.nyamnyam.screen.game.room.RoomInstance;
+import com.aramirezochoa.nyamnyam.screen.game.room.RoomLoader;
+import com.aramirezochoa.nyamnyam.screen.game.room.RoomAppearance;
+import com.aramirezochoa.nyamnyam.screen.game.room.RoomMaterial;
+import com.badlogic.gdx.math.Matrix4;
 import com.aramirezochoa.nyamnyam.screen.game.room.RoomRenderer;
 import com.aramirezochoa.nyamnyam.screen.game.status.GameStatus;
 import com.badlogic.gdx.Gdx;
@@ -15,7 +19,11 @@ import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 /** Coordinates input and presentation for the visible room; gameplay belongs to its area. */
 public class RunRuntime {
     private final RunState runState;
-    private final AreaRuntime area;
+    private AreaRuntime area;
+    private AreaRuntime upperArea;
+    private final MediaManager mediaManager;
+    private final GameStatus gameStatus;
+    private final Matrix4 upperProjection = new Matrix4();
     private final GameplayCamera camera = new GameplayCamera();
     private final RoomRenderer roomRenderer;
     private final SpriteBatch entityBatch = new SpriteBatch();
@@ -30,9 +38,11 @@ public class RunRuntime {
     public RunRuntime(MediaManager mediaManager, RunState runState, GameStatus gameStatus,
                       float spawnX, float spawnY, String entrySlot) {
         this.runState = runState;
+        this.mediaManager = mediaManager;
+        this.gameStatus = gameStatus;
         roomRenderer = new RoomRenderer(mediaManager.get("data/stages/tiles.png"));
         area = new AreaRuntime(mediaManager, gameStatus, runState.getToothHealth(),
-                runState.getCurrentFloor().getCurrentPlacement(), camera.getViewport(), spawnX, spawnY, entrySlot);
+                runState.getCurrentFloor().getCurrentPlacement(), camera.getViewport(), spawnX, spawnY, entrySlot, true);
     }
 
     public void update(float deltaTime) {
@@ -45,6 +55,7 @@ public class RunRuntime {
             if (Gdx.input.isKeyPressed(Input.Keys.SPACE)) player.fire();
         }
         area.update(deltaTime);
+        if (upperArea != null) upperArea.update(deltaTime);
     }
 
     public void render(float deltaTime) {
@@ -54,7 +65,7 @@ public class RunRuntime {
         }
         float tileSize = room.getTileSize();
         float worldWidth = (room.getWidth() + 2) * tileSize;
-        float worldHeight = (room.getHeight() + 2) * tileSize;
+        float worldHeight = upperArea == null ? (room.getHeight() + 2) * tileSize : 25 * tileSize;
         MainAvatar player = area.getMainAvatar();
         float targetX = player == null ? worldWidth / 2 : player.position.x + player.dimension.x / 2;
         float targetY = player == null ? worldHeight / 2 : player.position.y + player.dimension.y / 2;
@@ -66,6 +77,7 @@ public class RunRuntime {
         camera.apply();
         OrthographicCamera orthoCamera = camera.getCamera();
         roomRenderer.render(room, orthoCamera.combined);
+        if (upperArea != null) roomRenderer.renderBoundary(room, orthoCamera.combined);
         if (area.hasNavigation()) {
             navigationDebugRenderer.render(runState.getCurrentFloor().getCurrentPlacement(), orthoCamera.combined);
         }
@@ -73,6 +85,32 @@ public class RunRuntime {
         entityBatch.setProjectionMatrix(orthoCamera.combined);
         area.renderEntities(entityBatch, orthoCamera.combined);
         if (perceptionDebug) navigationDebugRenderer.renderPerception(area.getEntityWorld(), orthoCamera.combined);
+        if (upperArea != null) {
+            // Local upper coordinates start at the shared separator (row 12).
+            upperProjection.set(orthoCamera.combined).translate(0, 12 * tileSize, 0);
+            roomRenderer.render(upperArea.getCurrentRoom(), upperProjection);
+            roomRenderer.renderBoundary(upperArea.getCurrentRoom(), upperProjection);
+            entityBatch.setProjectionMatrix(upperProjection);
+            upperArea.renderEntities(entityBatch, upperProjection);
+            if (perceptionDebug) navigationDebugRenderer.renderPerception(upperArea.getEntityWorld(), upperProjection);
+        }
+    }
+
+    /** Fixed experiment, deliberately separate from the generated map and its persistence. */
+    public void previewSplitRoom() {
+        RoomLoader loader = new RoomLoader();
+        RoomInstance lower = loader.load("data/rooms/experiments/lower.json");
+        RoomInstance upper = loader.load("data/rooms/experiments/upper.json");
+        lower.setAppearance(RoomMaterial.FLOOR,
+                RoomAppearance.STATIC_TILES);
+        upper.setAppearance(RoomMaterial.FLOOR,
+                RoomAppearance.STATIC_TILES);
+        area.dispose();
+        if (upperArea != null) upperArea.dispose();
+        area = new AreaRuntime(mediaManager, gameStatus, runState.getToothHealth(),
+                new PlacedRoom(null, lower, 0, 0), camera.getViewport(), 144, 16, null, true);
+        upperArea = new AreaRuntime(mediaManager, gameStatus, runState.getToothHealth(),
+                new PlacedRoom(null, upper, 0, 0), camera.getViewport(), 0, 0, null, false);
     }
 
     public void resize(int width, int height) { camera.resize(width, height); }
@@ -80,11 +118,12 @@ public class RunRuntime {
     public MainAvatar getMainAvatar() { return area.getMainAvatar(); }
     public RunDropService getDropService() { return area.getDropService(); }
     public RunCombatService getCombatService() { return area.getCombatService(); }
-    public void saveRoomState() { area.saveRoomState(); }
-    public RoomLink findNavigationTransition() { return area.findNavigationTransition(); }
+    public void saveRoomState() { if (upperArea == null) area.saveRoomState(); }
+    public RoomLink findNavigationTransition() { return upperArea == null ? area.findNavigationTransition() : null; }
 
     public void dispose() {
         area.dispose();
+        if (upperArea != null) upperArea.dispose();
         roomRenderer.dispose();
         navigationDebugRenderer.dispose();
         entityBatch.dispose();
