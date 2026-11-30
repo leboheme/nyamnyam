@@ -159,7 +159,7 @@ flowchart TD
 
 `GameStatus` conserva responsabilidades legacy. Su encaje con los nuevos recursos y `RunState` debe revisarse al implementar cada incremento; no trasladar sus reglas antiguas como requisitos del remake.
 
-En el TMX de una room, la capa `room` define el material. El grupo `content` contiene un object layer por alternativa de layout; los objetos con nombre de enum (`BOOF`, `FRUIT_APPLE`, etc.) se convierten a spawns tipados. Los objetos se alinean a la cuadrícula y usan coordenadas de tiles desde la esquina inferior izquierda en el JSON. Las imágenes de tileset son solo previews de Tiled: `make compile-room ROOM=7 FORCE=1` genera el JSON de runtime sin referencias a esas imágenes.
+En el TMX de una room, la capa `room` define el material. El grupo `content` contiene un object layer por alternativa de layout; los objetos con nombre de enum (`BOOF`, `FRUIT_APPLE`, etc.) se convierten a spawns tipados. Los objetos se alinean a la cuadrícula y usan coordenadas de tiles desde la esquina inferior izquierda en el JSON. Las imágenes de tileset son solo previews de Tiled: `make compile-world WORLD=world_01 FORCE=1` genera el paquete de runtime sin referencias a esas imágenes. `art_files/stages/rooms/everything.tmx` conserva el laboratorio independiente de funcionalidades; no se incluye en el mundo.
 
 ### Autoría modular — contrato inicial de huellas y conectores
 
@@ -167,7 +167,7 @@ En el TMX de una room, la capa `room` define el material. El grupo `content` con
 
 El área usa una cuadrícula **lógica**: cada sala declara su huella como módulos locales conexos y conectores disponibles en aristas exteriores, identificados por módulo local y dirección cardinal. Una sala 2×2 puede ofrecer dos conectores oeste; el generador puede enlazarlos a dos salas distintas. El enlace usa vecindad modular y direcciones opuestas; **no compara filas, columnas ni píxeles** entre las dos puertas. Así, `E0` puede enlazar con `W1` aunque estén a alturas distintas. Solo la sala activa se carga y simula; la transición entra por la geometría del conector de destino.
 
-Cada módulo lógico tiene una superficie estándar de 20×25 tiles de mundo. El margen exterior de un tile sigue implícito, así que una huella de `ancho×alto` módulos usa un TMX de `(20×ancho−2) × (25×alto−2)` tiles editables. La room estándar `7.tmx` y la plantilla 1×1 miden 18×23; las salas mayores conservan la misma escala y `GameplayCamera` las sigue con el FitViewport de referencia.
+Cada módulo lógico tiene una superficie estándar de 20×25 tiles de mundo. El margen exterior de un tile sigue implícito, así que una huella de `ancho×alto` módulos usa un TMX de `(20×ancho−2) × (25×alto−2)` tiles editables. La plantilla histórica 1×1 mide 18×23; el laboratorio `everything.tmx` mide 38×48; las salas mayores conservan la misma escala y `GameplayCamera` las sigue con el FitViewport de referencia.
 
 El contrato inicial toma de Isaac **forma + slots disponibles + enlaces elegidos**, sin copiar su orden de numeración. El TMX declara la huella en la propiedad de mapa `footprint`, por ejemplo `0,0;1,0;0,1` para una L. Son coordenadas enteras no negativas de módulos locales, con origen en la esquina inferior izquierda; la huella debe empezar en `x=0,y=0` y ser conexa. El compilador acepta nombres de room alfanuméricos, además de `7`, sin rotar TMX. Las rooms anteriores sin `footprint`, como la 7, se cargan como una huella lógica 1×1 sin conectores.
 
@@ -177,7 +177,7 @@ La línea lateral o el borde exterior del rectángulo frontal toca el perímetro
 
 Cada módulo ocupado aporta su superficie al recinto. Una capa de objetos opcional `exclusions` puede contener rectángulos alineados a la cuadrícula de 16 px, cada uno dentro de **un solo módulo ocupado**, para recortar franjas o regiones irregulares. Los objetos pueden tener un nombre descriptivo, pero no necesitan un tipo ni propiedades. El módulo ausente de una L queda fuera automáticamente y no requiere un objeto `void`. El compilador combina estas áreas en `playableCells`: `1` indica pertenencia al recinto, incluso si la celda contiene suelo; `0` indica exterior o exclusión. Las exclusiones no pueden cubrir material ni puertas, no cambian la huella lógica ni los slots, no son tiles `SOLID` y no pueden destruirse. Los objetos `room` siguen definiendo el terreno por separado. `RoomInstance` carga el área; la contención usa `playableCells`, mientras los enlaces y las transiciones pertenecen a navegación.
 
-Para el primer recorrido sin combate hay plantillas en `art_files/stages/rooms/nav_*.tmx`, cuyos JSON compilados se han retirado de assets: `nav_1x1` (18×23), `nav_1x2` (18×48), `nav_2x1` (38×23), `nav_2x2` (38×48) y `nav_l_gap_bl`, `nav_l_gap_br`, `nav_l_gap_tl`, `nav_l_gap_tr` (38×48; el sufijo indica el **módulo ausente**). Las cuatro L ofrecen slots en su entrante. `nav_l_gap_tr` añade una muesca de exclusión de 2×4 tiles en el borde izquierdo del módulo inferior izquierdo; sirve como ejemplo de máscara local, independiente del módulo superior derecho ausente.
+Para el primer recorrido sin combate hay plantillas en `art_files/stages/rooms/prototype_v1/nav_*.tmx`, cuyos JSON compilados se han retirado de assets: `nav_1x1` (18×23), `nav_1x2` (18×48), `nav_2x1` (38×23), `nav_2x2` (38×48) y `nav_l_gap_bl`, `nav_l_gap_br`, `nav_l_gap_tl`, `nav_l_gap_tr` (38×48; el sufijo indica el **módulo ausente**). Las cuatro L ofrecen slots en su entrante. `nav_l_gap_tr` añade una muesca de exclusión de 2×4 tiles en el borde izquierdo del módulo inferior izquierdo; sirve como ejemplo de máscara local, independiente del módulo superior derecho ausente.
 
 `nav_1x1_corridor.tmx` es otro ejemplo: `footprint=0,0` conserva el módulo lógico 1×1, pero dos rectángulos `upper_exclusion` y `lower_exclusion` en `exclusions` dejan únicamente las filas 15–18 del TMX como área jugable. La fila 18 contiene suelo; `W0` y `E0` son los únicos conectores. Para modificar el pasillo en Tiled, cambia esos rectángulos y los tiles de suelo manteniendo libre el paso de tres tiles de alto junto a cada puerta. Ninguna plantilla contiene enemigos, comidas o loot. Recorrido, salto, contención y transiciones requieren validación manual cuando el runtime aplique los límites y abra los enlaces.
 
@@ -191,7 +191,7 @@ El compilador traduce el nombre a los campos tipados del JSON: `portals` contien
 
 Avatares/burbujas, proyectiles y objetos físicos consultan el servicio. Los vuelos iniciales de drops y cuerpos rematados permanecen fuera del tránsito por portales hasta aterrizar. Las entidades pooled cancelan su tránsito al liberarse. Antes de guardar los residentes de una room se sitúan en el lado accesible de su boca actual para no persistir coordenadas fuera del recinto. Si el terreno cambia y bloquea el destino durante una entrada, no se permite completar el cruce; la entidad puede retroceder.
 
-La `7.tmx` contiene dos parejas de prueba: `N0` en una plataforma interior con `S0` en el borde superior, y `N1` en el borde inferior con `E1` en el lateral izquierdo. El overlay naranja/azul y sus flechas son provisionales.
+El laboratorio `everything.tmx` contiene dos parejas de prueba: `N0` en una plataforma interior con `S0` en el borde superior, y `N1` en el borde inferior con `E1` en el lateral izquierdo. El overlay naranja/azul y sus flechas son provisionales.
 
 ### Movimiento propio e inercia compartida
 
@@ -344,7 +344,7 @@ Los tres tipos usan Bubble y sus contactos, presión y cadenas. Spikes y Tornado
 reutilizan sus frames y proyectiles legacy: al reventar generan SPIKE_BALL o TORNADO
 amistoso; al expirar no activan el efecto. Spikes conserva su animación cold porque
 el atlas actual no incluye warm/hot. El flujo TMX legacy queda independiente.
-La room de prueba `7.tmx` incluye un emisor de cada tipo.
+El laboratorio `everything.tmx` incluye un emisor de cada tipo.
 
 Los proyectiles con colisión usan la física común en rooms JSON, incluyendo límites,
 áreas excluidas y portales. Spikes usa gravedad normal también tras rotar su velocidad
