@@ -182,7 +182,7 @@ public class RoomLoader {
     private Array<RoomModule> loadFootprint(RoomConfig config, String path) {
         Array<RoomModule> result = new Array<RoomModule>();
         if (config.footprint == null) {
-            if (config.connectors != null || config.playableCells != null) {
+            if ((config.connectors != null && !(config.width == 18 && config.height == 11)) || config.playableCells != null) {
                 throw new IllegalArgumentException("Connectors and playable area require a footprint: " + path);
             }
             result.add(new RoomModule(0, 0)); // Existing rooms predate modular authoring.
@@ -245,6 +245,9 @@ public class RoomLoader {
                 throw new IllegalArgumentException("Invalid or duplicate connector slot: " + path);
             }
             char side = connector.slot.charAt(0);
+            if (config.width == 18 && config.height == 11 && side != 'W' && side != 'E') {
+                throw new IllegalArgumentException("Small area supports lateral connectors only: " + path);
+            }
             int x = connector.moduleX, y = connector.moduleY;
             int dx = side == 'W' ? -1 : side == 'E' ? 1 : 0;
             int dy = side == 'S' ? -1 : side == 'N' ? 1 : 0;

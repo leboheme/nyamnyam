@@ -104,7 +104,8 @@ def read_properties(element):
 def read_footprint(map_root, source_path):
     value = read_properties(map_root).get("footprint")
     if value is None:
-        if (map_root.find("objectgroup[@name='connectors']") is not None
+        small_area = (int(map_root.get("width", "0")), int(map_root.get("height", "0"))) == (18, 11)
+        if ((map_root.find("objectgroup[@name='connectors']") is not None and not small_area)
                 or map_root.find("objectgroup[@name='exclusions']") is not None):
             raise ValueError("Connectors and exclusions require a footprint in " + str(source_path))
         return None  # Pre-modular rooms, including room 7.
@@ -487,6 +488,12 @@ def compile_room(room_id, force=False):
     playable_cells = read_playable_cells(root, footprint, width, height, tile_width, rows) if footprint is not None else None
     connectors = read_connectors(root, footprint, width, height, tile_width, rows, playable_cells) if footprint is not None else None
 
+    if footprint is None and (width, height) == (18, 11):
+        connectors = read_connectors(root, [{"x": 0, "y": 0}], width, height, tile_width,
+                                     rows, ["1" * width] * height)
+        if any(item["slot"] not in ("W0", "E0") for item in connectors):
+            raise ValueError("Small area currently supports lateral connectors only")
+
     result = {
         "format": "nyam-room",
         "version": 1,
@@ -500,6 +507,8 @@ def compile_room(room_id, force=False):
         "portals": read_portals(root, width, height, tile_width),
         "bubbleEmitters": read_bubble_emitters(root, width, height, tile_width),
     }
+    if footprint is None and connectors:
+        result["connectors"] = connectors
     if footprint is not None:
         result["footprint"] = footprint
         result["connectors"] = connectors

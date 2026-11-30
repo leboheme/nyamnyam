@@ -58,6 +58,7 @@ public class GameScreen extends AbstractScreen {
     private boolean hasJsonRoom;
     private boolean useLegacyFlow;
     private Long navigationSeed;
+    private boolean splitPreview;
     private String areaWorld;
     private int loadedLevel = -1;
 
@@ -108,7 +109,7 @@ public class GameScreen extends AbstractScreen {
             @Override public String execute(String[] arguments) {
                 if (arguments.length != 0) return "Usage: split";
                 if (runRuntime == null) return "split requires a JSON room";
-                runRuntime.previewSplitRoom();
+                loadSplitPreview();
                 return "Split preview entered/revisited; unfinished encounters reset; stage 7 leaves the experiment";
             }
         });
@@ -127,6 +128,7 @@ public class GameScreen extends AbstractScreen {
 
     private void init(GameStatus gameStatus) {
         navigationSeed = null;
+        splitPreview = false;
         areaWorld = null;
         gameUserInterface.setPauseButtonVisible(true);
         if (loadedLevel != gameStatus.getLevel()) {
@@ -160,7 +162,29 @@ public class GameScreen extends AbstractScreen {
         init(gameStatus);
     }
 
+    private void loadSplitPreview() {
+        if (splitPreview) runRuntime.saveRoomState();
+        if (runRuntime != null) runRuntime.dispose();
+        if (!splitPreview) {
+            runState.setCurrentRoom(null);
+            runState.addFloor(runFactory.createSplitPreview());
+        }
+        splitPreview = true;
+        navigationSeed = null;
+        areaWorld = null;
+        hasJsonRoom = true;
+        useLegacyFlow = false;
+        gameWrapper.unloadLegacyStage();
+        gameUserInterface.initForJson();
+        gameUserInterface.setPauseButtonVisible(false);
+        RoomInstance room = runState.getCurrentFloor().getCurrentPlacement().getAreas().first().getRoom();
+        Vector2 spawn = RoomEntryResolver.initial(room, Constant.AVATAR_DIMENSION.x, Constant.AVATAR_DIMENSION.y);
+        runRuntime = new RunRuntime(getMediaManager(), runState, gameStatus, spawn.x, spawn.y, null);
+        gameStatus.setGameState(GameState.IN_GAME);
+    }
+
     private void loadArea(long seed, String worldName) {
+        splitPreview = false;
         FloorState floor = runFactory.createGeneratedFloor(seed, worldName);
         Vector2 spawn = RoomEntryResolver.initial(floor.getCurrentRoom(),
                 Constant.AVATAR_DIMENSION.x, Constant.AVATAR_DIMENSION.y);
@@ -191,7 +215,7 @@ public class GameScreen extends AbstractScreen {
         if (link == null) return;
         FloorState floor = runState.getCurrentFloor();
         PlacedRoom destination = floor.getRooms().get(link.getRoomIndex());
-        RoomInstance room = destination.getRoom();
+        RoomInstance room = destination.getAreas().get(link.getAreaIndex()).getRoom();
         RoomConnector entrance = null;
         for (RoomConnector connector : room.getConnectors()) {
             if (connector.getSlot().equals(link.getSlot())) {
@@ -206,7 +230,7 @@ public class GameScreen extends AbstractScreen {
         runRuntime.dispose();
         floor.setCurrentRoomIndex(link.getRoomIndex());
         runRuntime = new RunRuntime(getMediaManager(), runState, gameStatus,
-                spawn.x, spawn.y, link.getSlot());
+                spawn.x, spawn.y, link.getSlot(), link.getAreaIndex());
     }
 
     private void loadStage(int stageNumber) {
@@ -221,7 +245,7 @@ public class GameScreen extends AbstractScreen {
             delta = Constant.GAME_MAX_LAG;
         }
 
-        if (hasJsonRoom && navigationSeed == null && Gdx.input.isKeyJustPressed(Input.Keys.F11)) {
+        if (hasJsonRoom && navigationSeed == null && !splitPreview && Gdx.input.isKeyJustPressed(Input.Keys.F11)) {
             useLegacyFlow = !useLegacyFlow;
             init(gameStatus);
         }
@@ -230,7 +254,7 @@ public class GameScreen extends AbstractScreen {
         if (!gameStatus.isPaused()) {
             if (runRuntime != null) {
                 runRuntime.update(delta);
-                if (navigationSeed != null) changeRoomIfRequested();
+                if (navigationSeed != null || splitPreview) changeRoomIfRequested();
                 gamePad.update(delta);
             } else {
                 gameWrapper.update(delta);
@@ -253,7 +277,7 @@ public class GameScreen extends AbstractScreen {
         if (!gameStatus.isPaused()) {
             gamePad.render(delta);
         }
-        if (navigationSeed != null) areaMapDebugRenderer.render(runState.getCurrentFloor());
+        if (navigationSeed != null || splitPreview) areaMapDebugRenderer.render(runState.getCurrentFloor());
         debugConsole.render();
 
         if (DataManager.INSTANCE.getGameStatus().getLevel() > Constant.GAME_LEVELS) {

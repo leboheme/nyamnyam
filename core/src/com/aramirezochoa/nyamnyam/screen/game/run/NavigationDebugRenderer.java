@@ -15,7 +15,7 @@ import com.badlogic.gdx.math.Matrix4;
 final class NavigationDebugRenderer {
     private final ShapeRenderer renderer = new ShapeRenderer();
 
-    void render(PlacedRoom placement, Matrix4 projection) {
+    void render(PlacedArea placement, Matrix4 projection) {
         RoomInstance room = placement.getRoom();
         int tile = room.getTileSize();
         renderer.setProjectionMatrix(projection);
@@ -48,6 +48,18 @@ final class NavigationDebugRenderer {
             }
         }
         renderer.end();
+        if (room.getHeight() == 11) {
+            renderer.begin(ShapeRenderer.ShapeType.Filled);
+            for (RoomConnector door : room.getConnectors()) {
+                if (placement.getLink(door.getSlot()) != null && room.isCombatCleared()) continue;
+                char side = door.getSlot().charAt(0);
+                if (side != 'W' && side != 'E') continue;
+                if (placement.getLink(door.getSlot()) == null) renderer.setColor(0.4f, 0.4f, 0.4f, 1);
+                else renderer.setColor(0.8f, 0.15f, 0.12f, 1);
+                renderer.rect(door.getX() + (side == 'E' ? tile : 0), door.getY() + tile, tile, door.getHeight());
+            }
+            renderer.end();
+        }
     }
 
     void renderPortals(RoomInstance room, Matrix4 projection) {

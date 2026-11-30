@@ -1,43 +1,36 @@
 package com.aramirezochoa.nyamnyam.screen.game.run;
 
 import com.aramirezochoa.nyamnyam.screen.game.room.RoomInstance;
-
-import com.badlogic.gdx.utils.IntSet;
-
-import java.util.Collections;
-import java.util.LinkedHashMap;
+import com.badlogic.gdx.utils.Array;
 import java.util.Map;
 
-/** One room's template, logical map position, live state, and chosen exits. */
+/** Map placement containing one full area or two independently simulated small areas. */
 public class PlacedRoom {
     private final String templatePath;
-    private final RoomInstance room;
-    private final int moduleX;
-    private final int moduleY;
-    private final Map<String, RoomLink> links = new LinkedHashMap<String, RoomLink>();
-    private RoomState state;
-    private final IntSet evaluatedEnemyRewards = new IntSet();
-
-    /** Record evaluation, including no-drop outcomes; never reroll an authored spawn on re-entry. */
-    boolean claimEnemyReward(int layoutSpawnIndex) {
-        return layoutSpawnIndex < 0 || evaluatedEnemyRewards.add(layoutSpawnIndex);
-    }
+    private final int moduleX, moduleY;
+    private final Array<PlacedArea> areas = new Array<PlacedArea>();
 
     PlacedRoom(String templatePath, RoomInstance room, int moduleX, int moduleY) {
         this.templatePath = templatePath;
-        this.room = room;
         this.moduleX = moduleX;
         this.moduleY = moduleY;
+        areas.add(new PlacedArea(room, 0));
     }
-
+    void addUpperArea(RoomInstance room) {
+        RoomInstance lower = getRoom();
+        if (areas.size != 1 || lower.getWidth() != 18 || lower.getHeight() != 11
+                || room.getWidth() != 18 || room.getHeight() != 11 || lower.getTileSize() != room.getTileSize()) {
+            throw new IllegalArgumentException("Split composition requires two 18x11 areas with the same tile size");
+        }
+        areas.add(new PlacedArea(room, 12 * room.getTileSize()));
+    }
+    public Array<PlacedArea> getAreas() { return areas; }
     public String getTemplatePath() { return templatePath; }
-    public RoomInstance getRoom() { return room; }
+    /** Primary geometry retained for the existing single-area map generator. */
+    public RoomInstance getRoom() { return areas.first().getRoom(); }
     public int getModuleX() { return moduleX; }
     public int getModuleY() { return moduleY; }
-    public Map<String, RoomLink> getLinks() { return Collections.unmodifiableMap(links); }
-    public RoomLink getLink(String slot) { return links.get(slot); }
-    RoomState getState() { return state; }
-    void setState(RoomState state) { this.state = state; }
-
-    void link(String slot, RoomLink destination) { links.put(slot, destination); }
+    public Map<String, RoomLink> getLinks() { return areas.first().getLinks(); }
+    public RoomLink getLink(String slot) { return areas.first().getLink(slot); }
+    void link(String slot, RoomLink destination) { areas.first().link(slot, destination); }
 }

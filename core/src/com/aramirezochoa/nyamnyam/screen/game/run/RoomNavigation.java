@@ -7,11 +7,11 @@ import com.aramirezochoa.nyamnyam.screen.game.room.RoomConnector;
 final class RoomNavigation {
     private static final float EDGE_TOLERANCE = 1.5f;
 
-    private final PlacedRoom placement;
+    private final PlacedArea placement;
     private final float tileSize;
     private String entrySlot;
 
-    RoomNavigation(PlacedRoom placement, String entrySlot) {
+    RoomNavigation(PlacedArea placement, String entrySlot) {
         this.placement = placement;
         this.tileSize = placement.getRoom().getTileSize();
         this.entrySlot = entrySlot;

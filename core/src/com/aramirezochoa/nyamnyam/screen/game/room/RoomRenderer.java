@@ -52,12 +52,25 @@ public class RoomRenderer {
         batch.begin();
         for (int y = 0; y < room.getHeight() + 2; y++) {
             for (int x = 0; x < room.getWidth() + 2; x++) {
-                if (x == 0 || y == 0 || x == room.getWidth() + 1 || y == room.getHeight() + 1) {
+                if ((x == 0 || y == 0 || x == room.getWidth() + 1 || y == room.getHeight() + 1)
+                        && !isDoorCell(room, x, y)) {
                     batch.draw(tileRegions[appearance.getTileIndex()], x * tile, y * tile);
                 }
             }
         }
         batch.end();
+    }
+
+    private boolean isDoorCell(RoomInstance room, int x, int y) {
+        int tile = room.getTileSize();
+        for (RoomConnector door : room.getConnectors()) {
+            char side = door.getSlot().charAt(0);
+            if ((side == 'W' && x == 0 || side == 'E' && x == room.getWidth() + 1)
+                    && y * tile >= door.getY() + tile && y * tile < door.getY() + tile + door.getHeight()) {
+                return true;
+            }
+        }
+        return false;
     }
 
     public void dispose() {

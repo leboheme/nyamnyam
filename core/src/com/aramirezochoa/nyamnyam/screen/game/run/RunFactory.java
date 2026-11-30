@@ -28,6 +28,22 @@ public class RunFactory {
         return true;
     }
 
+    /** Fixed two-cell experiment; the generated world's selection algorithm remains unchanged. */
+    public FloorState createSplitPreview() {
+        FloorState floor = new FloorState();
+        for (int x = 0; x < 2; x++) {
+            RoomInstance lower = roomLoader.load("data/rooms/experiments/lower.json");
+            RoomInstance upper = roomLoader.load("data/rooms/experiments/upper.json");
+            lower.setAppearance(RoomMaterial.FLOOR, RoomAppearance.STATIC_TILES);
+            upper.setAppearance(RoomMaterial.FLOOR, RoomAppearance.STATIC_TILES);
+            floor.addRoom("experiments/split", lower, x, 0);
+            floor.getRooms().peek().addUpperArea(upper);
+        }
+        floor.connectAreas(0, 0, "E0", 1, 0, "W0");
+        floor.connectAreas(0, 1, "E0", 1, 1, "W0");
+        return floor;
+    }
+
     /** Builds data for a navigation area without changing the active single-room game flow. */
     public void populateGenerated(RunState runState, long seed) {
         FloorState floor = createGeneratedFloor(seed);

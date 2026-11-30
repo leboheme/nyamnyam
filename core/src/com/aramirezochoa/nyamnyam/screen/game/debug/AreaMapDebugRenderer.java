@@ -5,6 +5,7 @@ import com.aramirezochoa.nyamnyam.screen.game.room.RoomConnector;
 import com.aramirezochoa.nyamnyam.screen.game.room.RoomModule;
 import com.aramirezochoa.nyamnyam.screen.game.run.FloorState;
 import com.aramirezochoa.nyamnyam.screen.game.run.PlacedRoom;
+import com.aramirezochoa.nyamnyam.screen.game.run.PlacedArea;
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.GL20;
@@ -68,15 +69,21 @@ public final class AreaMapDebugRenderer {
         shapes.rect(panelX, panelY, panelWidth, panelHeight);
         for (int index = 0; index < floor.getRooms().size; index++) {
             PlacedRoom room = floor.getRooms().get(index);
-            if (index == floor.getCurrentRoomIndex()) shapes.setColor(0.85f, 0.67f, 0.16f, 1f);
-            else {
-                float[] color = ROOM_COLORS[index % ROOM_COLORS.length];
-                shapes.setColor(color[0], color[1], color[2], 1f);
-            }
+            boolean current = index == floor.getCurrentRoomIndex();
             for (RoomModule module : room.getRoom().getFootprint()) {
                 float x = mapX + (room.getModuleX() + module.getX() - minX) * cell;
                 float y = mapY + (room.getModuleY() + module.getY() - minY) * cell;
-                shapes.rect(x, y, cell, cell);
+                for (int areaIndex = 0; areaIndex < room.getAreas().size; areaIndex++) {
+                    if (current) {
+                        if (areaIndex == 0) shapes.setColor(0.85f, 0.67f, 0.16f, 1f);
+                        else shapes.setColor(0.95f, 0.40f, 0.16f, 1f);
+                    } else {
+                        float[] color = ROOM_COLORS[(index + areaIndex) % ROOM_COLORS.length];
+                        shapes.setColor(color[0], color[1], color[2], 1f);
+                    }
+                    float areaHeight = cell / room.getAreas().size;
+                    shapes.rect(x, y + areaIndex * areaHeight, cell, areaHeight);
+                }
             }
         }
         shapes.end();
@@ -96,24 +103,37 @@ public final class AreaMapDebugRenderer {
                 if (ownerAt(floor, moduleX, moduleY + 1) != index) shapes.line(x, y + cell, x + cell, y + cell);
             }
         }
+        // A divided screen still occupies one map cell.
+        for (PlacedRoom room : floor.getRooms()) {
+            if (room.getAreas().size != 2) continue;
+            float x = mapX + (room.getModuleX() - minX) * cell;
+            float y = mapY + (room.getModuleY() - minY + 0.5f) * cell;
+            for (float offset = 1; offset < cell - 1; offset += 4) {
+                shapes.line(x + offset, y, x + Math.min(cell - 1, offset + 2), y);
+            }
+        }
         shapes.end();
 
         shapes.begin(ShapeRenderer.ShapeType.Filled);
         for (PlacedRoom room : floor.getRooms()) {
-            for (RoomConnector connector : room.getRoom().getConnectors()) {
-                boolean linked = room.getLink(connector.getSlot()) != null;
-                shapes.setColor(linked ? 0.30f : 0.58f, linked ? 1f : 0.58f,
-                        linked ? 0.40f : 0.58f, 1f);
-                float x = mapX + (room.getModuleX() + connector.getModuleX() - minX) * cell;
-                float y = mapY + (room.getModuleY() + connector.getModuleY() - minY) * cell;
-                float marker = Math.max(2f, cell / 4f);
-                char side = connector.getSlot().charAt(0);
-                if (side == 'W' || side == 'E') {
-                    float edge = x + (side == 'E' ? cell : 0);
-                    shapes.rect(edge - marker / 2f, y + (cell - marker) / 2f, marker, marker);
-                } else {
-                    float edge = y + (side == 'N' ? cell : 0);
-                    shapes.rect(x + (cell - marker) / 2f, edge - marker / 2f, marker, marker);
+            for (int areaIndex = 0; areaIndex < room.getAreas().size; areaIndex++) {
+                PlacedArea area = room.getAreas().get(areaIndex);
+                for (RoomConnector connector : area.getRoom().getConnectors()) {
+                    boolean linked = area.getLink(connector.getSlot()) != null;
+                    shapes.setColor(linked ? 0.30f : 0.58f, linked ? 1f : 0.58f,
+                            linked ? 0.40f : 0.58f, 1f);
+                    float x = mapX + (room.getModuleX() + connector.getModuleX() - minX) * cell;
+                    float y = mapY + (room.getModuleY() + connector.getModuleY() - minY) * cell;
+                    float marker = Math.max(2f, cell / 4f);
+                    if (room.getAreas().size == 2) y += (areaIndex == 0 ? -0.25f : 0.25f) * cell;
+                    char side = connector.getSlot().charAt(0);
+                    if (side == 'W' || side == 'E') {
+                        float edge = x + (side == 'E' ? cell : 0);
+                        shapes.rect(edge - marker / 2f, y + (cell - marker) / 2f, marker, marker);
+                    } else {
+                        float edge = y + (side == 'N' ? cell : 0);
+                        shapes.rect(x + (cell - marker) / 2f, edge - marker / 2f, marker, marker);
+                    }
                 }
             }
         }

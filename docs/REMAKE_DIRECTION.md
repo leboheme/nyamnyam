@@ -40,10 +40,22 @@ Cada enemigo cargado de layout recibe su índice de spawn, reiniciado a -1 por `
 
 El mecanismo también protege los spawns de layout al reentrar en una room de la navegación existente. En la composición fija, los placements se conservan solo durante el experimento: `stage` y `restart` lo descartan. Esto aún no integra la composición con el mapa ni implica guardado a disco. `core:compileJava` pasa; validación jugable de reentrada pendiente.
 
+### Quinto incremento implementado — colocación compuesta y puertas por área
+
+`PlacedRoom` representa la casilla y contiene una o dos `PlacedArea`. Estas poseen geometría, desplazamiento de presentación, residentes, evaluaciones de recompensa y enlaces de sus propias puertas; los datos no se duplican en la room. Los métodos primarios de geometría/enlaces de `PlacedRoom` se conservan como compatibilidad del generador anterior, que sigue creando una sola área por colocación. No se ha ampliado su algoritmo ni su catálogo.
+
+`RunRuntime` crea y actualiza un runtime por área colocada y comparte cámara y render. Guarda todas las áreas al cambiar de room. `RoomLink` identifica room y área de llegada además del slot local, y `GameScreen` resuelve el punto de entrada sobre esa geometría. `RoomNavigation` y `NavigationCollisionWorld` consultan los enlaces y el combate de `PlacedArea`; la apertura de una mitad no depende de la otra. Los huecos laterales conservan el paso de medio cuerpo antes de la transición. El renderer omite los tiles de borde en puertas declaradas; el overlay provisional rellena las cerradas y deja abiertas las enlazadas y resueltas.
+
+Las piezas de 18×11 pueden declarar `W0` y `E0` en `connectors` sin footprint modular propio. El compilador reutiliza la validación de huecos laterales de tres tiles, alineados, despejados y orientados al perímetro. Norte/sur en piezas pequeñas siguen fuera de esta prueba. El límite de dos accesos por lateral de la composición deriva de sus dos áreas, cada una con un slot local por lado; no requiere renombrar sus puertas a W1/E1.
+
+`RunFactory.createSplitPreview()` construye provisionalmente dos rooms compuestas reutilizando los dos archivos independientes, con estados separados por colocación. Enlaza las dos mitades derechas de la primera con las izquierdas de la segunda. El comando `split` crea ese recorrido fijo y, si ya está cargado, guarda y reconstruye la casilla actual. Los portales internos se han movido al techo inferior y suelo superior para evitar solaparlos con las puertas. El minimapa dibuja cada composición como una casilla con un color por área y división discontinua, y marca los accesos por mitad. La room actual usa dorado abajo y naranja arriba; las demás usan la paleta de depuración.
+
+No existe aún un archivo de composición editable ni selección procedural de piezas, y el recorrido de prueba conserva las mismas geometrías y población en ambas casillas. `stage`/`restart` abandonan este recorrido. La persistencia sí se ejercita ahora mediante transiciones reales de puerta entre sus dos rooms. Build completo correcto; el usuario valida exploratoriamente puertas, transiciones y minimapa.
+
 La revisión previa identificó estos límites (la extracción anterior resuelve únicamente la separación del coordinador):
 
 - `RunRuntime` implementa `GameplayContext` y posee tanto input, cámara y recursos de render como un único `EntityWorld`, `CollisionWorld`, combate, drops y portales. No se puede duplicar entero sin duplicar al protagonista y los recursos de pantalla.
-- `PlacedRoom` contiene una sola `RoomInstance`, enlaces y `RoomState`; `RunState.getCurrentRoom()` expone esa única geometría. La colocación en el mapa deberá representar una composición, manteniendo independientes los estados de sus áreas.
+- En la revisión inicial, `PlacedRoom` contenía una sola `RoomInstance`, enlaces y `RoomState`. El quinto incremento separa la composición y sus áreas; `RunState.getCurrentRoom()` sigue exponiendo la geometría primaria como compatibilidad para el generador anterior.
 - `RoomCompletionService` ya evalúa un mundo de entidades y geometría concretos. Su responsabilidad encaja por área; navegación y puertas deben consultar la del acceso correspondiente.
 - `RoomState` conserva residentes de drops por valores; el registro de recompensas se ha incorporado a la colocación en el cuarto incremento. Los IDs temporales de entidades no bastan para identificar un enemigo después de reconstruir el encuentro.
 
