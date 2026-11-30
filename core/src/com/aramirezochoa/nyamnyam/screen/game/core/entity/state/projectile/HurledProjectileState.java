@@ -1,7 +1,7 @@
 package com.aramirezochoa.nyamnyam.screen.game.core.entity.state.projectile;
 
 import com.aramirezochoa.nyamnyam.Constant;
-import com.aramirezochoa.nyamnyam.screen.game.run.RunRuntime;
+import com.aramirezochoa.nyamnyam.screen.game.run.AreaRuntime;
 import com.aramirezochoa.nyamnyam.screen.game.core.entity.projectile.Projectile;
 import com.aramirezochoa.nyamnyam.screen.game.core.entity.projectile.ProjectileType;
 import com.aramirezochoa.nyamnyam.screen.game.core.entity.avatar.Avatar;
@@ -51,8 +51,8 @@ public class HurledProjectileState extends ProjectileState {
             travelled = 0;
             startPending = false;
         }
-        if (projectile.getParent() instanceof RunRuntime) {
-            RunRuntime runtime = (RunRuntime) projectile.getParent();
+        if (projectile.getParent() instanceof AreaRuntime) {
+            AreaRuntime runtime = (AreaRuntime) projectile.getParent();
             projectile.getMotion().beginStep(deltaTime);
             float movementX = projectile.velocity.x * deltaTime;
             float movementY = projectile.velocity.y * deltaTime;
@@ -90,11 +90,11 @@ public class HurledProjectileState extends ProjectileState {
         } else {
             GameWrapperAssistant.updateEntity(projectile, deltaTime, false);
         }
-        if (projectile.getParent() instanceof RunRuntime
+        if (projectile.getParent() instanceof AreaRuntime
                 ? projectile.velocity.isZero() || travelled >= distance
                 : projectile.velocity.x == 0 || Math.abs(projectile.position.x - initX) >= distance) {
             if (transformToCandy) {
-                if (projectile.getParent() instanceof RunRuntime) {
+                if (projectile.getParent() instanceof AreaRuntime) {
                     delayTransform(projectile, false);
                     return false;
                 }

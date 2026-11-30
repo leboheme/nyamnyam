@@ -6,6 +6,33 @@ Destino: web jugable en móvil, con desktop como entorno de desarrollo. Mantener
 
 La referencia de escala y las convenciones de producción de arte viven en [ART_GUIDE.md](ART_GUIDE.md). Sus tamaños de canvas no cambian automáticamente las dimensiones lógicas ni las colisiones.
 
+## Siguiente evolución — composición de áreas (propuesta, no implementada)
+
+Las reglas y medidas pertenecen a [P6](GAME_DESIGN.md#p6--runs-áreas-y-generación); la secuencia de validación, a [PROTOTYPE.md](PROTOTYPE.md#objetivo-actual--probar-rooms-compuestas). Las secciones de contrato implementado que siguen todavía describen el modelo anterior de una simulación por room. Su uso histórico de «área» procedural no designa los nuevos recintos.
+
+### Primer incremento implementado — una sola área
+
+`RunRuntime` coordina teclado, cámara, viewport y render compartido; ya no implementa `GameplayContext`. `AreaRuntime` implementa ese contexto y posee geometría, entidades, física, combate, drops, supervivencia, focos, emisores y navegación locales. Recibe la salud compartida y la colocación actual, sin consultar `RunState` para resolver su geometría. Los servicios y residentes que dependían del runtime concreto usan ahora el contexto de área. Las ramas JSON de proyectiles reconocen ese nuevo contexto; legacy conserva su ruta.
+
+El comportamiento sigue siendo de una sola área con protagonista, usando la configuración y persistencia anteriores. No hay aún composición de dos piezas, transferencia de protagonista, simulación sin protagonista ni registro persistente de recompensas. La separación no implica que esos casos estén soportados. `core:compileJava` pasa; la regresión jugable está pendiente.
+
+La revisión previa identificó estos límites (la extracción anterior resuelve únicamente la separación del coordinador):
+
+- `RunRuntime` implementa `GameplayContext` y posee tanto input, cámara y recursos de render como un único `EntityWorld`, `CollisionWorld`, combate, drops y portales. No se puede duplicar entero sin duplicar al protagonista y los recursos de pantalla.
+- `PlacedRoom` contiene una sola `RoomInstance`, enlaces y `RoomState`; `RunState.getCurrentRoom()` expone esa única geometría. La colocación en el mapa deberá representar una composición, manteniendo independientes los estados de sus áreas.
+- `RoomCompletionService` ya evalúa un mundo de entidades y geometría concretos. Su responsabilidad encaja por área; navegación y puertas deben consultar la del acceso correspondiente.
+- `RoomState` conserva residentes de drops por valores. No conserva un registro estable de recompensas por spawn; `RunDropService.onDefeat()` sortea actualmente cada llamada. Los IDs temporales de entidades no bastan para identificar un enemigo después de reconstruir el encuentro.
+
+Propuesta mínima: mantener `RunRuntime` como coordinador de la room visible y extraer un `AreaRuntime` que proporcione el `GameplayContext` local: geometría, entidades, física, percepción, combate, drops, focos y emisores. Cada área usa coordenadas locales; su desplazamiento de presentación pertenece a la composición y no se introduce en las consultas físicas. Cámara, viewport, input, render compartido y salud de la run se coordinan una sola vez. La transferencia de Nyam debe mover su misma instancia y cambiar su contexto, sin actualizarlo dos veces en el frame del cruce.
+
+Antes de extraer, revisar los consumidores que presuponen un protagonista local: una mitad sin Nyam debe actualizarse sin referencias nulas ni percepción a través de recintos. Separar la referencia de objetivo disponible de la propiedad física del protagonista. Los servicios actualmente acoplados al tipo concreto `RunRuntime` deberán depender del contexto local necesario, sin crear una API genérica sin consumidores.
+
+La composición deberá referenciar una pieza grande o dos pequeñas y sus posiciones, sin copiar sus geometrías. La configuración de pieza contendrá material y alternativas de layout; la colocación del mapa, composición y enlaces exteriores. Los nombres finales de los tipos de configuración se decidirán al implementar; no renombrar masivamente el contrato existente por anticipado.
+
+El estado persistente por área distinguirá encuentro reconstruible, combate resuelto, residentes y evaluaciones de recompensa por spawn estable del layout seleccionado. Registrar también el resultado sin recompensa. La identidad debe sobrevivir a reentradas y ser distinta entre dos usos de una misma pieza. Mantener el layout elegido al reiniciar; los spawns dinámicos necesitarán identidad explícita si llegan a conceder recompensas persistentes. No confundir determinismo del sorteo con prevención de duplicados.
+
+No implementar dos `RunRuntime` completos ni utilizar un único mundo físico con una fila de `floor` como separación. El contrato nuevo de TMX, composición JSON, conectores y transferencia entre contextos sigue pendiente; no describirlo como soporte existente.
+
 ## Arquitectura objetivo (borrador)
 
 Este dibujo expresa una dirección para experimentar, no un contrato que haya que implementar literalmente. La idea es que Tiled siga siendo una herramienta de edición y que el runtime use datos propios sin cargar TMX.

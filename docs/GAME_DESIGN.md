@@ -42,7 +42,7 @@ Los mundos representan diferentes barrios y ecosistemas subterráneos del antigu
 
 Las rooms corresponden a antiguos recintos e instalaciones. Los enemigos son habitantes salvajes o civilizados; los bosses, grandes criaturas o habitantes singulares. Comerciantes locales, espacios olvidados y recorridos alternativos encajan en este mundo. La expresión visual del antiguo parque se concretará en el diseño artístico.
 
-La distinción entre mundo temático y área procedural se mantiene; su organización se define en P6. Las transiciones pueden usar puertas, persianas, ascensores u otros pasos, sin fijar una presentación única. Los portales podrían ser tecnología heredada del parque, pero esa justificación sigue siendo candidata.
+La organización del mundo temático, las rooms y sus áreas se define en P6. Las transiciones pueden usar puertas, persianas, ascensores u otros pasos, sin fijar una presentación única. Los portales podrían ser tecnología heredada del parque, pero esa justificación sigue siendo candidata.
 
 **Posibilidad narrativa:** rutas entre mundos que determinen historias y desenlaces distintos, independientemente de la build. Cada recorrido podría revelar fragmentos del pasado, incluso interpretaciones aparentemente contradictorias. No se fija todavía árbol de rutas, revelaciones ni finales.
 
@@ -95,11 +95,13 @@ Posibilidades futuras relacionadas: [IDEAS.md](IDEAS.md).
 
 Hipótesis NO comprometida: 3 mundos
 
-Run = recorrido del protagonista; mundo = barrio o ecosistema del parque; área = grupo conectado de salas generadas con ambientación y catálogo de contenido coherentes; sala = arena independiente de exploración, combate o evento. Cada sala tiene un único desafío y estado aunque ocupe varios módulos en el mapa. La cantidad de áreas por mundo y mundos por run sigue abierta.
+Run = recorrido del protagonista; mundo = barrio o ecosistema del parque; room o sala = unidad de pantalla y casilla del mapa; área = recinto independiente de simulación y combate dentro de una room. El conjunto conectado de rooms se denomina aquí recorrido conectado, sin fijar un nuevo nombre de producto ni la cantidad de recorridos por mundo. Este vocabulario sustituye al uso anterior de «área» para el conjunto procedural de salas.
 
-En el juego final, las salidas de una sala de combate se bloquean mientras su desafío está pendiente y se habilitan al resolverlo; tipos de sala especiales podrán tener otras reglas. Solo hay una sala activa a la vez. Al regresar durante la misma run se conservan sus cambios relevantes; el contenido exacto a persistir se decidirá al incorporarlo. La prueba inicial de navegación no incluye enemigos ni bloqueos.
+La room estándar contiene una o dos áreas, definidas en P6.C. Ambas áreas se simulan simultáneamente, con física e IA propias y contención independiente. Solo se carga la room visitada, no el recorrido completo. Cada área resuelve su combate y habilita sus propias puertas; el combate de la otra no lo bloquea.
 
-Un área puede favorecer recorridos horizontales o verticales sin prohibir ramificaciones en el otro eje. Se busca una geografía legible en el minimapa, con callejones sin salida y regresos comprensibles.
+Al abandonar la room completa, las áreas sin resolver reinician su encuentro para la próxima visita; cambiar de mitad no las reinicia. Las áreas resueltas conservan su estado. Los drops pendientes, incluidos sus vuelos, se conservan. Cada enemigo de un encuentro tiene una oportunidad de recompensa: se registra su evaluación incluso si no produjo drop, y reiniciarlo no permite volver a sortearla ni entregarla. Recoger el drop tampoco borra ese registro.
+
+Se busca una geografía legible en el minimapa, con callejones sin salida y regresos comprensibles.
 
 Objetivo aspiracional de run estándar: 15–20 min, aún no contrastado con contenido ni ritmo real.
 
@@ -107,7 +109,7 @@ Builds OP pueden ser rapidísimas; una build mediocre puede ser difícil, pero n
 
 Recompensas y exploración no deben depender exclusivamente de matar bosses.
 
-Antes de fijar cantidad de mundos/áreas, medir el tiempo real de una sala y una primera área. Aún faltan mundos, enemigos rediseñados, bosses, tiendas y generación; el ritmo no se puede estimar de forma fiable solo con la estructura teórica.
+Antes de fijar la extensión del recorrido, medir el tiempo real de una room y de un primer recorrido conectado. Aún faltan mundos, enemigos rediseñados, bosses, tiendas y generación; el ritmo no se puede estimar de forma fiable solo con la estructura teórica.
 
 ### P6.B · Progresión
 
@@ -119,23 +121,26 @@ Final principal y desenlaces alternativos se trabajarán al desarrollar historia
 
 ### P6.C · Mapa modular y salas artesanales
 
-La referencia conceptual es la separación de *The Binding of Isaac* entre cuadrícula del área, huella de sala, posiciones de puertas, layouts artesanales y minimapa. No implica reproducir su algoritmo ni igualar su escala.
+**Dirección acordada para la siguiente prueba; todavía no implementada:** priorizar rooms de un módulo lógico 1×1, manteniendo el encuadre y la escala actuales. Las rooms multimódulo quedan aparcadas, conservando su soporte técnico y contenido existente; no son una restricción definitiva del juego.
 
-El generador coloca salas en una cuadrícula de **módulos lógicos 1×1** con vecinos N/S/E/O. Un módulo no equivale a una sala. Las plantillas actuales se construyen con módulos de tamaño físico estándar y pueden recortar su área jugable mediante máscaras de exclusión; así se obtienen salas de distintas formas sin cambiar su huella lógica. La ocupación modular determina su posición y sus posibles vecinos en el mapa, no obliga a alinear físicamente las puertas de salas distintas. El tamaño y las máscaras de las plantillas actuales se especifican en [REMAKE_DIRECTION.md](REMAKE_DIRECTION.md#autoría-modular--contrato-inicial-de-huellas-y-conectores).
+Cada room estándar muestra 20×25 tiles y contiene uno de estos formatos:
 
-La huella es un conjunto conexo de módulos: admitir 1×1, 1×2, 2×1, 2×2 y L con sus variantes diseñadas. No girar automáticamente plataformas o TMX jugables. Una L deja un hueco lógico donde puede colocarse otra sala. Los límites entre módulos de la misma sala no crean paredes ni puertas. Solo se carga y simula una sala física a la vez, así que sus medidas en tiles no tienen que alinearse con las de sus vecinas.
+- Dos áreas pequeñas con interiores de 18×11, bordes exteriores de un tile y un separador horizontal de un tile: 1 + 11 + 1 + 11 + 1 = 25 filas. La anchura es 1 + 18 + 1 = 20.
+- Un área grande con interior de 18×23, para desafíos verticales.
 
-Cada plantilla declara conectores disponibles mediante **módulo local + lado exterior N/S/E/O + posición física de acceso en la sala**. Como máximo hay un conector por lado de cada módulo; una sala 2×2 puede, por ejemplo, tener dos conectores oeste frente a dos salas 1×1 distintas. No hay conector exterior en una arista compartida por dos módulos de la misma sala. Como regla inicial, todos los pares de conectores compatibles que queden enfrentados entre módulos de salas vecinas se enlazan, incluso si forman un bucle. La mera vecindad sin ese par no crea conexión. Los conectores sin pareja quedan cerrados con geometría válida. Las conexiones activas son bidireccionales y estables durante la run.
+Los límites y el separador se representan con el theme del mundo, como los bordes exteriores. No son plataformas `floor` pintadas por el diseñador: cada recinto tiene sus propios límites físicos. Toda la acción permanece visible. El minimapa muestra una casilla por room y una línea discontinua interior cuando contiene dos áreas.
 
-La posición física de una puerta pertenece a su plantilla y no tiene que coincidir en píxeles con la de la sala vecina. Al cruzarla se carga la otra sala y se coloca al personaje en un punto seguro asociado al conector de llegada. Accesos activables y rutas interiores deben poder recorrerse con el movimiento básico de los personajes, sin exigir mejoras. Se probarán conexiones laterales y verticales desde el primer prototipo de navegación.
+Cada área se diseña de forma artesanal e independiente, con geometría, alternativas de población, focos y elementos ambientales propios. Preparar al menos dos poblaciones compatibles por pieza; no todas las especies deben funcionar en todas las geometrías. La variedad procede de combinar piezas y layouts compatibles, no de generar plataformas aleatorias. La apariencia decorativa puede variar sin modificar colisión, visibilidad ni movilidad.
 
-Como criterio inicial de geometría, los accesos laterales ofrecen 3 tiles de alto (48 px) y los verticales 2 tiles de ancho (32 px). Son huecos de nivel, no tamaños de sprite; su paso real se validará con las hitboxes y el salto base. Un acceso vertical puede ser un hueco para saltar o caer, sin exigir tubo, ascensor ni interacción.
+Los encuentros favorecen recorridos horizontales y criaturas locales o territoriales; el protagonista puede aprovechar mayor movilidad. Mantener las cinco especies actuales para experimentar, sin exigir navegación global ni añadir tiradores. Cada encuentro debe poder resolverse desde sus accesos habilitados con las capacidades básicas del protagonista.
 
-El minimapa debe mostrar huellas modulares, conexiones y sala actual de forma estable. Las salas de varios módulos aparecen como una sola sala. La orientación, selección de plantillas, tamaño del área, ramas, bucles, sala inicial/final y navegación tras un boss se concretarán mediante prototipos. Antes de implementar hay que precisar coordenadas de conectores, tratamiento de los no utilizados, llegada segura y prevención de transiciones inmediatas de vuelta.
+Cada área tiene sus propias puertas y puede carecer de puertas exteriores, por ejemplo para un encuentro opcional accesible desde la otra mitad. Se prevé un máximo de dos accesos por lateral de la room, uno por mitad. Su emparejamiento y los accesos norte/sur quedan pendientes; la ampliación de conectores se hará después de validar la composición fija. El contrato de autoría actualmente implementado sigue en [REMAKE_DIRECTION.md](REMAKE_DIRECTION.md#autoría-modular--contrato-inicial-de-huellas-y-conectores).
 
-La preferencia anterior por probar solo puertas laterales queda sustituida por la prueba de accesos N/S/E/O. Siguen pendientes las presentaciones visuales definitivas de puertas, secretos y salas exteriores; una sala secreta puede compartir la ambientación de su área.
+El formato nominal 20×15 es una alternativa pendiente de concretar, fuera de la primera prueba. La composición automática, sus reglas de compatibilidad, la integración con la seed y las variantes decorativas se decidirán tras probar composiciones manuales.
 
 ### P6.D · Portales dentro de una sala
+
+**Conexiones de la nueva composición, pendientes de implementar:** cada área pequeña declara cero o una boca. Solo cuando ambas mitades tienen una se forma la pareja y se representa la conexión; no se activa una boca huérfana. Por ahora únicamente Nyam cruza entre áreas. Un área grande declara cero o dos bocas que forman una pareja interna con el comportamiento actual. No se restringen globalmente los portales existentes a Nyam. Si más adelante se permite el cruce de enemigos entre áreas, la intención provisional es que bloqueen el combate de su área actual; se revisará al incorporar esa capacidad.
 
 **Acordado para la primera prueba:** una room puede contener parejas de bocas ortogonales bidireccionales, independientes de las puertas entre rooms y disponibles durante el combate. Cada boca señala hacia fuera; se entra en sentido contrario. Las dos bocas deben tener el mismo tamaño, validado al compilar el TMX. Podrían representarse como tubos más adelante; no se fija ese arte ahora.
 
@@ -179,7 +184,7 @@ Reglas de interacción acordadas y probadas en el prototipo:
 - Expirar es distinto de estallar: elimina la burbuja, libera al cautivo si lo tiene y no inicia cadenas ni remata otras capturas.
 - El contacto de un enemigo con una burbuja existente, vacía, ocupada o ambiental, no constituye un ataque válido y nunca lo captura por sí solo.
 
-La sala queda con el combate resuelto cuando no quedan enemigos libres ni cautivos. La comida, los pickups y las burbujas vacías pendientes no lo bloquean. En las salas de combate del área modular, las salidas enlazadas permanecen cerradas hasta resolver el combate, incluidos los cuerpos derrotados pendientes de aterrizar y terminar su desaparición. Entonces se abren y permanecen abiertas al regresar; las salas vacías permiten salir desde el inicio. Otras reglas de acceso por tipo de sala quedan para futuras iteraciones. No hay mensaje, WIN, avance automático ni premio por convertir aire en verduras.
+Cada área queda con el combate resuelto cuando no quedan enemigos libres ni cautivos. La comida, los pickups y las burbujas vacías pendientes no lo bloquean. En cada área de combate, sus salidas enlazadas permanecen cerradas hasta resolver su combate, incluidos los cuerpos derrotados pendientes de aterrizar y terminar su desaparición. Entonces se abren y permanecen abiertas al regresar; las salas vacías permiten salir desde el inicio. Otras reglas de acceso por tipo de sala quedan para futuras iteraciones. No hay mensaje, WIN, avance automático ni premio por convertir aire en verduras.
 
 ### P7.B · Ataque libre y comida común
 

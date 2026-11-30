@@ -2,7 +2,7 @@ package com.aramirezochoa.nyamnyam.screen.game.core.entity.projectile;
 
 import com.aramirezochoa.nyamnyam.screen.game.core.GameplayContext;
 import com.aramirezochoa.nyamnyam.screen.game.core.CollisionLayer;
-import com.aramirezochoa.nyamnyam.screen.game.run.RunRuntime;
+import com.aramirezochoa.nyamnyam.screen.game.run.AreaRuntime;
 import com.aramirezochoa.nyamnyam.screen.game.run.PrototypeBalance;
 import com.aramirezochoa.nyamnyam.screen.game.run.RunCombatService;
 import com.badlogic.gdx.utils.LongSet;
@@ -157,7 +157,7 @@ public class Projectile extends Entity {
 
     public void transform(boolean blocked) {
         RaiseType raiseType = getParent().getBubbleRaiseType();
-        if (getParent() instanceof RunRuntime) {
+        if (getParent() instanceof AreaRuntime) {
             Bubble bubble = EntityFactory.bubble(position.x, position.y, getLookingAt(), getParent());
             bubble.getMotion().addImpulse(bubble.velocity, getMotion().getInertiaX(), getMotion().getInertiaY());
             getParent().getEntityWorld().addBubble(bubble);

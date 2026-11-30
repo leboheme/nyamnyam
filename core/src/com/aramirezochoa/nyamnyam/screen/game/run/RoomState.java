@@ -6,14 +6,14 @@ import com.badlogic.gdx.utils.Array;
 /** Saved room residents. Entries contain values, never pooled entities or runtime resources. */
 final class RoomState {
     interface Entry {
-        void restore(RunRuntime runtime);
+        void restore(AreaRuntime runtime);
     }
 
     private final Array<Entry> residents = new Array<Entry>();
 
     void add(Entry resident) { residents.add(resident); }
 
-    void restore(RunRuntime runtime) {
+    void restore(AreaRuntime runtime) {
         for (Entry resident : residents) resident.restore(runtime);
     }
 
@@ -32,7 +32,7 @@ final class RoomState {
             this.inertiaY = inertiaY;
         }
 
-        @Override public void restore(RunRuntime runtime) { runtime.getDropService().restoreFood(this); }
+        @Override public void restore(AreaRuntime runtime) { runtime.getDropService().restoreFood(this); }
     }
 
     static final class Launch implements Entry {
@@ -54,7 +54,7 @@ final class RoomState {
             this.inertiaY = inertiaY;
         }
 
-        @Override public void restore(RunRuntime runtime) { runtime.getDropService().restoreLaunch(this); }
+        @Override public void restore(AreaRuntime runtime) { runtime.getDropService().restoreLaunch(this); }
     }
 
     static final class Tooth implements Entry {
@@ -72,6 +72,6 @@ final class RoomState {
             this.inertiaY = inertiaY;
         }
 
-        @Override public void restore(RunRuntime runtime) { runtime.getDropService().restoreTooth(this); }
+        @Override public void restore(AreaRuntime runtime) { runtime.getDropService().restoreTooth(this); }
     }
 }

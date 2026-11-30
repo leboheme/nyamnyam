@@ -8,10 +8,10 @@ import com.aramirezochoa.nyamnyam.screen.game.room.RoomBubbleEmitter;
 
 /** Timed emissions; movement and contacts belong to the ordinary bubble systems. */
 final class RoomBubbleEmitterService {
-    private final RunRuntime context;
+    private final AreaRuntime context;
     private float timer = PrototypeBalance.BUBBLE_EMISSION_SECONDS;
 
-    RoomBubbleEmitterService(RunRuntime context) { this.context = context; }
+    RoomBubbleEmitterService(AreaRuntime context) { this.context = context; }
 
     void update(float deltaTime) {
         timer -= deltaTime;

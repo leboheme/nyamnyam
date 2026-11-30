@@ -38,7 +38,7 @@ public class ToothPickup implements RunPickup {
     @Override public boolean canCollect() { return true; }
 
     @Override
-    public boolean apply(RunRuntime runtime) {
+    public boolean apply(AreaRuntime runtime) {
         return type.caries ? runtime.getToothHealth().addCaries(type.halves)
                 : runtime.getToothHealth().restoreNormal(type.halves);
     }

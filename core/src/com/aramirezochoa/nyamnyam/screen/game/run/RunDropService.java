@@ -20,7 +20,7 @@ import static com.aramirezochoa.nyamnyam.screen.game.run.PrototypeBalance.*;
 
 /** JSON defeat rewards and run-owned pickup lifecycle. No legacy food score or extra lives. */
 public class RunDropService {
-    private final RunRuntime runtime;
+    private final AreaRuntime runtime;
     private final Array<DropLaunch> launches = new Array<DropLaunch>();
     private final Array<RunPickup> pickups = new Array<RunPickup>();
     private final ShapeRenderer pickupRenderer = new ShapeRenderer();
@@ -29,7 +29,7 @@ public class RunDropService {
     private final Array<MealType> fruits = new Array<MealType>();
     private final Array<MealType> vegetables = new Array<MealType>();
 
-    public RunDropService(RunRuntime runtime) {
+    public RunDropService(AreaRuntime runtime) {
         this.runtime = runtime;
         for (MealType type : MealType.values()) {
             if (type.isFruit()) fruits.add(type);

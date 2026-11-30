@@ -1,8 +1,24 @@
 # Nyam Nyam — Prototipo
 
-Fuente de verdad del **alcance inmediato y la validación**. Las reglas jugables pertenecen a [GAME_DESIGN.md](GAME_DESIGN.md); el contrato del código implementado, a [REMAKE_DIRECTION.md](REMAKE_DIRECTION.md). Actualizado el 27/11/2026 tras decidir la iteración de combate arcade.
+Fuente de verdad del **alcance inmediato y la validación**. Las reglas jugables pertenecen a [GAME_DESIGN.md](GAME_DESIGN.md); el contrato del código implementado, a [REMAKE_DIRECTION.md](REMAKE_DIRECTION.md). Actualizado el 30/11/2026 tras acordar la prueba de rooms compuestas.
 
-## Objetivo actual — recuperar el combate arcade de Nyam
+## Objetivo actual — probar rooms compuestas
+
+Las decisiones viven en [P6](GAME_DESIGN.md#p6--runs-áreas-y-generación). La composición todavía no está implementada; el primer incremento de extracción está terminado y pendiente de validación jugable. El historial de combate y navegación que sigue describe las iteraciones anteriores, no un contrato alternativo a P6.
+
+Secuencia propuesta:
+
+1. Separar la coordinación de pantalla del contexto de simulación de cada área, conservando el caso de una sola área.
+2. Cargar una composición fija de dos piezas TMX independientes, actualizar ambas y dibujarlas con una sola cámara; validar contención y límites con el theme.
+3. Conectar las mitades para Nyam y comprobar que el cruce conserva ambas simulaciones y su combate independiente.
+4. Al salir de la room, reiniciar encuentros pendientes sin duplicar recompensas ni perder drops pendientes.
+5. Ampliar después conectores y minimapa, y probar al menos dos poblaciones por geometría. No automatizar todavía la composición.
+
+Primer incremento: compilación de core correcta tras extraer `AreaRuntime`. Comprobar con el contenido actual movimiento y salto, disparo y conversión a burbuja, captura/remate, drops, portales, puertas, retorno a rooms, derrota y F10. No se ha lanzado la aplicación. El detalle implementado pertenece a [REMAKE_DIRECTION.md](REMAKE_DIRECTION.md#primer-incremento-implementado--una-sola-área).
+
+Validar que la mitad sin Nyam sigue viva sin requerir un protagonista local, que no hay contactos físicos entre recintos y que las puertas responden solo a su combate. Revisar la jugabilidad horizontal y comparar con un área grande. No se ha ejecutado ni validado esta prueba.
+
+## Iteración anterior — recuperar el combate arcade de Nyam
 
 Antes de ampliar el área modular, simplificar la sala JSON de combate: ataque válido, captura inmediata, manipulación de burbuja, remate y drops. El juego debe dar protagonismo al movimiento y las plataformas. Esta iteración no amplía enemigos, personajes, economía, activas ni contenido de salas. Las reglas están en [P7.A–B](GAME_DESIGN.md#p7a--ciclo-básico-de-combate) y [P8](GAME_DESIGN.md#p8--personajes-y-uso-compartido-de-burbujas).
 

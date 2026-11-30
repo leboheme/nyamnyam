@@ -14,10 +14,10 @@ import com.badlogic.gdx.utils.Array;
 
 /** Prototype JSON combat rules. Locomotion and bubble contact physics remain independent. */
 public class RunCombatService {
-    private final RunRuntime context;
+    private final AreaRuntime context;
     private final Array<DefeatedEnemyFlight> defeatedFlights = new Array<DefeatedEnemyFlight>();
 
-    public RunCombatService(RunRuntime context) {
+    public RunCombatService(AreaRuntime context) {
         this.context = context;
     }
 

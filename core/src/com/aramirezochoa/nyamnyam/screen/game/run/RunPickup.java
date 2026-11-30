@@ -12,7 +12,7 @@ public interface RunPickup extends CollisionBody {
     Vector2 getVelocity();
     void setPosition(float x, float y);
     boolean canCollect();
-    boolean apply(RunRuntime runtime);
+    boolean apply(AreaRuntime runtime);
     void render(ShapeRenderer shapes);
     RoomState.Entry snapshot();
 

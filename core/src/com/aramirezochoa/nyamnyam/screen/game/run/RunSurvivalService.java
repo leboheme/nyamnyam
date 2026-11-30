@@ -8,11 +8,11 @@ import static com.aramirezochoa.nyamnyam.screen.game.run.PrototypeBalance.*;
 
 /** JSON damage never decrements persistent lives or respawns the player. */
 public class RunSurvivalService {
-    private final RunRuntime runtime;
+    private final AreaRuntime runtime;
     private final ToothHealth health;
     private float defeatElapsed;
 
-    public RunSurvivalService(RunRuntime runtime, ToothHealth health) {
+    public RunSurvivalService(AreaRuntime runtime, ToothHealth health) {
         this.runtime = runtime;
         this.health = health;
     }
