@@ -14,7 +14,7 @@ La escala visual, anatomía compartida y convenciones de producción de assets s
 
 ## Visión general
 
-Nyam, un pequeño glotón que acaba de quedarse solo, sale de su hogar para buscarse la vida en un gigantesco parque temático subterráneo abandonado. Explora sus barrios, captura y remata criaturas, recoge comida y obtiene platos que transforman su build. El objetivo aspiracional de duración de una run se define en P6.A.
+Nyam, un pequeño glotón que acaba de quedarse solo, sale de su hogar para buscarse la vida en un gigantesco parque temático subterráneo abandonado. Explora sus barrios, extrae y devora almas de criaturas, recoge comida y obtiene platos que transforman su build. El objetivo aspiracional de duración de una run se define en P6.A.
 
 El remake no tiene score: ningún combate, recogida ni otro evento concede puntos, y no hay recompensa, vida extra ni progresión vinculada a puntuación. El score del TMX legacy es comportamiento histórico pendiente de retirar al completar la migración.
 
@@ -71,7 +71,7 @@ Las pools solo definen procedencia. No exigen sistemas de objetos separados; un 
 
 ### P4.A · Núcleo común
 
-El combate conserva una base arcade de plataformas, captura y remate. Las reglas y transiciones se definen únicamente en [P7.A](#p7a--ciclo-básico-de-combate); el uso común de burbujas y las diferencias por personaje, en [P8](#p8--personajes-y-uso-compartido-de-burbujas).
+El combate conserva una base arcade de plataformas y combate en dos pasos. Las reglas y transiciones se definen únicamente en [P7.A](#p7a--ciclo-básico-de-combate); el uso común de burbujas y las diferencias por personaje, en [P8](#p8--personajes-y-uso-compartido-de-burbujas).
 
 Engullir y escupir no son capacidades universales. La posible expansión está en [IDEAS.md](IDEAS.md).
 
@@ -158,33 +158,40 @@ La caída propia mantiene una velocidad terminal común del mundo, independiente
 
 ### P7.A · Ciclo básico de combate
 
-Ataque válido → captura inmediata en burbuja física → alcanzar o manipular la burbuja → remate válido → DERROTADO → evaluación del drop.
+**Experimento de almas P1:** ataque válido → extracción temporal del alma → alcanzar el alma → devorar por contacto → DERROTADO → evaluación del drop. Sustituye la captura del enemigo en una burbuja en el flujo JSON; se prueba primero con Nyam para valorar posicionamiento y ritmo, sin dar por cerrado el balance.
 
-El proyectil de Nyam es un ataque con aspecto propio; su apariencia de burbujita no lo convierte en una burbuja física. Al impactar a un enemigo común capturable lo captura de un golpe, sin resistencia, Power ni daño previo acumulado. Si no impacta, al agotar su recorrido o tocar terreno se convierte en burbuja vacía, como en el flujo actual y el legacy. El arte del proyectil debe distinguirlo de la burbuja física.
+Nyam conserva su proyectil actual, conceptualmente un golpetazo de burbuja. Si falla por distancia o terreno se convierte en burbuja vacía. Un impacto válido sobre un enemigo común extrae su alma sin resistencia, Power ni desgaste previo: el cuerpo recibe un pequeño desplazamiento en el sentido del golpe, y el alma sale con impulso hacia ese lado y arriba. El terreno y los límites recortan la extracción; no debe aparecer dentro de material ni fuera del área. Distancias, velocidades y accesibilidad deben ajustarse jugando.
 
-Vocabulario de diseño compartido: NORMAL, ENFADADO, ATURDIDO y DERROTADO. Timeout es un evento, no un estado. Son estados conceptuales; no obligan a una arquitectura exclusiva: ENFADADO puede coexistir con otros comportamientos del enemigo.
+El mismo enemigo permanece en el área en estado provisional DESALMADO. En P1 deja de ejecutar su IA y queda parado, conservando gravedad, inercia, colisiones y daño por contacto. El alma queda suspendida en su lugar con flotación visual, sin seguir al cuerpo ni a los attractors. Un enlace espiritual visible los une; no es una cuerda física ni limita su separación.
 
-Transiciones de referencia: NORMAL → ENFADADO; NORMAL/ENFADADO → ATURDIDO; ATURDIDO → ENFADADO al escapar por timeout; ATURDIDO → DERROTADO por remate válido.
+| Interacción | Resultado en P1 |
+| --- | --- |
+| Ataque válido al cuerpo normal | Extracción del alma |
+| Otro ataque válido al cuerpo desalmado | Recuperación automática, sin nueva extracción por ese mismo golpe |
+| Contacto con el cuerpo | Daño según las reglas habituales |
+| Contacto de remate del protagonista con el alma | Devoración y derrota definitiva, sin pulsar ataque |
+| Tiempo de separación agotado | Recuperación automática |
+| Ataque al alma | No constituye remate |
 
-Se mantiene la utilidad de las burbujas como apoyo en plataformas. El prototipo incluye burbujas ambientales generadas por emisores de sala: vacías, de pinchos y de tornado. Comparten la física de las demás burbujas y siguen los attractors, sin pasillos de AIR. Los efectos especiales se reutilizan del legacy y quedan pendientes de refinar. La autoría y los parámetros provisionales están en [REMAKE_DIRECTION.md](REMAKE_DIRECTION.md#emisores-de-burbujas-en-rooms-json); el estado de validación, en [PROTOTYPE.md](PROTOTYPE.md#emisores-de-burbujas--primera-prueba-desktop-validada).
+Recuperar elimina alma y enlace y devuelve al mismo enemigo a su comportamiento normal, sin derrota, drops ni enfado automático. No necesita alcanzar físicamente el alma. Es una regla común de prueba; las reacciones por especie quedan para futuras iteraciones.
 
-Prototipo inicial: cuando una captura expira, el enemigo escapa y pasa a ENFADADO. Es una regla de prueba, no una reacción universal definitiva; las especies podrán reaccionar de otra forma más adelante. No hay resistencia que restaurar.
+Al devorar, el extremo libre del enlace se retrae rápidamente hacia el cuerpo y el latigazo lo hace salir despedido. Se conservan vuelo, aterrizaje, desaparición y drops actuales. En P1 ni el latigazo ni el cuerpo derrotado dañan a otras entidades. La derrota y la evaluación de recompensa ocurren una sola vez; la resolución del área espera también al latigazo y al cuerpo pendiente de desaparecer.
 
-El enemigo aturdido queda capturado dentro de una burbuja, sin necesitar un estado conceptual adicional. Una burbuja no derrota por sí sola: la derrota exige un remate válido.
+Las almas no heredan presión, agrupación, rebote, cadenas ni atracción de las burbujas. Estas conservan su utilidad de plataformas y los emisores ambientales vacíos, de pinchos y de tornado. Los efectos especiales siguen pendientes de refinar; autoría y runtime en [REMAKE_DIRECTION.md](REMAKE_DIRECTION.md#emisores-de-burbujas-en-rooms-json).
 
-Reglas de interacción acordadas y probadas en el prototipo:
+Reglas conservadas de interacción de burbujas físicas:
 
-- Una burbuja puede estar vacía o contener un enemigo; ambas comparten movimiento, contacto y estallido. Las capturas no se representan como caramelos.
+- Las burbujas físicas no contienen enemigos en el experimento de almas. Conservan su contacto y estallido, incluido el contenido ambiental especial.
 - Al avanzar lateralmente, en suelo o aire, el protagonista desplaza las burbujas que toca para reunirlas; no las lanza con un impulso lateral. Una burbuja que llega lateralmente al protagonista quieto lo empuja. La compresión contra terreno o contra un cluster demasiado denso acumula presión hasta el estallido; agrupar con espacio libre no lo hace. Si el avance del protagonista no puede desplazar una burbuja bloqueada y la atraviesa, esta revienta sin frenar al protagonista ni pasar a su otro lado. Los impactos suficientemente fuertes pueden romperlas directamente.
 - Desde abajo, el contacto suave empuja y un impacto fuerte revienta. Quedarse quieto no genera presión por sí solo; una compresión que aumente demasiado la densidad sí puede generarla.
 - Al caer sobre una burbuja, mantener salto permite rebotar conservándola; sin salto se revienta.
-- Las burbujas pueden solaparse para formar clusters, sin separarse automáticamente ni fusionarse. Cada una conserva su cautivo y temporizador. La densidad mide el solapamiento local: estar denso no provoca estallidos por sí solo; la presión aparece al intentar comprimir más allá del límite. Esta interacción está en prueba y requiere validación jugable.
+- Las burbujas pueden solaparse para formar clusters, sin separarse automáticamente ni fusionarse. Cada una conserva su temporizador. La densidad mide el solapamiento local: estar denso no provoca estallidos por sí solo; la presión aparece al intentar comprimir más allá del límite. Esta interacción está en prueba y requiere validación jugable.
 - Un estallido se propaga entre burbujas en contacto, con una tolerancia técnica mínima; las paredes bloquean la conexión. La propagación no depende de qué haya provocado el estallido. Actualmente el protagonista es quien inicia los estallidos.
 - Tocar una pared por sí solo frena la burbuja, sin romperla. Disparar sin espacio contra una pared puede reventarla por compresión contra el propio protagonista.
-- Expirar es distinto de estallar: elimina la burbuja, libera al cautivo si lo tiene y no inicia cadenas ni remata otras capturas.
-- El contacto de un enemigo con una burbuja existente, vacía, ocupada o ambiental, no constituye un ataque válido y nunca lo captura por sí solo.
+- Expirar es distinto de estallar: elimina la burbuja sin iniciar cadenas ni afectar a las almas.
+- El contacto de un enemigo con una burbuja existente no constituye un ataque válido ni extrae su alma.
 
-Cada área queda con el combate resuelto cuando no quedan enemigos libres ni cautivos. La comida, los pickups y las burbujas vacías pendientes no lo bloquean. En cada área de combate, sus salidas enlazadas permanecen cerradas hasta resolver su combate, incluidos los cuerpos derrotados pendientes de aterrizar y terminar su desaparición. Entonces se abren y permanecen abiertas al regresar; las salas vacías permiten salir desde el inicio. Otras reglas de acceso por tipo de sala quedan para futuras iteraciones. No hay mensaje, WIN, avance automático ni premio por convertir aire en verduras.
+Cada área queda con el combate resuelto cuando no quedan enemigos vivos, incluidos los desalmados. La comida, los pickups y las burbujas vacías pendientes no lo bloquean. En cada área de combate, sus salidas enlazadas permanecen cerradas hasta resolver su combate, incluidos el latigazo y los cuerpos derrotados pendientes de aterrizar y terminar su desaparición. Entonces se abren y permanecen abiertas al regresar; las salas vacías permiten salir desde el inicio. Otras reglas de acceso por tipo de sala quedan para futuras iteraciones. No hay mensaje, WIN, avance automático ni premio por convertir aire en verduras.
 
 ### P7.B · Ataque libre y comida común
 
@@ -216,7 +223,7 @@ Reglas acordadas para normales y caries:
 - La run termina al no quedar ninguna mitad de vida normal ni caries, aunque queden contenedores vacíos. Se desactivan los controles y se deja una espera de presentación con la animación de muerte antes de mostrar Game over; no hay respawn ni consumo de vidas persistentes legacy.
 - No hay invencibilidad ni bloqueo inicial al entrar en la sala JSON. Tras recibir daño sí existe una ventana de invulnerabilidad, de duración provisional.
 
-Los dientes pueden aparecer al rematar enemigos, nunca por capturar o escapar. Las probabilidades y cantidades iniciales son de prueba. Colmillo e implante son contenido acordado para incorporar después de validar la base, no ideas descartables. No se han definido medias piezas para esos otros tipos.
+Los dientes pueden aparecer al rematar enemigos, nunca por extraer o recuperar un alma. Las probabilidades y cantidades iniciales son de prueba. Colmillo e implante son contenido acordado para incorporar después de validar la base, no ideas descartables. No se han definido medias piezas para esos otros tipos.
 
 Representación provisional: cuadrados con borde blanco, interior oscuro para contenedor vacío, blanco para vida normal y beige verdoso para caries; relleno por mitades. Se usa en pickups y en el HUD arriba a la izquierda. El arte definitivo sigue pendiente. La secuencia y los valores de implementación viven en [PROTOTYPE.md](PROTOTYPE.md).
 
@@ -234,7 +241,7 @@ No reintroducir Power, resistencia general ni salivación como stats del prototi
 
 Size y Range dejan de ser stats universales. Tamaño de personaje/burbujas, longitud de la lengua, empuje y trayectorias especiales pueden cambiar mediante efectos concretos.
 
-Bubble Duration no obliga a que el temporizador del enemigo aturdido sea idéntico al de una burbuja vacía; el ATURDIDO mantiene su propia lógica.
+Bubble Duration no determina la duración de separación del alma; son temporizadores independientes.
 
 No permitir que mejoras/penalizaciones de salto hagan imposible acceder a salidas obligatorias con el movimiento base.
 
@@ -244,13 +251,11 @@ Los personajes comparten la física de burbujas, pero pueden tener ataques y for
 
 | Personaje | Ataque y generación | Rasgo propio |
 | --- | --- | --- |
-| Nyam | Lanza un proyectil; si falla, este se convierte en burbuja vacía. | Captura de un impacto válido y remate por contacto. |
+| Nyam | Lanza un proyectil; si falla, este se convierte en burbuja vacía. | Extracción de un impacto válido y devoración del alma por contacto. |
 | Gluty | Lengüetazo. | Posible remate a distancia con lengua; reglas exactas pendientes. |
 | Tfly | Aleteo. | Posible empuje o remate de burbujas contra superficies; reglas exactas pendientes. |
 
-Burbujas vacías y con enemigo usan una entidad de burbuja común, con propiedades generales y mutaciones compartidas. Durante la captura, la burbuja posee la instancia del enemigo y suspende su actualización y colisiones independientes; escapar devuelve esa misma instancia al mundo y rematar la resuelve una sola vez. La frontera técnica se documenta en [REMAKE_DIRECTION.md](REMAKE_DIRECTION.md#runtime-json-implementado).
-
-Las formas concretas de remate de Gluty y Tfly, incluido el posible empuje de burbujas de Tfly contra superficies, siguen abiertas y no forman parte de la prueba de Nyam.
+El ciclo de cuerpo y alma de [P7.A](#p7a--ciclo-básico-de-combate) es la base común. Gluty y Tfly son variantes futuras de ataque; sus formas concretas de remate siguen abiertas. La prueba actual no añade controles ni les atribuye las interacciones especiales con burbujas de propuestas anteriores. El cuerpo conserva su identidad; la frontera técnica vive en [REMAKE_DIRECTION.md](REMAKE_DIRECTION.md#almas-y-ciclo-de-vida).
 
 Posibilidades futuras relacionadas: [IDEAS.md](IDEAS.md).
 
@@ -327,7 +332,7 @@ El primer bestiario se construye a partir de comportamientos sencillos. La varie
 
 Las pequeñas variaciones de duración se eligen al empezar cada fase, no cada frame, para evitar movimientos sincronizados. Las pausas afectan al movimiento propio; no suspenden gravedad, inercia, colisiones ni contactos de combate. Los tiempos y velocidades siguen siendo ajustes de prototipo, no balance definitivo.
 
-Todos conservan el ciclo común de captura, escape enfadado y derrota definido en [P7.A](#p7a--ciclo-básico-de-combate). La personalidad de movimiento no introduce nuevas leyes físicas ni cambia sus hitboxes durante las pausas.
+Todos comparten provisionalmente el ciclo de extracción, recuperación y derrota definido en [P7.A](#p7a--ciclo-básico-de-combate). La personalidad de movimiento no introduce nuevas leyes físicas ni cambia sus hitboxes durante las pausas.
 
 ### Percepción y búsqueda
 

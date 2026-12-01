@@ -9,6 +9,7 @@ import com.aramirezochoa.nyamnyam.screen.game.core.CollisionLayer;
 import com.aramirezochoa.nyamnyam.screen.game.core.entity.EntityFactory;
 import com.aramirezochoa.nyamnyam.screen.game.core.entity.EntityType;
 import com.aramirezochoa.nyamnyam.screen.game.core.entity.avatar.Avatar;
+import com.aramirezochoa.nyamnyam.screen.game.core.entity.avatar.GameWrapperAssistant;
 import com.aramirezochoa.nyamnyam.screen.game.core.entity.avatar.types.DirectionType;
 import com.aramirezochoa.nyamnyam.screen.game.core.entity.meal.MealType;
 import com.aramirezochoa.nyamnyam.screen.game.core.entity.state.EntityState;
@@ -18,7 +19,7 @@ import com.aramirezochoa.nyamnyam.screen.game.core.entity.state.EntityState;
  */
 public abstract class Enemy extends Avatar {
 
-    private boolean angry, scared;
+    private boolean angry, scared, soulless;
     private int layoutSpawnIndex = -1;
 
     /** Stable within the selected authored layout; -1 denotes a runtime-created enemy. */
@@ -32,6 +33,7 @@ public abstract class Enemy extends Avatar {
         layoutSpawnIndex = -1;
         angry = false;
         scared = false;
+        soulless = false;
     }
 
     @Override
@@ -58,6 +60,27 @@ public abstract class Enemy extends Avatar {
         }
         remove();
         return true;
+    }
+
+    /** Soul separation suspends decisions, not the body's shared movement/terrain physics. */
+    public void separateSoul() {
+        soulless = true;
+        setMovementX(0);
+        acceleration.setZero();
+    }
+
+    public void restoreSoul() { soulless = false; }
+
+    @Override
+    public void update(float deltaTime) {
+        if (!soulless) {
+            super.update(deltaTime);
+            return;
+        }
+        previousPosition.set(position);
+        setMovementX(0);
+        GameWrapperAssistant.updateEntity(this, deltaTime, false);
+        updateBoxes();
     }
 
     public void captureInBubble() {
@@ -147,6 +170,7 @@ public abstract class Enemy extends Avatar {
 
     @Override
     public void notifyWall() {
+        if (soulless) return;
         super.notifyWall();
         if (currentState instanceof EnemyBehavior) {
             ((EnemyBehavior) currentState).onWallContact();

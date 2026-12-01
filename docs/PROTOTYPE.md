@@ -1,8 +1,28 @@
 # Nyam Nyam — Prototipo
 
-Fuente de verdad del **alcance inmediato y la validación**. Las reglas jugables pertenecen a [GAME_DESIGN.md](GAME_DESIGN.md); el contrato del código implementado, a [REMAKE_DIRECTION.md](REMAKE_DIRECTION.md). Actualizado el 30/11/2026 tras implementar la primera generación de rooms compuestas.
+Fuente de verdad del **alcance inmediato y la validación**. Las reglas jugables pertenecen a [GAME_DESIGN.md](GAME_DESIGN.md); el contrato del código implementado, a [REMAKE_DIRECTION.md](REMAKE_DIRECTION.md). Actualizado el 01/12/2026 para probar el ciclo de almas sobre las rooms compuestas.
 
-## Objetivo actual — recorridos con seed
+## Objetivo actual — almas P1
+
+Probar con Nyam el ciclo común de [P7.A](GAME_DESIGN.md#p7a--ciclo-básico-de-combate). No ampliar bestiario, generador, salud, economía, recursos, stats ni controles. El recorrido con seed sigue siendo el entorno de prueba. Implementación en [REMAKE_DIRECTION.md](REMAKE_DIRECTION.md#almas-y-ciclo-de-vida).
+
+Validación manual pendiente:
+
+- Golpear y observar cuerpo, extracción con impulso, suspensión y enlace; comprobar que la IA se detiene pero la física y el daño corporal continúan.
+- Volver a disparar al cuerpo y esperar el timeout por separado: recuperación sin derrota, drops ni extracción nueva por ese mismo impacto. Probar también ataque mantenido para valorar recuperaciones accidentales.
+- Devorar por contacto sin pulsar ataque; comprobar retracción, vuelo, aterrizaje, desaparición y recompensas únicas. Un disparo al alma no debe rematarla.
+- Probar varias almas simultáneas, terreno, límites y portales. Valorar si los destinos son alcanzables y el cuerpo permite acercarse; no se garantiza accesibilidad mediante navegación.
+- Comprobar que las burbujas vacías/ambientales mantienen plataformas, presión, clusters, cadenas y attractors sin afectar a las almas.
+- Verificar puertas independientes, cruce interno sin reinicio, reconstrucción al abandonar la room y ledger de recompensas; probar limpieza/restart durante extracción y latigazo.
+- Desktop por el usuario y después HTML/móvil. No se ha ejecutado el juego para esta iteración.
+
+Verificación de esta implementación: pasa `core:compileJava`, con los avisos previos de `MainAvatar`; la validación jugable sigue pendiente.
+
+Parámetros iniciales en `PrototypeBalance.SOUL_*`. La representación es provisional mediante formas, sin assets nuevos. Pendientes: balance, retorno/devoración más expresivos, casos sin espacio accesible, dirección/intensidad del vuelo y sensación con ataque sostenido.
+
+Las ampliaciones aparcadas en [IDEAS.md](IDEAS.md#personajes-y-combate) quedan fuera de P1. No recuperar resistencia, Power ni salivación.
+
+## Entorno conservado — recorridos con seed
 
 Los seis pasos acordados están implementados: pool independiente de áreas, compatibilidad de accesos, generación acotada, reproducibilidad, integración de debug y verificación de datos/build. El contrato y sus límites provisionales viven en [REMAKE_DIRECTION.md](REMAKE_DIRECTION.md#generación-de-rooms-con-seed); las reglas de producto, en [P6](GAME_DESIGN.md#p6--runs-áreas-y-generación).
 
@@ -13,9 +33,9 @@ El recorrido generado usa únicamente el formato nuevo de una casilla por room, 
 En la consola de Desktop:
 
 ```text
-area 1
-area
-area 42
+seed 1
+seed
+seed 42
 restart
 ```
 
@@ -48,6 +68,8 @@ El usuario ya validó exploratoriamente en el recorrido fijo: doble simulación,
 No se incluyen aún variantes de theme, director de dificultad, bosses, economía ni objetos nuevos. La validación de conectividad tampoco demuestra que un salto o un encuentro concreto sean resolubles.
 
 ## Iteración anterior — recuperar el combate arcade de Nyam
+
+Registro histórico: la captura en burbuja y la fuga enfadada de este apartado y de las evidencias anteriores de enemigos quedan sustituidas por el experimento de almas de arriba. Los criterios siguientes describen aquella iteración, no la prueba vigente.
 
 Antes de ampliar el área modular, simplificar la sala JSON de combate: ataque válido, captura inmediata, manipulación de burbuja, remate y drops. El juego debe dar protagonismo al movimiento y las plataformas. Esta iteración no amplía enemigos, personajes, economía, activas ni contenido de salas. Las reglas están en [P7.A–B](GAME_DESIGN.md#p7a--ciclo-básico-de-combate) y [P8](GAME_DESIGN.md#p8--personajes-y-uso-compartido-de-burbujas).
 

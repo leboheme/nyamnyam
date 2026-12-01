@@ -107,9 +107,9 @@ public class AreaRuntime implements GameplayContext {
         entityWorld.update(deltaTime);
         if (health.isDefeated()) return;
         dropService.update(deltaTime);
-        combatService.update(deltaTime);
         physicsSystem.update(entityWorld, dropService.getPickups(), deltaTime, true);
         bubbleContactSystem.update(entityWorld, deltaTime, jumpRequested, intendedX, intendedY);
+        combatService.update(deltaTime);
         roomCompletionService.update();
     }
 

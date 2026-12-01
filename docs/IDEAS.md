@@ -6,7 +6,11 @@ Fuente de verdad de posibilidades futuras **sin compromiso de implementación**.
 
 - Personaje que muerde, engulle enemigos aturdidos y los escupe; también podría existir como mutación específica. Escupitajos potentes o perforantes quedan asociados a esa exploración.
 - Saliva en el suelo como arma o cebo. Esta idea no implica recuperar un recurso de salivación: el ataque básico del remake no consume ninguno.
-- Reacciones específicas al escapar: enemigos más furiosos y resistentes, débiles, asustados que huyen del jugador o sin cambios de comportamiento. Son alternativas para P10, no estados nuevos obligatorios. La regla base vigente está en GAME_DESIGN.md, P7.A.
+- Reacciones específicas al recuperar el alma: enemigos más furiosos y resistentes, débiles, asustados que huyen del jugador o sin cambios de comportamiento. Son alternativas futuras, no estados nuevos obligatorios. La regla base vigente está en GAME_DESIGN.md, P7.A.
+
+- Comportamientos desalmados por especie: nerviosos, agresivos o protectores; almas que llaman a congéneres y criaturas que ayudan a recuperar otras almas.
+- Depredadores que consumen almas ajenas y entran en éxtasis violento.
+- Latigazo o cuerpos derrotados con efectos sobre otras entidades; variantes de remate mediante acción explícita.
 
 ## Mundo y eventos
 

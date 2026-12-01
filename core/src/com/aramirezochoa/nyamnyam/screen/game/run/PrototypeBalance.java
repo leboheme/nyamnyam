@@ -81,6 +81,15 @@ public final class PrototypeBalance {
     // Empty and occupied bubbles currently share these phases: total lifetime = their sum.
     // Absolute lifetime for spike balls and individual spikes, including portal transit.
     public static final float SPIKE_MAX_LIFETIME_SECONDS = 10f;
+    // Soul combat P1: provisional feedback and separation window, independent of bubbles.
+    public static final float SOUL_SIZE = 12f;
+    public static final float SOUL_BODY_PUSH_TILES = 0.25f;
+    public static final float SOUL_EXTRACTION_TILES = 1f;
+    public static final float SOUL_EXTRACTION_SECONDS = 0.22f;
+    public static final float SOUL_SEPARATION_SECONDS = 10f;
+    public static final float SOUL_FLOAT_AMPLITUDE = 1f;
+    public static final float SOUL_WHIP_SECONDS = 0.12f;
+
     public static final float BUBBLE_EMISSION_SECONDS = 3f;
     public static final float BUBBLE_COLD_SECONDS = 5f;
     public static final float BUBBLE_WARM_SECONDS = 3f;
