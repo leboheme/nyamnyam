@@ -64,7 +64,8 @@ public class NyamAvatar extends MainAvatar {
         if (getParent().getCombatService() != null) {
             float fraction = lookingAt == DirectionType.RIGHT
                     ? NYAM_SHOT_FORWARD_FRACTION : 1 - NYAM_SHOT_FORWARD_FRACTION;
-            shot.setPosition(position.x + dimension.x * fraction - shot.dimension.x / 2f, shot.position.y);
+            shot.placeBeamOrigin(position.x + dimension.x * fraction - shot.dimension.x / 2f,
+                    position.y + (dimension.y - shot.dimension.y) / 2f);
         }
         getParent().addProjectile(shot);
     }

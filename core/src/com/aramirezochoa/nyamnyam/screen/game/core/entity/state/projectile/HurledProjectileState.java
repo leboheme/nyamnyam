@@ -45,7 +45,7 @@ public class HurledProjectileState extends ProjectileState {
             projectile.transform(blockedAtEnd);
             return true;
         }
-        // Projectile.init can widen a JSON shot after the legacy state is initialized.
+        // Projectile.init can resize a JSON shot after the legacy state is initialized.
         if (startPending) {
             initX = projectile.position.x;
             travelled = 0;

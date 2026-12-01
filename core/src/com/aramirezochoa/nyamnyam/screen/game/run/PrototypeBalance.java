@@ -87,6 +87,11 @@ public final class PrototypeBalance {
     // Nyam JSON shot origin, reflected horizontally with facing direction.
     public static final float NYAM_SHOT_FORWARD_FRACTION = 0.8f;
 
+    // JSON beam body and local origin adjustments; the visual frame keeps its atlas size.
+    public static final float BEAM_LOGICAL_HEIGHT = 16f;
+    public static final float BEAM_ORIGIN_VERTICAL_ADJUSTMENT = 8f;
+    public static final float BUBBLE_SPAWN_ADJUSTMENT = 16f;
+
     // Ledge detection: forward offset in world pixels and exterior fraction of the anchor tile.
     public static final float LEDGE_GRAB_FORWARD_OFFSET = 4f;
     public static final float LEDGE_GRAB_VERTICAL_OFFSET = 4f;

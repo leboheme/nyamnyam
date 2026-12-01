@@ -232,3 +232,7 @@ Refinamiento pendiente de validar: al perder la pista, el Chaser busca detenido 
 ### Ritmos de los caminantes · prueba pendiente
 
 Comparar en room 7 ráfagas de Walker, idas/vueltas de Turner, marcha y giros pausados de BigWalker y preparación/recuperación de Hopper. Validar que Turner no vuelve a girar al acabar la pausa de un borde o pared; que nadie se congela en el aire durante una pausa; captura/escape, enfado, pooling y portales. Chaser debe conservar su respuesta inmediata y sus dos miradas de búsqueda. Reglas en [GAME_DESIGN.md](GAME_DESIGN.md#ritmo-y-personalidad-de-los-primeros-enemigos), parámetros y fases en [REMAKE_DIRECTION.md](REMAKE_DIRECTION.md#ritmos-de-movimiento). Falta validación jugable del usuario.
+
+### Validación pendiente: origen del disparo y burbuja junto a bordes
+
+Comprobar J + K para crear una burbuja debajo del protagonista y rebotar manteniendo salto, tanto en espacio abierto como junto a paredes. Comprobar disparo hacia ambos lados cerca de cornisas: cuerpo del BEAM más estrecho, pequeño ajuste vertical del origen y nacimiento de burbuja en espacio libre según el [contrato runtime](REMAKE_DIRECTION.md). Pendiente de prueba manual; las reglas de contacto y rebote no cambian.

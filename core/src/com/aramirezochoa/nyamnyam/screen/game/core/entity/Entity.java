@@ -205,6 +205,9 @@ public abstract class Entity implements Pool.Poolable, CollisionBody {
     /** Most entities use atlas pixels directly; sized variants can scale their own frame. */
     protected float getRenderScale() { return 1f; }
 
+    /** Sized projectiles can center their art vertically without changing their collision position. */
+    protected float getRenderOffsetY(float frameHeight) { return 0; }
+
     public void render(Batch batch) {
         boolean flip = DirectionType.LEFT.equals(lookingAt);
         currentFrame.flip(flip, false);
@@ -213,10 +216,11 @@ public abstract class Entity implements Pool.Poolable, CollisionBody {
         float width = currentFrame.getRegionWidth() * getRenderScale();
         float height = currentFrame.getRegionHeight() * getRenderScale();
         float drawX = position.x - (width - dimension.x) / 2;
+        float drawY = position.y + getRenderOffsetY(height);
         if (renderRotation == 0) {
-            batch.draw(currentFrame, drawX, position.y, width, height);
+            batch.draw(currentFrame, drawX, drawY, width, height);
         } else {
-            batch.draw(currentFrame, drawX, position.y, width / 2, height / 2,
+            batch.draw(currentFrame, drawX, drawY, width / 2, height / 2,
                     width, height, 1, 1, renderRotation);
         }
         batch.setColor(1, 1, 1, 1);
