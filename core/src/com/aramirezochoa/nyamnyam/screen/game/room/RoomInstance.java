@@ -101,6 +101,30 @@ public class RoomInstance {
         return ledges[y][x];
     }
 
+    /** Inspect only cells touching the terrain body, including exact contact at either side. */
+    public boolean supportsAirJump(float x, float y, float bodyWidth, float bodyHeight) {
+        float right = x + bodyWidth;
+        float top = y + bodyHeight;
+        float epsilon = 0.01f;
+        int firstCol = Math.max(0, (int) Math.floor((x - epsilon) / tileSize) - 1);
+        int lastCol = Math.min(width - 1, (int) Math.floor((right + epsilon) / tileSize) - 1);
+        int firstY = Math.max(1, (int) Math.floor(y / tileSize));
+        int lastY = Math.min(height, (int) Math.ceil(top / tileSize) - 1);
+        for (int gridY = firstY; gridY <= lastY; gridY++) {
+            int row = height - gridY;
+            for (int col = firstCol; col <= lastCol; col++) {
+                float tileLeft = (col + 1) * tileSize;
+                float tileRight = tileLeft + tileSize;
+                if (materials[row][col] == RoomMaterial.REBOUND && right > tileLeft && x < tileRight) return true;
+                RoomLedge edge = ledges[row][col];
+                if (edge == null) continue;
+                if (edge.hasLeft() && x < tileLeft && right >= tileLeft - epsilon) return true;
+                if (edge.hasRight() && right > tileRight && x <= tileRight + epsilon) return true;
+            }
+        }
+        return false;
+    }
+
     public void setAppearance(RoomMaterial material, RoomAppearance appearance) {
         if (material == null || appearance == null) {
             throw new IllegalArgumentException("Material and appearance are required");
@@ -133,17 +157,17 @@ public class RoomInstance {
 
     private void refreshLedgeAt(int x, int y) {
         if (x < 0 || x >= width || y < 0 || y >= height) return;
-        boolean top = materials[y][x] != null && isEmptyPlayable(x, y - 1);
+        boolean top = materials[y][x] == RoomMaterial.SOLID && isEmptyPlayable(x, y - 1);
         boolean left = top && isEmptyPlayable(x - 1, y);
         boolean right = top && isEmptyPlayable(x + 1, y);
         ledges[y][x] = left || right
-                ? new RoomLedge((x + 1) * tileSize, (height - y + 1) * tileSize, tileSize, left, right)
+                ? (left && right ? RoomLedge.BOTH : left ? RoomLedge.LEFT : RoomLedge.RIGHT)
                 : null;
     }
 
     private boolean isEmptyPlayable(int x, int y) {
         return x >= 0 && x < width && y >= 0 && y < height
-                && playableCells[y][x] && materials[y][x] == null;
+                && playableCells[y][x] && collisionTypes[y][x] == TileType.NO_BLOCK;
     }
 
     private void rebuildCollisionCache() {

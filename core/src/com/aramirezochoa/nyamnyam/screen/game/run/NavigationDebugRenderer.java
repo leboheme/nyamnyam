@@ -96,7 +96,7 @@ final class NavigationDebugRenderer {
         renderer.end();
     }
 
-    /** The exact cached grab zones used by climbing, including the inactive area. */
+    /** Exposed faces that support an air jump. */
     void renderLedges(RoomInstance room, Matrix4 projection) {
         renderer.setProjectionMatrix(projection);
         renderer.begin(ShapeRenderer.ShapeType.Line);
@@ -105,20 +105,12 @@ final class NavigationDebugRenderer {
             for (int col = 0; col < room.getWidth(); col++) {
                 RoomLedge ledge = room.getLedgeAt(col, row);
                 if (ledge == null) continue;
-                drawLedge(ledge.getOuterZone(true), ledge.getInnerZone(true), ledge.getLeftX(), ledge.getTopY());
-                drawLedge(ledge.getOuterZone(false), ledge.getInnerZone(false), ledge.getRightX(), ledge.getTopY());
+                int tile = room.getTileSize(), x = (col + 1) * tile, y = (room.getHeight() - row) * tile;
+                if (ledge.hasLeft()) renderer.line(x, y, x, y + tile);
+                if (ledge.hasRight()) renderer.line(x + tile, y, x + tile, y + tile);
             }
         }
         renderer.end();
-    }
-
-    private void drawLedge(Rectangle outer, Rectangle inner, float edgeX, float topY) {
-        if (outer == null) return;
-        renderer.setColor(1f, 0.2f, 0.25f, 1f);
-        renderer.rect(outer.x, outer.y, outer.width, outer.height);
-        renderer.circle(edgeX, topY, 2f, 8);
-        renderer.setColor(0.65f, 0.3f, 1f, 1f);
-        renderer.rect(inner.x, inner.y, inner.width, inner.height);
     }
 
     void renderPerception(EntityWorld world, Matrix4 projection) {
@@ -128,9 +120,6 @@ final class NavigationDebugRenderer {
             renderer.setColor(1f, 0.7f, 0.1f, 1f);
             Rectangle bounds = world.getMainAvatar().getCollisionBounds();
             renderer.rect(bounds.x, bounds.y, bounds.width, bounds.height);
-            renderer.setColor(1f, 0.3f, 0.65f, 1f);
-            Rectangle grab = world.getMainAvatar().getLedgeGrabBounds();
-            renderer.rect(grab.x, grab.y, grab.width, grab.height);
         }
         for (Enemy enemy : world.getEnemies()) {
             renderer.setColor(0.3f, 0.6f, 1f, 1f);

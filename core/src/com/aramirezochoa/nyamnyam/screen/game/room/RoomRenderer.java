@@ -44,8 +44,10 @@ public class RoomRenderer {
                     boolean platform = material == RoomMaterial.PLATFORM;
                     float height = platform ? tile / 2f : tile;
                     TextureRegion region = (platform ? platformRegions : tileRegions)[appearance.getTileIndex()];
+                    if (material == RoomMaterial.REBOUND) batch.setColor(0.35f, 1f, 1f, 0.45f);
                     batch.draw(region, (x + 1) * tile,
                             (room.getHeight() - y + 1) * tile - height, tile, height);
+                    if (material == RoomMaterial.REBOUND) batch.setColor(1, 1, 1, 1);
                 }
             }
         }

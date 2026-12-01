@@ -22,7 +22,7 @@ public class RoomCollisionWorld implements CollisionWorld {
     @Override
     public boolean hasTile(int x, int y) {
         return x > 0 && x <= room.getWidth() && y > 0 && y <= room.getHeight()
-                && room.getMaterialAt(x - 1, room.getHeight() - y) != null;
+                && getTileType(x, y) != TileType.NO_BLOCK;
     }
 
     @Override

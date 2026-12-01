@@ -21,10 +21,8 @@ import com.aramirezochoa.nyamnyam.screen.game.core.entity.projectile.ProjectileT
 import com.aramirezochoa.nyamnyam.screen.game.core.entity.state.EntityState;
 import com.aramirezochoa.nyamnyam.screen.game.core.entity.state.avatar.main.MainAvatarStateFactory;
 import com.aramirezochoa.nyamnyam.screen.game.core.entity.state.avatar.main.SpawnEntityState;
-import com.aramirezochoa.nyamnyam.screen.game.core.entity.state.avatar.main.LedgeTraversalState;
-import static com.aramirezochoa.nyamnyam.screen.game.run.PrototypeBalance.LEDGE_GRAB_FORWARD_OFFSET;
-import static com.aramirezochoa.nyamnyam.screen.game.run.PrototypeBalance.LEDGE_GRAB_INTENT_SECONDS;
-import static com.aramirezochoa.nyamnyam.screen.game.run.PrototypeBalance.LEDGE_GRAB_VERTICAL_OFFSET;
+import com.aramirezochoa.nyamnyam.screen.game.room.RoomInstance;
+import static com.aramirezochoa.nyamnyam.screen.game.run.PrototypeBalance.DOUBLE_JUMP_FACTOR;
 
 /**
  * Created by boheme on 13/01/15.
@@ -35,12 +33,10 @@ public abstract class MainAvatar extends Avatar {
     protected boolean fireEnabled;
     protected boolean jumpIfPossible;
     private boolean jumpRequested;
-    private boolean upRequested;
-    private boolean downRequested;
     private boolean actionRequested;
     private boolean jumpHeldPreviously;
     private boolean jumpStartedOnGround;
-    private float grabIntentRemaining;
+    private boolean airJumpReady;
     private boolean petBoost;
     protected boolean garlicBoost;
     private boolean chilliBoost;
@@ -51,7 +47,6 @@ public abstract class MainAvatar extends Avatar {
     private float radians;
     private Rectangle topBox = new Rectangle();
     private Rectangle bottomBox = new Rectangle();
-    private final Rectangle ledgeGrabBox = new Rectangle();
 
     @Override
     public void init(EntityType type, float x, float y, DirectionType lookingAt, GameplayContext gameWrapper) {
@@ -61,12 +56,10 @@ public abstract class MainAvatar extends Avatar {
         fireEnabled = true;
         jumpIfPossible = false;
         jumpRequested = false;
-        upRequested = false;
-        downRequested = false;
         actionRequested = false;
         jumpHeldPreviously = false;
         jumpStartedOnGround = false;
-        grabIntentRemaining = 0;
+        airJumpReady = false;
         secondJump = false;
         petBoost = false;
         garlicBoost = false;
@@ -216,6 +209,7 @@ public abstract class MainAvatar extends Avatar {
     }
 
     protected void createJump() {
+        airJumpReady = true;
         getParent().getMediaManager().playSound(MediaManager.SOUND_JUMP);
         setMovementY(getJumpVelocity());
     }
@@ -279,11 +273,6 @@ public abstract class MainAvatar extends Avatar {
 
     public abstract void right();
 
-    /** UP controls ledge interaction independently of the physical jump button. */
-    public void up() {
-        if (canReceiveHit()) upRequested = true;
-    }
-
     public void jump() {
         if (canPerformAction()) {
             jumpRequested = true;
@@ -296,25 +285,12 @@ public abstract class MainAvatar extends Avatar {
         }
     }
 
-    /** Read-only upper quadrant, with independent forward and upward offsets from the logical body. */
-    public Rectangle getLedgeGrabBounds() {
-        float width = dimension.x / 2f, height = dimension.y / 2f;
-        float x = lookingAt == DirectionType.RIGHT ? position.x + width + LEDGE_GRAB_FORWARD_OFFSET
-                : position.x - LEDGE_GRAB_FORWARD_OFFSET;
-        return ledgeGrabBox.set(x, position.y + height + LEDGE_GRAB_VERTICAL_OFFSET, width, height);
-    }
-
-    /** Action A only fires; ledge intent comes from a fresh airborne jump press. */
     public void action() {
         if (getParent().getCombatService() == null) {
             fire();
         } else if (canReceiveHit()) {
             actionRequested = true;
         }
-    }
-
-    public void down() {
-        if (canReceiveHit()) downRequested = true;
     }
 
     /** Physical jump held state, also used to rebound on bubbles. */
@@ -324,42 +300,21 @@ public abstract class MainAvatar extends Avatar {
         return requested;
     }
 
-    public void updateLedgeInput(float deltaTime, boolean jumpHeld) {
-        boolean up = upRequested;
-        upRequested = false;
-        boolean action = actionRequested;
-        actionRequested = false;
-        boolean down = downRequested;
-        downRequested = false;
-        grabIntentRemaining = Math.max(0, grabIntentRemaining - deltaTime);
-        if (jumpHeld && !jumpHeldPreviously && !jumpStartedOnGround && !grounded
-                && canPerformAction()) grabIntentRemaining = LEDGE_GRAB_INTENT_SECONDS;
+    public void updateRoomInput(RoomInstance room, boolean jumpHeld) {
+        boolean pressed = jumpHeld && !jumpHeldPreviously;
         jumpHeldPreviously = jumpHeld;
-        jumpStartedOnGround = false;
-        if (down) grabIntentRemaining = 0;
-        if (getParent().getCombatService() == null) return;
-        if (currentState instanceof LedgeTraversalState) {
-            ((LedgeTraversalState) currentState).control(up, down);
-        } else {
-            tryLedgeGrab();
-            if (action) fire();
+        if (pressed && !jumpStartedOnGround && airJumpReady && !grounded && canPerformAction()
+                && !isInPortalTransit() && room.supportsAirJump(position.x, position.y, dimension.x, dimension.y)) {
+            airJumpReady = false;
+            getMotion().stopVertical(velocity);
+            setMovementY(getJumpVelocity() * DOUBLE_JUMP_FACTOR);
+            getParent().getMediaManager().playSound(MediaManager.SOUND_JUMP);
         }
-    }
-
-    /** Buffered airborne press is checked before and after ordinary movement. */
-    public boolean tryLedgeGrab() {
-        if (grabIntentRemaining <= 0 || !LedgeTraversalState.tryGrab(this)) return false;
-        grabIntentRemaining = 0;
-        return true;
-    }
-
-    /** Attached traversal only returns control after reaching a valid ordinary-physics pose. */
-    public void leaveLedge(boolean grounded) {
-        grabIntentRemaining = 0;
-        this.grounded = grounded;
-        getMotion().reset();
-        velocity.setZero();
-        setCurrentState(MainAvatarStateFactory.idle(this));
+        jumpStartedOnGround = false;
+        if (actionRequested) {
+            actionRequested = false;
+            fire();
+        }
     }
 
     public void rebound() {
@@ -406,7 +361,7 @@ public abstract class MainAvatar extends Avatar {
     }
 
     public boolean canPerformAction() {
-        return canReceiveHit() && !(currentState instanceof LedgeTraversalState);
+        return canReceiveHit();
     }
 
     /** Climbing locks controls, but grants no invulnerability. */

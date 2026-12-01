@@ -100,16 +100,15 @@ public class AreaRuntime implements GameplayContext {
         }
         MainAvatar player = entityWorld.getMainAvatar();
         boolean jumpRequested = player != null && player.consumeJumpRequest();
+        if (player != null) player.updateRoomInput(room, jumpRequested);
         float intendedX = player == null ? 0 : player.velocity.x;
         float intendedY = player == null ? 0 : player.velocity.y;
         lastIntendedX = intendedX;
-        if (player != null) player.updateLedgeInput(deltaTime, jumpRequested);
         bubbleEmitterService.update(deltaTime);
         entityWorld.update(deltaTime);
         if (health.isDefeated()) return;
         dropService.update(deltaTime);
         physicsSystem.update(entityWorld, dropService.getPickups(), deltaTime, true);
-        if (player != null) player.tryLedgeGrab();
         bubbleContactSystem.update(entityWorld, deltaTime, jumpRequested, intendedX, intendedY);
         combatService.update(deltaTime);
         roomCompletionService.update();

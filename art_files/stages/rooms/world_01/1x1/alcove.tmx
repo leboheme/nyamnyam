@@ -1,46 +1,38 @@
-<?xml version='1.0' encoding='UTF-8'?>
-<map version="1.10" tiledversion="1.12.0" orientation="orthogonal" renderorder="right-down" width="18" height="11" tilewidth="16" tileheight="16" infinite="0" nextobjectid="8" nextlayerid="6">
-  <properties>
-    <property name="sourceStage" value="1" />
-    <property name="designNote" value="Optional alcove: no exterior doors, floor portal as its only access; fruit is an existing pickup, not a new reward mechanic." />
-  </properties>
-  <tileset firstgid="2" source="../../../room-tools/enemies.tsx" />
-  <tileset firstgid="66" source="../../../room-tools/meals.tsx" />
-  <tileset firstgid="10000" source="../../../room-tools/materials.tsx"/>
+<?xml version="1.0" encoding="UTF-8"?>
+<map version="1.10" tiledversion="1.12.0" orientation="orthogonal" renderorder="right-down" width="18" height="11" tilewidth="16" tileheight="16" infinite="0" nextlayerid="6" nextobjectid="8">
+ <properties>
+  <property name="designNote" value="Optional alcove: no exterior doors, floor portal as its only access; fruit is an existing pickup, not a new reward mechanic."/>
+  <property name="sourceStage" value="1"/>
+ </properties>
+ <tileset firstgid="1" source="../../../room-tools/enemies.tsx"/>
+ <tileset firstgid="65" source="../../../room-tools/meals.tsx"/>
+ <tileset firstgid="129" source="../../../room-tools/materials.tsx"/>
  <layer id="1" name="room" width="18" height="11">
-    <data encoding="base64">AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQJwAAECcAABAnAAAQJwAAECcAABAnAAAQJwAAECcAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQJwAAECcAABAnAAAQJwAAECcAAAAAAAAAAAAAAAAAAAAAAAAQJwAAECcAABAnAAAQJwAAECcAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA</data>
-  </layer>
-  <group id="2" name="content">
-    <objectgroup id="3" name="0" visible="1">
-      <object id="1" gid="63" x="48" y="176" width="32" height="32">
-        <properties>
-          <property name="facing" value="RIGHT" />
-        </properties>
-      </object>
-      <object id="2" gid="65" x="176" y="64" width="16" height="16">
-        <properties>
-          <property name="facing" value="LEFT" />
-        </properties>
-      </object>
-      <object id="3" gid="94" x="128" y="64" width="32" height="32" />
-    </objectgroup>
-    <objectgroup id="4" name="1" visible="0">
-      <object id="4" gid="62" x="48" y="128" width="32" height="32">
-        <properties>
-          <property name="facing" value="RIGHT" />
-        </properties>
-      </object>
-      <object id="5" gid="61" x="176" y="64" width="32" height="32">
-        <properties>
-          <property name="facing" value="LEFT" />
-        </properties>
-      </object>
-      <object id="6" gid="94" x="128" y="64" width="32" height="32" />
-    </objectgroup>
-  </group>
-  <objectgroup id="5" name="portals" color="#ffaa22">
-    <object id="7" name="N0" type="portal" x="128" y="176">
-      <polyline points="0,0 48,0" />
-    </object>
+  <data encoding="base64">
+   AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAIMAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAgQAAAIEAAACBAAAAgQAAAIEAAACBAAAAgQAAAIEAAACBAAAAggAAAIIAAACCAAAAggAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACCAAAAggAAAIIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+  </data>
+ </layer>
+ <group id="2" name="content">
+  <objectgroup id="3" name="0">
+   <object id="2" gid="60" x="96" y="112" width="32" height="32">
+    <properties>
+     <property name="facing" value="LEFT"/>
+    </properties>
+   </object>
+   <object id="3" gid="93" x="128" y="112" width="32" height="32"/>
   </objectgroup>
+  <objectgroup id="4" name="1" visible="0">
+   <object id="5" gid="60" x="160" y="112" width="32" height="32">
+    <properties>
+     <property name="facing" value="RIGHT"/>
+    </properties>
+   </object>
+   <object id="6" gid="93" x="128" y="112" width="32" height="32"/>
+  </objectgroup>
+ </group>
+ <objectgroup color="#ffaa22" id="5" name="portals">
+  <object id="7" name="N0" type="portal" x="128" y="176">
+   <polyline points="0,0 48,0"/>
+  </object>
+ </objectgroup>
 </map>

@@ -92,14 +92,7 @@ public final class PrototypeBalance {
     public static final float BEAM_ORIGIN_VERTICAL_ADJUSTMENT = 8f;
     public static final float BUBBLE_SPAWN_ADJUSTMENT = 16f;
 
-    // Ledge detection: forward offset in world pixels and exterior fraction of the anchor tile.
-    public static final float LEDGE_GRAB_INTENT_SECONDS = 0.1f;
-    public static final float LEDGE_GRAB_FORWARD_OFFSET = 4f;
-    public static final float LEDGE_GRAB_VERTICAL_OFFSET = 4f;
-    public static final float LEDGE_OUTER_FRACTION = 3f / 5f;
-    // One ledge resting pose: quick alignment and vertical top-out/drop exits.
-    public static final float LEDGE_ALIGN_SPEED = 240f;
-    public static final float LEDGE_EXIT_SPEED = 180f;
+    public static final float DOUBLE_JUMP_FACTOR = 1f;
 
     // Soul combat P1: provisional feedback and separation window, independent of bubbles.
     public static final float SOUL_SIZE = 12f;

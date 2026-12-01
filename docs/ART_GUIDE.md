@@ -19,7 +19,7 @@ Medidas del runtime al redactar esta guía, no tamaños nuevos que haya que impl
 | Tile | 16×16 |
 | Proporción del mundo | 4:5; escala uniforme, espacio sobrante negro |
 | HUD y controles | ExtendViewport independiente, base 360×640 |
-| Personaje/enemigo normal | Base lógica 32×32; Nyam JSON ajusta su cuerpo lógico en el [contrato runtime](REMAKE_DIRECTION.md#materiales-y-agarre-de-bordes), sin escalar su sprite |
+| Personaje/enemigo normal | Base lógica 32×32; Nyam JSON ajusta su cuerpo lógico en el [contrato runtime](REMAKE_DIRECTION.md#materiales-y-doble-salto), sin escalar su sprite |
 | PHANT | Dimensión lógica 28×28 |
 | Comida | Dimensión lógica 32×32 |
 | Bosses actuales | Dimensión lógica 96×96; boss Nyam 128×128 |
