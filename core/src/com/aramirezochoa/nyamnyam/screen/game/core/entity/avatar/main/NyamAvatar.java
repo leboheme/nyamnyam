@@ -3,14 +3,31 @@ package com.aramirezochoa.nyamnyam.screen.game.core.entity.avatar.main;
 import com.aramirezochoa.nyamnyam.Constant;
 import com.aramirezochoa.nyamnyam.media.MediaManager;
 import com.aramirezochoa.nyamnyam.screen.game.core.entity.EntityFactory;
+import com.aramirezochoa.nyamnyam.screen.game.core.entity.EntityType;
+import com.aramirezochoa.nyamnyam.screen.game.core.GameplayContext;
 import com.aramirezochoa.nyamnyam.screen.game.core.entity.avatar.types.DirectionType;
 import com.aramirezochoa.nyamnyam.screen.game.core.entity.projectile.ProjectileType;
+import com.aramirezochoa.nyamnyam.screen.game.core.entity.projectile.Projectile;
+import static com.aramirezochoa.nyamnyam.screen.game.run.PrototypeBalance.NYAM_LOGICAL_HEIGHT;
+import static com.aramirezochoa.nyamnyam.screen.game.run.PrototypeBalance.NYAM_LOGICAL_WIDTH;
+import static com.aramirezochoa.nyamnyam.screen.game.run.PrototypeBalance.NYAM_SHOT_FORWARD_FRACTION;
 import com.aramirezochoa.nyamnyam.screen.game.core.entity.state.avatar.main.MainAvatarStateFactory;
 
 /**
  * Created by leboheme on 10/03/15.
  */
 public class NyamAvatar extends MainAvatar {
+
+    @Override
+    public void init(EntityType type, float x, float y, DirectionType lookingAt, GameplayContext context) {
+        super.init(type, x, y, lookingAt, context);
+        if (context.getCombatService() != null) {
+            dimension.x = NYAM_LOGICAL_WIDTH;
+            dimension.y = NYAM_LOGICAL_HEIGHT;
+            initBoxes();
+            updateBoxes();
+        }
+    }
 
     @Override
     protected boolean isLoopAnimation() {
@@ -36,14 +53,20 @@ public class NyamAvatar extends MainAvatar {
     @Override
     public void fire() {
         if (canPerformAction() && fireEnabled) {
-            currentState = MainAvatarStateFactory.fire(this);
+            setCurrentState(MainAvatarStateFactory.fire(this));
         }
     }
 
     @Override
     protected void createNormalFire() {
         getParent().getMediaManager().playSound(MediaManager.SOUND_SHOT);
-        getParent().addProjectile(EntityFactory.projectile(ProjectileType.BEAM, this, getLookingAt(), true, true));
+        Projectile shot = EntityFactory.projectile(ProjectileType.BEAM, this, getLookingAt(), true, true);
+        if (getParent().getCombatService() != null) {
+            float fraction = lookingAt == DirectionType.RIGHT
+                    ? NYAM_SHOT_FORWARD_FRACTION : 1 - NYAM_SHOT_FORWARD_FRACTION;
+            shot.setPosition(position.x + dimension.x * fraction - shot.dimension.x / 2f, shot.position.y);
+        }
+        getParent().addProjectile(shot);
     }
 
     @Override

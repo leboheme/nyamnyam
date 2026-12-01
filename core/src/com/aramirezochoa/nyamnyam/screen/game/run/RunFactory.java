@@ -21,7 +21,7 @@ public class RunFactory {
             return false;
         }
 
-        room.setAppearance(RoomMaterial.FLOOR, RoomAppearance.STATIC_TILES);
+        room.setAppearance(RoomMaterial.SOLID, RoomAppearance.STATIC_TILES);
         FloorState floor = new FloorState();
         floor.addRoom(room);
         runState.addFloor(floor);

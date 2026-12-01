@@ -103,6 +103,17 @@ public final class TerrainQueries {
 
     /** No material and no excluded/outside cells. Stricter than one-way collision. */
     public static boolean isAreaClear(CollisionWorld world, float x, float y, float width, float height) {
+        return isAreaClear(world, x, y, width, height, NO_WALL, NO_WALL);
+    }
+
+    /** Attached traversal can overlap its anchor tile, but no other material or room boundary. */
+    public static boolean isAreaClearExceptTile(CollisionWorld world, float x, float y, float width, float height,
+                                                int ignoredColumn, int ignoredRow) {
+        return isAreaClear(world, x, y, width, height, ignoredColumn, ignoredRow);
+    }
+
+    private static boolean isAreaClear(CollisionWorld world, float x, float y, float width, float height,
+                                       int ignoredColumn, int ignoredRow) {
         if (!world.containsBounds(x, y, width, height)) return false;
         int tile = world.getTileSize();
         int left = (int) Math.floor((x + EPSILON) / tile);
@@ -111,6 +122,7 @@ public final class TerrainQueries {
         int top = (int) Math.floor((y + height - EPSILON) / tile);
         for (int col = left; col <= right; col++) {
             for (int row = bottom; row <= top; row++) {
+                if (col == ignoredColumn && row == ignoredRow) continue;
                 if (world.hasTile(col, row)) return false;
             }
         }

@@ -81,6 +81,20 @@ public final class PrototypeBalance {
     // Empty and occupied bubbles currently share these phases: total lifetime = their sum.
     // Absolute lifetime for spike balls and individual spikes, including portal transit.
     public static final float SPIKE_MAX_LIFETIME_SECONDS = 10f;
+    // Nyam JSON logical body; atlas frames keep their original render size.
+    public static final float NYAM_LOGICAL_WIDTH = 28f;
+    public static final float NYAM_LOGICAL_HEIGHT = 28f;
+    // Nyam JSON shot origin, reflected horizontally with facing direction.
+    public static final float NYAM_SHOT_FORWARD_FRACTION = 0.8f;
+
+    // Ledge detection: forward offset in world pixels and exterior fraction of the anchor tile.
+    public static final float LEDGE_GRAB_FORWARD_OFFSET = 4f;
+    public static final float LEDGE_GRAB_VERTICAL_OFFSET = 4f;
+    public static final float LEDGE_OUTER_FRACTION = 3f / 5f;
+    // One ledge resting pose: quick alignment and vertical top-out/drop exits.
+    public static final float LEDGE_ALIGN_SPEED = 240f;
+    public static final float LEDGE_EXIT_SPEED = 180f;
+
     // Soul combat P1: provisional feedback and separation window, independent of bubbles.
     public static final float SOUL_SIZE = 12f;
     public static final float SOUL_BODY_PUSH_TILES = 0.25f;

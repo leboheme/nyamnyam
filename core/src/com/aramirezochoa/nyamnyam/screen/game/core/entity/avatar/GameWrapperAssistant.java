@@ -251,7 +251,9 @@ public class GameWrapperAssistant {
         boolean walled = false;
         for (Rectangle tile : tiles) {
             if (avatarRect.overlaps(tile)) {
-                if (collideAllTiles) {
+                int tileSize = collisionWorld.getTileSize();
+                TileType tileType = collisionWorld.getTileType((int) tile.x / tileSize, (int) tile.y / tileSize);
+                if (collideAllTiles && tileType != TileType.PLATFORM) {
                     if (entity.velocity.x > 0) {
                         entity.position.x = tile.x - entity.dimension.x;
                     } else if (entity.velocity.x < 0) {
@@ -260,10 +262,8 @@ public class GameWrapperAssistant {
                     entity.velocity.x = 0;
                     walled = true;
                 } else {
-                    int tileSize = collisionWorld.getTileSize();
-                    TileType tileType = collisionWorld.getTileType((int) tile.x / tileSize, (int) tile.y / tileSize);
                     if (!TileType.NO_BLOCK.equals(tileType)) {
-                        if (tileType.checkCollisionX(entity.position.x + entity.dimension.x / 2, entity.position.y, sidePosition.x, sidePosition.y, tile)) {
+                        if (tileType == TileType.SOLID || tileType.checkCollisionX(entity.position.x + entity.dimension.x / 2, entity.position.y, sidePosition.x, sidePosition.y, tile)) {
                             if (entity.velocity.x > 0) {
                                 entity.position.x = tile.x - entity.dimension.x;
                             } else if (entity.velocity.x < 0) {
@@ -301,8 +301,10 @@ public class GameWrapperAssistant {
         } else {
             startY = endY = (int) (avatarRect.y + avatarRect.height);
         }
-        startX = (int) (avatarRect.x + FLOOR_SUPPORT_INSET);
-        endX = (int) (avatarRect.x + avatarRect.getWidth() - FLOOR_SUPPORT_INSET);
+        // Solid ceilings/support must cover the full body, including a corner overlap.
+        float inset = collisionWorld.isEnclosed() ? 0 : FLOOR_SUPPORT_INSET;
+        startX = (int) (avatarRect.x + inset);
+        endX = (int) (avatarRect.x + avatarRect.getWidth() - inset);
         getTiles(startX, startY, endX, endY, tiles, collisionWorld, entity.velocity.x >= 0);
 
         entity.grounded = collisionWorld.isEnclosed()
@@ -311,7 +313,12 @@ public class GameWrapperAssistant {
         // It gets the tiles ordered depending on the direction side (left/right)
         for (Rectangle tile : tiles) {
             if (avatarRect.overlaps(tile)) {
-                if (collideAllTiles) {
+                int tileSize = collisionWorld.getTileSize();
+                TileType tileType = collisionWorld.getTileType((int) tile.x / tileSize, (int) tile.y / tileSize);
+                if (!collideAllTiles && tileType != TileType.SOLID
+                        && (tile.x + tile.width <= avatarRect.x + FLOOR_SUPPORT_INSET
+                        || tile.x >= avatarRect.x + avatarRect.width - FLOOR_SUPPORT_INSET)) continue;
+                if (collideAllTiles && tileType != TileType.PLATFORM) {
                     if (entity.velocity.y > 0) {
                         entity.position.y = tile.y - entity.dimension.y;
                     } else if (entity.velocity.y < 0) {
@@ -320,10 +327,12 @@ public class GameWrapperAssistant {
                     }
                     entity.velocity.y = 0;
                 } else {
-                    int tileSize = collisionWorld.getTileSize();
-                    TileType tileType = collisionWorld.getTileType((int) tile.x / tileSize, (int) tile.y / tileSize);
                     if (!TileType.NO_BLOCK.equals(tileType)) {
-                        if (entity.velocity.y <= 0) {
+                        if (entity.velocity.y > 0 && tileType.blocksFromBelow()
+                                && entity.position.y + entity.dimension.y <= tile.y + 0.01f) {
+                            entity.position.y = tile.y - entity.dimension.y;
+                            entity.velocity.y = 0;
+                        } else if (entity.velocity.y <= 0) {
                             Vector2 intersection = tileType.checkCollisionY(entity.position.x + entity.dimension.x / 2, entity.position.y, collisionPoint.x, collisionPoint.y, tile);
                             if (intersection != null) {
                                 entity.position.y = intersection.y;

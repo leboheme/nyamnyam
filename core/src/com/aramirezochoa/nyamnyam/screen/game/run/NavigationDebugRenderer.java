@@ -7,6 +7,7 @@ import com.aramirezochoa.nyamnyam.screen.game.run.enemy.ChaserEnemy;
 import com.badlogic.gdx.math.Rectangle;
 import com.aramirezochoa.nyamnyam.screen.game.room.RoomBubbleEmitter;
 import com.aramirezochoa.nyamnyam.screen.game.room.RoomInstance;
+import com.aramirezochoa.nyamnyam.screen.game.room.RoomLedge;
 import com.aramirezochoa.nyamnyam.screen.game.room.RoomPortal;
 import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
 import com.badlogic.gdx.math.Matrix4;
@@ -95,6 +96,31 @@ final class NavigationDebugRenderer {
         renderer.end();
     }
 
+    /** The exact cached grab zones used by climbing, including the inactive area. */
+    void renderLedges(RoomInstance room, Matrix4 projection) {
+        renderer.setProjectionMatrix(projection);
+        renderer.begin(ShapeRenderer.ShapeType.Line);
+        renderer.setColor(1f, 0.2f, 0.25f, 1f);
+        for (int row = 0; row < room.getHeight(); row++) {
+            for (int col = 0; col < room.getWidth(); col++) {
+                RoomLedge ledge = room.getLedgeAt(col, row);
+                if (ledge == null) continue;
+                drawLedge(ledge.getOuterZone(true), ledge.getInnerZone(true), ledge.getLeftX(), ledge.getTopY());
+                drawLedge(ledge.getOuterZone(false), ledge.getInnerZone(false), ledge.getRightX(), ledge.getTopY());
+            }
+        }
+        renderer.end();
+    }
+
+    private void drawLedge(Rectangle outer, Rectangle inner, float edgeX, float topY) {
+        if (outer == null) return;
+        renderer.setColor(1f, 0.2f, 0.25f, 1f);
+        renderer.rect(outer.x, outer.y, outer.width, outer.height);
+        renderer.circle(edgeX, topY, 2f, 8);
+        renderer.setColor(0.65f, 0.3f, 1f, 1f);
+        renderer.rect(inner.x, inner.y, inner.width, inner.height);
+    }
+
     void renderPerception(EntityWorld world, Matrix4 projection) {
         renderer.setProjectionMatrix(projection);
         renderer.begin(ShapeRenderer.ShapeType.Line);
@@ -102,6 +128,9 @@ final class NavigationDebugRenderer {
             renderer.setColor(1f, 0.7f, 0.1f, 1f);
             Rectangle bounds = world.getMainAvatar().getCollisionBounds();
             renderer.rect(bounds.x, bounds.y, bounds.width, bounds.height);
+            renderer.setColor(1f, 0.3f, 0.65f, 1f);
+            Rectangle grab = world.getMainAvatar().getLedgeGrabBounds();
+            renderer.rect(grab.x, grab.y, grab.width, grab.height);
         }
         for (Enemy enemy : world.getEnemies()) {
             renderer.setColor(0.3f, 0.6f, 1f, 1f);

@@ -17,7 +17,7 @@ ROOT = Path(__file__).resolve().parents[1]
 DESIGN_DIR = ROOT / "art_files" / "stages" / "rooms"
 OUTPUT_DIR = ROOT / "assets" / "data" / "rooms"
 GID_MASK = 0x1FFFFFFF
-MATERIAL_CODES = {"floor": "f"}
+MATERIAL_CODES = {"solid": "s", "platform": "p"}
 MODULE_WIDTH = 20  # Logical world tiles; the outer tile margin is implicit.
 MODULE_HEIGHT = 25
 JAVA_SOURCE = ROOT / "core" / "src" / "com" / "aramirezochoa" / "nyamnyam" / "screen" / "game" / "core" / "entity"
@@ -488,6 +488,9 @@ def read_room(room_id):
                 encoded_row.append(".")
                 continue
             material = tileset_materials.get(gid)
+            # Archived authoring maps use the old name; compile it as solid, not a third material.
+            if material == "floor":
+                material = "solid"
             code = MATERIAL_CODES.get(material)
             if code is None:
                 raise ValueError("Unsupported material at ({}, {}): {}".format(x, y, material or "<missing>"))

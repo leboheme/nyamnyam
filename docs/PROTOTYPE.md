@@ -1,8 +1,54 @@
 # Nyam Nyam — Prototipo
 
-Fuente de verdad del **alcance inmediato y la validación**. Las reglas jugables pertenecen a [GAME_DESIGN.md](GAME_DESIGN.md); el contrato del código implementado, a [REMAKE_DIRECTION.md](REMAKE_DIRECTION.md). Actualizado el 01/12/2026 para probar el ciclo de almas sobre las rooms compuestas.
+Fuente de verdad del **alcance inmediato y la validación**. Las reglas jugables pertenecen a [GAME_DESIGN.md](GAME_DESIGN.md); el contrato del código implementado, a [REMAKE_DIRECTION.md](REMAKE_DIRECTION.md). Actualizado el 01/12/2026 para probar movilidad y terreno sobre las rooms compuestas.
 
-## Objetivo actual — almas P1
+## Objetivo actual — movilidad y terreno
+
+Probar los [cambios provisionales de movimiento y terreno](GAME_DESIGN.md#movimiento-y-terreno--prueba-provisional), conservando el salto ajustado por el usuario. Las almas quedan en observación sin retocar sus reglas. No incorporar todavía ataques enemigos nuevos ni revisar alcance o personajes.
+
+Controles actuales del prototipo JSON:
+
+| Entrada | Teclado | Función |
+| --- | --- | --- |
+| Izquierda/derecha | A/D o ←/→ | Moverse |
+| UP | W o ↑ | Coronar desde la pose agarrada |
+| DOWN | S o ↓ | Soltarse con un descenso vertical rápido |
+| Acción A | J | Disparar; mantener al tocar un agarre para engancharse |
+| Acción B | K | Saltar y rebotar sobre burbujas |
+
+El layout táctil implementado consta de cruceta de cuatro botones a la izquierda y acción A/B a la derecha; su activación inicial tiene una [incidencia pendiente](#incidencias-abiertas). Se retiran tanto el botón combinado salto+UP como el gesto de descenso. El salto y el agarre son independientes.
+
+Preparación: ejecutar `make compile-room` y empezar desde el menú o con `seed <n>`. Se conservan las posiciones de los suelos editados por el usuario: en pockets la franja central usa sólido y el apoyo inferior plataforma; en gallery la franja divisoria usa sólido y el resto de apoyos plataforma. Los antiguos FLOOR de las demás piezas pasan a SOLID. El tileset de materiales de world_01 ofrece únicamente SOLID y PLATFORM.
+
+Validación manual pendiente:
+
+- Saltar bajo un sólido, contra su lateral y caer encima: comprobar bloqueo, apoyo y ausencia de incrustaciones.
+- Atravesar plataformas finas desde abajo y por el lateral; aterrizar encima con Nyam y objetos físicos.
+- Activar F10: región exterior de cada extremo en rojo e interior en violeta, ambas dentro de la propia tile; detector del protagonista en rosa. En alcove deben aparecer seis extremos. Confirmar que no aparecen en juntas interiores, extremos cubiertos o caras contra el límite del área.
+- Comprobar con F10 el detector adelantado al mirar a izquierda/derecha y el reparto exterior/interior ajustable desde `PrototypeBalance.LEDGE_GRAB_FORWARD_OFFSET`, `LEDGE_GRAB_VERTICAL_OFFSET` y `LEDGE_OUTER_FRACTION`. La pose de agarre y las cajas físicas deben mantenerse sin cambios.
+- Revisar Nyam con cuerpo lógico reducido (`PrototypeBalance.NYAM_LOGICAL_WIDTH`/`NYAM_LOGICAL_HEIGHT`), manteniendo el sprite: salto junto a paredes en huecos estrechos, clearance bajo techos, contactos con entidades, pose agarrada, salidas y detector adelantado/elevado. Comprobar que restart y reutilización del pool no acumulan cambios de tamaño.
+- Revisar la nueva detección en la plataforma a cinco tiles, con el salto ajustado por el usuario: acción A mantenida, mirar hacia el borde y tocar solo la región exterior. Tocar también la interior, estar de espaldas o no pulsar acción debe impedir el enganche. Contra SOLID, el contacto justo con la cara debe bastar sin atravesarla previamente. No exige pasar por una pose exacta.
+- Comprobar alineación suave y rápida al agarrar y prioridad del contacto ya válido frente a un nuevo disparo. El solapamiento solo puede afectar a la tile de anclaje; suelo inferior, techo y otras tiles deben seguir bloqueando.
+- Comprobar la pose única: la parte superior de la dimensión lógica completa se alinea con la tile; la hitbox amarilla y el cuadrante rosa no son la referencia de colocación. Soltar acción A mantiene la pose.
+- UP debe coronar y DOWN debe bajar rápido hasta soltar, sin escalas ni pulsaciones extra. Probar direcciones ya mantenidas durante la alineación y soltar la dirección después de iniciar la salida: el recorrido aceptado debe completarse. Pulsar UP y DOWN juntos no debe elegir una salida.
+- Coronar sobre una superficie de un tile: quedar parcialmente apoyado y sobresaliendo del borde, sin salto lateral final. Al salir por arriba o abajo debe recuperar física normal sin quedar dentro del terreno ni reengancharse inmediatamente por mantener acción.
+- Comprobar obstáculos que impidan alinearse, coronar o descolgarse; no debe cruzarlos ni devolver el control en una posición incrustada. Probar daño durante la interacción: no concede protección adicional.
+- Comprobar disparo inmediato sin cornisa, también con movimiento y salto simultáneos. Un agarre ya válido debe tener prioridad; mantener acción y alcanzar después otra cornisa puede enganchar aunque el proyectil anterior siga activo. Se retira la preparación temporal; revisar respuesta y cadencia mantenida, además del origen adelantado y simétrico controlado por `PrototypeBalance.NYAM_SHOT_FORWARD_FRACTION`.
+- Probar la cruceta y ambos botones táctiles por separado y simultáneamente: movimiento + salto + acción A. Soltar un dedo no debe cancelar otro. Comprobar layout al cambiar el ratio de ventana y en móvil.
+- Revisar alturas útiles incluyendo el agarre, accesos, puertas, portales y regreso a otras áreas. Comprobar burbujas/plataformas y combate sin regresiones.
+
+### Evidencia de esta iteración
+
+El usuario ha probado de forma exploratoria materiales y sucesivas variantes de agarre; la interacción ya resultaba más satisfactoria antes de los últimos ajustes. La prueba de preparación del disparo fue descartada por latencia percibida. El cuerpo reducido, los offsets actuales y el retorno al disparo inmediato siguen en prueba; no equivalen a validación completa del recorrido, del caso de cinco tiles ni de móvil.
+
+La implementación vigente y los parámetros de las cajas pertenecen al [contrato runtime](REMAKE_DIRECTION.md#materiales-y-agarre-de-bordes). La pose de agarre y sus salidas siguen usando arte provisional. Pasan `core:compileJava` y `git diff --check`; el agente no ha ejecutado la aplicación. La lista anterior es de validación pendiente, no evidencia de pruebas ya completadas.
+
+### Incidencias abiertas
+
+- **Controles táctiles:** en el vídeo aparecen cuatro botones aunque el flujo sea JSON. `GamePad` recibe el modo antes de crear `RunRuntime`; corregir esa selección de layout en una tarea posterior. No afecta al mapeo de teclado usado para estas pruebas.
+- **Portal desde abajo:** el usuario puede bajar por un portal, pero no entrar desde la parte de abajo. Referencia: grabación local `Screen Recording 2026-12-01 at 11.19.43.mov` (carpeta temporal `NSIRD_screencaptureui_hvI6Ti`). Causa sin investigar; no se ha modificado la lógica de portales para resolverla.
+
+## Experimento conservado — almas P1
 
 Probar con Nyam el ciclo común de [P7.A](GAME_DESIGN.md#p7a--ciclo-básico-de-combate). No ampliar bestiario, generador, salud, economía, recursos, stats ni controles. El recorrido con seed sigue siendo el entorno de prueba. Implementación en [REMAKE_DIRECTION.md](REMAKE_DIRECTION.md#almas-y-ciclo-de-vida).
 

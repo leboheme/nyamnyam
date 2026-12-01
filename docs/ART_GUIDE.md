@@ -19,14 +19,14 @@ Medidas del runtime al redactar esta guía, no tamaños nuevos que haya que impl
 | Tile | 16×16 |
 | Proporción del mundo | 4:5; escala uniforme, espacio sobrante negro |
 | HUD y controles | ExtendViewport independiente, base 360×640 |
-| Personaje/enemigo normal | Dimensión lógica 32×32 |
+| Personaje/enemigo normal | Base lógica 32×32; Nyam JSON ajusta su cuerpo lógico en el [contrato runtime](REMAKE_DIRECTION.md#materiales-y-agarre-de-bordes), sin escalar su sprite |
 | PHANT | Dimensión lógica 28×28 |
 | Comida | Dimensión lógica 32×32 |
 | Bosses actuales | Dimensión lógica 96×96; boss Nyam 128×128 |
 
 En una ventana de 360×640, el mundo ocupa aproximadamente 360×450 px, con 95 px libres arriba y abajo. La escala es ×1,125: un tile ocupa 18 px y un frame de 36×36 se mostraría a 40,5×40,5 px. Estas medidas de pantalla no son la resolución a la que dibujar el sprite.
 
-Actualmente los frames se dibujan al tamaño de su textura, sin normalizarlos a la dimensión lógica. Exportar el doble de resolución aumenta su presencia en escena. La lógica puede desacoplarse del arte, pero **pasar a canvas 36×36 no autoriza aumentar la hitbox 32×32**. Comprobar alineación al suelo, centrado y márgenes transparentes al integrar; el render actual centra horizontalmente respecto a la dimensión lógica y parte de la posición inferior.
+Actualmente los frames se dibujan al tamaño de su textura, sin normalizarlos a la dimensión lógica. Exportar el doble de resolución aumenta su presencia en escena. La lógica puede desacoplarse del arte, pero **pasar a canvas 36×36 no autoriza aumentar el tamaño físico vigente del personaje**. Comprobar alineación al suelo, centrado y márgenes transparentes al integrar; el render actual centra horizontalmente respecto a la dimensión lógica y parte de la posición inferior.
 
 Las salas mayores pueden ampliar el escenario con cámara móvil sin aumentar el tamaño de los personajes. Los módulos 1×1 del mapa de P6 son unidades lógicas de navegación, sin equivalencia en tiles ni píxeles; no sustituyen este encuadre de prueba. Los huecos de acceso de 3 tiles de alto o 2 de ancho son geometría de nivel, no tamaños de sprite. Los menús legacy no son referencia artística definitiva.
 

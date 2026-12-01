@@ -18,7 +18,7 @@ public class RunSurvivalService {
     }
 
     public void hit(MainAvatar player) {
-        if (health.isDefeated() || !player.canPerformAction() || player.spawnTimer > 0) return;
+        if (health.isDefeated() || !player.canReceiveHit() || player.spawnTimer > 0) return;
         health.damage(BASIC_ENEMY_DAMAGE_HALVES);
         runtime.getMediaManager().playSound(MediaManager.SOUND_NYAM_HIT);
         // Reuse the existing blinking/invulnerability timer instead of a second overlapping window.

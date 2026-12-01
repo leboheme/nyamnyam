@@ -13,6 +13,7 @@ public class RoomInstance {
     private final RoomMaterial[][] materials;
     private final boolean[][] playableCells;
     private final TileType[][] collisionTypes;
+    private final RoomLedge[][] ledges;
     private final RoomLayout layout;
     private boolean combatCleared;
     private final Array<RoomAttractor> attractors;
@@ -37,10 +38,14 @@ public class RoomInstance {
         this.bubbleEmitters = bubbleEmitters;
         materials = new RoomMaterial[height][width];
         collisionTypes = new TileType[height][width];
+        ledges = new RoomLedge[height][width];
         for (int y = 0; y < height; y++) {
             System.arraycopy(sourceMaterials[y], 0, materials[y], 0, width);
         }
         rebuildCollisionCache();
+        for (int y = 0; y < height; y++) {
+            for (int x = 0; x < width; x++) refreshLedgeAt(x, y);
+        }
     }
 
     public int getWidth() {
@@ -90,6 +95,12 @@ public class RoomInstance {
         return collisionTypes[y][x];
     }
 
+    /** Derived room geometry; independent of any character's size or climbing capability. */
+    public RoomLedge getLedgeAt(int x, int y) {
+        checkCoordinates(x, y);
+        return ledges[y][x];
+    }
+
     public void setAppearance(RoomMaterial material, RoomAppearance appearance) {
         if (material == null || appearance == null) {
             throw new IllegalArgumentException("Material and appearance are required");
@@ -97,11 +108,12 @@ public class RoomInstance {
         appearances.put(material, appearance);
     }
 
-    public RoomAppearance getBoundaryAppearance() { return appearances.get(RoomMaterial.FLOOR); }
+    public RoomAppearance getBoundaryAppearance() { return appearances.get(RoomMaterial.SOLID); }
 
     public RoomAppearance getAppearanceAt(int x, int y) {
         RoomMaterial material = getMaterialAt(x, y);
-        return material == null ? null : appearances.get(material);
+        return material == null ? null : appearances.containsKey(material)
+                ? appearances.get(material) : getBoundaryAppearance();
     }
 
     /** Use a null material to make the cell empty. */
@@ -113,9 +125,25 @@ public class RoomInstance {
         materials[y][x] = material;
 
         refreshCollisionAt(x, y);
-        refreshCollisionAt(x - 1, y);
-        refreshCollisionAt(x + 1, y);
-        refreshCollisionAt(x, y + 1);
+        refreshLedgeAt(x, y);
+        refreshLedgeAt(x - 1, y);
+        refreshLedgeAt(x + 1, y);
+        refreshLedgeAt(x, y + 1);
+    }
+
+    private void refreshLedgeAt(int x, int y) {
+        if (x < 0 || x >= width || y < 0 || y >= height) return;
+        boolean top = materials[y][x] != null && isEmptyPlayable(x, y - 1);
+        boolean left = top && isEmptyPlayable(x - 1, y);
+        boolean right = top && isEmptyPlayable(x + 1, y);
+        ledges[y][x] = left || right
+                ? new RoomLedge((x + 1) * tileSize, (height - y + 1) * tileSize, tileSize, left, right)
+                : null;
+    }
+
+    private boolean isEmptyPlayable(int x, int y) {
+        return x >= 0 && x < width && y >= 0 && y < height
+                && playableCells[y][x] && materials[y][x] == null;
     }
 
     private void rebuildCollisionCache() {
@@ -136,12 +164,7 @@ public class RoomInstance {
             return;
         }
 
-        collisionTypes[y][x] = material.getCollisionType(
-                isOccupied(x, y - 1), isOccupied(x - 1, y), isOccupied(x + 1, y));
-    }
-
-    private boolean isOccupied(int x, int y) {
-        return x >= 0 && x < width && y >= 0 && y < height && materials[y][x] != null;
+        collisionTypes[y][x] = material.getCollisionType();
     }
 
     private void checkCoordinates(int x, int y) {

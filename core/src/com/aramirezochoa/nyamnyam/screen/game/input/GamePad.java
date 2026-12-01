@@ -3,8 +3,6 @@ package com.aramirezochoa.nyamnyam.screen.game.input;
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.InputAdapter;
 import com.badlogic.gdx.graphics.Color;
-import com.badlogic.gdx.graphics.OrthographicCamera;
-import com.badlogic.gdx.graphics.g2d.Batch;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.graphics.g2d.TextureAtlas;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
@@ -17,203 +15,162 @@ import com.aramirezochoa.nyamnyam.media.MediaManager;
 import com.aramirezochoa.nyamnyam.screen.game.GameScreen;
 import com.aramirezochoa.nyamnyam.screen.game.core.GameWrapper;
 
-/**
- * Created by boheme on 21/01/15.
- */
+/** Touch directions and independent action/jump buttons in the HUD viewport. */
 public class GamePad extends InputAdapter implements GameScreen.GameScreenComponent {
-
-    //    private final GameWrapper gameWrapper;
-    public Button leftButton, rightButton, fireButton, jumpButton;
-    private SpriteBatch batch;
-    private OrthographicCamera camera;
+    private final SpriteBatch batch = new SpriteBatch();
+    private final ShapeRenderer renderer = new ShapeRenderer();
     private final ExtendViewport viewport;
-    private Vector3 coords = new Vector3();
+    private final Vector3 coords = new Vector3();
+    private final boolean directionalPad;
+    private final Button leftButton, rightButton, upButton, downButton, actionButton, jumpButton;
+    private final Button[] buttons;
 
-    public GamePad(MediaManager mediaManager, final PlayerActions playerActions, ExtendViewport viewport) {
-        this.batch = new SpriteBatch();
+    public GamePad(MediaManager mediaManager, final PlayerActions actions, ExtendViewport viewport,
+                   boolean directionalPad) {
         this.viewport = viewport;
-        this.camera = (OrthographicCamera) viewport.getCamera();
-        this.batch.setProjectionMatrix(camera.combined);
-
-        // Buttons
+        this.directionalPad = directionalPad;
         TextureAtlas atlas = mediaManager.get("data/game/gui.atlas");
-
-        // Left button
-        leftButton = new Button(atlas.findRegion("BUTTON", 0), atlas.findRegion("BUTTON", 1), 8, 8, camera, Constant.GAME_BUTTON_PAD_WIDTH, Constant.GAME_BUTTON_PAD_HEIGHT) {
-            @Override
-            public void execute() {
-                playerActions.left();
-            }
-        };
-        // Right button
-        rightButton = new Button(atlas.findRegion("BUTTON", 0), atlas.findRegion("BUTTON", 1), 96, 8, camera, Constant.GAME_BUTTON_PAD_WIDTH, Constant.GAME_BUTTON_PAD_HEIGHT) {
-            @Override
-            public void execute() {
-                playerActions.right();
-            }
-        };
-        // Fire button
-        fireButton = new Button(atlas.findRegion("BUTTON", 0), atlas.findRegion("BUTTON", 1), 176, 8, camera, Constant.GAME_BUTTON_PAD_WIDTH, Constant.GAME_BUTTON_PAD_HEIGHT) {
-            @Override
-            public void execute() {
-                playerActions.fire();
-            }
-        };
-        // Jump button
-        jumpButton = new Button(atlas.findRegion("BUTTON", 0), atlas.findRegion("BUTTON", 1), 264, 8, camera, Constant.GAME_BUTTON_PAD_WIDTH, Constant.GAME_BUTTON_PAD_HEIGHT) {
-            @Override
-            public void execute() {
-                playerActions.jump();
-            }
-        };
+        TextureRegion normal = atlas.findRegion("BUTTON", 0), pressed = atlas.findRegion("BUTTON", 1);
+        leftButton = new Button(normal, pressed) { @Override public void execute() { actions.left(); } };
+        rightButton = new Button(normal, pressed) { @Override public void execute() { actions.right(); } };
+        upButton = new Button(normal, pressed) { @Override public void execute() { actions.up(); } };
+        downButton = new Button(normal, pressed) { @Override public void execute() { actions.down(); } };
+        actionButton = new Button(normal, pressed) { @Override public void execute() { actions.action(); } };
+        jumpButton = new Button(normal, pressed) { @Override public void execute() { actions.jump(); } };
+        buttons = directionalPad
+                ? new Button[] {leftButton, rightButton, upButton, downButton, actionButton, jumpButton}
+                : new Button[] {leftButton, rightButton, actionButton, jumpButton};
+        layoutControls();
     }
 
     public void update(float deltaTime) {
-        leftButton.update(deltaTime);
-        rightButton.update(deltaTime);
-        fireButton.update(deltaTime);
-        jumpButton.update(deltaTime);
+        for (Button button : buttons) button.update();
     }
 
-    @Override
-    public void render(float deltaTime) {
+    @Override public void render(float deltaTime) {
         viewport.apply();
-        leftButton.render(batch);
-        rightButton.render(batch);
-        fireButton.render(batch);
-        jumpButton.render(batch);
+        batch.setProjectionMatrix(viewport.getCamera().combined);
+        batch.begin();
+        for (Button button : buttons) {
+            batch.draw(button.pointer >= 0 ? button.pressedTexture : button.normalTexture,
+                    button.x, button.y, button.width, button.height);
+        }
+        batch.end();
+        if (directionalPad || GameWrapper.debug) {
+            renderer.setProjectionMatrix(viewport.getCamera().combined);
+            renderer.begin(ShapeRenderer.ShapeType.Line);
+            if (directionalPad) {
+                renderer.setColor(0.1f, 0.3f, 0.05f, 1);
+                drawArrow(leftButton, -1, 0);
+                drawArrow(rightButton, 1, 0);
+                drawArrow(upButton, 0, 1);
+                drawArrow(downButton, 0, -1);
+            }
+            if (GameWrapper.debug) {
+                renderer.setColor(Color.BLUE);
+                for (Button button : buttons) {
+                    renderer.rect(button.bounds.x, button.bounds.y, button.bounds.width, button.bounds.height);
+                }
+            }
+            renderer.end();
+        }
     }
 
-    @Override
-    public void dispose() {
+    private void drawArrow(Button button, int dx, int dy) {
+        float x = button.x + button.width / 2, y = button.y + button.height / 2;
+        renderer.line(x - dx * 10, y - dy * 10, x + dx * 10, y + dy * 10);
+        renderer.line(x + dx * 10, y + dy * 10, x + dy * 6, y - dx * 6);
+        renderer.line(x + dx * 10, y + dy * 10, x - dy * 6, y + dx * 6);
+    }
+
+    @Override public void dispose() {
         batch.dispose();
+        renderer.dispose();
     }
 
     public void layoutControls() {
-        float rightOffset = viewport.getWorldWidth() - Constant.SCREEN_WIDTH;
-        fireButton.setPosition(176 + rightOffset, 8);
-        jumpButton.setPosition(264 + rightOffset, 8);
-        batch.setProjectionMatrix(camera.combined);
+        float offset = viewport.getWorldWidth() - Constant.SCREEN_WIDTH;
+        if (directionalPad) {
+            leftButton.layout(8, 56, 48, 48, 48, 48);
+            rightButton.layout(104, 56, 48, 48, 48, 48);
+            upButton.layout(56, 104, 48, 48, 48, 48);
+            downButton.layout(56, 8, 48, 48, 48, 48);
+            actionButton.layout(200 + offset, 8, 72, 72, 72, 72);
+            jumpButton.layout(280 + offset, 8, 72, 72, 72, 72);
+        } else {
+            // Legacy TMX keeps its four-button positions, sizes and touch margins.
+            leftButton.layout(8, 8, 80, 80, Constant.GAME_BUTTON_PAD_WIDTH, Constant.GAME_BUTTON_PAD_HEIGHT);
+            rightButton.layout(96, 8, 80, 80, Constant.GAME_BUTTON_PAD_WIDTH, Constant.GAME_BUTTON_PAD_HEIGHT);
+            actionButton.layout(176 + offset, 8, 80, 80, Constant.GAME_BUTTON_PAD_WIDTH, Constant.GAME_BUTTON_PAD_HEIGHT);
+            jumpButton.layout(264 + offset, 8, 80, 80, Constant.GAME_BUTTON_PAD_WIDTH, Constant.GAME_BUTTON_PAD_HEIGHT);
+        }
     }
 
     public interface PlayerActions {
         void left();
         void right();
-        void fire();
+        void up();
+        void down();
+        void action();
         void jump();
     }
 
-    @Override
-    public boolean touchDown(int screenX, int screenY, int pointer, int button) {
-        checkCoordinates(screenX, screenY, pointer);
+    @Override public boolean touchDown(int x, int y, int pointer, int button) {
+        checkCoordinates(x, y, pointer);
         return false;
     }
 
-    @Override
-    public boolean touchDragged(int screenX, int screenY, int pointer) {
-        checkCoordinates(screenX, screenY, pointer);
+    @Override public boolean touchDragged(int x, int y, int pointer) {
+        checkCoordinates(x, y, pointer);
         return false;
     }
 
-    @Override
-    public boolean touchUp(int screenX, int screenY, int pointer, int button) {
-        if (leftButton.pointer == pointer) leftButton.setPressed(false);
-        if (rightButton.pointer == pointer) rightButton.setPressed(false);
-        if (fireButton.pointer == pointer) fireButton.setPressed(false);
-        if (jumpButton.pointer == pointer) jumpButton.setPressed(false);
+    @Override public boolean touchUp(int x, int y, int pointer, int button) {
+        for (Button candidate : buttons) if (candidate.pointer == pointer) candidate.pointer = -1;
         return false;
     }
 
-    private void checkCoordinates(int screenX, int screenY, int pointer) {
-        coords.x = screenX;
-        coords.y = screenY;
+    private void checkCoordinates(int x, int y, int pointer) {
+        coords.set(x, y, 0);
         viewport.unproject(coords);
-        checkButton(leftButton, coords.x, coords.y, pointer);
-        checkButton(rightButton, coords.x, coords.y, pointer);
-        checkButton(fireButton, coords.x, coords.y, pointer);
-        checkButton(jumpButton, coords.x, coords.y, pointer);
-    }
-
-    private void checkButton(Button button, float screenX, float screenY, int pointer) {
-        if (button.contains(screenX, screenY)) {
-            button.setPressed(true);
-            button.setPointer(pointer);
+        for (Button button : buttons) {
+            boolean inside = button.bounds.contains(coords.x, coords.y);
+            if (button.pointer == pointer && !inside) button.pointer = -1;
+            if (inside && (button.pointer < 0 || button.pointer == pointer)) button.pointer = pointer;
         }
     }
 
     private abstract class Button {
+        final TextureRegion normalTexture, pressedTexture;
+        final Rectangle bounds = new Rectangle();
+        float x, y, width, height;
+        int pointer = -1;
+        final Vector3 touch = new Vector3();
 
-        private final TextureRegion textureButtonUp, textureButtonDown;
-        private TextureRegion currentFrame;
-        private float x, y;
-        private boolean pressed;
-        private final Rectangle box = new Rectangle();
-        private int pointer;
-        private Vector3 coords = new Vector3();
-        private OrthographicCamera camera;
+        Button(TextureRegion normal, TextureRegion pressed) {
+            normalTexture = normal;
+            pressedTexture = pressed;
+        }
 
-        public Button(TextureAtlas.AtlasRegion buttonUp, TextureAtlas.AtlasRegion buttonDown, float x, float y, OrthographicCamera camera, float width, float height) {
-            this.textureButtonUp = buttonUp;
-            this.textureButtonDown = buttonDown;
+        abstract void execute();
+
+        void update() {
+            if (pointer < 0) return;
+            touch.set(Gdx.input.getX(pointer), Gdx.input.getY(pointer), 0);
+            viewport.unproject(touch);
+            if (!Gdx.input.isTouched(pointer) || !bounds.contains(touch.x, touch.y)) {
+                pointer = -1;
+                return;
+            }
+            execute();
+        }
+
+        void layout(float x, float y, float width, float height, float hitWidth, float hitHeight) {
             this.x = x;
             this.y = y;
-            setPressed(false);
-            if (width > textureButtonUp.getRegionWidth()) {
-                this.box.set(x - ((width - textureButtonUp.getRegionWidth()) / 2), y, width, height);
-            } else {
-                this.box.set(x, y, width, height);
-            }
-            this.camera = camera;
-        }
-
-        public abstract void execute();
-
-        public void update(float deltaTime) {
-            if (pressed) {
-                execute();
-            }
-            coords.x = Gdx.input.getX(pointer);
-            coords.y = Gdx.input.getY(pointer);
-            viewport.unproject(coords);
-            if (!Gdx.input.isTouched(pointer) || !contains(coords.x, coords.y)) {
-                setPressed(false);
-            }
-        }
-
-        public void render(Batch batch) {
-            batch.begin();
-            batch.draw(currentFrame, x, y);
-            batch.end();
-            if (GameWrapper.debug) {
-                drawDebug();
-            }
-        }
-
-        private void drawDebug() {
-            GameWrapper.debugRenderer.begin(ShapeRenderer.ShapeType.Line);
-            GameWrapper.debugRenderer.setColor(Color.BLUE);
-            GameWrapper.debugRenderer.rect(box.x, box.y + Constant.SCREEN_GAME_Y_OFFSET, box.width, box.height);
-            GameWrapper.debugRenderer.end();
-        }
-
-        public boolean contains(float screenX, float screenY) {
-            return box.contains(screenX, screenY);
-        }
-
-        public void setPressed(boolean pressed) {
-            this.pressed = pressed;
-            currentFrame = pressed ? textureButtonDown : textureButtonUp;
-        }
-
-        public void setPointer(int pointer) {
-            this.pointer = pointer;
-        }
-
-        public void setPosition(float x, float y) {
-            this.x = x;
-            this.y = y;
-            box.setPosition(x - ((box.width - textureButtonUp.getRegionWidth()) / 2f), y);
+            this.width = width;
+            this.height = height;
+            bounds.set(x - (hitWidth - width) / 2f, y, hitWidth, hitHeight);
         }
     }
-
 }

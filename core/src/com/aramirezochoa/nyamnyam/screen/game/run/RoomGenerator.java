@@ -156,11 +156,11 @@ final class RoomGenerator {
 
     private PlacedRoom createRoom(AreaTemplate first, AreaTemplate second, int x, int y, Random random) {
         RoomInstance lower = loader.createRandom(world.areas.get(first.path), first.path, random);
-        lower.setAppearance(RoomMaterial.FLOOR, world.theme);
+        lower.setAppearance(RoomMaterial.SOLID, world.theme);
         PlacedRoom room = new PlacedRoom(null, first.path, lower, x, y);
         if (second != null) {
             RoomInstance upper = loader.createRandom(world.areas.get(second.path), second.path, random);
-            upper.setAppearance(RoomMaterial.FLOOR, world.theme);
+            upper.setAppearance(RoomMaterial.SOLID, world.theme);
             room.addUpperArea(second.path, upper);
         }
         return room;

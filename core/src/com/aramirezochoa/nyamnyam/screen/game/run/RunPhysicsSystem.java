@@ -4,6 +4,7 @@ import com.aramirezochoa.nyamnyam.screen.game.core.CollisionBody;
 import com.aramirezochoa.nyamnyam.screen.game.core.BodyMotion;
 import com.aramirezochoa.nyamnyam.screen.game.core.CollisionLayer;
 import com.aramirezochoa.nyamnyam.screen.game.core.CollisionWorld;
+import com.aramirezochoa.nyamnyam.screen.game.core.TileType;
 import com.aramirezochoa.nyamnyam.screen.game.core.EntityWorld;
 import com.badlogic.gdx.math.Rectangle;
 import com.badlogic.gdx.math.Vector2;
@@ -155,7 +156,9 @@ public final class RunPhysicsSystem {
         int lastRow = (int) Math.floor((y + bounds.height - COLLISION_EPSILON) / tile);
         for (int row = firstRow; row <= lastRow; row++) {
             for (int column = firstColumn; column <= lastColumn; column++) {
-                if (collisionWorld.hasTile(column, row)) return false;
+                // One-way platforms are caught by findFloor only when crossed downwards.
+                if (collisionWorld.hasTile(column, row)
+                        && collisionWorld.getTileType(column, row) != TileType.PLATFORM) return false;
             }
         }
         return true;

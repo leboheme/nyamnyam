@@ -138,6 +138,26 @@ Cada área tiene sus propias puertas y puede carecer de puertas exteriores, por 
 
 El formato nominal 20×15 es una alternativa pendiente de concretar, fuera de la primera prueba. Combinar áreas y elegir sus poblaciones con seed no implica generar su geometría. Se descartan combinaciones que dejen áreas inaccesibles o incumplan el contrato de conexión; no se mantiene una tabla de parejas por especie de sala. Las variantes decorativas quedan para futuras iteraciones.
 
+### Movimiento y terreno — prueba provisional
+
+El salto reducido conserva la agilidad horizontal y el control aéreo, pero esquivar no debe permitir abandonar automáticamente el territorio del enemigo. Las capacidades de locomoción base se mantienen conocidas por personaje para diseñar recorridos obligatorios accesibles; las ventajas innatas pueden abrir atajos. Las alturas observadas en una prueba no son una plantilla para todas las áreas.
+
+Se prueban dos materiales explícitos: suelo sólido, que bloquea por todas sus caras, y plataforma fina, atravesable desde abajo y lateralmente, que sostiene al caer desde arriba. Deben distinguirse visualmente. El material anterior `FLOOR` se unifica con `SOLID`; solo existen estos dos materiales. Su contrato pertenece a [REMAKE_DIRECTION.md](REMAKE_DIRECTION.md#materiales-y-agarre-de-bordes).
+
+Los extremos expuestos de las superficies definen dos cajas por lado que dividen el espacio de la propia tile: la región exterior es la más próxima al lado libre y la interior es la más profunda; sus proporciones de prueba pertenecen al contrato técnico. Ninguna caja queda fuera de la tile. Se actualizan al cambiar el terreno. El detector del protagonista conserva el tamaño de un cuadrante superior, de un cuarto de su cuerpo, desplazado hacia el lado al que mira y hacia arriba mediante offsets configurables; no desplaza ni cambia la hitbox física. Mantener acción A permite engancharse si toca la caja exterior sin tocar la interior; tocar ambas o solo la interior no es válido. No exige pasar por una pose exacta.
+
+Acción A prioriza un agarre que ya sea válido y, si no lo hay, dispara sin preparación ni espera artificial. Mantener acción A permite engancharse al alcanzar después una cornisa, aunque ya haya salido un disparo antes; ese proyectil no se cancela retroactivamente. El BEAM conserva el origen adelantado hacia la boca y la cadencia anterior. Se retira la ventana de preparación porque perjudicaba la respuesta del disparo.
+
+Al engancharse se alinea suave y rápidamente en una única pose «casi asomado»: el borde superior de la dimensión lógica completa del protagonista queda alineado con el de la tile. La hitbox amarilla de contactos con entidades conserva su inset y no se usa para colocar esta pose. El cuadrante pequeño solo detecta el agarre y no define esa alineación. Se permite que el cuerpo solape únicamente la tile del borde al que está sujeto; el resto del material y los límites del área siguen bloqueando.
+
+Soltar acción A mantiene esa pose. UP corona y DOWN desciende rápidamente hasta liberar la tile y recuperar la caída normal. No hay recorrido vertical intermedio controlable ni pulsaciones adicionales en los extremos; una dirección mantenida al terminar la alineación también solicita la salida. Ambas salidas son verticales y se completan una vez aceptadas, sin exigir mantener la dirección.
+
+Coronar continúa verticalmente hasta apoyar parcialmente sobre la cornisa, sobresaliendo del borde; no exige apoyo bajo ambos pies y puede usar una superficie de un tile. Al coronar o descolgarse se recupera la física normal en una posición sin material. El solapamiento solo pertenece a la interacción con esa tile y termina al dejarla; no cambia el hitbox normal ni permite atravesar el resto del terreno. Ninguna fase concede invulnerabilidad. El alcance real de locomoción incluye la trepa, no solo el arco del salto. Sensación y tolerancias siguen pendientes de prueba.
+
+Los controles provisionales son cruceta de cuatro direcciones y dos acciones independientes: A para disparo/agarre y B para salto. UP no salta ni engancha; acción B no engancha ni suelta una cornisa. El mapeo de prueba está en [PROTOTYPE.md](PROTOTYPE.md#objetivo-actual--movilidad-y-terreno).
+
+El ciclo de almas permanece como experimento provisional mientras se valida esta movilidad. No se modifica ahora para compensar la dificultad. Ataques enemigos con preparación/ejecución/recuperación y la revisión del alcance ofensivo quedan para una iteración posterior.
+
 ### P6.D · Portales dentro de una sala
 
 **Conexiones de las rooms compuestas:** cada área pequeña declara cero o una boca. Solo cuando ambas mitades tienen una se forma la pareja y se representa la conexión; no se activa una boca huérfana. Por ahora únicamente Nyam cruza entre áreas. Un área grande declara cero o dos bocas que forman una pareja interna con el comportamiento actual. No se restringen globalmente los portales existentes a Nyam. Si más adelante se permite el cruce de enemigos entre áreas, la intención provisional es que bloqueen el combate de su área actual; se revisará al incorporar esa capacidad.
@@ -243,7 +263,7 @@ Size y Range dejan de ser stats universales. Tamaño de personaje/burbujas, long
 
 Bubble Duration no determina la duración de separación del alma; son temporizadores independientes.
 
-No permitir que mejoras/penalizaciones de salto hagan imposible acceder a salidas obligatorias con el movimiento base.
+La locomoción base se mantiene fija por personaje durante esta prueba; no incorporar mejoras o penalizaciones que invaliden los recorridos obligatorios. Se revisará el papel de Speed al retomar las mutaciones.
 
 ## P8 · Personajes y uso compartido de burbujas
 

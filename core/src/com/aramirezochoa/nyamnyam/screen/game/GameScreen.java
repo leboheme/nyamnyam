@@ -87,11 +87,15 @@ public class GameScreen extends AbstractScreen {
 
             @Override public void left() { if (player() != null) player().left(); }
             @Override public void right() { if (player() != null) player().right(); }
-            @Override public void fire() {
-                if (player() != null) player().fire();
-            }
+            @Override public void action() { if (player() != null) player().action(); }
             @Override public void jump() { if (player() != null) player().jump(); }
-        }, hudViewport);
+            @Override public void up() {
+                if (runRuntime != null && player() != null) player().up();
+            }
+            @Override public void down() {
+                if (runRuntime != null && player() != null) player().down();
+            }
+        }, hudViewport, runRuntime != null);
         gamePad.layoutControls();
         debugConsole = new DebugConsole(getMediaManager(), hudViewport);
         areaMapDebugRenderer = new AreaMapDebugRenderer(getMediaManager(), hudViewport);

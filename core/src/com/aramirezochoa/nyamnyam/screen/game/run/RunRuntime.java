@@ -57,10 +57,12 @@ public class RunRuntime {
         if (Gdx.input.isKeyJustPressed(Input.Keys.F10)) perceptionDebug = !perceptionDebug;
         MainAvatar player = getMainAvatar();
         if (player != null && !runState.getToothHealth().isDefeated()) {
-            if (Gdx.input.isKeyPressed(Input.Keys.A)) player.left();
-            if (Gdx.input.isKeyPressed(Input.Keys.D)) player.right();
-            if (Gdx.input.isKeyPressed(Input.Keys.W)) player.jump();
-            if (Gdx.input.isKeyPressed(Input.Keys.SPACE)) player.fire();
+            if (Gdx.input.isKeyPressed(Input.Keys.A) || Gdx.input.isKeyPressed(Input.Keys.LEFT)) player.left();
+            if (Gdx.input.isKeyPressed(Input.Keys.D) || Gdx.input.isKeyPressed(Input.Keys.RIGHT)) player.right();
+            if (Gdx.input.isKeyPressed(Input.Keys.W) || Gdx.input.isKeyPressed(Input.Keys.UP)) player.up();
+            if (Gdx.input.isKeyPressed(Input.Keys.S) || Gdx.input.isKeyPressed(Input.Keys.DOWN)) player.down();
+            if (Gdx.input.isKeyPressed(Input.Keys.K)) player.jump();
+            if (Gdx.input.isKeyPressed(Input.Keys.J)) player.action();
         }
         AreaRuntime source = playerArea();
         for (AreaRuntime runtime : areas) runtime.update(deltaTime);
@@ -99,7 +101,10 @@ public class RunRuntime {
             navigationDebugRenderer.renderPortals(placedArea.getRoom(), areaProjection);
             entityBatch.setProjectionMatrix(areaProjection);
             runtime.renderEntities(entityBatch, areaProjection);
-            if (perceptionDebug) navigationDebugRenderer.renderPerception(runtime.getEntityWorld(), areaProjection);
+            if (perceptionDebug) {
+                navigationDebugRenderer.renderPerception(runtime.getEntityWorld(), areaProjection);
+                navigationDebugRenderer.renderLedges(placedArea.getRoom(), areaProjection);
+            }
         }
     }
 

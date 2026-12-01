@@ -7,6 +7,8 @@ import com.badlogic.gdx.math.Vector2;
 
 /** Directional terrain faces shared by collision resolution and read-only queries. */
 public enum TileType {
+    SOLID("SOLID", true, true, true),
+    PLATFORM("PLATFORM", true, false, false),
     NO_BLOCK("NB", false, false, false),
     TOP("TOP", true, false, false),
     TOP_LEFT("TOPL", true, true, false),
@@ -28,6 +30,8 @@ public enum TileType {
         this.left = left;
         this.right = right;
     }
+
+    public boolean blocksFromBelow() { return this == SOLID; }
 
     public boolean supportsTop() { return top; }
     public boolean blocksFromLeft() { return left; }
