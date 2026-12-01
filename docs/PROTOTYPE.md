@@ -13,10 +13,10 @@ Controles actuales del prototipo JSON:
 | Izquierda/derecha | A/D o ←/→ | Moverse |
 | UP | W o ↑ | Coronar desde la pose agarrada |
 | DOWN | S o ↓ | Soltarse con un descenso vertical rápido |
-| Acción A | J | Disparar; mantener al tocar un agarre para engancharse |
-| Acción B | K | Saltar y rebotar sobre burbujas |
+| Acción A | J | Disparar |
+| Acción B | K | Saltar y rebotar; nueva pulsación en el aire para agarrarse |
 
-El layout táctil implementado consta de cruceta de cuatro botones a la izquierda y acción A/B a la derecha; su activación inicial tiene una [incidencia pendiente](#incidencias-abiertas). Se retiran tanto el botón combinado salto+UP como el gesto de descenso. El salto y el agarre son independientes.
+El layout táctil implementado consta de cruceta de cuatro botones a la izquierda y acción A/B a la derecha; su activación inicial tiene una [incidencia pendiente](#incidencias-abiertas). Se retiran tanto el botón combinado salto+UP como el gesto de descenso. Mantener salto no solicita agarre; este requiere otra pulsación aérea de B.
 
 Preparación: ejecutar `make compile-room` y empezar desde el menú o con `seed <n>`. Se conservan las posiciones de los suelos editados por el usuario: en pockets la franja central usa sólido y el apoyo inferior plataforma; en gallery la franja divisoria usa sólido y el resto de apoyos plataforma. Los antiguos FLOOR de las demás piezas pasan a SOLID. El tileset de materiales de world_01 ofrece únicamente SOLID y PLATFORM.
 
@@ -27,13 +27,13 @@ Validación manual pendiente:
 - Activar F10: región exterior de cada extremo en rojo e interior en violeta, ambas dentro de la propia tile; detector del protagonista en rosa. En alcove deben aparecer seis extremos. Confirmar que no aparecen en juntas interiores, extremos cubiertos o caras contra el límite del área.
 - Comprobar con F10 el detector adelantado al mirar a izquierda/derecha y el reparto exterior/interior ajustable desde `PrototypeBalance.LEDGE_GRAB_FORWARD_OFFSET`, `LEDGE_GRAB_VERTICAL_OFFSET` y `LEDGE_OUTER_FRACTION`. La pose de agarre y las cajas físicas deben mantenerse sin cambios.
 - Revisar Nyam con cuerpo lógico reducido (`PrototypeBalance.NYAM_LOGICAL_WIDTH`/`NYAM_LOGICAL_HEIGHT`), manteniendo el sprite: salto junto a paredes en huecos estrechos, clearance bajo techos, contactos con entidades, pose agarrada, salidas y detector adelantado/elevado. Comprobar que restart y reutilización del pool no acumulan cambios de tamaño.
-- Revisar la nueva detección en la plataforma a cinco tiles, con el salto ajustado por el usuario: acción A mantenida, mirar hacia el borde y tocar solo la región exterior. Tocar también la interior, estar de espaldas o no pulsar acción debe impedir el enganche. Contra SOLID, el contacto justo con la cara debe bastar sin atravesarla previamente. No exige pasar por una pose exacta.
+- Revisar la nueva detección en la plataforma a cinco tiles, con el salto ajustado por el usuario: nueva pulsación aérea de B, mirar hacia el borde y tocar solo la región exterior. Tocar también la interior, estar de espaldas o no solicitar agarre debe impedir el enganche. Contra SOLID, el contacto justo con la cara debe bastar sin atravesarla previamente. No exige pasar por una pose exacta.
 - Comprobar alineación suave y rápida al agarrar y prioridad del contacto ya válido frente a un nuevo disparo. El solapamiento solo puede afectar a la tile de anclaje; suelo inferior, techo y otras tiles deben seguir bloqueando.
-- Comprobar la pose única: la parte superior de la dimensión lógica completa se alinea con la tile; la hitbox amarilla y el cuadrante rosa no son la referencia de colocación. Soltar acción A mantiene la pose.
+- Comprobar la pose única: la parte superior de la dimensión lógica completa se alinea con la tile; la hitbox amarilla y el cuadrante rosa no son la referencia de colocación. Soltar B mantiene la pose.
 - UP debe coronar y DOWN debe bajar rápido hasta soltar, sin escalas ni pulsaciones extra. Probar direcciones ya mantenidas durante la alineación y soltar la dirección después de iniciar la salida: el recorrido aceptado debe completarse. Pulsar UP y DOWN juntos no debe elegir una salida.
-- Coronar sobre una superficie de un tile: quedar parcialmente apoyado y sobresaliendo del borde, sin salto lateral final. Al salir por arriba o abajo debe recuperar física normal sin quedar dentro del terreno ni reengancharse inmediatamente por mantener acción.
+- Coronar sobre una superficie de un tile: quedar parcialmente apoyado y sobresaliendo del borde, sin salto lateral final. Al salir por arriba o abajo debe recuperar física normal sin quedar dentro del terreno ni reengancharse inmediatamente por mantener B.
 - Comprobar obstáculos que impidan alinearse, coronar o descolgarse; no debe cruzarlos ni devolver el control en una posición incrustada. Probar daño durante la interacción: no concede protección adicional.
-- Comprobar disparo inmediato sin cornisa, también con movimiento y salto simultáneos. Un agarre ya válido debe tener prioridad; mantener acción y alcanzar después otra cornisa puede enganchar aunque el proyectil anterior siga activo. Se retira la preparación temporal; revisar respuesta y cadencia mantenida, además del origen adelantado y simétrico controlado por `PrototypeBalance.NYAM_SHOT_FORWARD_FRACTION`.
+- Comprobar que J dispara junto a cornisas sin engancharse. Mantener K desde suelo o durante rebotes no debe agarrar; soltar y volver a pulsar K en el aire debe permitirlo durante la breve ventana de intención, incluso soltándolo antes de tocar el borde. W/S conservan las salidas existentes.
 - Probar la cruceta y ambos botones táctiles por separado y simultáneamente: movimiento + salto + acción A. Soltar un dedo no debe cancelar otro. Comprobar layout al cambiar el ratio de ventana y en móvil.
 - Revisar alturas útiles incluyendo el agarre, accesos, puertas, portales y regreso a otras áreas. Comprobar burbujas/plataformas y combate sin regresiones.
 

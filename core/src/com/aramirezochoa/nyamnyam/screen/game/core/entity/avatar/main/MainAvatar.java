@@ -23,6 +23,7 @@ import com.aramirezochoa.nyamnyam.screen.game.core.entity.state.avatar.main.Main
 import com.aramirezochoa.nyamnyam.screen.game.core.entity.state.avatar.main.SpawnEntityState;
 import com.aramirezochoa.nyamnyam.screen.game.core.entity.state.avatar.main.LedgeTraversalState;
 import static com.aramirezochoa.nyamnyam.screen.game.run.PrototypeBalance.LEDGE_GRAB_FORWARD_OFFSET;
+import static com.aramirezochoa.nyamnyam.screen.game.run.PrototypeBalance.LEDGE_GRAB_INTENT_SECONDS;
 import static com.aramirezochoa.nyamnyam.screen.game.run.PrototypeBalance.LEDGE_GRAB_VERTICAL_OFFSET;
 
 /**
@@ -37,8 +38,9 @@ public abstract class MainAvatar extends Avatar {
     private boolean upRequested;
     private boolean downRequested;
     private boolean actionRequested;
-    private boolean actionGrabAllowed;
-    private boolean grabSuppressed;
+    private boolean jumpHeldPreviously;
+    private boolean jumpStartedOnGround;
+    private float grabIntentRemaining;
     private boolean petBoost;
     protected boolean garlicBoost;
     private boolean chilliBoost;
@@ -62,8 +64,9 @@ public abstract class MainAvatar extends Avatar {
         upRequested = false;
         downRequested = false;
         actionRequested = false;
-        actionGrabAllowed = false;
-        grabSuppressed = false;
+        jumpHeldPreviously = false;
+        jumpStartedOnGround = false;
+        grabIntentRemaining = 0;
         secondJump = false;
         petBoost = false;
         garlicBoost = false;
@@ -285,6 +288,7 @@ public abstract class MainAvatar extends Avatar {
         if (canPerformAction()) {
             jumpRequested = true;
             if (grounded) {
+                jumpStartedOnGround = true;
                 createJump();
             } else if (velocity.y < 0) {
                 jumpIfPossible = true;
@@ -300,7 +304,7 @@ public abstract class MainAvatar extends Avatar {
         return ledgeGrabBox.set(x, position.y + height + LEDGE_GRAB_VERTICAL_OFFSET, width, height);
     }
 
-    /** Action A fires normally and takes a valid ledge before starting a new shot. */
+    /** Action A only fires; ledge intent comes from a fresh airborne jump press. */
     public void action() {
         if (getParent().getCombatService() == null) {
             fire();
@@ -320,32 +324,38 @@ public abstract class MainAvatar extends Avatar {
         return requested;
     }
 
-    public void updateLedgeInput() {
+    public void updateLedgeInput(float deltaTime, boolean jumpHeld) {
         boolean up = upRequested;
         upRequested = false;
         boolean action = actionRequested;
         actionRequested = false;
-        if (!action) grabSuppressed = false;
         boolean down = downRequested;
         downRequested = false;
-        actionGrabAllowed = action && !down && !grabSuppressed;
+        grabIntentRemaining = Math.max(0, grabIntentRemaining - deltaTime);
+        if (jumpHeld && !jumpHeldPreviously && !jumpStartedOnGround && !grounded
+                && canPerformAction()) grabIntentRemaining = LEDGE_GRAB_INTENT_SECONDS;
+        jumpHeldPreviously = jumpHeld;
+        jumpStartedOnGround = false;
+        if (down) grabIntentRemaining = 0;
         if (getParent().getCombatService() == null) return;
         if (currentState instanceof LedgeTraversalState) {
             ((LedgeTraversalState) currentState).control(up, down);
-        } else if (action) {
-            if (!tryActionGrab()) fire();
+        } else {
+            tryLedgeGrab();
+            if (action) fire();
         }
     }
 
-    /** Contact is checked before and after ordinary movement while action is held. */
-    public boolean tryActionGrab() {
-        return actionGrabAllowed && LedgeTraversalState.tryGrab(this);
+    /** Buffered airborne press is checked before and after ordinary movement. */
+    public boolean tryLedgeGrab() {
+        if (grabIntentRemaining <= 0 || !LedgeTraversalState.tryGrab(this)) return false;
+        grabIntentRemaining = 0;
+        return true;
     }
 
     /** Attached traversal only returns control after reaching a valid ordinary-physics pose. */
     public void leaveLedge(boolean grounded) {
-        grabSuppressed = true;
-        actionGrabAllowed = false;
+        grabIntentRemaining = 0;
         this.grounded = grounded;
         getMotion().reset();
         velocity.setZero();

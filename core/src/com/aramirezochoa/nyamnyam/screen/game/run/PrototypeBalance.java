@@ -93,6 +93,7 @@ public final class PrototypeBalance {
     public static final float BUBBLE_SPAWN_ADJUSTMENT = 16f;
 
     // Ledge detection: forward offset in world pixels and exterior fraction of the anchor tile.
+    public static final float LEDGE_GRAB_INTENT_SECONDS = 0.1f;
     public static final float LEDGE_GRAB_FORWARD_OFFSET = 4f;
     public static final float LEDGE_GRAB_VERTICAL_OFFSET = 4f;
     public static final float LEDGE_OUTER_FRACTION = 3f / 5f;
