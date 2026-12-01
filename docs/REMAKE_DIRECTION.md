@@ -84,7 +84,7 @@ La resolución del combate de gallery es única para toda esa área y gobierna t
 
 Esta composición queda a la izquierda de shelves/islands 0 en `split`, precedida ahora por la zona opcional descrita más abajo. Sus dos puertas derechas enlazan con las mitades correspondientes de shelves/islands 0. Para cambiar de mitad se sale hacia esa vecina, se cruza su portal interno y se vuelve por la otra puerta izquierda. Las puertas izquierdas de terraces quedan sin enlace y cerradas. El recorrido de revisión conserva ese tramo y gallery 1 encima de gallery 0; el siguiente caso añade una casilla opcional al inicio.
 
-La pieza se compila con `make compile-room ROOM=world_01/1x1/terraces FORCE=1`. Los archivos anteriores permanecen sin cambios. Build completo y llegadas inspeccionadas correctos; circulación y regresión de persistencia pendientes de prueba jugable.
+La pieza se compila con `make compile-room`. Los archivos anteriores permanecen sin cambios. Build completo y llegadas inspeccionadas correctos; circulación y regresión de persistencia pendientes de prueba jugable.
 
 ### Llegada fuera de las puertas y reentrada inmediata
 
@@ -205,7 +205,7 @@ El laboratorio `everything.tmx` contiene dos parejas de prueba: `N0` en una plat
 
 Los TMX de diseño siguen separados en `art_files/stages/rooms/world_01/1x1/` (áreas pequeñas) y `1x2/` (grandes). En estos nombres, 1×1 significa 18×11 y 1×2 significa 18×23: son unidades de área, no las antiguas huellas de casillas del mapa.
 
-`make compile-world WORLD=world_01 FORCE=1` descubre todos los TMX de esas carpetas y subcarpetas, ordena sus rutas y genera un único `assets/data/worlds/world_01.json`. Sin `FORCE`, rechaza sobrescribir el mundo existente. Primero convierte todas las piezas en memoria; si alguna falla, no sobrescribe el paquete anterior. Las imágenes/tilesets son solo previews de autoría. Para actualizar una pieza del mundo se recompila el mundo completo; `compile-room` queda para las pruebas individuales fuera del paquete.
+`make compile-room` recompila todos los mundos de las carpetas `world_*`, sin argumentos, y reemplaza sus paquetes JSON en `assets/data/worlds/`. Descubre los TMX de `1x1/` y `1x2/` y sus subcarpetas, ordena las rutas y valida todos los mundos en memoria antes de escribir; si una pieza falla, no reemplaza ningún paquete. Las imágenes/tilesets son solo previews de autoría. Para compilar solo un mundo se conserva `make compile-world WORLD=world_01 FORCE=1`; sin `FORCE` ese target rechaza sobrescrituras. El script `tools/compile_stage.py` sigue disponible para laboratorios individuales fuera de los mundos.
 
 El archivo declara `format: "nyam-world"`, `version: 1`, `theme: "STATIC_TILES"` y `areas`: un objeto cuyas claves son nombres locales como `1x1/shelves` y cuyos valores contienen la definición completa de cada área (materiales, geometría, conectores, portales, focos, emisores y todos los layouts). No referencia JSON externos, no necesita índice ni carpetas compiladas por pieza. Las parejas, posiciones y layouts se eligen al generar la partida, no se fijan en el paquete. Las dimensiones determinan el formato pequeño/grande.
 

@@ -36,8 +36,7 @@ promote-stages:
 	python3 tools/promote_stages.py $(STAGES)
 
 compile-room:
-	@if [ -z "$(ROOM)" ]; then echo 'Usage: make compile-room ROOM=world_01/1x1/shelves'; exit 2; fi
-	python3 tools/compile_stage.py $(ROOM) $(if $(FORCE),--force,)
+	python3 tools/compile_world.py --all --force
 
 compile-world:
 	@if [ -z "$(WORLD)" ]; then echo 'Usage: make compile-world WORLD=world_01'; exit 2; fi

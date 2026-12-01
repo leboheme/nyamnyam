@@ -8,28 +8,42 @@ import re
 from compile_stage import DESIGN_DIR, ROOT, read_room
 
 
-def main():
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("world", help="World folder name, for example world_01")
-    parser.add_argument("--force", action="store_true", help="Replace the compiled world JSON")
-    args = parser.parse_args()
-    if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_-]*", args.world):
-        parser.error("Invalid world folder name")
-    target = ROOT / "assets" / "data" / "worlds" / (args.world + ".json")
-    if target.exists() and not args.force:
-        parser.error("World JSON already exists; pass --force to replace: " + str(target))
+def compile_definition(world):
     sources = sorted(source for size in ("1x1", "1x2")
-                     for source in (DESIGN_DIR / args.world / size).rglob("*.tmx"))
+                     for source in (DESIGN_DIR / world / size).rglob("*.tmx"))
     if not sources:
-        parser.error("World has no authored areas: " + args.world)
+        raise ValueError("World has no authored areas: " + world)
     areas = {}
     for source in sources:
         piece = source.relative_to(DESIGN_DIR).with_suffix("").as_posix()
-        areas[source.relative_to(DESIGN_DIR / args.world).with_suffix("").as_posix()] = read_room(piece)
-    result = {"format": "nyam-world", "version": 1, "theme": "STATIC_TILES", "areas": areas}
-    target.parent.mkdir(parents=True, exist_ok=True)
-    target.write_text(json.dumps(result, separators=(",", ":")) + "\n", encoding="utf-8")
-    print("Compiled world " + args.world + " (" + str(len(areas)) + " areas) to " + str(target.relative_to(ROOT)))
+        areas[source.relative_to(DESIGN_DIR / world).with_suffix("").as_posix()] = read_room(piece)
+    return {"format": "nyam-world", "version": 1, "theme": "STATIC_TILES", "areas": areas}
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("world", nargs="?", help="World folder name, for example world_01")
+    parser.add_argument("--all", action="store_true", help="Compile every world_* authoring folder")
+    parser.add_argument("--force", action="store_true", help="Replace the compiled world JSON")
+    args = parser.parse_args()
+    if args.all == bool(args.world):
+        parser.error("Specify a world folder or --all")
+    worlds = sorted(path.name for path in DESIGN_DIR.glob("world_*") if path.is_dir()) if args.all else [args.world]
+    if not worlds:
+        parser.error("No world_* authoring folders found")
+    compiled = []
+    for world in worlds:
+        if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_-]*", world):
+            parser.error("Invalid world folder name")
+        target = ROOT / "assets" / "data" / "worlds" / (world + ".json")
+        if target.exists() and not args.force:
+            parser.error("World JSON already exists; pass --force to replace: " + str(target))
+        compiled.append((world, target, compile_definition(world)))
+    # Validate all worlds before replacing any existing package.
+    for world, target, result in compiled:
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_text(json.dumps(result, separators=(",", ":")) + "\n", encoding="utf-8")
+        print("Compiled world " + world + " (" + str(len(result["areas"])) + " areas) to " + str(target.relative_to(ROOT)))
 
 
 if __name__ == "__main__":
