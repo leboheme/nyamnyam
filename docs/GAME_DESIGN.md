@@ -146,7 +146,15 @@ El suelo sólido bloquea por todas sus caras. La plataforma fina permite pasar d
 
 Cada salto normal, incluido el rebote sobre una burbuja, habilita un doble salto. Una nueva pulsación aérea de salto lo consume al tocar de lado un extremo expuesto de SOLID o al atravesar REBOUND. El doble salto inicia un nuevo ascenso con menor velocidad vertical que el salto normal y conserva el movimiento horizontal. Ambos apoyos comparten la carga. Una pulsación fuera de ellos conserva la carga, y mantener el botón permite seguir rebotando sobre burbujas.
 
-El ciclo de almas permanece como experimento provisional mientras se valida esta movilidad. No se modifica ahora para compensar la dificultad. Ataques enemigos con preparación/ejecución/recuperación y la revisión del alcance ofensivo quedan para una iteración posterior.
+El ciclo de almas permanece como experimento provisional mientras se valida esta movilidad. No se modifica ahora para compensar la dificultad. Ataques enemigos con preparación/ejecución/recuperación quedan para una iteración posterior.
+
+La referencia de alcance ofensivo es 2 tiles. Nyam tiene una bonificación innata de 2 tiles: su BEAM recorre nominalmente 4 tiles antes de convertirse en burbuja. Por ahora es una constante del prototipo JSON.
+
+**Pendiente al incorporar a Gluty, Tfly y los items de alcance:**
+
+- Gluty: probar la lengua como extensión del cuerpo, con ataque de alcance cercano en lugar de un proyectil. Su alcance efectivo y la interacción con almas siguen abiertos.
+- Tfly: partir de los 2 tiles de alcance ofensivo base y probar su doble salto innato como ventaja de movilidad. Ajustar cómo convive con el doble salto común apoyado en SOLID o REBOUND, sin permitir atravesar suelo sólido; la altura adicional queda por balancear.
+- Item de alcance +2 tiles: incorporarlo junto con la bonificación innata de Nyam a un mismo cálculo de stats del flujo JSON. Definir entonces acumulación y límites de bonificaciones; no quedan fijados por la constante actual.
 
 ### P6.D · Portales dentro de una sala
 

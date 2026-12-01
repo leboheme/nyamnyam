@@ -217,3 +217,7 @@ Comparar en room 7 ráfagas de Walker, idas/vueltas de Turner, marcha y giros pa
 ### Validación pendiente: origen del disparo y burbuja junto a bordes
 
 Comprobar J + K para crear una burbuja debajo del protagonista y rebotar manteniendo salto, tanto en espacio abierto como junto a paredes. Comprobar disparo hacia ambos lados cerca de cornisas: cuerpo del BEAM más estrecho, pequeño ajuste vertical del origen y nacimiento de burbuja en espacio libre según el [contrato runtime](REMAKE_DIRECTION.md). Pendiente de prueba manual; las reglas de contacto y rebote no cambian.
+
+### Alcance de Nyam · prueba pendiente
+
+Probar el [alcance nominal de 4 tiles](GAME_DESIGN.md#movimiento-y-terreno--prueba-provisional) del BEAM JSON contra enemigos a distintas distancias y comprobar dónde nacen las burbujas al fallar. La bonificación futura mediante stats/items queda pendiente; esta prueba solo cambia el alcance del BEAM de Nyam en el flujo JSON.

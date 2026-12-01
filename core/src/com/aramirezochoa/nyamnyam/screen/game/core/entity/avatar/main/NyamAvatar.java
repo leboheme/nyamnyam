@@ -11,6 +11,8 @@ import com.aramirezochoa.nyamnyam.screen.game.core.entity.projectile.Projectile;
 import static com.aramirezochoa.nyamnyam.screen.game.run.PrototypeBalance.NYAM_LOGICAL_HEIGHT;
 import static com.aramirezochoa.nyamnyam.screen.game.run.PrototypeBalance.NYAM_LOGICAL_WIDTH;
 import static com.aramirezochoa.nyamnyam.screen.game.run.PrototypeBalance.NYAM_SHOT_FORWARD_FRACTION;
+import static com.aramirezochoa.nyamnyam.screen.game.run.PrototypeBalance.BASE_ATTACK_RANGE_TILES;
+import static com.aramirezochoa.nyamnyam.screen.game.run.PrototypeBalance.NYAM_ATTACK_RANGE_BONUS_TILES;
 import com.aramirezochoa.nyamnyam.screen.game.core.entity.state.avatar.main.MainAvatarStateFactory;
 
 /**
@@ -68,6 +70,14 @@ public class NyamAvatar extends MainAvatar {
                     position.y + (dimension.y - shot.dimension.y) / 2f);
         }
         getParent().addProjectile(shot);
+    }
+
+    @Override
+    public float getFireDistance() {
+        if (getParent().getCombatService() != null) {
+            return (BASE_ATTACK_RANGE_TILES + NYAM_ATTACK_RANGE_BONUS_TILES) * Constant.TILE_SIZE;
+        }
+        return super.getFireDistance();
     }
 
     @Override

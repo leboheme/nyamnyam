@@ -84,6 +84,9 @@ public final class PrototypeBalance {
     // Nyam JSON logical body; atlas frames keep their original render size.
     public static final float NYAM_LOGICAL_WIDTH = 28f;
     public static final float NYAM_LOGICAL_HEIGHT = 28f;
+    public static final float BASE_ATTACK_RANGE_TILES = 2f;
+    // TODO: Apply character and item range bonuses through the same JSON-run stat calculation.
+    public static final float NYAM_ATTACK_RANGE_BONUS_TILES = 2f;
     // Nyam JSON shot origin, reflected horizontally with facing direction.
     public static final float NYAM_SHOT_FORWARD_FRACTION = 0.8f;
 
