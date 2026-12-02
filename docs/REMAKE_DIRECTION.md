@@ -6,6 +6,8 @@ Destino: web jugable en móvil, con desktop como entorno de desarrollo. Mantener
 
 La referencia de escala y las convenciones de producción de arte viven en [ART_GUIDE.md](ART_GUIDE.md). Sus tamaños de canvas no cambian automáticamente las dimensiones lógicas ni las colisiones.
 
+El plan para sustituir los residentes heredados por objetos propios del runtime JSON está en [JSON_RUNTIME_MIGRATION.md](JSON_RUNTIME_MIGRATION.md); este documento sigue describiendo el contrato implementado.
+
 ## Rooms compuestas — evolución implementada
 
 Las reglas y medidas pertenecen a [P6](GAME_DESIGN.md#p6--runs-áreas-y-generación); la secuencia de validación, a [PROTOTYPE.md](PROTOTYPE.md#objetivo-actual--movilidad-y-terreno). Los primeros incrementos que siguen describen la evolución histórica hacia el contrato actual. El comando `split`, sus composiciones JSON y sus clases de carga se han retirado; las referencias a ellos en esta historia describen pruebas anteriores, no funcionalidad disponible. «Área» designa ahora el recinto de simulación dentro de una room, no el antiguo conjunto procedural de salas.
