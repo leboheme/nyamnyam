@@ -12,6 +12,9 @@ import com.aramirezochoa.nyamnyam.screen.game.core.perception.VisionField;
 import com.aramirezochoa.nyamnyam.screen.game.core.perception.VisionQueries;
 import com.aramirezochoa.nyamnyam.screen.game.core.perception.VisionTrait;
 import com.aramirezochoa.nyamnyam.screen.game.run.CreatureBurst;
+import com.aramirezochoa.nyamnyam.screen.game.run.actor.ActorStateExitListener;
+import com.aramirezochoa.nyamnyam.screen.game.run.actor.ActorStateMachine;
+import com.aramirezochoa.nyamnyam.screen.game.run.actor.ActorStateSignal;
 import com.badlogic.gdx.math.MathUtils;
 import com.badlogic.gdx.math.Rectangle;
 import com.badlogic.gdx.utils.Array;
@@ -20,7 +23,7 @@ import static com.aramirezochoa.nyamnyam.screen.game.run.PrototypeBalance.*;
 
 /** Timid Walker decisions; its organic idle rhythm is a separate composed capability. */
 final class WalkerInstinct implements CreatureBehavior, VisionTrait {
-    private final CreatureStateMachine states = new CreatureStateMachine();
+    private final ActorStateMachine<Creature, CreatureAction> states = new ActorStateMachine<Creature, CreatureAction>();
     private final Array<Entity> visible = new Array<Entity>(8);
     private Creature creature;
     private boolean wallContact;
@@ -53,7 +56,7 @@ final class WalkerInstinct implements CreatureBehavior, VisionTrait {
                 CreatureAction.BURST_DELAY, 100, false));
         states.onEnd(CreatureAction.ADVANCE, CreatureAction.OBSERVE);
         states.onEnd(CreatureAction.RETREAT, CreatureAction.OBSERVE);
-        states.onExit(CreatureAction.FLEE, new CreatureStateExitListener() {
+        states.onExit(CreatureAction.FLEE, new ActorStateExitListener<Creature>() {
             @Override public void onExit(Creature creature) { fleeDistanceRemaining = 0; }
         });
         states.start(CreatureAction.OBSERVE, creature);
@@ -110,14 +113,14 @@ final class WalkerInstinct implements CreatureBehavior, VisionTrait {
             }
         } else if (!creature.isInPortalTransit()) {
             if (creature.grounded) {
-                CreatureStateSignal signal = states.update(creature, deltaTime);
-                if (signal != CreatureStateSignal.COMPLETE
+                ActorStateSignal signal = states.update(creature, deltaTime);
+                if (signal != ActorStateSignal.COMPLETE
                         && states.is(CreatureAction.OBSERVE)
                         && states.consumeTurnRequest()) {
                     lookAt(creature.getLookingAt().flip(), "OBSERVE_TURN");
                     directionChanged = true;
                 }
-                if (signal == CreatureStateSignal.COMPLETE) chooseNextIdleState();
+                if (signal == ActorStateSignal.COMPLETE) chooseNextIdleState();
             }
             idleMovementSign = states.movementSign();
             if (idleMovementSign != 0) {
@@ -158,7 +161,8 @@ final class WalkerInstinct implements CreatureBehavior, VisionTrait {
     }
 
     @Override public CreatureAction getAction() {
-        return states.action();
+        CreatureAction action = states.currentKey();
+        return action == null ? CreatureAction.REST : action;
     }
 
     @Override public DirectionType getFacingOverride(Creature creature) {

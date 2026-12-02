@@ -2,9 +2,11 @@ package com.aramirezochoa.nyamnyam.screen.game.run.creature;
 
 import com.badlogic.gdx.math.MathUtils;
 import com.aramirezochoa.nyamnyam.screen.game.core.entity.avatar.types.DirectionType;
+import com.aramirezochoa.nyamnyam.screen.game.run.actor.ActorBehaviorState;
+import com.aramirezochoa.nyamnyam.screen.game.run.actor.ActorStateSignal;
 
 /** Reusable timed action with a fixed movement intent. */
-final class TimedCreatureState implements CreatureBehaviorState {
+final class TimedCreatureState implements ActorBehaviorState<Creature, CreatureAction> {
     private final CreatureAction action;
     private final int movementSign;
     private final float minSeconds;
@@ -29,12 +31,12 @@ final class TimedCreatureState implements CreatureBehaviorState {
         remaining = MathUtils.random(minSeconds, maxSeconds);
     }
 
-    @Override public CreatureStateSignal update(float deltaTime) {
+    @Override public ActorStateSignal update(float deltaTime) {
         remaining -= deltaTime;
-        return remaining <= 0 ? CreatureStateSignal.COMPLETE : CreatureStateSignal.NONE;
+        return remaining <= 0 ? ActorStateSignal.COMPLETE : ActorStateSignal.NONE;
     }
 
-    @Override public CreatureAction action() { return action; }
+    @Override public CreatureAction key() { return action; }
     @Override public int movementSign() { return movementSign; }
     @Override public DirectionType facingOverride(Creature creature) {
         return preserveFacing ? creature.getLookingAt() : null;

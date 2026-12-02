@@ -1,7 +1,10 @@
 package com.aramirezochoa.nyamnyam.screen.game.run.creature;
 
+import com.aramirezochoa.nyamnyam.screen.game.run.actor.ActorBehaviorState;
+import com.aramirezochoa.nyamnyam.screen.game.run.actor.ActorStateSignal;
+
 /** Observes one side for a second, turns, then observes the other side. */
-final class ObserveCreatureState implements CreatureBehaviorState {
+final class ObserveCreatureState implements ActorBehaviorState<Creature, CreatureAction> {
     private final float sideSeconds;
     private float remaining;
     private int side;
@@ -17,20 +20,20 @@ final class ObserveCreatureState implements CreatureBehaviorState {
         turnRequested = false;
     }
 
-    @Override public CreatureStateSignal update(float deltaTime) {
+    @Override public ActorStateSignal update(float deltaTime) {
         remaining -= deltaTime;
-        if (remaining > 0) return CreatureStateSignal.NONE;
+        if (remaining > 0) return ActorStateSignal.NONE;
         if (side == 0) {
             side = 1;
             remaining = sideSeconds;
             turnRequested = true;
-            return CreatureStateSignal.NONE;
+            return ActorStateSignal.NONE;
         }
         turnRequested = false;
-        return CreatureStateSignal.COMPLETE;
+        return ActorStateSignal.COMPLETE;
     }
 
-    @Override public CreatureAction action() { return CreatureAction.OBSERVE; }
+    @Override public CreatureAction key() { return CreatureAction.OBSERVE; }
     @Override public int movementSign() { return 0; }
 
     @Override public boolean consumeTurnRequest() {
