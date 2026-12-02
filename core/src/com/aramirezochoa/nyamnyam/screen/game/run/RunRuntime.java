@@ -4,6 +4,8 @@ import com.aramirezochoa.nyamnyam.Constant;
 import com.aramirezochoa.nyamnyam.media.MediaManager;
 import com.aramirezochoa.nyamnyam.screen.game.core.GameplayCamera;
 import com.aramirezochoa.nyamnyam.screen.game.core.entity.avatar.main.MainAvatar;
+import com.aramirezochoa.nyamnyam.screen.game.run.actor.PlayerInput;
+import com.aramirezochoa.nyamnyam.screen.game.run.actor.PlayerInputController;
 import com.aramirezochoa.nyamnyam.screen.game.room.RoomInstance;
 import com.badlogic.gdx.math.Matrix4;
 import com.badlogic.gdx.utils.Array;
@@ -23,6 +25,7 @@ public class RunRuntime {
     private final RoomRenderer roomRenderer;
     private final SpriteBatch entityBatch = new SpriteBatch();
     private final NavigationDebugRenderer navigationDebugRenderer = new NavigationDebugRenderer();
+    private final PlayerInputController playerController = new PlayerInputController();
     private boolean perceptionDebug;
 
     public RunRuntime(MediaManager mediaManager, RunState runState, GameStatus gameStatus) {
@@ -56,11 +59,16 @@ public class RunRuntime {
     public void update(float deltaTime) {
         if (Gdx.input.isKeyJustPressed(Input.Keys.F10)) perceptionDebug = !perceptionDebug;
         MainAvatar player = getMainAvatar();
+        PlayerInput input = playerController.getInput();
+        input.left = Gdx.input.isKeyPressed(Input.Keys.A) || Gdx.input.isKeyPressed(Input.Keys.LEFT);
+        input.right = Gdx.input.isKeyPressed(Input.Keys.D) || Gdx.input.isKeyPressed(Input.Keys.RIGHT);
+        input.jump = Gdx.input.isKeyPressed(Input.Keys.K);
+        input.action = Gdx.input.isKeyPressed(Input.Keys.J);
         if (player != null && !runState.getToothHealth().isDefeated()) {
-            if (Gdx.input.isKeyPressed(Input.Keys.A) || Gdx.input.isKeyPressed(Input.Keys.LEFT)) player.left();
-            if (Gdx.input.isKeyPressed(Input.Keys.D) || Gdx.input.isKeyPressed(Input.Keys.RIGHT)) player.right();
-            if (Gdx.input.isKeyPressed(Input.Keys.K)) player.jump();
-            if (Gdx.input.isKeyPressed(Input.Keys.J)) player.action();
+            playerController.init(player);
+            playerController.update(deltaTime);
+        } else {
+            playerController.clearPlayer();
         }
         AreaRuntime source = playerArea();
         for (AreaRuntime runtime : areas) runtime.update(deltaTime);
