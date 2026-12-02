@@ -1,5 +1,6 @@
 package com.aramirezochoa.nyamnyam.screen.game.run.creature;
 
+import com.aramirezochoa.nyamnyam.screen.game.core.entity.avatar.types.DirectionType;
 import com.badlogic.gdx.utils.Array;
 import com.badlogic.gdx.utils.ObjectMap;
 
@@ -71,6 +72,9 @@ final class CreatureStateMachine {
     }
     CreatureAction currentAction() { return current == null ? null : current.action(); }
     boolean is(CreatureAction action) { return currentAction() == action; }
+    DirectionType facingOverride(Creature creature) {
+        return current == null ? null : current.facingOverride(creature);
+    }
     CreatureAction action() { return current == null ? CreatureAction.REST : current.action(); }
     int movementSign() { return current == null ? 0 : current.movementSign(); }
     boolean consumeTurnRequest() { return current != null && current.consumeTurnRequest(); }
@@ -89,4 +93,5 @@ final class CreatureStateMachine {
             for (CreatureStateExitListener listener : listeners) listener.onExit(creature);
         }
     }
+
 }

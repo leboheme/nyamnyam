@@ -157,7 +157,7 @@ final class NavigationDebugRenderer {
         VisionField field = trait.getVisionField();
         float x = body.x + body.width / 2;
         float y = body.y + body.height * trait.getVisionEyeHeightFraction();
-        float farX = x + (avatar.getLookingAt() == DirectionType.RIGHT ? 1 : -1) * field.range;
+        float farX = x + (trait.getVisionDirection(avatar) == DirectionType.RIGHT ? 1 : -1) * field.range;
         float extent = field.range * field.slope;
         renderer.setColor(0.75f, 0.4f, 1f, 0.65f);
         renderer.line(x, y, farX, y + extent);

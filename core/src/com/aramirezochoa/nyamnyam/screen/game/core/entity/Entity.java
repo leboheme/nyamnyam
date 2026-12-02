@@ -120,6 +120,7 @@ public abstract class Entity implements Pool.Poolable, CollisionBody {
             remove();
         } else {
             if (!isInPortalTransit()) checkCollisions();
+            updateFacingFromMovement();
             try {
                 updateAnimation(deltaTime);
             } catch (Exception e) {
@@ -173,10 +174,6 @@ public abstract class Entity implements Pool.Poolable, CollisionBody {
     }
 
     private void updateAnimation(float deltaTime) {
-        if (DirectionType.RIGHT.equals(lookingAt) && velocity.x < 0
-                || DirectionType.LEFT.equals(lookingAt) && velocity.x > 0) {
-            lookingAt = lookingAt.flip();
-        }
         String newAnimationKey = getFullCode();
         if (!currentAnimationKey.equals(newAnimationKey)) {
             if (!animations.containsKey(newAnimationKey)) {
@@ -201,6 +198,19 @@ public abstract class Entity implements Pool.Poolable, CollisionBody {
     public TextureRegion copyCurrentFrame() { return new TextureRegion(currentFrame); }
 
     protected abstract boolean isLoopAnimation();
+
+    /** Optional state-owned orientation. Null means that orientation follows horizontal movement. */
+    protected DirectionType getFacingOverride() { return null; }
+
+    /** Applies the default movement-facing rule before animation reads the orientation. */
+    protected void updateFacingFromMovement() {
+        DirectionType override = getFacingOverride();
+        if (override != null) {
+            lookingAt = override;
+        } else if (velocity.x != 0) {
+            lookingAt = velocity.x > 0 ? DirectionType.RIGHT : DirectionType.LEFT;
+        }
+    }
 
     /** Most entities use atlas pixels directly; sized variants can scale their own frame. */
     protected float getRenderScale() { return 1f; }

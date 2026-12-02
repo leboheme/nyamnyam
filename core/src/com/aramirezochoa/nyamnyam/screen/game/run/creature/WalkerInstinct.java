@@ -43,7 +43,7 @@ final class WalkerInstinct implements CreatureBehavior, VisionTrait {
         states.register(CreatureAction.OBSERVE,
                 new ObserveCreatureState(WALKER_OBSERVE_SIDE_SECONDS));
         states.register(CreatureAction.RETREAT, new TimedCreatureState(
-                CreatureAction.RETREAT, -1, WALKER_BACK_UP_MIN_SECONDS, WALKER_BACK_UP_MAX_SECONDS));
+                CreatureAction.RETREAT, -1, WALKER_BACK_UP_MIN_SECONDS, WALKER_BACK_UP_MAX_SECONDS, true));
         states.register(CreatureAction.REST, new TimedCreatureState(
                 CreatureAction.REST, 0, WALKER_IDLE_REST_MIN_SECONDS, WALKER_IDLE_REST_MAX_SECONDS));
         states.register(CreatureAction.FLEE, new StaticCreatureState(CreatureAction.FLEE));
@@ -111,8 +111,10 @@ final class WalkerInstinct implements CreatureBehavior, VisionTrait {
         } else if (!creature.isInPortalTransit()) {
             if (creature.grounded) {
                 CreatureStateSignal signal = states.update(creature, deltaTime);
-                if (states.consumeTurnRequest()) {
-                    creature.setLookingAt(creature.getLookingAt().flip());
+                if (signal != CreatureStateSignal.COMPLETE
+                        && states.is(CreatureAction.OBSERVE)
+                        && states.consumeTurnRequest()) {
+                    lookAt(creature.getLookingAt().flip(), "OBSERVE_TURN");
                     directionChanged = true;
                 }
                 if (signal == CreatureStateSignal.COMPLETE) chooseNextIdleState();
@@ -124,7 +126,7 @@ final class WalkerInstinct implements CreatureBehavior, VisionTrait {
                 if (creature.grounded && isBlockedAhead(movementDirection, step)) {
                     // The random phase may request a direction with no room. Use the
                     // available side immediately; only observe when both sides are blocked.
-                    creature.setLookingAt(movementDirection.flip());
+                    lookAt(movementDirection.flip(), "BLOCKED_MOVEMENT");
                     directionChanged = true;
                     if (!isBlockedAhead(creature.getLookingAt(), step)) {
                         transitionTo(CreatureAction.ADVANCE);
@@ -150,7 +152,7 @@ final class WalkerInstinct implements CreatureBehavior, VisionTrait {
             else if (fleeDistanceRemaining <= 0) finishFlee(false);
         } else if (wallContact && !directionChanged && idleMovementSign != 0
                 && fatalProximityTime <= 0 && burstDelay <= 0) {
-            creature.setLookingAt(creature.getLookingAt().flip());
+            lookAt(creature.getLookingAt().flip(), "WALL_CONTACT");
             transitionTo(CreatureAction.OBSERVE);
         }
     }
@@ -159,14 +161,18 @@ final class WalkerInstinct implements CreatureBehavior, VisionTrait {
         return states.action();
     }
 
+    @Override public DirectionType getFacingOverride(Creature creature) {
+        return states.facingOverride(creature);
+    }
+
     private void beginFlee(Avatar threat, float step) {
         Rectangle body = creature.box, other = threat.box;
         float center = body.x + body.width / 2;
         float otherCenter = other.x + other.width / 2;
-        creature.setLookingAt(otherCenter >= center ? DirectionType.LEFT : DirectionType.RIGHT);
+        lookAt(otherCenter >= center ? DirectionType.LEFT : DirectionType.RIGHT, "FLEE_AWAY");
         if (isBlockedAhead(creature.getLookingAt(), step)) {
             boolean cornered = isCorneredBy(threat, step);
-            creature.setLookingAt(otherCenter >= center ? DirectionType.RIGHT : DirectionType.LEFT);
+            lookAt(otherCenter >= center ? DirectionType.RIGHT : DirectionType.LEFT, "FLEE_BLOCKED_LOOK_BACK");
             senseTimer = 0;
             transitionTo(CreatureAction.OBSERVE);
             if (cornered) {
@@ -184,7 +190,7 @@ final class WalkerInstinct implements CreatureBehavior, VisionTrait {
     private void finishFlee(boolean blocked) {
         fleeDistanceRemaining = 0;
         // After creating distance, look back toward the threat before resuming idle.
-        creature.setLookingAt(creature.getLookingAt().flip());
+        lookAt(creature.getLookingAt().flip(), "FLEE_FINISHED_LOOK_BACK");
         if (blocked) {
             senseTimer = 0;
         }
@@ -226,11 +232,15 @@ final class WalkerInstinct implements CreatureBehavior, VisionTrait {
         states.restart(action, creature);
     }
 
+    private void lookAt(DirectionType direction, String reason) {
+        creature.setLookingAt(direction);
+    }
+
     private Avatar nearestVisibleLargerThreat() {
         Rectangle body = creature.box;
         VisionQueries.observe(creature.getParent().getCollisionWorld(), creature.getParent().getEntityWorld(),
                 creature, body.x + body.width / 2, body.y + body.height * 0.75f,
-                creature.getLookingAt(), vision, visible);
+                getVisionDirection(creature), vision, visible);
         float range = WALKER_REACTION_RANGE_TILES * creature.getParent().getCollisionWorld().getTileSize();
         float nearestDistance2 = range * range;
         Avatar nearest = null;
@@ -294,6 +304,11 @@ final class WalkerInstinct implements CreatureBehavior, VisionTrait {
 
     @Override public VisionField getVisionField() { return vision; }
     @Override public float getVisionEyeHeightFraction() { return 0.75f; }
+    @Override public DirectionType getVisionDirection(Avatar observer) {
+        return states.is(CreatureAction.RETREAT)
+                ? observer.getLookingAt().flip()
+                : observer.getLookingAt();
+    }
 
     @Override public void onWallContact() { wallContact = true; }
 }

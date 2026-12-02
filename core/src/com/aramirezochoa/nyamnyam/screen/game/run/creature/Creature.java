@@ -52,6 +52,9 @@ public final class Creature extends Avatar implements CombatResident {
         String code = currentState.getCode();
         return "WALK".equals(code) || "STAND".equals(code);
     }
+    @Override protected DirectionType getFacingOverride() {
+        return behavior == null ? null : behavior.getFacingOverride(this);
+    }
     @Override public float getVelocity() { return getCreatureType().getWalkSpeed(); }
     @Override protected void checkCollisions() { }
     @Override public void dampVelocity() { velocity.x *= Constant.DAMPING; }

@@ -49,7 +49,7 @@ public class ChaserBehavior extends HopperBehavior implements VisionTrait {
             Rectangle eye = avatar.getCollisionBounds();
             VisionQueries.observe(avatar.getParent().getCollisionWorld(), avatar.getParent().getEntityWorld(),
                     avatar, eye.x + eye.width / 2, eye.y + eye.height * 0.75f,
-                    avatar.getLookingAt(), VISION, visible);
+                    getVisionDirection(avatar), VISION, visible);
             MainAvatar target = avatar.getParent().getEntityWorld().getMainAvatar();
             if (target != null && visible.contains(target, true)) {
                 lastSeenX = target.getCollisionBounds().x + target.getCollisionBounds().width / 2;

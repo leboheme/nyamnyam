@@ -26,6 +26,7 @@ final class ObserveCreatureState implements CreatureBehaviorState {
             turnRequested = true;
             return CreatureStateSignal.NONE;
         }
+        turnRequested = false;
         return CreatureStateSignal.COMPLETE;
     }
 
