@@ -2,6 +2,8 @@ package com.aramirezochoa.nyamnyam.screen.game.run;
 
 import com.aramirezochoa.nyamnyam.media.MediaManager;
 import com.aramirezochoa.nyamnyam.screen.game.core.entity.avatar.enemy.Enemy;
+import com.aramirezochoa.nyamnyam.screen.game.core.entity.avatar.Avatar;
+import com.aramirezochoa.nyamnyam.screen.game.run.creature.Creature;
 import com.aramirezochoa.nyamnyam.screen.game.core.entity.avatar.types.DirectionType;
 import com.aramirezochoa.nyamnyam.screen.game.core.entity.bubble.Bubble;
 import com.aramirezochoa.nyamnyam.screen.game.core.entity.projectile.Projectile;
@@ -17,9 +19,11 @@ import static com.aramirezochoa.nyamnyam.screen.game.run.PrototypeBalance.*;
 /** Prototype JSON combat rules. Locomotion and bubble contact physics remain independent. */
 public class RunCombatService {
     private final AreaRuntime context;
-    private final Array<DefeatedEnemyFlight> defeatedFlights = new Array<DefeatedEnemyFlight>();
+    private final Array<DefeatedBodyFlight> defeatedFlights = new Array<DefeatedBodyFlight>();
 
-    private final Array<EnemySoul> souls = new Array<EnemySoul>();
+    private final Array<SeparatedSoul> souls = new Array<SeparatedSoul>();
+    private final Array<CombatResident> fearDeaths = new Array<CombatResident>();
+    private final Array<CreatureBurst> bursts = new Array<CreatureBurst>();
     private final ShapeRenderer soulRenderer = new ShapeRenderer();
 
     public RunCombatService(AreaRuntime context) {
@@ -28,15 +32,25 @@ public class RunCombatService {
 
     /** A valid body impact extracts its soul, or restores an already separated soul. */
     public boolean hit(Projectile attack, Enemy enemy) {
-        if (!enemy.isCollisionActive() || attack.isInPortalTransit() || enemy.isBoss() || !attack.registerImpact(enemy.getId())) return false;
+        return hit(attack, (CombatResident) enemy);
+    }
+
+    public boolean hit(Projectile attack, Creature creature) {
+        return hit(attack, (CombatResident) creature);
+    }
+
+    private boolean hit(Projectile attack, CombatResident resident) {
+        Avatar enemy = resident.getBody();
+        if (!enemy.isCollisionActive() || attack.isInPortalTransit()
+                || enemy instanceof Enemy && ((Enemy) enemy).isBoss() || !attack.registerImpact(enemy.getId())) return false;
         context.getMediaManager().playSound(MediaManager.SOUND_HIT_PROJECTILE);
-        EnemySoul existing = findSoul(enemy);
+        SeparatedSoul existing = findSoul(resident);
         if (existing != null) {
             souls.removeValue(existing, true);
-            enemy.restoreSoul();
+            resident.restoreSoul();
         } else {
             float direction = attack.getLookingAt() == DirectionType.LEFT ? -1 : 1;
-            enemy.separateSoul();
+            resident.separateSoul();
             // A small recoil uses the same terrain clearance as the soul, without teleporting through tiles.
             float distance = direction * context.getCollisionWorld().getTileSize() * SOUL_BODY_PUSH_TILES;
             int steps = Math.max(1, (int) Math.ceil(Math.abs(distance)));
@@ -45,7 +59,7 @@ public class RunCombatService {
                         enemy.position.y, enemy.dimension.x, enemy.dimension.y)) break;
                 enemy.setPosition(enemy.position.x + distance / steps, enemy.position.y);
             }
-            souls.add(new EnemySoul(enemy, direction, context.getCollisionWorld().getTileSize(),
+            souls.add(new SeparatedSoul(resident, direction, context.getCollisionWorld().getTileSize(),
                     context.getBubbleTerrain()));
         }
         if (attack.getType() != ProjectileType.SPIKE && attack.getType() != ProjectileType.BOMB) {
@@ -68,10 +82,14 @@ public class RunCombatService {
             defeat(context.getEntityWorld().getEnemies().get(i));
             defeated++;
         }
+        for (int i = context.getEntityWorld().getCreatures().size - 1; i >= 0; i--) {
+            defeat(context.getEntityWorld().getCreatures().get(i), true);
+            defeated++;
+        }
         for (int i = souls.size - 1; i >= 0; i--) {
-            EnemySoul soul = souls.get(i);
+            SeparatedSoul soul = souls.get(i);
             if (soul.isDevoured()) {
-                defeat(soul.enemy);
+                defeat(soul.host, true);
                 defeated++;
             }
         }
@@ -86,40 +104,78 @@ public class RunCombatService {
         return defeated;
     }
 
-    private EnemySoul findSoul(Enemy enemy) {
-        for (EnemySoul soul : souls) if (soul.enemy == enemy) return soul;
+    private SeparatedSoul findSoul(CombatResident resident) {
+        for (SeparatedSoul soul : souls) if (soul.host == resident) return soul;
         return null;
     }
 
     public void defeat(Enemy enemy) {
-        for (DefeatedEnemyFlight flight : defeatedFlights) if (flight.enemy == enemy) return;
-        EnemySoul soul = findSoul(enemy);
-        if (soul == null || !soul.isDevoured()) rewardDefeat(enemy);
+        defeat(enemy, true);
+    }
+
+    /** Resolve a creature's fear death after entity iteration, without deciding a reward. */
+    public void queueFearDeath(Creature creature) {
+        if (creature.isEnabled() && !fearDeaths.contains(creature, true)) {
+            creature.setEnabled(false);
+            fearDeaths.add(creature);
+        }
+    }
+
+    /** One instantaneous hit per nearby body; the retained burst is visual only. */
+    public void burst(Creature source, float radius) {
+        float x = source.box.x + source.box.width / 2;
+        float y = source.box.y + source.box.height / 2;
+        bursts.add(new CreatureBurst(x, y, radius));
+        MainAvatar player = context.getMainAvatar();
+        if (player != null && player.isCollisionActive() && CreatureBurst.reaches(x, y, radius, player.box)) {
+            context.getSurvivalService().hit(player);
+        }
+        for (Creature creature : context.getEntityWorld().getCreatures()) {
+            if (creature != source && creature.isCollisionActive()
+                    && CreatureBurst.reaches(x, y, radius, creature.box)) {
+                creature.receiveCreatureAttack(source);
+            }
+        }
+        for (Enemy enemy : context.getEntityWorld().getEnemies()) {
+            if (enemy.isCollisionActive() && CreatureBurst.reaches(x, y, radius, enemy.box)) {
+                enemy.receiveCreatureAttack(source);
+            }
+        }
+    }
+
+    private void defeat(CombatResident resident, boolean reward) {
+        for (DefeatedBodyFlight flight : defeatedFlights) if (flight.enemy == resident.getBody()) return;
+        SeparatedSoul soul = findSoul(resident);
+        if (reward && (soul == null || !soul.isDevoured())) rewardDefeat(resident);
         if (soul != null) souls.removeValue(soul, true);
-        launchDefeatedEnemy(enemy);
+        launchDefeatedEnemy(resident);
     }
 
-    private void rewardDefeat(Enemy enemy) {
+    private void rewardDefeat(CombatResident resident) {
         context.getMediaManager().playSound(MediaManager.SOUND_HIT_PROJECTILE);
-        context.getDropService().onDefeat(enemy);
+        context.getDropService().onDefeat(resident);
     }
 
-    private void launchDefeatedEnemy(Enemy enemy) {
-        enemy.restoreSoul();
+    private void launchDefeatedEnemy(CombatResident resident) {
+        resident.restoreSoul();
+        Avatar enemy = resident.getBody();
         float direction = context.getMainAvatar() == null || enemy.position.x >= context.getMainAvatar().position.x
                 ? 1 : -1;
-        defeatedFlights.add(new DefeatedEnemyFlight(enemy, direction, context.getCollisionWorld()));
+        defeatedFlights.add(new DefeatedBodyFlight(resident, direction, context.getCollisionWorld()));
     }
 
     public void update(float deltaTime) {
+        for (int i = fearDeaths.size - 1; i >= 0; i--) defeat(fearDeaths.get(i), false);
+        fearDeaths.clear();
+        for (int i = bursts.size - 1; i >= 0; i--) if (bursts.get(i).update(deltaTime)) bursts.removeIndex(i);
         // Projectile impacts have already resolved. Contact wins over timeout in this phase.
         MainAvatar player = context.getMainAvatar();
         for (int i = souls.size - 1; i >= 0; i--) {
-            EnemySoul soul = souls.get(i);
+            SeparatedSoul soul = souls.get(i);
             if (soul.isDevoured()) {
                 if (soul.updateWhip(deltaTime)) {
                     souls.removeIndex(i);
-                    launchDefeatedEnemy(soul.enemy);
+                    launchDefeatedEnemy(soul.host);
                 }
                 continue;
             }
@@ -127,16 +183,16 @@ public class RunCombatService {
             if (!context.getToothHealth().isDefeated() && player != null
                     && player.isCollisionActive() && player.box.overlaps(soul.bounds)) {
                 soul.devour();
-                rewardDefeat(soul.enemy);
-                // Remove the dangerous body immediately; the visual tether owns the short delay.
-                soul.enemy.beginDefeatedFlight();
+                rewardDefeat(soul.host);
+                // Remove the defeated body immediately; the visual tether owns the short delay.
+                soul.host.beginDefeatedFlight();
             } else if (soul.isExpired()) {
-                soul.enemy.restoreSoul();
+                soul.host.restoreSoul();
                 souls.removeIndex(i);
             }
         }
         for (int i = defeatedFlights.size - 1; i >= 0; i--) {
-            DefeatedEnemyFlight flight = defeatedFlights.get(i);
+            DefeatedBodyFlight flight = defeatedFlights.get(i);
             if (flight.isFading()) {
                 if (!flight.updateDeathFade(deltaTime)) continue;
                 flight.enemy.free();
@@ -148,32 +204,44 @@ public class RunCombatService {
     }
 
     /** Future durable enemies can resolve this landing into another combat cycle. */
-    private void onDefeatedEnemyLanded(DefeatedEnemyFlight flight) {
+    private void onDefeatedEnemyLanded(DefeatedBodyFlight flight) {
         flight.startDeathFade();
     }
 
-    public boolean hasUnresolvedDefeatedEnemies() { return defeatedFlights.size > 0 || souls.size > 0; }
+    public boolean hasUnresolvedDefeatedEnemies() {
+        for (SeparatedSoul soul : souls) if (soul.host.getRoomRole() == RoomRole.ENEMY) return true;
+        for (DefeatedBodyFlight flight : defeatedFlights) if (flight.host.getRoomRole() == RoomRole.ENEMY) return true;
+        return false;
+    }
 
     public void render(Batch batch) {
-        for (EnemySoul soul : souls) if (soul.isDevoured()) soul.enemy.render(batch);
+        for (SeparatedSoul soul : souls) if (soul.isDevoured()) soul.enemy.render(batch);
         if (souls.size > 0) {
             soulRenderer.setProjectionMatrix(batch.getProjectionMatrix());
             soulRenderer.begin(ShapeRenderer.ShapeType.Filled);
-            for (EnemySoul soul : souls) soul.render(soulRenderer);
+            for (SeparatedSoul soul : souls) soul.render(soulRenderer);
+            soulRenderer.end();
+        }
+        if (bursts.size > 0) {
+            soulRenderer.setProjectionMatrix(batch.getProjectionMatrix());
+            soulRenderer.begin(ShapeRenderer.ShapeType.Line);
+            for (CreatureBurst burst : bursts) burst.render(soulRenderer);
             soulRenderer.end();
         }
         if (defeatedFlights.size == 0) return;
         batch.begin();
-        for (DefeatedEnemyFlight flight : defeatedFlights) flight.render(batch);
+        for (DefeatedBodyFlight flight : defeatedFlights) flight.render(batch);
         batch.end();
     }
 
     public void dispose() {
         // Live bodies still belong to EntityWorld; devoured bodies were removed for the whip.
-        for (EnemySoul soul : souls) if (soul.isDevoured()) soul.enemy.free();
+        for (SeparatedSoul soul : souls) if (soul.isDevoured()) soul.enemy.free();
         souls.clear();
+        fearDeaths.clear();
+        bursts.clear();
         soulRenderer.dispose();
-        for (DefeatedEnemyFlight flight : defeatedFlights) flight.enemy.free();
+        for (DefeatedBodyFlight flight : defeatedFlights) flight.enemy.free();
         defeatedFlights.clear();
     }
 }

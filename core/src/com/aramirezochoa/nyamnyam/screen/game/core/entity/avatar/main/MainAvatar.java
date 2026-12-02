@@ -155,7 +155,8 @@ public abstract class MainAvatar extends Avatar {
                         && box.overlaps(getParent().getEntityWorld().getEnemies().get(i).box)) {
                     if (garlicBoost && getParent().getEntityWorld().getEnemies().get(i).isEdible()) {
                         eat(getParent().getEntityWorld().getEnemies().get(i));
-                    } else {
+                    } else if (getParent().getDropService() == null) {
+                        // JSON creatures harm through deliberate attacks, not passive body overlap.
                         hit();
                     }
                 }

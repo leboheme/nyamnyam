@@ -16,6 +16,8 @@ Keep each fact in one source of truth and link to it from other documents instea
 
 - Work on one explicitly requested task at a time.
 - Prefer understanding and preserving existing behavior before refactoring.
+- Prefer composition and small behavior strategies over inheritance for new JSON-room gameplay. Give each species its own decisions and compose capabilities that another species can actually reuse. When changing an existing hierarchy, assess whether its shared behavior is a real capability; avoid refactoring unrelated legacy TMX code or adding unused abstractions.
+- Before adding or changing a shared gameplay or AI API, including internal perception queries, behavior contracts, and combat events, explain its proposed inputs, outputs, and rules to the user and obtain explicit agreement. Do not infer API approval from approval of a creature's behavior or a broader feature.
 - Follow existing Java, LibGDX, and project naming conventions.
 - Keep code and identifiers in English.
 - Do not create, delete, rename, or rewrite tests unless explicitly asked.

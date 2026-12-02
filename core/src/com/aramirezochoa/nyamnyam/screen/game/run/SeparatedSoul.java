@@ -1,6 +1,6 @@
 package com.aramirezochoa.nyamnyam.screen.game.run;
 
-import com.aramirezochoa.nyamnyam.screen.game.core.entity.avatar.enemy.Enemy;
+import com.aramirezochoa.nyamnyam.screen.game.core.entity.avatar.Avatar;
 import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
 import com.badlogic.gdx.math.MathUtils;
 import com.badlogic.gdx.math.Rectangle;
@@ -8,8 +8,9 @@ import com.badlogic.gdx.math.Rectangle;
 import static com.aramirezochoa.nyamnyam.screen.game.run.PrototypeBalance.*;
 
 /** A separated soul references its live body; it never owns or frees the pooled enemy. */
-final class EnemySoul {
-    final Enemy enemy;
+final class SeparatedSoul {
+    final CombatResident host;
+    final Avatar enemy;
     final Rectangle bounds;
     private final BubbleTerrain terrain;
     private final float extractionX, extractionY;
@@ -17,8 +18,10 @@ final class EnemySoul {
     private float whipElapsed;
     private boolean devoured;
 
-    EnemySoul(Enemy enemy, float direction, int tileSize, BubbleTerrain terrain) {
-        this.enemy = enemy;
+    SeparatedSoul(CombatResident host, float direction, int tileSize, BubbleTerrain terrain) {
+        this.host = host;
+        this.enemy = host.getBody();
+        Avatar enemy = this.enemy;
         this.terrain = terrain;
         float size = Math.min(SOUL_SIZE, Math.min(enemy.box.width, enemy.box.height));
         bounds = new Rectangle(enemy.box.x + (enemy.box.width - size) / 2,

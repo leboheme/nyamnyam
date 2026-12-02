@@ -186,9 +186,9 @@ expiración de burbujas y HTML/móvil.
 
 El catálogo vigente y la descripción de comportamiento de cada especie están únicamente en [GAME_DESIGN.md](GAME_DESIGN.md#ritmo-y-personalidad-de-los-primeros-enemigos). Esta sección registra escenarios de prueba y validación, no define reglas nuevas.
 
-La room 7 compara `WALKER` (azul claro, derecha) y `TURNER` (azul oscuro, izquierda), ambos de 16×16. El primero cae de los bordes; el segundo intenta conservar su plataforma. Contrato y autoría en [REMAKE_DIRECTION.md](REMAKE_DIRECTION.md#ia-de-enemigos-json--primeros-caminantes).
+La room 7 compara `WALKER` (azul claro, derecha) y `TURNER` (azul oscuro, izquierda), ambos de 16×16. Walker es la primera especie migrada a `Creature` y tiene `roomRole = ENEMY`: merodea, evita bordes y huye de criaturas mayores. Turner conserva provisionalmente su clase `Enemy` y su comportamiento anterior. Contrato y autoría en [REMAKE_DIRECTION.md](REMAKE_DIRECTION.md#ia-de-enemigos-json--primeros-caminantes).
 
-Pendiente de validación manual: marcha y giro ante paredes, suelo implícito y exclusiones; diferencias ante bordes; captura, escape enfadado, tránsito de portales e impulsos externos. Comprobar representación al quedar capturados y durante el vuelo de derrota, y que BOOF conserva su IA anterior. Los demás enemigos no cambian.
+Pendiente de validación manual: Walker solo y con Nyam o varios cuerpos mayores en la misma área; comprobar con F10 su triángulo frontal, que observar entre 4 y 6 tiles no inicia la huida, la carrera de 2–3 tiles al cruzar el umbral de 4, y que no detecta a través del terreno. Validar también aviso, cancelación, estallido de radio 1,5 tiles y muerte por susto al quedar acorralado, sin drop y con cierre normal del área. Comprobar que el efecto visual coincide con el alcance, que se alcanzan todos los cuerpos próximos una sola vez y que el propio Walker no recibe su ataque. Revisar paredes, bordes, impulsos, tránsito de portales y funcionamiento sin protagonista local. El contacto pasivo con enemigos ya no daña en JSON; comprobar que el estallido sí aplica daño y que TMX conserva su regla anterior. Repetir extracción de alma, recuperación y vuelo de derrota. Las otras especies aún esperan su revisión ofensiva.
 
 ### Hopper · primera prueba visual
 
@@ -204,7 +204,7 @@ La room 7 incluye `BIG_WALKER`, azul intermedio de 32×32, en la plataforma izqu
 
 ### Chaser y visión · primera prueba exploratoria
 
-La room 7 incluye un Chaser morado de 32×32. Validar adquisición frontal, objetivo fuera del triángulo, ocultación total/parcial con 2 de 5 muestras, pérdida y memoria de última posición, espera al alinearse y vuelta a patrulla al olvidar. Comprobar muros bajos/altos, captura/escape y portales, además de regresión de Hopper. Corregida la conexión de F10 al runtime JSON; validar que activa/desactiva hitboxes, campo potencial y posición recordada, también al desplazarse la cámara; su significado y contrato están en [REMAKE_DIRECTION.md](REMAKE_DIRECTION.md#visión-compartida-y-chaser). Las reglas están en [P10](GAME_DESIGN.md#p10--percepción-y-primer-perseguidor).
+La room 7 incluye un Chaser morado de 32×32. Validar adquisición frontal, objetivo fuera del triángulo, ocultación total/parcial con 2 de 5 muestras, pérdida y memoria de última posición, espera al alinearse y vuelta a patrulla al olvidar. Comprobar muros bajos/altos, captura/escape y portales, además de regresión de Hopper. Corregida la conexión de F10 al runtime JSON; validar que activa/desactiva hitboxes, campo potencial y posición recordada, también al desplazarse la cámara; su significado y contrato están en [REMAKE_DIRECTION.md](REMAKE_DIRECTION.md#visión-compartida-walker-y-chaser). Las reglas están en [P10](GAME_DESIGN.md#p10--percepción-y-primer-perseguidor).
 
 El usuario confirma en una primera prueba exploratoria que el comportamiento observado cuadra con la patrulla, detección y persecución descritas. No equivale a validar por separado todos los casos anteriores. Quedan pendientes esas comprobaciones específicas y medir carga representativa en HTML/móvil.
 

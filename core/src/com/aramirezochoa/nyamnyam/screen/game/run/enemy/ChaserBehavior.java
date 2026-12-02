@@ -1,16 +1,19 @@
 package com.aramirezochoa.nyamnyam.screen.game.run.enemy;
 
 import com.aramirezochoa.nyamnyam.screen.game.core.entity.avatar.main.MainAvatar;
+import com.aramirezochoa.nyamnyam.screen.game.core.entity.Entity;
 import com.aramirezochoa.nyamnyam.screen.game.core.entity.avatar.types.DirectionType;
 import com.aramirezochoa.nyamnyam.screen.game.core.perception.VisionField;
 import com.aramirezochoa.nyamnyam.screen.game.core.perception.VisionQueries;
+import com.aramirezochoa.nyamnyam.screen.game.core.perception.VisionTrait;
 import com.badlogic.gdx.math.Rectangle;
 import com.badlogic.gdx.math.MathUtils;
+import com.badlogic.gdx.utils.Array;
 
 import static com.aramirezochoa.nyamnyam.screen.game.run.PrototypeBalance.*;
 
 /** Patrols, then pursues a last observed position using local Hopper locomotion. */
-public class ChaserBehavior extends HopperBehavior {
+public class ChaserBehavior extends HopperBehavior implements VisionTrait {
     public static final VisionField VISION = new VisionField(CHASER_VISION_RANGE,
             CHASER_VISION_HALF_ANGLE_DEGREES, CHASER_VISIBLE_SAMPLES);
     private enum Mode { PATROL, CHASE, SEARCH }
@@ -20,6 +23,7 @@ public class ChaserBehavior extends HopperBehavior {
     private int looksLeft;
     private boolean targetVisible;
     private boolean moving = true;
+    private final Array<Entity> visible = new Array<Entity>(8);
 
     @Override
     public void init() {
@@ -42,18 +46,18 @@ public class ChaserBehavior extends HopperBehavior {
         if (senseTimer <= 0) {
             senseTimer = CHASER_SENSE_INTERVAL_SECONDS;
             targetVisible = false;
+            Rectangle eye = avatar.getCollisionBounds();
+            VisionQueries.observe(avatar.getParent().getCollisionWorld(), avatar.getParent().getEntityWorld(),
+                    avatar, eye.x + eye.width / 2, eye.y + eye.height * 0.75f,
+                    avatar.getLookingAt(), VISION, visible);
             MainAvatar target = avatar.getParent().getEntityWorld().getMainAvatar();
-            if (target != null && target.isCollisionActive()) {
-                Rectangle eye = avatar.getCollisionBounds();
-                if (VisionQueries.canSee(avatar.getParent().getCollisionWorld(), eye.x + eye.width / 2,
-                        eye.y + eye.height * 0.75f, avatar.getLookingAt(), VISION, target.getCollisionBounds())) {
-                    lastSeenX = target.getCollisionBounds().x + target.getCollisionBounds().width / 2;
-                    lastSeenY = target.getCollisionBounds().y + target.getCollisionBounds().height / 2;
-                    memoryLeft = CHASER_MEMORY_SECONDS;
-                    targetVisible = true;
-                    mode = Mode.CHASE;
-                    looksLeft = 0;
-                }
+            if (target != null && visible.contains(target, true)) {
+                lastSeenX = target.getCollisionBounds().x + target.getCollisionBounds().width / 2;
+                lastSeenY = target.getCollisionBounds().y + target.getCollisionBounds().height / 2;
+                memoryLeft = CHASER_MEMORY_SECONDS;
+                targetVisible = true;
+                mode = Mode.CHASE;
+                looksLeft = 0;
             }
         }
         moving = mode != Mode.SEARCH;
@@ -83,6 +87,8 @@ public class ChaserBehavior extends HopperBehavior {
     public boolean hasRememberedTarget() { return mode != Mode.PATROL; }
     public float getLastSeenX() { return lastSeenX; }
     public float getLastSeenY() { return lastSeenY; }
+    @Override public VisionField getVisionField() { return VISION; }
+    @Override public float getVisionEyeHeightFraction() { return 0.75f; }
 
     // The pursuer keeps its immediate jump response; Hopper owns the deliberate rhythm.
     @Override protected float prepareDuration() { return 0; }
@@ -105,5 +111,6 @@ public class ChaserBehavior extends HopperBehavior {
         mode = Mode.PATROL;
         targetVisible = false;
         moving = true;
+        visible.clear();
     }
 }

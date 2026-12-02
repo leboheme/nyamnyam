@@ -2,8 +2,7 @@ package com.aramirezochoa.nyamnyam.screen.game.run;
 
 import com.aramirezochoa.nyamnyam.media.MediaManager;
 import com.aramirezochoa.nyamnyam.screen.game.core.entity.EntityFactory;
-import com.aramirezochoa.nyamnyam.screen.game.core.entity.avatar.enemy.Enemy;
-import com.aramirezochoa.nyamnyam.screen.game.core.entity.avatar.enemy.EnemyType;
+import com.aramirezochoa.nyamnyam.screen.game.core.entity.avatar.Avatar;
 import com.aramirezochoa.nyamnyam.screen.game.core.entity.avatar.main.MainAvatar;
 import com.aramirezochoa.nyamnyam.screen.game.core.entity.avatar.types.DirectionType;
 import com.aramirezochoa.nyamnyam.screen.game.core.entity.meal.Meal;
@@ -37,11 +36,12 @@ public class RunDropService {
         }
     }
 
-    public void onDefeat(Enemy enemy) {
-        if (!runtime.claimEnemyReward(enemy)) return;
+    public void onDefeat(CombatResident resident) {
+        if (!runtime.claimEnemyReward(resident)) return;
+        Avatar enemy = resident.getBody();
         MainAvatar player = runtime.getMainAvatar();
         float direction = player == null || enemy.position.x >= player.position.x ? 1 : -1;
-        EnemyDropConfig.Profile profile = EnemyDropConfig.resolve((EnemyType) enemy.getType());
+        EnemyDropConfig.Profile profile = resident.getDropProfile();
         if (random.nextFloat() < profile.toothDropChance) {
             boolean caries = random.nextFloat() < profile.toothCariesChance;
             boolean half = random.nextFloat() < profile.toothHalfChance;

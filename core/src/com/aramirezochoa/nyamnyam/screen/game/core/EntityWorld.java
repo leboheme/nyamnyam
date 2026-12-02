@@ -3,6 +3,8 @@ package com.aramirezochoa.nyamnyam.screen.game.core;
 import com.aramirezochoa.nyamnyam.screen.game.core.entity.avatar.Avatar;
 import com.aramirezochoa.nyamnyam.screen.game.core.entity.Entity;
 import com.aramirezochoa.nyamnyam.screen.game.core.entity.avatar.enemy.Enemy;
+import com.aramirezochoa.nyamnyam.screen.game.run.creature.Creature;
+import com.aramirezochoa.nyamnyam.screen.game.run.RoomRole;
 import com.aramirezochoa.nyamnyam.screen.game.core.entity.avatar.main.MainAvatar;
 import com.aramirezochoa.nyamnyam.screen.game.core.entity.meal.Meal;
 import com.aramirezochoa.nyamnyam.screen.game.core.entity.bubble.Bubble;
@@ -15,6 +17,7 @@ import com.badlogic.gdx.utils.SnapshotArray;
 public class EntityWorld {
 
     private final SnapshotArray<Enemy> enemies = new SnapshotArray(true, 10, Enemy.class);
+    private final SnapshotArray<Creature> creatures = new SnapshotArray(true, 10, Creature.class);
     private final SnapshotArray<Meal> food = new SnapshotArray(true, 4, Meal.class);
     private final SnapshotArray<Projectile> projectiles = new SnapshotArray(true, 4, Projectile.class);
     private final SnapshotArray<Avatar> pets = new SnapshotArray(true, 4, Avatar.class);
@@ -46,6 +49,10 @@ public class EntityWorld {
         return enemies;
     }
 
+    public SnapshotArray<Creature> getCreatures() { return creatures; }
+    public void addCreature(Creature creature) { creatures.add(creature); }
+    public void removeCreature(Creature creature) { creatures.removeValue(creature, true); }
+
     public SnapshotArray<Meal> getFood() {
         return food;
     }
@@ -62,6 +69,7 @@ public class EntityWorld {
         output.clear();
         if (mainAvatar != null) output.add(mainAvatar);
         for (Enemy enemy : enemies) output.add(enemy);
+        for (Creature creature : creatures) output.add(creature);
         for (Meal meal : food) output.add(meal);
         for (Projectile projectile : projectiles) output.add(projectile);
         for (Avatar pet : pets) output.add(pet);
@@ -108,6 +116,9 @@ public class EntityWorld {
         for (int i = 0; i < enemies.size; i++) {
             enemies.get(i).update(deltaTime);
         }
+        for (int i = 0; i < creatures.size; i++) {
+            creatures.get(i).update(deltaTime);
+        }
         for (int i = 0; i < food.size; i++) {
             food.get(i).update(deltaTime);
         }
@@ -136,6 +147,7 @@ public class EntityWorld {
         for (int i = 0; i < enemies.size; i++) {
             renderEntity(enemies.get(i), batch);
         }
+        for (int i = 0; i < creatures.size; i++) renderEntity(creatures.get(i), batch);
         if (mainAvatar != null) {
             renderEntity(mainAvatar, batch);
         }
@@ -158,6 +170,9 @@ public class EntityWorld {
         if (hasEnemies()) {
             return true;
         }
+        for (Creature creature : creatures) {
+            if (creature.getRoomRole() == RoomRole.ENEMY) return true;
+        }
         for (int i = 0; i < bubbles.size; i++) {
             if (bubbles.get(i).hasCapturedEnemy()) {
                 return true;
@@ -173,6 +188,8 @@ public class EntityWorld {
             enemies.get(i).free();
         }
         enemies.clear();
+        for (int i = 0; i < creatures.size; i++) creatures.get(i).free();
+        creatures.clear();
         for (int i = 0; i < food.size; i++) {
             food.get(i).free();
         }

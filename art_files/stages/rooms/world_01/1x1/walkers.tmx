@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <map version="1.10" tiledversion="1.12.0" orientation="orthogonal" renderorder="right-down" width="18" height="11" tilewidth="16" tileheight="16" infinite="0" nextlayerid="6" nextobjectid="8">
  <properties>
-  <property name="designNote" value="Optional alcove: no exterior doors, floor portal as its only access; fruit is an existing pickup, not a new reward mechanic."/>
+  <property name="designNote" value="Walker encounter: central ledge for wandering, fleeing, and defensive reactions; floor portal is the only access."/>
   <property name="sourceStage" value="1"/>
  </properties>
  <tileset firstgid="1" source="../../../room-tools/enemies.tsx"/>
@@ -14,20 +14,28 @@
  </layer>
  <group id="2" name="content">
   <objectgroup id="3" name="0">
-   <object id="2" gid="60" x="96" y="112" width="32" height="32">
-    <properties>
-     <property name="facing" value="LEFT"/>
-    </properties>
-   </object>
-   <object id="3" gid="93" x="128" y="112" width="32" height="32"/>
-  </objectgroup>
-  <objectgroup id="4" name="1" visible="0">
-   <object id="5" gid="60" x="160" y="112" width="32" height="32">
+   <object id="2" gid="63" x="80" y="112" width="16" height="16">
     <properties>
      <property name="facing" value="RIGHT"/>
     </properties>
    </object>
-   <object id="6" gid="93" x="128" y="112" width="32" height="32"/>
+   <object id="3" gid="63" x="176" y="112" width="16" height="16">
+    <properties>
+     <property name="facing" value="LEFT"/>
+    </properties>
+   </object>
+  </objectgroup>
+  <objectgroup id="4" name="1" visible="0">
+   <object id="5" gid="63" x="64" y="112" width="16" height="16">
+    <properties>
+     <property name="facing" value="RIGHT"/>
+    </properties>
+   </object>
+   <object id="6" gid="63" x="144" y="112" width="16" height="16">
+    <properties>
+     <property name="facing" value="LEFT"/>
+    </properties>
+   </object>
   </objectgroup>
  </group>
  <objectgroup color="#ffaa22" id="5" name="portals">

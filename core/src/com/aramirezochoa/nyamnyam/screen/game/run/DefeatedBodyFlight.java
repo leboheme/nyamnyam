@@ -1,7 +1,7 @@
 package com.aramirezochoa.nyamnyam.screen.game.run;
 
 import com.aramirezochoa.nyamnyam.screen.game.core.CollisionWorld;
-import com.aramirezochoa.nyamnyam.screen.game.core.entity.avatar.enemy.Enemy;
+import com.aramirezochoa.nyamnyam.screen.game.core.entity.avatar.Avatar;
 import com.aramirezochoa.nyamnyam.screen.game.core.entity.avatar.types.DirectionType;
 import com.badlogic.gdx.graphics.g2d.Batch;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
@@ -9,21 +9,24 @@ import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import static com.aramirezochoa.nyamnyam.screen.game.run.PrototypeBalance.*;
 
 /** Owns the defeated enemy while it flies without normal entity contacts. */
-final class DefeatedEnemyFlight {
-    final Enemy enemy;
+final class DefeatedBodyFlight {
+    final CombatResident host;
+    final Avatar enemy;
     private final TextureRegion frame;
     private final CollisionWorld world;
     private float velocityX, velocityY = DEFEAT_BODY_UPWARD_SPEED, rotation;
     private float fadeElapsed;
     private boolean fading;
 
-    DefeatedEnemyFlight(Enemy enemy, float direction, CollisionWorld world) {
-        this.enemy = enemy;
+    DefeatedBodyFlight(CombatResident host, float direction, CollisionWorld world) {
+        this.host = host;
+        this.enemy = host.getBody();
+        Avatar enemy = this.enemy;
         this.world = world;
         frame = enemy.copyCurrentFrame();
         if (enemy.getLookingAt() == DirectionType.LEFT) frame.flip(true, false);
         velocityX = direction * DEFEAT_BODY_HORIZONTAL_SPEED;
-        enemy.beginDefeatedFlight();
+        host.beginDefeatedFlight();
     }
 
     /** Returns true only when the enemy's body lands on room terrain. */

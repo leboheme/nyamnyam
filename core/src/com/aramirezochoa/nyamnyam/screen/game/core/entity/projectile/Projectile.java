@@ -6,6 +6,7 @@ import com.aramirezochoa.nyamnyam.screen.game.core.CollisionLayer;
 import com.aramirezochoa.nyamnyam.screen.game.run.AreaRuntime;
 import com.aramirezochoa.nyamnyam.screen.game.run.PrototypeBalance;
 import com.aramirezochoa.nyamnyam.screen.game.run.RunCombatService;
+import com.aramirezochoa.nyamnyam.screen.game.run.creature.Creature;
 import com.badlogic.gdx.utils.LongSet;
 import com.badlogic.gdx.math.Vector2;
 import com.aramirezochoa.nyamnyam.screen.game.core.entity.Entity;
@@ -104,6 +105,13 @@ public class Projectile extends Entity {
     protected void checkCollisions() {
         if (enabled) {
             if (friendly) {
+                if (getParent().getCombatService() != null) {
+                    for (int i = 0; i < getParent().getEntityWorld().getCreatures().size; i++) {
+                        Creature creature =
+                                getParent().getEntityWorld().getCreatures().get(i);
+                        if (creature.box.overlaps(box) && getParent().getCombatService().hit(this, creature)) return;
+                    }
+                }
                 for (int i = 0; i < getParent().getEntityWorld().getEnemies().size; i++) {
                     Enemy enemy = getParent().getEntityWorld().getEnemies().get(i);
                     if (enemy.box.overlaps(box)) {

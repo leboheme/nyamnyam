@@ -180,13 +180,15 @@ La caída propia mantiene una velocidad terminal común del mundo, independiente
 
 Nyam conserva su proyectil actual, conceptualmente un golpetazo de burbuja. Si falla por distancia o terreno se convierte en burbuja vacía. Un impacto válido sobre un enemigo común extrae su alma sin resistencia, Power ni desgaste previo: el cuerpo recibe un pequeño desplazamiento en el sentido del golpe, y el alma sale con impulso hacia ese lado y arriba. El terreno y los límites recortan la extracción; no debe aparecer dentro de material ni fuera del área. Distancias, velocidades y accesibilidad deben ajustarse jugando.
 
-El mismo enemigo permanece en el área en estado provisional DESALMADO. En P1 deja de ejecutar su IA y queda parado, conservando gravedad, inercia, colisiones y daño por contacto. El alma queda suspendida en su lugar con flotación visual, sin seguir al cuerpo ni a los attractors. Un enlace espiritual visible los une; no es una cuerda física ni limita su separación.
+El mismo enemigo permanece en el área en estado provisional DESALMADO. En P1 deja de ejecutar su IA y queda parado, conservando gravedad, inercia y colisiones. El alma queda suspendida en su lugar con flotación visual, sin seguir al cuerpo ni a los attractors. Un enlace espiritual visible los une; no es una cuerda física ni limita su separación.
+
+En el flujo JSON, el contacto pasivo con el cuerpo de una criatura no daña al protagonista. El daño procede de ataques deliberados y anunciados. Durante la migración del bestiario, las especies que aún no tienen ataque propio dejan de dañar por contacto; sus acciones ofensivas se incorporarán una a una. Esta regla no cambia la campaña TMX.
 
 | Interacción | Resultado en P1 |
 | --- | --- |
 | Ataque válido al cuerpo normal | Extracción del alma |
 | Otro ataque válido al cuerpo desalmado | Recuperación automática, sin nueva extracción por ese mismo golpe |
-| Contacto con el cuerpo | Daño según las reglas habituales |
+| Contacto con el cuerpo | Sin daño pasivo |
 | Contacto de remate del protagonista con el alma | Devoración y derrota definitiva, sin pulsar ataque |
 | Tiempo de separación agotado | Recuperación automática |
 | Ataque al alma | No constituye remate |
@@ -342,13 +344,15 @@ El primer bestiario se construye a partir de comportamientos sencillos. La varie
 
 | Enemigo | Comportamiento y personalidad |
 | --- | --- |
-| **Walker** | Pequeño y decidido: avanza en ráfagas cortas, descansa brevemente y continúa en el mismo sentido. Gira ante paredes y cae por los bordes. No persigue al protagonista. |
+| **Walker** | Pequeño, nervioso y cobarde. Merodea en ráfagas y pausas, evita caerse y observa en la dirección en la que mira. Puede advertir criaturas mayores antes de reaccionar; cuando una se acerca, se gira y corre una distancia corta en sentido contrario. Si queda acorralado y la amenaza se acerca, avisa, estalla de miedo y muere. La muerte por miedo no genera recompensa en esta prueba; queda por decidir su regla definitiva de drops. |
 | **Turner** | Pequeño e inquieto: alterna ráfagas, pausas e idas y vueltas. Cambia de sentido al terminar un descanso normal, ante paredes y antes de perder el apoyo de su plataforma. La pausa posterior a un giro por obstáculo no provoca otro giro. |
 | **BigWalker** | Caminante más grande y lento, de apariencia pesada: mantiene marchas largas, hace descansos más prolongados y una pausa al girar. Cae por los bordes y no persigue al protagonista. |
 | **Hopper** | Caminante que intenta superar muros bajos. Se detiene para preparar el salto, conserva el rumbo en el aire y se recupera al aterrizar. Si descarta el obstáculo, gira; si choca durante el intento, gira al aterrizar. Puede caer por los bordes. |
 | **Chaser** | Patrulla y utiliza la visión para localizar al protagonista. Persigue horizontalmente su última posición observada e intenta saltar muros con una respuesta más inmediata que Hopper. Un muro que no considera saltable lo detiene durante la persecución. Si pierde la pista, investiga mirando a ambos lados antes de volver a patrullar; detectar de nuevo al objetivo interrumpe la búsqueda. |
 
-Las pequeñas variaciones de duración se eligen al empezar cada fase, no cada frame, para evitar movimientos sincronizados. Las pausas afectan al movimiento propio; no suspenden gravedad, inercia, colisiones ni contactos de combate. Los tiempos y velocidades siguen siendo ajustes de prototipo, no balance definitivo.
+Walker es la primera especie migrada a esta dirección; las otras filas describen su implementación anterior mientras se revisan una a una. Su estallido alcanza una vez a cada cuerpo dentro de un radio de 1,5 tiles, medido desde el centro de Walker hasta el punto más cercano del cuerpo. Nyam recibe el daño normal del flujo JSON; las demás criaturas reciben el aviso de ataque y podrán reaccionar cuando se implemente su conducta. El estallido no crea una bomba física persistente y, por ahora, no comprueba si hay terreno entre Walker y el objetivo. La muerte por susto sigue el cierre normal del área. Las pequeñas variaciones de duración se eligen al empezar cada fase, no cada frame. Las pausas afectan al movimiento propio; no suspenden gravedad, inercia ni colisiones. Los tiempos y velocidades siguen siendo ajustes de prototipo, no balance definitivo.
+
+El papel de una criatura en la sala es independiente de su conducta: `roomRole = ENEMY` hace que su presencia bloquee la apertura de puertas; `PREY` no la bloquea. Walker es `ENEMY` en esta primera prueba aunque huya de Nyam. Ser presa comestible o actuar agresivamente no se deduce de `roomRole`.
 
 Todos comparten provisionalmente el ciclo de extracción, recuperación y derrota definido en [P7.A](#p7a--ciclo-básico-de-combate). La personalidad de movimiento no introduce nuevas leyes físicas ni cambia sus hitboxes durante las pausas.
 
@@ -356,7 +360,7 @@ Todos comparten provisionalmente el ciclo de extracción, recuperación y derrot
 
 La percepción proporciona información; cada comportamiento decide qué hacer con ella. Las consultas sirven para cualquier entidad, incluidos aliados y neutrales. Visión, sonido y olor son canales distintos que podrán combinarse; esta primera prueba incorpora únicamente visión, sin fijar todavía cómo se propagan sonidos u olores.
 
-La visión usa un campo triangular orientado y comprueba la oclusión por terreno. La detección requiere varios puntos visibles del cuerpo, que no tienen que ser consecutivos: permite reconocer a un personaje parcialmente expuesto sin exigir una mitad continua. Las entidades no bloquean la vista en esta prueba. La opacidad del material es independiente de sus caras de colisión física. El muestreo y su umbral provisional se documentan en el [contrato técnico de visión](REMAKE_DIRECTION.md#visión-compartida-y-chaser).
+La visión usa un campo triangular orientado y comprueba la oclusión por terreno. La detección requiere varios puntos visibles del cuerpo, que no tienen que ser consecutivos: permite reconocer a un personaje parcialmente expuesto sin exigir una mitad continua. Las entidades no bloquean la vista en esta prueba. La opacidad del material es independiente de sus caras de colisión física. El muestreo y su umbral provisional se documentan en el [contrato técnico de visión](REMAKE_DIRECTION.md#visión-compartida-walker-y-chaser).
 
 El Chaser solo actualiza la posición conocida cuando ve al protagonista. Si queda oculto, conserva esa información durante un tiempo limitado, sin acceder a su nueva posición. Si alcanza la posición horizontal recordada mientras aún lo ve, espera. Si llega sin volver a verlo o se agota el recuerdo, al estar apoyado se detiene y mira alternativamente hacia ambos lados. Sigue observando durante esas miradas: puede retomar la persecución o, si no lo encuentra, volver a patrullar.
 

@@ -2,6 +2,10 @@ package com.aramirezochoa.nyamnyam.screen.game.core.entity.avatar.enemy;
 
 import com.badlogic.gdx.graphics.Color;
 import com.aramirezochoa.nyamnyam.screen.game.run.enemy.EnemyBehavior;
+import com.aramirezochoa.nyamnyam.screen.game.run.CombatResident;
+import com.aramirezochoa.nyamnyam.screen.game.run.EnemyDropConfig;
+import com.aramirezochoa.nyamnyam.screen.game.run.RoomRole;
+import com.aramirezochoa.nyamnyam.screen.game.run.creature.Creature;
 import com.aramirezochoa.nyamnyam.Constant;
 import com.aramirezochoa.nyamnyam.media.MediaManager;
 import com.aramirezochoa.nyamnyam.screen.game.core.GameplayContext;
@@ -13,17 +17,26 @@ import com.aramirezochoa.nyamnyam.screen.game.core.entity.avatar.GameWrapperAssi
 import com.aramirezochoa.nyamnyam.screen.game.core.entity.avatar.types.DirectionType;
 import com.aramirezochoa.nyamnyam.screen.game.core.entity.meal.MealType;
 import com.aramirezochoa.nyamnyam.screen.game.core.entity.state.EntityState;
+import com.aramirezochoa.nyamnyam.screen.game.core.perception.VisionTrait;
 
 /**
  * Created by boheme on 14/01/15.
  */
-public abstract class Enemy extends Avatar {
+public abstract class Enemy extends Avatar implements CombatResident {
 
     private boolean angry, scared, soulless;
     private int layoutSpawnIndex = -1;
 
     /** Stable within the selected authored layout; -1 denotes a runtime-created enemy. */
     public int getLayoutSpawnIndex() { return layoutSpawnIndex; }
+    @Override public Avatar getBody() { return this; }
+    @Override public EnemyDropConfig.Profile getDropProfile() {
+        return EnemyDropConfig.resolve((EnemyType) getType());
+    }
+    @Override public RoomRole getRoomRole() { return RoomRole.ENEMY; }
+    @Override public VisionTrait getVisionTrait() {
+        return currentState instanceof VisionTrait ? (VisionTrait) currentState : null;
+    }
     public void setLayoutSpawnIndex(int index) { layoutSpawnIndex = index; }
 
     @Override
@@ -176,6 +189,12 @@ public abstract class Enemy extends Avatar {
             ((EnemyBehavior) currentState).onWallContact();
         } else {
             lookingAt = lookingAt.flip();
+        }
+    }
+
+    public void receiveCreatureAttack(Creature attacker) {
+        if (parent.getCombatService() != null && isCollisionActive() && currentState instanceof EnemyBehavior) {
+            ((EnemyBehavior) currentState).onCreatureAttack(attacker);
         }
     }
 }

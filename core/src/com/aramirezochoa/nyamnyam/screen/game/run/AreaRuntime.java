@@ -10,6 +10,8 @@ import com.aramirezochoa.nyamnyam.screen.game.core.RoomCollisionWorld;
 import com.aramirezochoa.nyamnyam.screen.game.core.entity.EntityFactory;
 import com.aramirezochoa.nyamnyam.screen.game.core.entity.avatar.Avatar;
 import com.aramirezochoa.nyamnyam.screen.game.core.entity.avatar.enemy.Enemy;
+import com.aramirezochoa.nyamnyam.screen.game.run.creature.Creature;
+import com.aramirezochoa.nyamnyam.screen.game.run.creature.CreatureType;
 import com.aramirezochoa.nyamnyam.screen.game.core.entity.avatar.main.MainAvatar;
 import com.aramirezochoa.nyamnyam.screen.game.core.entity.avatar.types.DirectionType;
 import com.aramirezochoa.nyamnyam.screen.game.core.entity.meal.Meal;
@@ -146,12 +148,23 @@ public class AreaRuntime implements GameplayContext {
     }
 
     private void loadEnemies() {
-        if (room == null || room.getLayout() == null || room.isCombatCleared()) {
+        if (room == null || room.getLayout() == null) {
             return;
         }
         int tileSize = room.getTileSize();
         for (int i = 0; i < room.getLayout().getEnemies().size; i++) {
             RoomEnemySpawn spawn = room.getLayout().getEnemies().get(i);
+            CreatureType creatureType = CreatureType.fromAuthoredType(spawn.getType());
+            if (creatureType != null) {
+                if (room.isCombatCleared() && creatureType.getRoomRole() == RoomRole.ENEMY) continue;
+                Creature creature = EntityFactory.creature(creatureType,
+                        (spawn.getX() + 1) * tileSize, (spawn.getY() + 1) * tileSize,
+                        spawn.getFacing(), this);
+                creature.setLayoutSpawnIndex(i);
+                entityWorld.addCreature(creature);
+                continue;
+            }
+            if (room.isCombatCleared()) continue;
             Enemy enemy = EntityFactory.enemy(spawn.getType(),
                     (spawn.getX() + 1) * tileSize, (spawn.getY() + 1) * tileSize,
                     spawn.getFacing(), this);
@@ -227,8 +240,8 @@ public class AreaRuntime implements GameplayContext {
         return entityWorld.getMainAvatar();
     }
 
-    boolean claimEnemyReward(Enemy enemy) {
-        return placement.claimEnemyReward(enemy.getLayoutSpawnIndex());
+    boolean claimEnemyReward(CombatResident resident) {
+        return placement.claimEnemyReward(resident.getLayoutSpawnIndex());
     }
 
     boolean transferPlayerTo(AreaRuntime destination) {

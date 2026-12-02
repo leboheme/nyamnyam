@@ -8,6 +8,8 @@ import com.aramirezochoa.nyamnyam.screen.game.core.GameplayContext;
 import com.aramirezochoa.nyamnyam.screen.game.core.entity.avatar.Avatar;
 import com.aramirezochoa.nyamnyam.screen.game.core.entity.avatar.enemy.Enemy;
 import com.aramirezochoa.nyamnyam.screen.game.core.entity.avatar.enemy.EnemyType;
+import com.aramirezochoa.nyamnyam.screen.game.run.creature.Creature;
+import com.aramirezochoa.nyamnyam.screen.game.run.creature.CreatureType;
 import com.aramirezochoa.nyamnyam.screen.game.core.entity.avatar.main.EmptyEntity;
 import com.aramirezochoa.nyamnyam.screen.game.core.entity.avatar.main.MainAvatar;
 import com.aramirezochoa.nyamnyam.screen.game.core.entity.avatar.main.MainAvatarType;
@@ -60,6 +62,12 @@ public class EntityFactory {
         Enemy enemy = entity(enemyType.getEnemyClass());
         enemy.init(enemyType, x, y, lookingAt, gameWrapper);
         return enemy;
+    }
+
+    public static Creature creature(CreatureType type, float x, float y, DirectionType facing, GameplayContext context) {
+        Creature creature = entity(Creature.class);
+        creature.init(type, x, y, facing, context);
+        return creature;
     }
 
     public static Air air(MealType mealType, RaiseType raiseType, float x, float y, DirectionType lookingAt, GameplayContext gameWrapper) {
