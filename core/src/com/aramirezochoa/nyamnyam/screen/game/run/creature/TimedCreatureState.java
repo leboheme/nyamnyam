@@ -1,0 +1,31 @@
+package com.aramirezochoa.nyamnyam.screen.game.run.creature;
+
+import com.badlogic.gdx.math.MathUtils;
+
+/** Reusable timed action with a fixed movement intent. */
+final class TimedCreatureState implements CreatureBehaviorState {
+    private final CreatureAction action;
+    private final int movementSign;
+    private final float minSeconds;
+    private final float maxSeconds;
+    private float remaining;
+
+    TimedCreatureState(CreatureAction action, int movementSign, float minSeconds, float maxSeconds) {
+        this.action = action;
+        this.movementSign = movementSign;
+        this.minSeconds = minSeconds;
+        this.maxSeconds = maxSeconds;
+    }
+
+    @Override public void enter(Creature creature) {
+        remaining = MathUtils.random(minSeconds, maxSeconds);
+    }
+
+    @Override public CreatureStateSignal update(float deltaTime) {
+        remaining -= deltaTime;
+        return remaining <= 0 ? CreatureStateSignal.COMPLETE : CreatureStateSignal.NONE;
+    }
+
+    @Override public CreatureAction action() { return action; }
+    @Override public int movementSign() { return movementSign; }
+}

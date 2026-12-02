@@ -18,6 +18,12 @@ public final class PrototypeBalance {
     // Choose durations once on phase entry, not each frame.
     public static final float WALKER_MOVE_MIN_SECONDS = 0.35f;
     public static final float WALKER_MOVE_MAX_SECONDS = 0.8f;
+    public static final float WALKER_OBSERVE_SIDE_SECONDS = 1f;
+    public static final float WALKER_BACK_UP_MIN_SECONDS = 0.25f;
+    public static final float WALKER_BACK_UP_MAX_SECONDS = 0.55f;
+    public static final float WALKER_IDLE_REST_MIN_SECONDS = 0.2f;
+    public static final float WALKER_IDLE_REST_MAX_SECONDS = 0.5f;
+    // Still used by the provisional Enemy behavior shared by Turner and BigWalker.
     public static final float WALKER_REST_MIN_SECONDS = 0.1f;
     public static final float WALKER_REST_MAX_SECONDS = 0.25f;
     public static final float WALKER_TURN_PAUSE_SECONDS = 0.1f;
@@ -29,7 +35,9 @@ public final class PrototypeBalance {
     public static final float WALKER_FLEE_MIN_TILES = 2f;
     public static final float WALKER_FLEE_MAX_TILES = 3f;
     public static final float WALKER_BURST_RADIUS_TILES = 1.5f;
-    public static final float WALKER_BURST_WARNING_SECONDS = 0.35f;
+    public static final float WALKER_FATAL_PROXIMITY_SECONDS = 0.15f;
+    public static final float WALKER_BURST_DELAY_MIN_SECONDS = 0.5f;
+    public static final float WALKER_BURST_DELAY_MAX_SECONDS = 0.75f;
     public static final float WALKER_BURST_VISUAL_SECONDS = 0.25f;
     public static final float BIG_WALKER_MOVE_MIN_SECONDS = 2f;
     public static final float BIG_WALKER_MOVE_MAX_SECONDS = 4f;

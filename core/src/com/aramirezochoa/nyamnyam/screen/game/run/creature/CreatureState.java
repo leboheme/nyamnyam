@@ -12,7 +12,20 @@ public final class CreatureState extends AvatarState {
     @Override public String getCode() {
         if (avatar.velocity.y > 0) return "JUMP";
         if (avatar.velocity.y < 0) return "FALL";
-        return avatar.velocity.x != 0 ? "WALK" : "STAND";
+        CreatureAction action = ((Creature) avatar).getBehavior().getAction();
+        switch (action) {
+            case ADVANCE:
+            case RETREAT:
+            case FLEE:
+                return "WALK";
+            case OBSERVE:
+            case REST:
+            case FATAL_PROXIMITY:
+            case BURST_DELAY:
+                return "STAND";
+            default:
+                return avatar.velocity.x != 0 ? "WALK" : "STAND";
+        }
     }
 
     @Override public void reset() { avatar = null; }

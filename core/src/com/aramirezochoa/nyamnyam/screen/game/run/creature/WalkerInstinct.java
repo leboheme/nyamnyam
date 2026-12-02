@@ -18,13 +18,13 @@ import com.badlogic.gdx.utils.Array;
 
 import static com.aramirezochoa.nyamnyam.screen.game.run.PrototypeBalance.*;
 
-/** Timid Walker decisions; the wander rhythm is a separate composed capability. */
+/** Timid Walker decisions; its organic idle rhythm is a separate composed capability. */
 final class WalkerInstinct implements CreatureBehavior, VisionTrait {
-    private final WanderCycle wander = new WanderCycle();
+    private final CreatureStateMachine states = new CreatureStateMachine();
     private final Array<Entity> visible = new Array<Entity>(8);
     private Creature creature;
     private boolean wallContact;
-    private float corneredTime, senseTimer, fleeDistanceRemaining;
+    private float fatalProximityTime, burstDelay, senseTimer, fleeDistanceRemaining;
     private VisionField vision;
 
     @Override public void init(Creature creature) {
@@ -33,7 +33,30 @@ final class WalkerInstinct implements CreatureBehavior, VisionTrait {
         vision = new VisionField(WALKER_VISION_RANGE_TILES * tile,
                 WALKER_VISION_HALF_ANGLE_DEGREES, WALKER_VISIBLE_SAMPLES);
         senseTimer = (creature.getId() % 10) * WALKER_SENSE_INTERVAL_SECONDS / 10;
-        wander.start(WALKER_MOVE_MIN_SECONDS, WALKER_MOVE_MAX_SECONDS);
+        registerStates();
+        chooseInitialIdleState();
+    }
+
+    private void registerStates() {
+        states.register(CreatureAction.ADVANCE, new TimedCreatureState(
+                CreatureAction.ADVANCE, 1, WALKER_MOVE_MIN_SECONDS, WALKER_MOVE_MAX_SECONDS));
+        states.register(CreatureAction.OBSERVE,
+                new ObserveCreatureState(WALKER_OBSERVE_SIDE_SECONDS));
+        states.register(CreatureAction.RETREAT, new TimedCreatureState(
+                CreatureAction.RETREAT, -1, WALKER_BACK_UP_MIN_SECONDS, WALKER_BACK_UP_MAX_SECONDS));
+        states.register(CreatureAction.REST, new TimedCreatureState(
+                CreatureAction.REST, 0, WALKER_IDLE_REST_MIN_SECONDS, WALKER_IDLE_REST_MAX_SECONDS));
+        states.register(CreatureAction.FLEE, new StaticCreatureState(CreatureAction.FLEE));
+        states.register(CreatureAction.FATAL_PROXIMITY, new StaticCreatureState(
+                CreatureAction.FATAL_PROXIMITY, 10, true));
+        states.register(CreatureAction.BURST_DELAY, new StaticCreatureState(
+                CreatureAction.BURST_DELAY, 100, false));
+        states.onEnd(CreatureAction.ADVANCE, CreatureAction.OBSERVE);
+        states.onEnd(CreatureAction.RETREAT, CreatureAction.OBSERVE);
+        states.onExit(CreatureAction.FLEE, new CreatureStateExitListener() {
+            @Override public void onExit(Creature creature) { fleeDistanceRemaining = 0; }
+        });
+        states.start(CreatureAction.OBSERVE, creature);
     }
 
     @Override public void update(float deltaTime) {
@@ -41,16 +64,21 @@ final class WalkerInstinct implements CreatureBehavior, VisionTrait {
         float step = speed * deltaTime;
         boolean moving = false;
         boolean fleeing = false;
+        boolean directionChanged = false;
+        int idleMovementSign = 0;
         Avatar threat = null;
 
-        if (creature.isInPortalTransit()) {
+        if (burstDelay > 0) {
+            // Once fear has committed the death, losing sight no longer cancels the fuse.
+        } else if (creature.isInPortalTransit()) {
             fleeDistanceRemaining = 0;
-        } else if (corneredTime > 0) {
+            if (fatalProximityTime > 0) cancelFatalProximity();
+        } else if (fatalProximityTime > 0) {
             senseTimer -= deltaTime;
             if (senseTimer <= 0) {
                 senseTimer = WALKER_SENSE_INTERVAL_SECONDS;
                 threat = nearestVisibleLargerThreat();
-                if (threat == null || !isWithinBurstRange(threat)) cancelCornered();
+                if (threat == null || !isWithinBurstRange(threat)) cancelFatalProximity();
             }
         } else if (fleeDistanceRemaining <= 0) {
             senseTimer -= deltaTime;
@@ -61,42 +89,74 @@ final class WalkerInstinct implements CreatureBehavior, VisionTrait {
             }
         }
 
-        if (corneredTime > 0) {
-            corneredTime -= deltaTime;
-            if (corneredTime <= 0) {
+        if (burstDelay > 0) {
+            burstDelay -= deltaTime;
+            if (burstDelay <= 0) {
                 creature.getParent().getCombatService().burst(creature, burstRadius());
                 creature.getParent().getCombatService().queueFearDeath(creature);
             }
+        } else if (fatalProximityTime > 0) {
+            fatalProximityTime -= deltaTime;
+            if (fatalProximityTime <= 0) {
+                burstDelay = MathUtils.random(WALKER_BURST_DELAY_MIN_SECONDS, WALKER_BURST_DELAY_MAX_SECONDS);
+                transitionTo(CreatureAction.BURST_DELAY);
+            }
         } else if (fleeDistanceRemaining > 0 && !creature.isInPortalTransit()) {
-            if (isBlockedAhead(step)) {
-                finishFlee();
+            if (isBlockedAhead(creature.getLookingAt(), step)) {
+                finishFlee(true);
             } else {
                 moving = true;
                 fleeing = true;
             }
         } else if (!creature.isInPortalTransit()) {
-            if (creature.grounded) wander.update(deltaTime, WALKER_MOVE_MIN_SECONDS, WALKER_MOVE_MAX_SECONDS,
-                    WALKER_REST_MIN_SECONDS, WALKER_REST_MAX_SECONDS);
-            moving = wander.isMoving();
-            if (moving && creature.grounded && isBlockedAhead(step)) {
-                creature.setLookingAt(creature.getLookingAt().flip());
-                wander.pause(WALKER_TURN_PAUSE_SECONDS);
-                moving = false;
+            if (creature.grounded) {
+                CreatureStateSignal signal = states.update(creature, deltaTime);
+                if (states.consumeTurnRequest()) {
+                    creature.setLookingAt(creature.getLookingAt().flip());
+                    directionChanged = true;
+                }
+                if (signal == CreatureStateSignal.COMPLETE) chooseNextIdleState();
+            }
+            idleMovementSign = states.movementSign();
+            if (idleMovementSign != 0) {
+                DirectionType movementDirection = idleMovementSign > 0
+                        ? creature.getLookingAt() : creature.getLookingAt().flip();
+                if (creature.grounded && isBlockedAhead(movementDirection, step)) {
+                    // The random phase may request a direction with no room. Use the
+                    // available side immediately; only observe when both sides are blocked.
+                    creature.setLookingAt(movementDirection.flip());
+                    directionChanged = true;
+                    if (!isBlockedAhead(creature.getLookingAt(), step)) {
+                        transitionTo(CreatureAction.ADVANCE);
+                        idleMovementSign = 1;
+                        moving = true;
+                    } else {
+                        transitionTo(CreatureAction.OBSERVE);
+                        idleMovementSign = 0;
+                    }
+                } else moving = true;
             }
         }
 
-        creature.setMovementX(moving ? (creature.getLookingAt() == DirectionType.RIGHT ? speed : -speed) : 0);
+        float facing = creature.getLookingAt() == DirectionType.RIGHT ? 1 : -1;
+        creature.setMovementX(moving ? facing * (fleeing ? 1 : idleMovementSign) * speed : 0);
         float previousX = creature.box.x;
         wallContact = false;
         GameWrapperAssistant.updateEntity(creature, deltaTime, false);
         if (fleeing) {
             float direction = creature.getLookingAt() == DirectionType.RIGHT ? 1 : -1;
             fleeDistanceRemaining -= Math.max(0, (creature.box.x - previousX) * direction);
-            if (wallContact || fleeDistanceRemaining <= 0) finishFlee();
-        } else if (wallContact && corneredTime <= 0) {
+            if (wallContact) finishFlee(true);
+            else if (fleeDistanceRemaining <= 0) finishFlee(false);
+        } else if (wallContact && !directionChanged && idleMovementSign != 0
+                && fatalProximityTime <= 0 && burstDelay <= 0) {
             creature.setLookingAt(creature.getLookingAt().flip());
-            wander.pause(WALKER_TURN_PAUSE_SECONDS);
+            transitionTo(CreatureAction.OBSERVE);
         }
+    }
+
+    @Override public CreatureAction getAction() {
+        return states.action();
     }
 
     private void beginFlee(Avatar threat, float step) {
@@ -104,27 +164,66 @@ final class WalkerInstinct implements CreatureBehavior, VisionTrait {
         float center = body.x + body.width / 2;
         float otherCenter = other.x + other.width / 2;
         creature.setLookingAt(otherCenter >= center ? DirectionType.LEFT : DirectionType.RIGHT);
-        if (isBlockedAhead(step)) {
-            if (isCorneredBy(threat, step)) {
-                corneredTime = WALKER_BURST_WARNING_SECONDS;
+        if (isBlockedAhead(creature.getLookingAt(), step)) {
+            boolean cornered = isCorneredBy(threat, step);
+            creature.setLookingAt(otherCenter >= center ? DirectionType.RIGHT : DirectionType.LEFT);
+            senseTimer = 0;
+            transitionTo(CreatureAction.OBSERVE);
+            if (cornered) {
+                fatalProximityTime = WALKER_FATAL_PROXIMITY_SECONDS;
                 creature.setFrightened(true);
-                creature.setLookingAt(otherCenter >= center ? DirectionType.RIGHT : DirectionType.LEFT);
+                transitionTo(CreatureAction.FATAL_PROXIMITY);
             }
             return;
         }
         int tile = creature.getParent().getCollisionWorld().getTileSize();
         fleeDistanceRemaining = MathUtils.random(WALKER_FLEE_MIN_TILES, WALKER_FLEE_MAX_TILES) * tile;
+        transitionTo(CreatureAction.FLEE);
     }
 
-    private void finishFlee() {
+    private void finishFlee(boolean blocked) {
         fleeDistanceRemaining = 0;
-        wander.pause(WALKER_TURN_PAUSE_SECONDS);
+        // After creating distance, look back toward the threat before resuming idle.
+        creature.setLookingAt(creature.getLookingAt().flip());
+        if (blocked) {
+            senseTimer = 0;
+        }
+        transitionTo(CreatureAction.OBSERVE);
     }
 
-    private void cancelCornered() {
-        corneredTime = 0;
+    private void cancelFatalProximity() {
+        fatalProximityTime = 0;
         creature.setFrightened(false);
-        wander.pause(WALKER_TURN_PAUSE_SECONDS);
+        transitionTo(CreatureAction.OBSERVE);
+    }
+
+    private void chooseInitialIdleState() {
+        if (MathUtils.randomBoolean()) transitionTo(CreatureAction.OBSERVE);
+        else transitionTo(CreatureAction.ADVANCE);
+    }
+
+    private void chooseNextIdleState() {
+        if (states.is(CreatureAction.ADVANCE) || states.is(CreatureAction.RETREAT)) {
+            transitionTo(CreatureAction.OBSERVE);
+            return;
+        }
+        if (states.is(CreatureAction.REST)) {
+            if (MathUtils.randomBoolean(0.65f)) transitionTo(CreatureAction.ADVANCE);
+            else restartState(CreatureAction.OBSERVE);
+            return;
+        }
+        float choice = MathUtils.random();
+        if (choice < 0.35f) transitionTo(CreatureAction.RETREAT);
+        else if (choice < 0.7f) transitionTo(CreatureAction.ADVANCE);
+        else transitionTo(CreatureAction.REST);
+    }
+
+    private void transitionTo(CreatureAction action) {
+        states.transitionTo(action, creature);
+    }
+
+    private void restartState(CreatureAction action) {
+        states.restart(action, creature);
     }
 
     private Avatar nearestVisibleLargerThreat() {
@@ -166,12 +265,12 @@ final class WalkerInstinct implements CreatureBehavior, VisionTrait {
         return dx * dx + dy * dy;
     }
 
-    private boolean isBlockedAhead(float step) {
+    private boolean isBlockedAhead(DirectionType direction, float step) {
         if (!creature.grounded) return false;
         Rectangle body = creature.box;
-        return TerrainQueries.hasWallAhead(creature.getParent().getCollisionWorld(), body, creature.getLookingAt(), step)
+        return TerrainQueries.hasWallAhead(creature.getParent().getCollisionWorld(), body, direction, step)
                 || !TerrainQueries.hasGroundAhead(creature.getParent().getCollisionWorld(), body,
-                        creature.getLookingAt(), step, 0);
+                        direction, step, 0);
     }
 
     private boolean isCorneredBy(Avatar threat, float step) {
@@ -180,7 +279,7 @@ final class WalkerInstinct implements CreatureBehavior, VisionTrait {
         float otherCenter = other.x + other.width / 2;
         boolean threatBehind = creature.getLookingAt() == DirectionType.LEFT ? otherCenter >= center : otherCenter <= center;
         return CreatureBurst.reaches(center, body.y + body.height / 2, burstRadius(), other)
-                && threatBehind && isBlockedAhead(step);
+                && threatBehind && isBlockedAhead(creature.getLookingAt(), step);
     }
 
     private boolean isWithinBurstRange(Avatar threat) {
