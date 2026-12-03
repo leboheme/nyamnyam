@@ -31,13 +31,19 @@ public final class RuntimeWorld {
     public void remove(RuntimeActor actor) { actor.getLifecycle().requestRemoval(); }
 
     public void clear() {
-        for (int i = 0; i < actors.size; i++) actors.get(i).getLifecycle().requestRemoval();
+        for (int i = 0; i < actors.size; i++) {
+            actors.get(i).disposeComponents();
+            actors.get(i).getLifecycle().requestRemoval();
+        }
         actors.clear();
     }
 
     private void removeRequested() {
         for (int i = actors.size - 1; i >= 0; i--) {
-            if (actors.get(i).getLifecycle().isRemovalRequested()) actors.removeIndex(i);
+            if (actors.get(i).getLifecycle().isRemovalRequested()) {
+                actors.get(i).disposeComponents();
+                actors.removeIndex(i);
+            }
         }
     }
 }

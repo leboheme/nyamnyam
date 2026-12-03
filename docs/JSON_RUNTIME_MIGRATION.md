@@ -14,7 +14,7 @@ La migración se hará por cortes jugables: cada corte debe dejar el flujo JSON 
 |---|---|
 | `ActorStateMachine` | Hecho. Ya coordina las acciones de `Creature` y no depende de `EntityState`. |
 | `ActorController`, `PlayerInput` y `PlayerInputController` | Hechos como primer corte de entrada. El controlador todavía llama a `MainAvatar`. |
-| `RuntimeActor` y componentes propios | Primer corte creado en `run/runtime/`: cualquier participante de escena tiene transformada, movimiento, colisión, ciclo de vida y render opcional. `RuntimeWorld` posee actualización, render y retirada diferida; `RuntimeActorBehavior` añade comportamiento opcional. Aún no están conectados al área. |
+| `RuntimeActor` y componentes propios | Primer corte creado en `run/runtime/`: cualquier participante de escena tiene transformada, movimiento, colisión, ciclo de vida y render opcional. `RuntimeWorld` posee actualización, render y retirada diferida; `RuntimeActorBehavior` es un componente opcional y `RuntimeCreatureComponent` contiene la identidad de una criatura. Aún no están conectados al área. |
 | `Creature` | Sigue heredando de `Avatar`; `CreatureState` adapta la FSM al ciclo y la animación de `Entity`. |
 | Mundo y sistemas JSON | `AreaRuntime` todavía usa `EntityWorld` y residentes legacy. |
 
@@ -40,7 +40,7 @@ No fijar una jerarquía, un ECS, pooling general ni interfaces para cada compone
 
 ### 2. Base de objetos JSON
 
-El primer corte implementado en `run/runtime/` contiene `RuntimeActor`, `RuntimeTransform`, `RuntimeMotion`, `RuntimeCollision`, `RuntimeLifecycle`, `RuntimeRenderer`, `RuntimeWorld` y `RuntimeActorBehavior`. Un actor no hereda de `Entity`; el mundo posee los actores, actualiza los activos, dibuja los que tienen presentación y retira al final del frame los marcados. `RuntimeActorBehavior` conecta un `ActorController` opcional y lo inicializa con el propio actor. La física del área seguirá siendo propietaria de la integración del movimiento y de la resolución de colisiones.
+El primer corte implementado en `run/runtime/` contiene `RuntimeActor`, `RuntimeTransform`, `RuntimeMotion`, `RuntimeCollision`, `RuntimeLifecycle`, `RuntimeRenderer`, `RuntimeWorld`, `RuntimeComponent`, `RuntimeActorBehavior` y `RuntimeCreatureComponent`. Un actor no hereda de `Entity`; el mundo posee los actores, actualiza los activos, dibuja los que tienen presentación y retira al final del frame los marcados. Los componentes se inicializan al añadirse, reciben la actualización del actor y se liberan al retirar este. `RuntimeCreatureComponent` aporta especie, talla, rol de sala y perfil de drop; no decide ni mueve. `RuntimeActorBehavior` conecta un `ActorController` opcional. La física del área seguirá siendo propietaria de la integración del movimiento y de la resolución de colisiones.
 
 El siguiente subpaso es crear el contenedor JSON paralelo por área y usarlo con una instancia mínima de `Creature`; evitar ampliar la base sin ese consumidor real.
 

@@ -1,12 +1,13 @@
 package com.aramirezochoa.nyamnyam.screen.game.run.runtime;
 
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
+import com.badlogic.gdx.utils.Array;
 
 /** Any participant in a JSON runtime scene. Capabilities are optional components. */
 public class RuntimeActor {
     private long id;
     private RuntimeRenderer renderer;
-    private RuntimeActorBehavior behavior;
+    private final Array<RuntimeComponent> components = new Array<RuntimeComponent>();
     private final RuntimeTransform transform = new RuntimeTransform();
     private final RuntimeMotion motion = new RuntimeMotion();
     private final RuntimeCollision collision = new RuntimeCollision();
@@ -20,20 +21,34 @@ public class RuntimeActor {
     public RuntimeLifecycle getLifecycle() { return lifecycle; }
     public RuntimeRenderer getRenderer() { return renderer; }
     public void setRenderer(RuntimeRenderer renderer) { this.renderer = renderer; }
-    public RuntimeActorBehavior getBehavior() { return behavior; }
+    public Array<RuntimeComponent> getComponents() { return components; }
 
-    public void setBehavior(RuntimeActorBehavior behavior) {
-        this.behavior = behavior;
-        if (behavior != null) behavior.init(this);
+    public <T extends RuntimeComponent> T addComponent(T component) {
+        components.add(component);
+        component.init(this);
+        return component;
+    }
+
+    public <T extends RuntimeComponent> T getComponent(Class<T> type) {
+        for (RuntimeComponent component : components) {
+            if (type.isInstance(component)) return type.cast(component);
+        }
+        return null;
     }
 
     public void update(float deltaTime) {
-        if (behavior != null && lifecycle.isActive()) behavior.update(deltaTime);
+        if (!lifecycle.isActive()) return;
+        for (int i = 0; i < components.size; i++) components.get(i).update(deltaTime);
     }
 
     public void syncCollisionBounds() { collision.update(transform); }
 
     public void render(SpriteBatch batch) {
         if (renderer != null && lifecycle.isActive()) renderer.render(this, batch);
+    }
+
+    public void disposeComponents() {
+        for (int i = 0; i < components.size; i++) components.get(i).dispose();
+        components.clear();
     }
 }
