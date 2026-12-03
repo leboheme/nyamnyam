@@ -85,10 +85,22 @@ public class GameScreen extends AbstractScreen {
                         : runRuntime.getMainAvatar();
             }
 
-            @Override public void left() { if (player() != null) player().left(); }
-            @Override public void right() { if (player() != null) player().right(); }
-            @Override public void action() { if (player() != null) player().action(); }
-            @Override public void jump() { if (player() != null) player().jump(); }
+            @Override public void left() {
+                if (runRuntime != null) runRuntime.touchLeft();
+                else if (player() != null) player().left();
+            }
+            @Override public void right() {
+                if (runRuntime != null) runRuntime.touchRight();
+                else if (player() != null) player().right();
+            }
+            @Override public void action() {
+                if (runRuntime != null) runRuntime.touchAction();
+                else if (player() != null) player().action();
+            }
+            @Override public void jump() {
+                if (runRuntime != null) runRuntime.touchJump();
+                else if (player() != null) player().jump();
+            }
             @Override public void up() {}
             @Override public void down() {}
         }, hudViewport, runRuntime != null);
@@ -224,9 +236,9 @@ public class GameScreen extends AbstractScreen {
         // Update
         if (!gameStatus.isPaused()) {
             if (runRuntime != null) {
+                gamePad.update(delta);
                 runRuntime.update(delta);
                 if (navigationSeed != null) changeRoomIfRequested();
-                gamePad.update(delta);
             } else {
                 gameWrapper.update(delta);
                 gamePad.update(delta);

@@ -26,6 +26,7 @@ public class RunRuntime {
     private final SpriteBatch entityBatch = new SpriteBatch();
     private final NavigationDebugRenderer navigationDebugRenderer = new NavigationDebugRenderer();
     private final PlayerInput playerInput = new PlayerInput();
+    private final PlayerInput touchInput = new PlayerInput();
     private boolean perceptionDebug;
 
     public RunRuntime(MediaManager mediaManager, RunState runState, GameStatus gameStatus) {
@@ -60,14 +61,22 @@ public class RunRuntime {
     public void update(float deltaTime) {
         if (Gdx.input.isKeyJustPressed(Input.Keys.F10)) perceptionDebug = !perceptionDebug;
         PlayerInput input = playerInput;
-        input.left = Gdx.input.isKeyPressed(Input.Keys.A) || Gdx.input.isKeyPressed(Input.Keys.LEFT);
-        input.right = Gdx.input.isKeyPressed(Input.Keys.D) || Gdx.input.isKeyPressed(Input.Keys.RIGHT);
-        input.jump = Gdx.input.isKeyPressed(Input.Keys.K);
-        input.action = Gdx.input.isKeyPressed(Input.Keys.J);
+        input.left = touchInput.left || Gdx.input.isKeyPressed(Input.Keys.A)
+                || Gdx.input.isKeyPressed(Input.Keys.LEFT);
+        input.right = touchInput.right || Gdx.input.isKeyPressed(Input.Keys.D)
+                || Gdx.input.isKeyPressed(Input.Keys.RIGHT);
+        input.jump = touchInput.jump || Gdx.input.isKeyPressed(Input.Keys.K);
+        input.action = touchInput.action || Gdx.input.isKeyPressed(Input.Keys.J);
         AreaRuntime source = playerArea();
         for (AreaRuntime runtime : areas) runtime.update(deltaTime);
         if (areas.size == 2) source.transferPlayerTo(areas.get(0) == source ? areas.get(1) : areas.get(0));
+        touchInput.clear();
     }
+
+    public void touchLeft() { touchInput.left = true; }
+    public void touchRight() { touchInput.right = true; }
+    public void touchJump() { touchInput.jump = true; }
+    public void touchAction() { touchInput.action = true; }
 
     public void render(float deltaTime) {
         RoomInstance room = placement.getRoom();
