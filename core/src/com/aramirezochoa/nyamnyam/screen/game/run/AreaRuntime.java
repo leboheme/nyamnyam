@@ -20,6 +20,7 @@ import com.aramirezochoa.nyamnyam.screen.game.run.runtime.RuntimeCreatureFactory
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.RuntimePlayerFactory;
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.RuntimeActor;
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.RuntimePlayerComponent;
+import com.aramirezochoa.nyamnyam.screen.game.run.runtime.RuntimePlayerMotor;
 import com.aramirezochoa.nyamnyam.screen.game.run.actor.PlayerInput;
 import com.aramirezochoa.nyamnyam.screen.game.core.entity.avatar.main.MainAvatar;
 import com.aramirezochoa.nyamnyam.screen.game.core.entity.avatar.types.DirectionType;
@@ -96,7 +97,7 @@ public class AreaRuntime implements GameplayContext {
                         .containsRuntimePlayerBounds(x, y, width, height);
             }
             return collisionWorld.containsBounds(x, y, width, height);
-        });
+        }, room);
         bubbleTerrain = new BubbleTerrain(collisionWorld);
         portalService = new RoomPortalService(room, bubbleTerrain, viewport);
         physicsSystem = new RunPhysicsSystem(collisionWorld, portalService);
@@ -152,7 +153,7 @@ public class AreaRuntime implements GameplayContext {
 
     void renderEntities(SpriteBatch batch, Matrix4 projection) {
         entityWorld.render(batch);
-        runtimeWorld.render(batch);
+        runtimeWorld.render(batch, runtimePhysicsSystem.getPortals());
         combatService.render(batch);
         dropService.render(batch);
         dropService.renderPickups(projection);
@@ -160,6 +161,7 @@ public class AreaRuntime implements GameplayContext {
 
     boolean hasNavigation() { return navigation != null; }
     RuntimeWorld getRuntimeWorld() { return runtimeWorld; }
+    RuntimePhysicsSystem getRuntimePhysicsSystem() { return runtimePhysicsSystem; }
     RuntimeActor getRuntimePlayer() { return runtimePlayer; }
 
     public void dispose() {
@@ -290,8 +292,21 @@ public class AreaRuntime implements GameplayContext {
         return true;
     }
 
+    boolean transferRuntimePlayerTo(AreaRuntime destination) {
+        if (runtimePlayer == null || destination.runtimePlayer != null) return false;
+        RuntimeActor player = runtimePhysicsSystem.getPortals().completePlayerTransfer();
+        if (player == null) return false;
+        runtimeWorld.transferTo(player, destination.runtimeWorld);
+        runtimePlayer = null;
+        destination.runtimePlayer = player;
+        RuntimePlayerMotor motor = player.getComponent(RuntimePlayerMotor.class);
+        if (motor != null) motor.enterRoom(destination.room);
+        return true;
+    }
+
     public void saveRoomState() {
         portalService.finishForSave();
+        runtimePhysicsSystem.getPortals().finishForSave();
         RoomState state = new RoomState();
         dropService.save(state);
         placement.setState(state);

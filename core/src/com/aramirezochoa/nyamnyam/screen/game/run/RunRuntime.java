@@ -50,11 +50,17 @@ public class RunRuntime {
                     placedArea, camera.getViewport(), spawnX, spawnY, i == entryArea,
                     playerInput);
             runtime.getPortalService().setRenderOffset(0, placedArea.getOffsetY());
+            runtime.getRuntimePhysicsSystem().getPortals()
+                    .setRenderContext(camera.getViewport(), placedArea.getOffsetY());
             areas.add(runtime);
         }
         if (placement.hasInternalPortalConnection()) {
             areas.get(0).getPortalService().connectPlayerDestination(areas.get(1).getPortalService());
             areas.get(1).getPortalService().connectPlayerDestination(areas.get(0).getPortalService());
+            areas.get(0).getRuntimePhysicsSystem().getPortals()
+                    .connectPlayerDestination(areas.get(1).getRuntimePhysicsSystem().getPortals());
+            areas.get(1).getRuntimePhysicsSystem().getPortals()
+                    .connectPlayerDestination(areas.get(0).getRuntimePhysicsSystem().getPortals());
         }
     }
 
@@ -69,7 +75,10 @@ public class RunRuntime {
         input.action = touchInput.action || Gdx.input.isKeyPressed(Input.Keys.J);
         AreaRuntime source = playerArea();
         for (AreaRuntime runtime : areas) runtime.update(deltaTime);
-        if (areas.size == 2) source.transferPlayerTo(areas.get(0) == source ? areas.get(1) : areas.get(0));
+        if (areas.size == 2) {
+            AreaRuntime destination = areas.get(0) == source ? areas.get(1) : areas.get(0);
+            source.transferRuntimePlayerTo(destination);
+        }
         touchInput.clear();
     }
 
@@ -96,6 +105,8 @@ public class RunRuntime {
                 : Math.max(Constant.AVATAR_WALK_VELOCITY, player.getMotion().velocity.len());
         boolean teleported = false;
         for (AreaRuntime runtime : areas) teleported |= runtime.getPortalService().consumePlayerTeleport();
+        for (AreaRuntime runtime : areas) teleported |= runtime.getRuntimePhysicsSystem()
+                .getPortals().consumePlayerTeleport();
         if (teleported) camera.follow(targetX, targetY, worldWidth, worldHeight);
         else camera.follow(targetX, targetY, worldWidth, worldHeight, speed, deltaTime);
         camera.apply();
