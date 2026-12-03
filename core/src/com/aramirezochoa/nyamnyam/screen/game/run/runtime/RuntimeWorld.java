@@ -6,6 +6,7 @@ import com.badlogic.gdx.utils.Array;
 /** Owns runtime actors for one area and applies their common lifecycle. */
 public final class RuntimeWorld {
     private final Array<RuntimeActor> actors = new Array<RuntimeActor>();
+    private final RuntimeIntentSystem intentSystem = new RuntimeIntentSystem();
     private long nextId;
 
     public <T extends RuntimeActor> T add(T actor) {
@@ -21,6 +22,7 @@ public final class RuntimeWorld {
             RuntimeActor actor = actors.get(i);
             if (actor.getLifecycle().isActive()) actor.update(deltaTime);
         }
+        intentSystem.apply(this);
         removeRequested();
     }
 
