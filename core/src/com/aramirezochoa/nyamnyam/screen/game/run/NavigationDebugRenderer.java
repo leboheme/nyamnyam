@@ -9,6 +9,9 @@ import com.aramirezochoa.nyamnyam.screen.game.core.perception.VisionField;
 import com.aramirezochoa.nyamnyam.screen.game.core.perception.VisionTrait;
 import com.aramirezochoa.nyamnyam.screen.game.run.creature.Creature;
 import com.aramirezochoa.nyamnyam.screen.game.run.enemy.ChaserEnemy;
+import com.aramirezochoa.nyamnyam.screen.game.run.runtime.RuntimeActor;
+import com.aramirezochoa.nyamnyam.screen.game.run.runtime.RuntimeVisionDebugComponent;
+import com.aramirezochoa.nyamnyam.screen.game.run.runtime.RuntimeWorld;
 import com.badlogic.gdx.math.Rectangle;
 import com.aramirezochoa.nyamnyam.screen.game.room.RoomBubbleEmitter;
 import com.aramirezochoa.nyamnyam.screen.game.room.RoomInstance;
@@ -146,6 +149,29 @@ final class NavigationDebugRenderer {
         Enemy dark = world.getDark();
         if (dark != null && !world.getEnemies().contains(dark, true)) {
             renderVision(dark);
+        }
+        renderer.end();
+    }
+
+    void renderRuntimePerception(RuntimeWorld world, Matrix4 projection) {
+        renderer.setProjectionMatrix(projection);
+        renderer.begin(ShapeRenderer.ShapeType.Line);
+        for (RuntimeActor actor : world.getActors()) {
+            if (!actor.getLifecycle().isActive()) continue;
+            RuntimeVisionDebugComponent vision = actor.getComponent(RuntimeVisionDebugComponent.class);
+            if (vision == null || !actor.getCollision().active) continue;
+            Rectangle body = actor.getCollision().bounds;
+            renderer.setColor(0.3f, 0.6f, 1f, 1f);
+            renderer.rect(body.x, body.y, body.width, body.height);
+            float x = body.x + body.width / 2;
+            float y = body.y + body.height * vision.getEyeHeightFraction();
+            VisionField field = vision.getField();
+            float farX = x + (vision.getDirection() == DirectionType.RIGHT ? 1 : -1) * field.range;
+            float extent = field.range * field.slope;
+            renderer.setColor(0.75f, 0.4f, 1f, 0.65f);
+            renderer.line(x, y, farX, y + extent);
+            renderer.line(x, y, farX, y - extent);
+            renderer.line(farX, y - extent, farX, y + extent);
         }
         renderer.end();
     }

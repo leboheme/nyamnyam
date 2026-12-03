@@ -7,6 +7,7 @@ public final class RuntimeMotion {
     public final Vector2 velocity = new Vector2();
     public final Vector2 acceleration = new Vector2();
     public final Vector2 inertia = new Vector2();
+    public boolean affectedByGravity;
     public boolean grounded;
 
     public void clear() {

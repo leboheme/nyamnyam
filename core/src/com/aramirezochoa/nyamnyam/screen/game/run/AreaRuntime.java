@@ -16,6 +16,7 @@ import com.aramirezochoa.nyamnyam.screen.game.run.runtime.RuntimePhysicsSystem;
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.RuntimeWorld;
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.RuntimeIntentSystem;
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.RuntimeCombatSystem;
+import com.aramirezochoa.nyamnyam.screen.game.run.runtime.RuntimeCreatureFactory;
 import com.aramirezochoa.nyamnyam.screen.game.core.entity.avatar.main.MainAvatar;
 import com.aramirezochoa.nyamnyam.screen.game.core.entity.avatar.types.DirectionType;
 import com.aramirezochoa.nyamnyam.screen.game.core.entity.meal.Meal;
@@ -88,7 +89,7 @@ public class AreaRuntime implements GameplayContext {
         physicsSystem = new RunPhysicsSystem(collisionWorld, portalService);
         bubbleContactSystem = new BubbleContactSystem(bubbleTerrain);
         combatService = new RunCombatService(this);
-        roomCompletionService = new RoomCompletionService(room, entityWorld, combatService);
+        roomCompletionService = new RoomCompletionService(room, entityWorld, combatService, runtimeWorld);
         dropService = new RunDropService(this);
         survivalService = new RunSurvivalService(this, health);
         bubbleAttractionService = new BubbleAttractionService(room);
@@ -139,6 +140,7 @@ public class AreaRuntime implements GameplayContext {
     }
 
     boolean hasNavigation() { return navigation != null; }
+    RuntimeWorld getRuntimeWorld() { return runtimeWorld; }
 
     public void dispose() {
         if (entityWorld.getMainAvatar() != null) {
@@ -173,11 +175,9 @@ public class AreaRuntime implements GameplayContext {
             CreatureType creatureType = CreatureType.fromAuthoredType(spawn.getType());
             if (creatureType != null) {
                 if (room.isCombatCleared() && creatureType.getRoomRole() == RoomRole.ENEMY) continue;
-                Creature creature = EntityFactory.creature(creatureType,
+                runtimeWorld.add(RuntimeCreatureFactory.walker(
                         (spawn.getX() + 1) * tileSize, (spawn.getY() + 1) * tileSize,
-                        spawn.getFacing(), this);
-                creature.setLayoutSpawnIndex(i);
-                entityWorld.addCreature(creature);
+                        collisionWorld, textureAtlas));
                 continue;
             }
             if (room.isCombatCleared()) continue;

@@ -16,6 +16,14 @@ public final class RuntimeWorld {
 
     public Array<RuntimeActor> getActors() { return actors; }
 
+    public boolean hasUnresolvedCombat() {
+        for (RuntimeActor actor : actors) {
+            RuntimeCombatComponent combat = actor.getComponent(RuntimeCombatComponent.class);
+            if (combat != null && combat.isActive()) return true;
+        }
+        return false;
+    }
+
     public void update(float deltaTime) {
         for (int i = 0; i < actors.size; i++) {
             RuntimeActor actor = actors.get(i);
@@ -28,7 +36,10 @@ public final class RuntimeWorld {
     }
 
     public void render(SpriteBatch batch) {
+        if (actors.size == 0) return;
+        batch.begin();
         for (int i = 0; i < actors.size; i++) actors.get(i).render(batch);
+        batch.end();
     }
 
     public void remove(RuntimeActor actor) { actor.getLifecycle().requestRemoval(); }

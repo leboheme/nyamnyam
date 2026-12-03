@@ -109,6 +109,7 @@ public class RunRuntime {
             runtime.renderEntities(entityBatch, areaProjection);
             if (perceptionDebug) {
                 navigationDebugRenderer.renderPerception(runtime.getEntityWorld(), areaProjection);
+                navigationDebugRenderer.renderRuntimePerception(runtime.getRuntimeWorld(), areaProjection);
                 navigationDebugRenderer.renderLedges(placedArea.getRoom(), areaProjection);
             }
         }

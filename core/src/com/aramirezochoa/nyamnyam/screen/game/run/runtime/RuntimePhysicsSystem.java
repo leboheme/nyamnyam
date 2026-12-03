@@ -8,8 +8,9 @@ import static com.aramirezochoa.nyamnyam.screen.game.run.PrototypeBalance.ROOM_F
 import static com.aramirezochoa.nyamnyam.screen.game.run.PrototypeBalance.ROOM_PHYSICS_MAX_MOVEMENT_STEP;
 import static com.aramirezochoa.nyamnyam.screen.game.run.PrototypeBalance.ROOM_TERMINAL_FALL_SPEED;
 
-/** Basic JSON physics: gravity, substepped movement and solid-tile response. */
+/** Integrates runtime actors against room terrain independently of their behavior or role. */
 public final class RuntimePhysicsSystem {
+    private static final float EPSILON = 0.01f;
     private final CollisionWorld collisionWorld;
 
     public RuntimePhysicsSystem(CollisionWorld collisionWorld) {
@@ -17,21 +18,25 @@ public final class RuntimePhysicsSystem {
     }
 
     public void update(RuntimeWorld world, float deltaTime) {
+        if (deltaTime <= 0) return;
         for (RuntimeActor actor : world.getActors()) {
             if (!actor.getLifecycle().isActive() || !actor.getCollision().active) continue;
             RuntimeMotion motion = actor.getMotion();
-            if (!actor.getCollision().layer.isAffectedByGravity()) continue;
+            if (motion.affectedByGravity) {
+                motion.velocity.y = Math.max(-ROOM_TERMINAL_FALL_SPEED,
+                        motion.velocity.y - ROOM_FREE_ENTITY_GRAVITY * deltaTime);
+            }
+            motion.velocity.mulAdd(motion.acceleration, deltaTime);
             motion.grounded = false;
-            motion.velocity.y = Math.max(-ROOM_TERMINAL_FALL_SPEED,
-                    motion.velocity.y - ROOM_FREE_ENTITY_GRAVITY * deltaTime);
             int steps = Math.max(1, (int) Math.ceil(Math.max(Math.abs(motion.velocity.x),
-                    Math.abs(motion.velocity.y)) * deltaTime / ROOM_PHYSICS_MAX_MOVEMENT_STEP));
+                    Math.abs(motion.velocity.y))
+                    * deltaTime / ROOM_PHYSICS_MAX_MOVEMENT_STEP));
             float stepTime = deltaTime / steps;
+            actor.syncCollisionBounds();
             for (int i = 0; i < steps; i++) {
                 moveHorizontal(actor, motion.velocity.x * stepTime);
-                moveVertical(actor, motion.velocity.y * stepTime, motion);
+                moveVertical(actor, motion.velocity.y * stepTime);
             }
-            actor.syncCollisionBounds();
         }
     }
 
@@ -39,39 +44,51 @@ public final class RuntimePhysicsSystem {
         if (dx == 0) return;
         Rectangle bounds = actor.getCollision().bounds;
         float allowed = movementFraction(bounds, dx, 0);
-        actor.getTransform().position.x += dx * allowed;
+        move(actor, dx * allowed, 0);
         if (allowed < 1) actor.getMotion().velocity.x = 0;
     }
 
-    private void moveVertical(RuntimeActor actor, float dy, RuntimeMotion motion) {
+    private void moveVertical(RuntimeActor actor, float dy) {
         if (dy == 0) return;
         Rectangle bounds = actor.getCollision().bounds;
         if (dy < 0) {
-            float floor = findFloor(bounds, dy);
+            float floor = findCrossedFloor(bounds, dy);
             if (!Float.isNaN(floor)) {
-                actor.getTransform().position.y = floor;
-                motion.velocity.y = 0;
-                motion.grounded = true;
+                move(actor, 0, floor - bounds.y);
+                actor.getMotion().velocity.y = 0;
+                actor.getMotion().grounded = true;
                 return;
             }
         }
         float allowed = movementFraction(bounds, 0, dy);
-        actor.getTransform().position.y += dy * allowed;
-        if (allowed < 1) motion.velocity.y = 0;
+        move(actor, 0, dy * allowed);
+        if (allowed < 1) {
+            if (dy < 0) actor.getMotion().grounded = true;
+            actor.getMotion().velocity.y = 0;
+        }
     }
 
-    private float findFloor(Rectangle bounds, float dy) {
-        float nextBottom = bounds.y + dy;
+    private void move(RuntimeActor actor, float dx, float dy) {
+        actor.getTransform().position.add(dx, dy);
+        actor.syncCollisionBounds();
+    }
+
+    /** A supporting top is hit only when crossed downwards from above. */
+    private float findCrossedFloor(Rectangle bounds, float dy) {
         int tile = collisionWorld.getTileSize();
+        float nextBottom = bounds.y + dy;
         int firstColumn = (int) Math.floor((bounds.x + 0.01f) / tile);
         int lastColumn = (int) Math.floor((bounds.x + bounds.width - 0.01f) / tile);
-        int row = (int) Math.floor(nextBottom / tile);
-        float floor = Float.NaN;
-        for (int column = firstColumn; column <= lastColumn; column++) {
-            if (collisionWorld.hasTile(column, row)
-                    && collisionWorld.getTileType(column, row) != TileType.PLATFORM) {
-                float top = (row + 1) * tile;
-                if (Float.isNaN(floor) || top > floor) floor = top;
+        int firstRow = Math.max(0, (int) Math.floor(nextBottom / tile) - 1);
+        int lastRow = (int) Math.floor(bounds.y / tile);
+        float floor = nextBottom < tile ? tile : Float.NaN;
+        for (int row = firstRow; row <= lastRow; row++) {
+            float top = (row + 1) * tile;
+            if (top > bounds.y + EPSILON || top < nextBottom - EPSILON) continue;
+            for (int column = firstColumn; column <= lastColumn; column++) {
+                if (collisionWorld.hasTile(column, row)
+                        && collisionWorld.getTileType(column, row).supportsTop()
+                        && (Float.isNaN(floor) || top > floor)) floor = top;
             }
         }
         return floor;
@@ -103,7 +120,7 @@ public final class RuntimePhysicsSystem {
         for (int row = firstRow; row <= lastRow; row++) {
             for (int column = firstColumn; column <= lastColumn; column++) {
                 if (collisionWorld.hasTile(column, row)
-                        && collisionWorld.getTileType(column, row) != TileType.PLATFORM) return false;
+                        && collisionWorld.getTileType(column, row) == TileType.SOLID) return false;
             }
         }
         return collisionWorld.containsBounds(x, y, bounds.width, bounds.height);
