@@ -4,7 +4,7 @@ import com.aramirezochoa.nyamnyam.screen.game.core.CollisionWorld;
 import com.aramirezochoa.nyamnyam.screen.game.core.TileType;
 import com.badlogic.gdx.math.Rectangle;
 
-import static com.aramirezochoa.nyamnyam.screen.game.run.PrototypeBalance.ROOM_FREE_ENTITY_GRAVITY;
+import static com.aramirezochoa.nyamnyam.screen.game.run.PrototypeBalance.ROOM_RUNTIME_GRAVITY;
 import static com.aramirezochoa.nyamnyam.screen.game.run.PrototypeBalance.ROOM_PHYSICS_MAX_MOVEMENT_STEP;
 import static com.aramirezochoa.nyamnyam.screen.game.run.PrototypeBalance.ROOM_TERMINAL_FALL_SPEED;
 
@@ -24,7 +24,7 @@ public final class RuntimePhysicsSystem {
             RuntimeMotion motion = actor.getMotion();
             if (motion.affectedByGravity) {
                 motion.velocity.y = Math.max(-ROOM_TERMINAL_FALL_SPEED,
-                        motion.velocity.y - ROOM_FREE_ENTITY_GRAVITY * deltaTime);
+                        motion.velocity.y - ROOM_RUNTIME_GRAVITY * deltaTime);
             }
             motion.velocity.mulAdd(motion.acceleration, deltaTime);
             motion.grounded = false;

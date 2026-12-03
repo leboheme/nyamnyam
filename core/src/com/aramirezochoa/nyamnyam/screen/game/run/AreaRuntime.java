@@ -17,6 +17,9 @@ import com.aramirezochoa.nyamnyam.screen.game.run.runtime.RuntimeWorld;
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.RuntimeIntentSystem;
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.RuntimeCombatSystem;
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.RuntimeCreatureFactory;
+import com.aramirezochoa.nyamnyam.screen.game.run.runtime.RuntimePlayerFactory;
+import com.aramirezochoa.nyamnyam.screen.game.run.runtime.RuntimeActor;
+import com.aramirezochoa.nyamnyam.screen.game.run.actor.PlayerInput;
 import com.aramirezochoa.nyamnyam.screen.game.core.entity.avatar.main.MainAvatar;
 import com.aramirezochoa.nyamnyam.screen.game.core.entity.avatar.types.DirectionType;
 import com.aramirezochoa.nyamnyam.screen.game.core.entity.meal.Meal;
@@ -61,6 +64,7 @@ public class AreaRuntime implements GameplayContext {
     private final RunSurvivalService survivalService;
     private final RoomNavigation navigation;
     private final RuntimeWorld runtimeWorld = new RuntimeWorld();
+    private RuntimeActor runtimePlayer;
     private final RuntimePhysicsSystem runtimePhysicsSystem;
     private final RuntimeIntentSystem runtimeIntentSystem = new RuntimeIntentSystem();
     private final RuntimeCombatSystem runtimeCombatSystem = new RuntimeCombatSystem();
@@ -71,7 +75,7 @@ public class AreaRuntime implements GameplayContext {
 
     AreaRuntime(MediaManager mediaManager, GameStatus gameStatus, ToothHealth health,
                 PlacedArea placement, Viewport viewport,
-                float spawnX, float spawnY, boolean withPlayer) {
+                float spawnX, float spawnY, boolean withPlayer, PlayerInput playerInput) {
         this.health = health;
         this.room = placement.getRoom();
         this.placement = placement;
@@ -94,7 +98,8 @@ public class AreaRuntime implements GameplayContext {
         survivalService = new RunSurvivalService(this, health);
         bubbleAttractionService = new BubbleAttractionService(room);
         bubbleEmitterService = new RoomBubbleEmitterService(this);
-        if (withPlayer) loadMainAvatar();
+        if (withPlayer) runtimePlayer = runtimeWorld.add(
+                RuntimePlayerFactory.nyam(spawnX, spawnY, playerInput, room, textureAtlas));
         loadEnemies();
         loadMeals(placement.getState() != null);
         if (placement.getState() != null) placement.getState().restore(this);
@@ -141,6 +146,7 @@ public class AreaRuntime implements GameplayContext {
 
     boolean hasNavigation() { return navigation != null; }
     RuntimeWorld getRuntimeWorld() { return runtimeWorld; }
+    RuntimeActor getRuntimePlayer() { return runtimePlayer; }
 
     public void dispose() {
         if (entityWorld.getMainAvatar() != null) {

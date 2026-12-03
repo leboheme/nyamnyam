@@ -5,7 +5,7 @@ import com.aramirezochoa.nyamnyam.media.MediaManager;
 import com.aramirezochoa.nyamnyam.screen.game.core.GameplayCamera;
 import com.aramirezochoa.nyamnyam.screen.game.core.entity.avatar.main.MainAvatar;
 import com.aramirezochoa.nyamnyam.screen.game.run.actor.PlayerInput;
-import com.aramirezochoa.nyamnyam.screen.game.run.actor.PlayerInputController;
+import com.aramirezochoa.nyamnyam.screen.game.run.runtime.RuntimeActor;
 import com.aramirezochoa.nyamnyam.screen.game.room.RoomInstance;
 import com.badlogic.gdx.math.Matrix4;
 import com.badlogic.gdx.utils.Array;
@@ -25,7 +25,7 @@ public class RunRuntime {
     private final RoomRenderer roomRenderer;
     private final SpriteBatch entityBatch = new SpriteBatch();
     private final NavigationDebugRenderer navigationDebugRenderer = new NavigationDebugRenderer();
-    private final PlayerInputController playerController = new PlayerInputController();
+    private final PlayerInput playerInput = new PlayerInput();
     private boolean perceptionDebug;
 
     public RunRuntime(MediaManager mediaManager, RunState runState, GameStatus gameStatus) {
@@ -46,7 +46,8 @@ public class RunRuntime {
         for (int i = 0; i < placement.getAreas().size; i++) {
             PlacedArea placedArea = placement.getAreas().get(i);
             AreaRuntime runtime = new AreaRuntime(mediaManager, gameStatus, runState.getToothHealth(),
-                    placedArea, camera.getViewport(), spawnX, spawnY, i == entryArea);
+                    placedArea, camera.getViewport(), spawnX, spawnY, i == entryArea,
+                    playerInput);
             runtime.getPortalService().setRenderOffset(0, placedArea.getOffsetY());
             areas.add(runtime);
         }
@@ -58,18 +59,11 @@ public class RunRuntime {
 
     public void update(float deltaTime) {
         if (Gdx.input.isKeyJustPressed(Input.Keys.F10)) perceptionDebug = !perceptionDebug;
-        MainAvatar player = getMainAvatar();
-        PlayerInput input = playerController.getInput();
+        PlayerInput input = playerInput;
         input.left = Gdx.input.isKeyPressed(Input.Keys.A) || Gdx.input.isKeyPressed(Input.Keys.LEFT);
         input.right = Gdx.input.isKeyPressed(Input.Keys.D) || Gdx.input.isKeyPressed(Input.Keys.RIGHT);
         input.jump = Gdx.input.isKeyPressed(Input.Keys.K);
         input.action = Gdx.input.isKeyPressed(Input.Keys.J);
-        if (player != null && !runState.getToothHealth().isDefeated()) {
-            playerController.init(player);
-            playerController.update(deltaTime);
-        } else {
-            playerController.clearPlayer();
-        }
         AreaRuntime source = playerArea();
         for (AreaRuntime runtime : areas) runtime.update(deltaTime);
         if (areas.size == 2) source.transferPlayerTo(areas.get(0) == source ? areas.get(1) : areas.get(0));
@@ -83,12 +77,14 @@ public class RunRuntime {
             worldHeight = Math.max(worldHeight, placedArea.getOffsetY()
                     + (placedArea.getRoom().getHeight() + 2) * room.getTileSize());
         }
-        MainAvatar player = getMainAvatar();
-        float targetX = player == null ? worldWidth / 2 : player.position.x + player.dimension.x / 2;
-        float targetY = player == null ? worldHeight / 2 : player.position.y + player.dimension.y / 2;
+        RuntimeActor player = playerArea().getRuntimePlayer();
+        float targetX = player == null ? worldWidth / 2
+                : player.getTransform().position.x + player.getTransform().size.x / 2;
+        float targetY = player == null ? worldHeight / 2
+                : player.getTransform().position.y + player.getTransform().size.y / 2;
         if (player != null) targetY += placement.getAreas().get(areas.indexOf(playerArea(), true)).getOffsetY();
         float speed = player == null ? Constant.AVATAR_WALK_VELOCITY
-                : Math.max(Constant.AVATAR_WALK_VELOCITY, player.velocity.len());
+                : Math.max(Constant.AVATAR_WALK_VELOCITY, player.getMotion().velocity.len());
         boolean teleported = false;
         for (AreaRuntime runtime : areas) teleported |= runtime.getPortalService().consumePlayerTeleport();
         if (teleported) camera.follow(targetX, targetY, worldWidth, worldHeight);
@@ -118,7 +114,7 @@ public class RunRuntime {
     public void resize(int width, int height) { camera.resize(width, height); }
 
     private AreaRuntime playerArea() {
-        for (AreaRuntime runtime : areas) if (runtime.getMainAvatar() != null) return runtime;
+        for (AreaRuntime runtime : areas) if (runtime.getRuntimePlayer() != null) return runtime;
         return areas.first();
     }
 

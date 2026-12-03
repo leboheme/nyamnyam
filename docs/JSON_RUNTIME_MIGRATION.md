@@ -56,6 +56,10 @@ Migrar `Creature` y su comportamiento a ese objeto. La FSM decide y actualiza; l
 
 Hacer que `PlayerInputController` controle un actor JSON. Transformar input en intención y trasladar movimiento, salto, doble salto, disparo, daño y tránsito por portales. La animación sigue la intención y la física; la salud permanece en el estado de la run. Retirar del flujo JSON las llamadas a `MainAvatarStateFactory`.
 
+**Primer corte en curso:** un único actor de jugador en `RuntimeWorld` posee transformada, movimiento, colisión y presentación. `RuntimePlayerController` recibe `PlayerInput` y escribe intención; `RuntimePlayerMotor` aplica caminar, salto mantenido y un salto aéreo al volver a pulsar cerca de un apoyo definido por la room. `RuntimePhysicsSystem` integra el movimiento y resuelve terreno. `RuntimePlayerRenderer` elige `STAND`, `WALK`, `JUMP` o `FALL` tras la física, con el arte existente. La cámara ya sigue el actor. En este corte se prueban A/D y K; disparo, daño, recogida, portales y controles táctiles siguen pendientes. No se crea una segunda instancia de `MainAvatar` para el jugador JSON.
+
+Las siguientes iteraciones conectarán controles táctiles, cambio de área, portales, daño, recogida, disparo y el recorrido del proyectil hasta el impacto o la burbuja. Hoy `GameScreen`/`GamePad`, `RoomNavigation`, `RoomPortalService`, `RunSurvivalService`, `RunDropService`, `RunCombatService` y `BubbleContactSystem` aún consumen `MainAvatar`. Sustituir esos usos en el flujo JSON es parte de la migración; las clases TMX permanecen intactas. La percepción de Walker leerá después la caja del actor nuevo dentro de `RuntimeWorld`.
+
 **Salida:** la room JSON se puede jugar sin `MainAvatar`.
 
 ### 5. Proyectiles y burbujas

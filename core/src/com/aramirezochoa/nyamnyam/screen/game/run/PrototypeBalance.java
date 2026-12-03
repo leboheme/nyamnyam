@@ -78,6 +78,7 @@ public final class PrototypeBalance {
 
     // Free room entities: px/s²; physics is applied centrally by RunPhysicsSystem.
     public static final float ROOM_FREE_ENTITY_GRAVITY = 650f;
+    public static final float ROOM_RUNTIME_GRAVITY = 960f;
     public static final float ROOM_PHYSICS_MAX_MOVEMENT_STEP = 4f;
     // Player contact parts free items at this speed (px/s), without blocking the player.
     public static final float FREE_CONTACT_SEPARATION_SPEED = 180f;
