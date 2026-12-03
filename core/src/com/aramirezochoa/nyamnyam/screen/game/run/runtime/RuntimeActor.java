@@ -2,15 +2,11 @@ package com.aramirezochoa.nyamnyam.screen.game.run.runtime;
 
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 
-/**
- * Base data object for the JSON gameplay runtime.
- *
- * It deliberately has no Entity/Avatar/EntityState dependency. A containing
- * runtime owns update order, physics, contacts and final removal.
- */
-public class RuntimeObject {
+/** Any participant in a JSON runtime scene. Capabilities are optional components. */
+public class RuntimeActor {
     private long id;
     private RuntimeRenderer renderer;
+    private RuntimeActorBehavior behavior;
     private final RuntimeTransform transform = new RuntimeTransform();
     private final RuntimeMotion motion = new RuntimeMotion();
     private final RuntimeCollision collision = new RuntimeCollision();
@@ -24,9 +20,16 @@ public class RuntimeObject {
     public RuntimeLifecycle getLifecycle() { return lifecycle; }
     public RuntimeRenderer getRenderer() { return renderer; }
     public void setRenderer(RuntimeRenderer renderer) { this.renderer = renderer; }
+    public RuntimeActorBehavior getBehavior() { return behavior; }
 
-    /** Decision/controller hook. Objects without a controller simply do nothing. */
-    public void update(float deltaTime) { }
+    public void setBehavior(RuntimeActorBehavior behavior) {
+        this.behavior = behavior;
+        if (behavior != null) behavior.init(this);
+    }
+
+    public void update(float deltaTime) {
+        if (behavior != null && lifecycle.isActive()) behavior.update(deltaTime);
+    }
 
     public void syncCollisionBounds() { collision.update(transform); }
 

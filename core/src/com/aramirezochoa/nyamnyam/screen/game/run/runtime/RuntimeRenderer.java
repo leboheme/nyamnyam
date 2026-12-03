@@ -2,7 +2,7 @@ package com.aramirezochoa.nyamnyam.screen.game.run.runtime;
 
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 
-/** Optional presentation owned by a JSON runtime object. */
+/** Optional presentation component for a JSON runtime actor. */
 public interface RuntimeRenderer {
-    void render(RuntimeObject object, SpriteBatch batch);
+    void render(RuntimeActor actor, SpriteBatch batch);
 }

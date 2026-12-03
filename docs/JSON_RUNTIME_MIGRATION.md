@@ -14,7 +14,7 @@ La migración se hará por cortes jugables: cada corte debe dejar el flujo JSON 
 |---|---|
 | `ActorStateMachine` | Hecho. Ya coordina las acciones de `Creature` y no depende de `EntityState`. |
 | `ActorController`, `PlayerInput` y `PlayerInputController` | Hechos como primer corte de entrada. El controlador todavía llama a `MainAvatar`. |
-| `RuntimeObject` y componentes propios | Primer corte creado en `run/runtime/`: transformada, movimiento, colisión, ciclo de vida y render opcional. Aún no está conectado al contenedor del área. |
+| `RuntimeActor` y componentes propios | Primer corte creado en `run/runtime/`: cualquier participante de escena tiene transformada, movimiento, colisión, ciclo de vida y render opcional. `RuntimeWorld` posee actualización, render y retirada diferida; `RuntimeActorBehavior` añade comportamiento opcional. Aún no están conectados al área. |
 | `Creature` | Sigue heredando de `Avatar`; `CreatureState` adapta la FSM al ciclo y la animación de `Entity`. |
 | Mundo y sistemas JSON | `AreaRuntime` todavía usa `EntityWorld` y residentes legacy. |
 
@@ -24,7 +24,7 @@ El objeto común necesita **transformada** (posición, tamaño y orientación), 
 
 Hay que acordar expresamente las entradas, salidas y reglas de la API compartida antes de codificarla, como exige `AGENTS.md`. En concreto:
 
-1. **Datos y propiedad:** qué guarda `RuntimeObject`, qué guarda cada componente y quién asigna el ID estable. Evitar duplicar posición o velocidad en sistemas distintos.
+1. **Datos y propiedad:** qué guarda `RuntimeActor`, qué guarda cada componente y quién asigna el ID estable. Evitar duplicar posición o velocidad en sistemas distintos.
 2. **Orden por frame:** muestreo de input/percepción, decisión, movimiento, colisiones y contactos, presentación y retirada. Las mutaciones durante una iteración deben diferirse cuando puedan invalidarla.
 3. **Colisión:** qué expone un objeto al sistema físico y cómo se expresan suelo, paredes, portales y cuerpos no sólidos. Reutilizar geometría de room sin hacer que el objeto nuevo herede de `Entity`.
 4. **Ciclo de vida:** diferencia entre desactivar colisiones, mantener un vuelo o animación y retirar el objeto definitivamente; quién libera los recursos y cuándo.
@@ -40,7 +40,7 @@ No fijar una jerarquía, un ECS, pooling general ni interfaces para cada compone
 
 ### 2. Base de objetos JSON
 
-El primer corte implementado en `run/runtime/` contiene `RuntimeObject`, `RuntimeTransform`, `RuntimeMotion`, `RuntimeCollision`, `RuntimeLifecycle` y `RuntimeRenderer`. El objeto no hereda de `Entity`; la integración con el contenedor JSON sigue pendiente. La física del área seguirá siendo propietaria de la integración del movimiento y de la resolución de colisiones.
+El primer corte implementado en `run/runtime/` contiene `RuntimeActor`, `RuntimeTransform`, `RuntimeMotion`, `RuntimeCollision`, `RuntimeLifecycle`, `RuntimeRenderer`, `RuntimeWorld` y `RuntimeActorBehavior`. Un actor no hereda de `Entity`; el mundo posee los actores, actualiza los activos, dibuja los que tienen presentación y retira al final del frame los marcados. `RuntimeActorBehavior` conecta un `ActorController` opcional y lo inicializa con el propio actor. La física del área seguirá siendo propietaria de la integración del movimiento y de la resolución de colisiones.
 
 El siguiente subpaso es crear el contenedor JSON paralelo por área y usarlo con una instancia mínima de `Creature`; evitar ampliar la base sin ese consumidor real.
 
