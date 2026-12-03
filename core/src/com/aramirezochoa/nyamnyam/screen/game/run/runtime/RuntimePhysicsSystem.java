@@ -12,9 +12,11 @@ import static com.aramirezochoa.nyamnyam.screen.game.run.PrototypeBalance.ROOM_T
 public final class RuntimePhysicsSystem {
     private static final float EPSILON = 0.01f;
     private final CollisionWorld collisionWorld;
+    private final RuntimeContainment containment;
 
-    public RuntimePhysicsSystem(CollisionWorld collisionWorld) {
+    public RuntimePhysicsSystem(CollisionWorld collisionWorld, RuntimeContainment containment) {
         this.collisionWorld = collisionWorld;
+        this.containment = containment;
     }
 
     public void update(RuntimeWorld world, float deltaTime) {
@@ -43,7 +45,7 @@ public final class RuntimePhysicsSystem {
     private void moveHorizontal(RuntimeActor actor, float dx) {
         if (dx == 0) return;
         Rectangle bounds = actor.getCollision().bounds;
-        float allowed = movementFraction(bounds, dx, 0);
+        float allowed = movementFraction(actor, bounds, dx, 0);
         move(actor, dx * allowed, 0);
         if (allowed < 1) actor.getMotion().velocity.x = 0;
     }
@@ -60,7 +62,7 @@ public final class RuntimePhysicsSystem {
                 return;
             }
         }
-        float allowed = movementFraction(bounds, 0, dy);
+        float allowed = movementFraction(actor, bounds, 0, dy);
         move(actor, 0, dy * allowed);
         if (allowed < 1) {
             if (dy < 0) actor.getMotion().grounded = true;
@@ -94,24 +96,22 @@ public final class RuntimePhysicsSystem {
         return floor;
     }
 
-    private float movementFraction(Rectangle bounds, float dx, float dy) {
-        if (canOccupy(bounds, dx, dy)) return 1;
+    private float movementFraction(RuntimeActor actor, Rectangle bounds, float dx, float dy) {
+        if (canOccupy(actor, bounds, dx, dy)) return 1;
         float allowed = 0;
         float blocked = 1;
         for (int i = 0; i < 16; i++) {
             float middle = (allowed + blocked) / 2;
-            if (canOccupy(bounds, dx * middle, dy * middle)) allowed = middle;
+            if (canOccupy(actor, bounds, dx * middle, dy * middle)) allowed = middle;
             else blocked = middle;
         }
         return allowed;
     }
 
-    private boolean canOccupy(Rectangle bounds, float dx, float dy) {
+    private boolean canOccupy(RuntimeActor actor, Rectangle bounds, float dx, float dy) {
         float x = bounds.x + dx;
         float y = bounds.y + dy;
-        if (x < collisionWorld.getTileSize() || y < collisionWorld.getTileSize()
-                || x + bounds.width > collisionWorld.getWidth() - collisionWorld.getTileSize()
-                || y + bounds.height > collisionWorld.getHeight() - collisionWorld.getTileSize()) return false;
+        if (!containment.contains(actor, x, y, bounds.width, bounds.height)) return false;
         int tile = collisionWorld.getTileSize();
         int firstColumn = (int) Math.floor((x + 0.01f) / tile);
         int lastColumn = (int) Math.floor((x + bounds.width - 0.01f) / tile);
@@ -123,6 +123,6 @@ public final class RuntimePhysicsSystem {
                         && collisionWorld.getTileType(column, row) == TileType.SOLID) return false;
             }
         }
-        return collisionWorld.containsBounds(x, y, bounds.width, bounds.height);
+        return true;
     }
 }

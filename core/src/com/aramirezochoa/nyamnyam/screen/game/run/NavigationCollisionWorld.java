@@ -17,7 +17,16 @@ final class NavigationCollisionWorld extends RoomCollisionWorld {
     @Override
     public boolean containsBounds(Entity entity, float x, float y, float width, float height) {
         if (super.containsBounds(x, y, width, height)) return true;
-        if (!(entity instanceof MainAvatar) || !placement.getRoom().isCombatCleared()) return false;
+        return entity instanceof MainAvatar && containsPlayerDoorBounds(x, y, width, height);
+    }
+
+    boolean containsRuntimePlayerBounds(float x, float y, float width, float height) {
+        return super.containsBounds(x, y, width, height)
+                || containsPlayerDoorBounds(x, y, width, height);
+    }
+
+    private boolean containsPlayerDoorBounds(float x, float y, float width, float height) {
+        if (!placement.getRoom().isCombatCleared()) return false;
         for (RoomConnector door : placement.getRoom().getConnectors()) {
             if (placement.getLink(door.getSlot()) == null) continue;
             float bottom = door.getY() + getTileSize();

@@ -1,7 +1,7 @@
 package com.aramirezochoa.nyamnyam.screen.game.run;
 
-import com.aramirezochoa.nyamnyam.screen.game.core.entity.avatar.main.MainAvatar;
 import com.aramirezochoa.nyamnyam.screen.game.room.RoomConnector;
+import com.badlogic.gdx.math.Rectangle;
 
 /** Detects linked portal crossings after the current room's combat has resolved. */
 final class RoomNavigation {
@@ -15,8 +15,7 @@ final class RoomNavigation {
         this.tileSize = placement.getRoom().getTileSize();
     }
 
-    RoomLink findTransition(MainAvatar player, float intendedX) {
-        if (player == null) return null;
+    RoomLink findTransition(Rectangle player, float previousCenterX, float intendedX) {
         if (!placement.getRoom().isCombatCleared()) return null;
         for (RoomConnector door : placement.getRoom().getConnectors()) {
             RoomLink link = placement.getLink(door.getSlot());
@@ -24,30 +23,30 @@ final class RoomNavigation {
             char side = door.getSlot().charAt(0);
             if ((side == 'W' && intendedX < 0 && atLateralEdge(player, door, true))
                     || (side == 'E' && intendedX > 0 && atLateralEdge(player, door, false))
-                    || ((side == 'N' || side == 'S') && touchesFrontPortal(player, door))) {
+                    || ((side == 'N' || side == 'S')
+                            && touchesFrontPortal(player, previousCenterX, door))) {
                 return link;
             }
         }
         return null;
     }
 
-    private boolean atLateralEdge(MainAvatar player, RoomConnector door, boolean west) {
+    private boolean atLateralEdge(Rectangle player, RoomConnector door, boolean west) {
         float lineX = door.getX() + tileSize;
-        float centerX = player.position.x + player.dimension.x / 2f;
+        float centerX = player.x + player.width / 2f;
         float bottom = door.getY() + tileSize;
         return (west ? centerX <= lineX + EDGE_TOLERANCE : centerX >= lineX - EDGE_TOLERANCE)
-                && player.position.y >= bottom
-                && player.position.y + player.dimension.y <= bottom + door.getHeight();
+                && player.y >= bottom
+                && player.y + player.height <= bottom + door.getHeight();
     }
 
-    private boolean touchesFrontPortal(MainAvatar player, RoomConnector door) {
+    private boolean touchesFrontPortal(Rectangle player, float previousCenterX, RoomConnector door) {
         float centerX = door.getX() + tileSize + door.getWidth() / 2f;
-        float playerCenter = player.position.x + player.dimension.x / 2f;
-        float previousCenter = player.previousPosition.x + player.dimension.x / 2f;
+        float playerCenter = player.x + player.width / 2f;
         float bottom = door.getY() + tileSize;
-        boolean crossed = (previousCenter < centerX && playerCenter >= centerX)
-                || (previousCenter > centerX && playerCenter <= centerX);
-        return crossed && player.position.y >= bottom
-                && player.position.y + player.dimension.y <= bottom + door.getHeight();
+        boolean crossed = (previousCenterX < centerX && playerCenter >= centerX)
+                || (previousCenterX > centerX && playerCenter <= centerX);
+        return crossed && player.y >= bottom
+                && player.y + player.height <= bottom + door.getHeight();
     }
 }

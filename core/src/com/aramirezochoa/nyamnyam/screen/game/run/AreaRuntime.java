@@ -19,6 +19,7 @@ import com.aramirezochoa.nyamnyam.screen.game.run.runtime.RuntimeCombatSystem;
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.RuntimeCreatureFactory;
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.RuntimePlayerFactory;
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.RuntimeActor;
+import com.aramirezochoa.nyamnyam.screen.game.run.runtime.RuntimePlayerComponent;
 import com.aramirezochoa.nyamnyam.screen.game.run.actor.PlayerInput;
 import com.aramirezochoa.nyamnyam.screen.game.core.entity.avatar.main.MainAvatar;
 import com.aramirezochoa.nyamnyam.screen.game.core.entity.avatar.types.DirectionType;
@@ -71,6 +72,7 @@ public class AreaRuntime implements GameplayContext {
     private final float spawnX;
     private final float spawnY;
     private float lastIntendedX;
+    private float previousPlayerCenterX;
     private long nextEntityId;
 
     AreaRuntime(MediaManager mediaManager, GameStatus gameStatus, ToothHealth health,
@@ -87,7 +89,14 @@ public class AreaRuntime implements GameplayContext {
         textureAtlas = mediaManager.get("data/game/game.atlas");
         collisionWorld = navigation == null ? new RoomCollisionWorld(room)
                 : new NavigationCollisionWorld(placement);
-        runtimePhysicsSystem = new RuntimePhysicsSystem(collisionWorld);
+        runtimePhysicsSystem = new RuntimePhysicsSystem(collisionWorld, (actor, x, y, width, height) -> {
+            if (actor.getComponent(RuntimePlayerComponent.class) != null
+                    && collisionWorld instanceof NavigationCollisionWorld) {
+                return ((NavigationCollisionWorld) collisionWorld)
+                        .containsRuntimePlayerBounds(x, y, width, height);
+            }
+            return collisionWorld.containsBounds(x, y, width, height);
+        });
         bubbleTerrain = new BubbleTerrain(collisionWorld);
         portalService = new RoomPortalService(room, bubbleTerrain, viewport);
         physicsSystem = new RunPhysicsSystem(collisionWorld, portalService);
@@ -121,10 +130,15 @@ public class AreaRuntime implements GameplayContext {
         float intendedX = player == null ? 0 : player.velocity.x;
         float intendedY = player == null ? 0 : player.velocity.y;
         lastIntendedX = intendedX;
+        if (runtimePlayer != null) {
+            previousPlayerCenterX = runtimePlayer.getCollision().bounds.x
+                    + runtimePlayer.getCollision().bounds.width / 2f;
+        }
         bubbleEmitterService.update(deltaTime);
         entityWorld.update(deltaTime);
         runtimeWorld.update(deltaTime);
         runtimeIntentSystem.apply(runtimeWorld);
+        if (runtimePlayer != null) lastIntendedX = runtimePlayer.getIntentComponent().getIntent().horizontal;
         runtimePhysicsSystem.update(runtimeWorld, deltaTime);
         runtimeCombatSystem.update(runtimeWorld);
         runtimeWorld.cleanup();
@@ -284,8 +298,8 @@ public class AreaRuntime implements GameplayContext {
     }
 
     public RoomLink findNavigationTransition() {
-        return navigation == null || health.isDefeated()
-                || portalService.isInTransit(getMainAvatar())
-                ? null : navigation.findTransition(getMainAvatar(), lastIntendedX);
+        return navigation == null || runtimePlayer == null || health.isDefeated()
+                ? null : navigation.findTransition(runtimePlayer.getCollision().bounds,
+                        previousPlayerCenterX, lastIntendedX);
     }
 }
