@@ -12,6 +12,10 @@ import com.aramirezochoa.nyamnyam.screen.game.core.entity.avatar.Avatar;
 import com.aramirezochoa.nyamnyam.screen.game.core.entity.avatar.enemy.Enemy;
 import com.aramirezochoa.nyamnyam.screen.game.run.creature.Creature;
 import com.aramirezochoa.nyamnyam.screen.game.run.creature.CreatureType;
+import com.aramirezochoa.nyamnyam.screen.game.run.runtime.RuntimePhysicsSystem;
+import com.aramirezochoa.nyamnyam.screen.game.run.runtime.RuntimeWorld;
+import com.aramirezochoa.nyamnyam.screen.game.run.runtime.RuntimeIntentSystem;
+import com.aramirezochoa.nyamnyam.screen.game.run.runtime.RuntimeCombatSystem;
 import com.aramirezochoa.nyamnyam.screen.game.core.entity.avatar.main.MainAvatar;
 import com.aramirezochoa.nyamnyam.screen.game.core.entity.avatar.types.DirectionType;
 import com.aramirezochoa.nyamnyam.screen.game.core.entity.meal.Meal;
@@ -55,6 +59,10 @@ public class AreaRuntime implements GameplayContext {
     private final RunDropService dropService;
     private final RunSurvivalService survivalService;
     private final RoomNavigation navigation;
+    private final RuntimeWorld runtimeWorld = new RuntimeWorld();
+    private final RuntimePhysicsSystem runtimePhysicsSystem;
+    private final RuntimeIntentSystem runtimeIntentSystem = new RuntimeIntentSystem();
+    private final RuntimeCombatSystem runtimeCombatSystem = new RuntimeCombatSystem();
     private final float spawnX;
     private final float spawnY;
     private float lastIntendedX;
@@ -74,6 +82,7 @@ public class AreaRuntime implements GameplayContext {
         textureAtlas = mediaManager.get("data/game/game.atlas");
         collisionWorld = navigation == null ? new RoomCollisionWorld(room)
                 : new NavigationCollisionWorld(placement);
+        runtimePhysicsSystem = new RuntimePhysicsSystem(collisionWorld);
         bubbleTerrain = new BubbleTerrain(collisionWorld);
         portalService = new RoomPortalService(room, bubbleTerrain, viewport);
         physicsSystem = new RunPhysicsSystem(collisionWorld, portalService);
@@ -108,6 +117,11 @@ public class AreaRuntime implements GameplayContext {
         lastIntendedX = intendedX;
         bubbleEmitterService.update(deltaTime);
         entityWorld.update(deltaTime);
+        runtimeWorld.update(deltaTime);
+        runtimeIntentSystem.apply(runtimeWorld);
+        runtimePhysicsSystem.update(runtimeWorld, deltaTime);
+        runtimeCombatSystem.update(runtimeWorld);
+        runtimeWorld.cleanup();
         if (health.isDefeated()) return;
         dropService.update(deltaTime);
         physicsSystem.update(entityWorld, dropService.getPickups(), deltaTime, true);
@@ -118,6 +132,7 @@ public class AreaRuntime implements GameplayContext {
 
     void renderEntities(SpriteBatch batch, Matrix4 projection) {
         entityWorld.render(batch);
+        runtimeWorld.render(batch);
         combatService.render(batch);
         dropService.render(batch);
         dropService.renderPickups(projection);
@@ -133,6 +148,7 @@ public class AreaRuntime implements GameplayContext {
         dropService.dispose();
         combatService.dispose();
         entityWorld.clear();
+        runtimeWorld.clear();
     }
 
     private void loadMainAvatar() {

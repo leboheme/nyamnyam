@@ -14,6 +14,7 @@ public final class RuntimeCreatureFactory {
         actor.getCollision().layer = CollisionLayer.ENEMY;
         actor.addComponent(new RuntimeCreatureComponent(type));
         actor.addComponent(new RuntimeIntentComponent());
+        actor.addComponent(new RuntimeCombatComponent());
         actor.addComponent(new RuntimeActorBehavior(new RuntimeWalkerController()));
         actor.syncCollisionBounds();
         return actor;
