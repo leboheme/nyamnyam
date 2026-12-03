@@ -38,10 +38,16 @@ public class RuntimeActor {
 
     public void update(float deltaTime) {
         if (!lifecycle.isActive()) return;
+        RuntimeIntentComponent intent = getIntentComponent();
+        if (intent != null) intent.getIntent().clear();
         for (int i = 0; i < components.size; i++) components.get(i).update(deltaTime);
     }
 
     public void syncCollisionBounds() { collision.update(transform); }
+
+    public RuntimeIntentComponent getIntentComponent() {
+        return getComponent(RuntimeIntentComponent.class);
+    }
 
     public void render(SpriteBatch batch) {
         if (renderer != null && lifecycle.isActive()) renderer.render(this, batch);
