@@ -3,7 +3,6 @@ package com.aramirezochoa.nyamnyam.screen.game.run;
 import com.aramirezochoa.nyamnyam.media.MediaManager;
 import com.aramirezochoa.nyamnyam.screen.game.core.entity.EntityFactory;
 import com.aramirezochoa.nyamnyam.screen.game.core.entity.avatar.Avatar;
-import com.aramirezochoa.nyamnyam.screen.game.core.entity.avatar.main.MainAvatar;
 import com.aramirezochoa.nyamnyam.screen.game.core.entity.avatar.types.DirectionType;
 import com.aramirezochoa.nyamnyam.screen.game.core.entity.meal.Meal;
 import com.aramirezochoa.nyamnyam.screen.game.core.entity.meal.MealType;
@@ -13,6 +12,7 @@ import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
 import com.badlogic.gdx.math.Matrix4;
 import com.badlogic.gdx.math.MathUtils;
 import com.aramirezochoa.nyamnyam.screen.game.core.CollisionWorld;
+import com.aramirezochoa.nyamnyam.screen.game.run.runtime.RuntimeActor;
 import com.badlogic.gdx.math.RandomXS128;
 import com.badlogic.gdx.utils.Array;
 import static com.aramirezochoa.nyamnyam.screen.game.run.PrototypeBalance.*;
@@ -39,8 +39,8 @@ public class RunDropService {
     public void onDefeat(CombatResident resident) {
         if (!runtime.claimEnemyReward(resident)) return;
         Avatar enemy = resident.getBody();
-        MainAvatar player = runtime.getMainAvatar();
-        float direction = player == null || enemy.position.x >= player.position.x ? 1 : -1;
+        RuntimeActor player = runtime.getRuntimePlayer();
+        float direction = player == null || enemy.position.x >= player.getTransform().position.x ? 1 : -1;
         EnemyDropConfig.Profile profile = resident.getDropProfile();
         if (random.nextFloat() < profile.toothDropChance) {
             boolean caries = random.nextFloat() < profile.toothCariesChance;
@@ -120,11 +120,12 @@ public class RunDropService {
                 launches.removeIndex(i);
             }
         }
-        MainAvatar player = runtime.getMainAvatar();
-        if (player == null || player.isInPortalTransit() || runtime.getToothHealth().isDefeated()) return;
+        RuntimeActor player = runtime.getRuntimePlayer();
+        if (player == null || !player.getCollision().active || runtime.getToothHealth().isDefeated()) return;
         for (int i = pickups.size - 1; i >= 0; i--) {
             RunPickup pickup = pickups.get(i);
-            if (runtime.getPortalService().isInTransit(pickup) || !pickup.canCollect() || !pickup.getBox().overlaps(player.box)) continue;
+            if (runtime.getPortalService().isInTransit(pickup) || !pickup.canCollect()
+                    || !pickup.getBox().overlaps(player.getCollision().bounds)) continue;
             if (pickup.apply(runtime)) {
                 pickups.removeIndex(i);
                 runtime.getMediaManager().playSound(MediaManager.SOUND_NYAM_MEAL);
@@ -132,7 +133,7 @@ public class RunDropService {
         }
         for (Meal meal : runtime.getEntityWorld().getFood()) {
             if (!meal.isCollisionActive() || !(meal.getType().isFruit() || meal.getType().isVerdure())
-                    || !meal.box.overlaps(player.box)) continue;
+                    || !meal.box.overlaps(player.getCollision().bounds)) continue;
             runtime.getMediaManager().playSound(MediaManager.SOUND_NYAM_MEAL);
             meal.setRenderRotation(0);
             meal.setEnabled(false);
@@ -152,14 +153,14 @@ public class RunDropService {
 
     public int spawnPickup(int id) {
         PickupType type = PickupType.fromId(id);
-        MainAvatar player = runtime.getMainAvatar();
+        RuntimeActor player = runtime.getRuntimePlayer();
         if (type == null || player == null || runtime.getToothHealth().isDefeated()) return -1;
         CollisionWorld world = runtime.getCollisionWorld();
         float size = TOOTH_PICKUP_SIZE;
-        float direction = player.getLookingAt() == DirectionType.LEFT ? -1 : 1;
-        float x = MathUtils.clamp(player.position.x + player.dimension.x / 2 - size / 2,
+        float direction = player.getIntentComponent().getIntent().facing == DirectionType.LEFT ? -1 : 1;
+        float x = MathUtils.clamp(player.getTransform().position.x + player.getTransform().size.x / 2 - size / 2,
                 world.getTileSize(), world.getWidth() - world.getTileSize() - size);
-        float y = MathUtils.clamp(player.position.y, world.getTileSize(),
+        float y = MathUtils.clamp(player.getTransform().position.y, world.getTileSize(),
                 world.getHeight() - world.getTileSize() - size);
         launchPickup(type, x, y, direction);
         return id;
