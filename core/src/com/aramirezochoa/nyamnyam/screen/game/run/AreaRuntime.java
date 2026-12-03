@@ -199,7 +199,7 @@ public class AreaRuntime implements GameplayContext {
                 if (room.isCombatCleared() && creatureType.getRoomRole() == RoomRole.ENEMY) continue;
                 runtimeWorld.add(RuntimeCreatureFactory.walker(
                         (spawn.getX() + 1) * tileSize, (spawn.getY() + 1) * tileSize,
-                        collisionWorld, textureAtlas));
+                        collisionWorld, runtimeWorld, textureAtlas));
                 continue;
             }
             if (room.isCombatCleared()) continue;

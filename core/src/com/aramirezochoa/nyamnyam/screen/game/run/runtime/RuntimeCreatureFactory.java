@@ -14,7 +14,7 @@ import static com.aramirezochoa.nyamnyam.screen.game.run.PrototypeBalance.WALKER
 public final class RuntimeCreatureFactory {
     private RuntimeCreatureFactory() { }
 
-    public static RuntimeActor walker(float x, float y, CollisionWorld terrain, TextureAtlas atlas) {
+    public static RuntimeActor walker(float x, float y, CollisionWorld terrain, RuntimeWorld world, TextureAtlas atlas) {
         RuntimeActor actor = new RuntimeActor();
         CreatureType type = CreatureType.WALKER;
         actor.getTransform().set(x, y, type.getDimension().x, type.getDimension().y);
@@ -26,7 +26,7 @@ public final class RuntimeCreatureFactory {
                 WALKER_VISION_RANGE_TILES * terrain.getTileSize(),
                 WALKER_VISION_HALF_ANGLE_DEGREES, WALKER_VISIBLE_SAMPLES), 0.75f));
         actor.addComponent(new RuntimeCombatComponent());
-        actor.addComponent(new RuntimeActorBehavior(new RuntimeWalkerController(terrain)));
+        actor.addComponent(new RuntimeActorBehavior(new RuntimeWalkerController(terrain, world)));
         if (atlas != null) actor.setRenderer(new RuntimeSpriteRenderer(atlas.findRegion("WALKER_STAND")));
         actor.syncCollisionBounds();
         return actor;

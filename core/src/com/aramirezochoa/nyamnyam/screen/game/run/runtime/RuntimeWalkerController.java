@@ -9,6 +9,11 @@ import com.aramirezochoa.nyamnyam.screen.game.run.actor.ActorStateMachine;
 import com.aramirezochoa.nyamnyam.screen.game.run.actor.ActorStateSignal;
 import com.aramirezochoa.nyamnyam.screen.game.run.creature.CreatureAction;
 import com.badlogic.gdx.math.MathUtils;
+import com.badlogic.gdx.math.Rectangle;
+import com.badlogic.gdx.utils.Array;
+import com.aramirezochoa.nyamnyam.screen.game.core.perception.VisionQueries;
+
+import static com.aramirezochoa.nyamnyam.screen.game.run.PrototypeBalance.*;
 
 /** Walker decisions composed over shared runtime motion and read-only terrain queries. */
 public final class RuntimeWalkerController implements ActorController<RuntimeActor> {
@@ -18,9 +23,14 @@ public final class RuntimeWalkerController implements ActorController<RuntimeAct
     private RuntimeIntent intent;
     private DirectionType facing = DirectionType.RIGHT;
     private final CollisionWorld terrain;
+    private final RuntimeWorld world;
+    private final Array<RuntimeActor> visible = new Array<RuntimeActor>(8);
+    private float senseTimer;
+    private float fleeRemaining;
 
-    public RuntimeWalkerController(CollisionWorld terrain) {
+    public RuntimeWalkerController(CollisionWorld terrain, RuntimeWorld world) {
         this.terrain = terrain;
+        this.world = world;
     }
 
     @Override public void init(RuntimeActor actor) {
@@ -32,11 +42,55 @@ public final class RuntimeWalkerController implements ActorController<RuntimeAct
     }
 
     @Override public void update(float deltaTime) {
+        RuntimeVisionDebugComponent vision = actor.getComponent(RuntimeVisionDebugComponent.class);
+        if (fleeRemaining <= 0 && (senseTimer -= deltaTime) <= 0 && vision != null) {
+            senseTimer = WALKER_SENSE_INTERVAL_SECONDS;
+            Rectangle body = actor.getCollision().bounds;
+            VisionQueries.observe(terrain, world, actor, body.x + body.width / 2,
+                    body.y + body.height * vision.getEyeHeightFraction(), vision.getDirection(),
+                    vision.getField(), visible);
+            for (RuntimeActor candidate : visible) {
+                if (candidate.getComponent(RuntimePlayerComponent.class) == null) continue;
+                Rectangle other = candidate.getCollision().bounds;
+                float dx = Math.max(0, Math.max(body.x - other.x - other.width,
+                        other.x - body.x - body.width));
+                float dy = Math.max(0, Math.max(body.y - other.y - other.height,
+                        other.y - body.y - body.height));
+                float range = WALKER_REACTION_RANGE_TILES * terrain.getTileSize();
+                if (dx * dx + dy * dy >= range * range) continue;
+                facing = other.x + other.width / 2 >= body.x + body.width / 2
+                        ? DirectionType.LEFT : DirectionType.RIGHT;
+                fleeRemaining = MathUtils.random(WALKER_FLEE_MIN_TILES, WALKER_FLEE_MAX_TILES)
+                        * terrain.getTileSize();
+                states.transitionTo(CreatureAction.FLEE, actor);
+                break;
+            }
+        }
+        if (fleeRemaining > 0) {
+            float step = actor.getComponent(RuntimeCreatureComponent.class).getType().getWalkSpeed() * deltaTime;
+            Rectangle body = actor.getCollision().bounds;
+            if (actor.getMotion().grounded && (TerrainQueries.hasWallAhead(terrain, body, facing, step)
+                    || !TerrainQueries.hasGroundAhead(terrain, body, facing, step, 0))) {
+                fleeRemaining = 0;
+                facing = facing.flip();
+                senseTimer = 0;
+                states.transitionTo(CreatureAction.OBSERVE, actor);
+            } else {
+                fleeRemaining -= step;
+                intent.horizontal = facing == DirectionType.RIGHT ? 1 : -1;
+                intent.facing = facing;
+                if (vision != null) vision.setDirection(facing);
+                if (fleeRemaining <= 0) {
+                    facing = facing.flip();
+                    states.transitionTo(CreatureAction.OBSERVE, actor);
+                }
+                return;
+            }
+        }
         ActorStateSignal signal = states.update(actor, deltaTime);
         if (signal == ActorStateSignal.COMPLETE) chooseNext();
         intent.horizontal = states.movementSign() * (facing == DirectionType.RIGHT ? 1 : -1);
         intent.facing = facing;
-        RuntimeVisionDebugComponent vision = actor.getComponent(RuntimeVisionDebugComponent.class);
         if (vision != null) vision.setDirection(states.is(CreatureAction.RETREAT) ? facing.flip() : facing);
     }
 
@@ -50,6 +104,7 @@ public final class RuntimeWalkerController implements ActorController<RuntimeAct
         states.register(CreatureAction.OBSERVE, new TimedState(CreatureAction.OBSERVE, 0, 0.8f, 1.8f));
         states.register(CreatureAction.RETREAT, new TimedState(CreatureAction.RETREAT, -1, 0.3f, 0.8f));
         states.register(CreatureAction.REST, new TimedState(CreatureAction.REST, 0, 0.4f, 1.2f));
+        states.register(CreatureAction.FLEE, new TimedState(CreatureAction.FLEE, 0, 0, 0));
         states.onEnd(CreatureAction.ADVANCE, CreatureAction.OBSERVE);
         states.onEnd(CreatureAction.RETREAT, CreatureAction.OBSERVE);
         states.onEnd(CreatureAction.OBSERVE, CreatureAction.REST);

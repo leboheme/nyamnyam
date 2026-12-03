@@ -9,10 +9,34 @@ import com.aramirezochoa.nyamnyam.screen.game.core.entity.avatar.enemy.Enemy;
 import com.aramirezochoa.nyamnyam.screen.game.core.entity.avatar.types.DirectionType;
 import com.badlogic.gdx.math.Rectangle;
 import com.badlogic.gdx.utils.Array;
+import com.aramirezochoa.nyamnyam.screen.game.run.runtime.RuntimeActor;
+import com.aramirezochoa.nyamnyam.screen.game.run.runtime.RuntimeWorld;
 
 /** Local visual observations; interpreting visible bodies belongs to the observer. */
 public final class VisionQueries {
     private VisionQueries() { }
+
+    /**
+     * Finds active runtime actors visible from the observer's eye in the current area. The
+     * result excludes the observer and replaces the contents of {@code output}; callers decide
+     * which actors matter and must not treat this snapshot as lasting perception or memory.
+     *
+     * Reuse the same output array across observations. Each candidate can require several
+     * terrain line checks, so schedule observations at a behavior-specific sensing interval
+     * or when the situation changes instead of polling unconditionally every frame.
+     */
+    public static void observe(CollisionWorld terrain, RuntimeWorld world, RuntimeActor observer,
+                               float eyeX, float eyeY, DirectionType direction, VisionField field,
+                               Array<RuntimeActor> output) {
+        output.clear();
+        for (RuntimeActor candidate : world.getActors()) {
+            if (candidate == observer || !candidate.getLifecycle().isActive()
+                    || !candidate.getCollision().active) continue;
+            if (canSee(terrain, eyeX, eyeY, direction, field, candidate.getCollision().bounds)) {
+                output.add(candidate);
+            }
+        }
+    }
 
     /**
      * Finds active entities visible from the observer's eye in the current area. The result
@@ -62,7 +86,7 @@ public final class VisionQueries {
         }
     }
 
-    private static boolean canSee(CollisionWorld world, float eyeX, float eyeY, DirectionType direction,
+    public static boolean canSee(CollisionWorld world, float eyeX, float eyeY, DirectionType direction,
                                   VisionField field, Rectangle target) {
         float sign = direction == DirectionType.RIGHT ? 1 : -1;
         float near = direction == DirectionType.RIGHT ? target.x - eyeX : eyeX - target.x - target.width;
