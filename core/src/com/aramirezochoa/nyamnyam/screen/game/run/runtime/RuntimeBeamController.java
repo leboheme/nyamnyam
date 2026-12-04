@@ -143,8 +143,8 @@ public final class RuntimeBeamController implements ActorController<RuntimeActor
         boolean fits = terrain.findFreePosition(x, y, width, height,
                 BUBBLE_SPAWN_ADJUSTMENT, BUBBLE_SPAWN_ADJUSTMENT, bubblePosition);
         RuntimeActor bubble = RuntimeBubbleFactory.bubble(fits ? bubblePosition.x : x,
-                fits ? bubblePosition.y : y, RuntimeBubbleContent.EMPTY, atlas);
-        bubble.getComponent(RuntimeBubbleComponent.class).getImpulse().set(actor.getMotion().inertia);
+                fits ? bubblePosition.y : y, RuntimeBubbleContent.EMPTY, atlas, world);
+        bubble.getComponent(RuntimeBubbleMotor.class).getImpulse().set(actor.getMotion().inertia);
         RuntimeActor source = projectile.getSource();
         if (!fits || blocked && source != null && world.getActors().contains(source, true)
                 && bubble.getCollision().bounds.overlaps(source.getCollision().bounds)) {

@@ -120,7 +120,7 @@ El usuario validó exploratoriamente la sala JSON con burbujas, interacción, dr
 - Un impacto válido de Nyam captura a un enemigo común; no quedan resistencia, Power ni feedback de desgaste.
 - El proyectil usa el aspecto legacy y sigue siendo un concepto distinto de la burbuja física. Si falla por distancia o terreno, se convierte en burbuja vacía. Ninguna burbuja existente captura enemigos por simple contacto.
 - Mantener ataque dispara según Cadence base, sin gastar recursos. No quedan reserva, regeneración ni HUD de salivación.
-- Para el runtime de actores, comprobar el estallido al rebotar en el borde y al aterrizar sin salto, el contacto lateral sin empuje en ninguna dirección y la cadena entre burbujas solapadas. El estallido al rebotar queda pendiente en código.
+- Para el runtime de actores, comprobar el estallido al rebotar en el borde y al aterrizar sin salto, el contacto lateral sin empuje en ninguna dirección y la cadena entre burbujas solapadas.
 - Expirar una captura libera al mismo enemigo ENFADADO, sin drops. Rematarlo resuelve una vez el cautivo y sortea los drops una sola vez.
 - Frutas y verduras vuelan, aterrizan, se recogen y desaparecen siempre, sin curar, recargar, alterar stats ni dar puntos. Dientes, daño, invulnerabilidad y game over funcionan como antes.
 - No hay score de ningún tipo en el flujo nuevo, incluidos remates y recogidas. Los IDs 5–9 no conceden las antiguas mejoras ni se reutilizan. Ayudas, spawn list y stats no anuncian efectos retirados.

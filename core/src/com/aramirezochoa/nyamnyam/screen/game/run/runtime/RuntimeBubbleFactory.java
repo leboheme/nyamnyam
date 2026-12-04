@@ -10,13 +10,14 @@ public final class RuntimeBubbleFactory {
     private RuntimeBubbleFactory() { }
 
     public static RuntimeActor bubble(float x, float y, RuntimeBubbleContent content,
-                                      TextureAtlas atlas) {
+                                      TextureAtlas atlas, RuntimeWorld world) {
         RuntimeActor actor = new RuntimeActor();
         actor.getTransform().set(x, y, Constant.CANDY_DIMENSION.x, Constant.CANDY_DIMENSION.y);
         actor.getCollision().layer = CollisionLayer.FREE;
         actor.getCollision().material = RoomMaterial.REBOUND;
         actor.getMotion().affectedByGravity = true;
         actor.addComponent(new RuntimeBubbleComponent(content));
+        actor.addComponent(new RuntimeBubbleMotor(world));
         if (atlas != null) actor.setRenderer(new RuntimeBubbleRenderer(atlas));
         actor.syncCollisionBounds();
         return actor;

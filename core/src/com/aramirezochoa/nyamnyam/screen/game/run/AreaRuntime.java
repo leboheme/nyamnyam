@@ -15,6 +15,8 @@ import com.aramirezochoa.nyamnyam.screen.game.core.entity.projectile.ProjectileT
 import com.aramirezochoa.nyamnyam.screen.game.core.entity.state.EntityStateFactory;
 import com.aramirezochoa.nyamnyam.screen.game.core.entity.state.meal.common.RaiseType;
 import com.aramirezochoa.nyamnyam.screen.game.room.RoomEnemySpawn;
+import com.aramirezochoa.nyamnyam.screen.game.room.RoomBubbleEmitter;
+import com.aramirezochoa.nyamnyam.screen.game.room.RoomAttractor;
 import com.aramirezochoa.nyamnyam.screen.game.room.RoomInstance;
 import com.aramirezochoa.nyamnyam.screen.game.run.actor.PlayerInput;
 import com.aramirezochoa.nyamnyam.screen.game.run.creature.CreatureType;
@@ -45,7 +47,6 @@ public class AreaRuntime implements GameplayContext {
     private final BubbleContactSystem bubbleContactSystem;
     private final BubbleTerrain bubbleTerrain;
     private final RoomPortalService portalService;
-    private final RoomBubbleEmitterService bubbleEmitterService;
     private final RunCombatService combatService;
     private final RunDropService dropService;
     private final RunSurvivalService survivalService;
@@ -82,8 +83,7 @@ public class AreaRuntime implements GameplayContext {
         }, runtimeWorld);
         bubbleTerrain = new BubbleTerrain(collisionWorld);
         bubbleAttractionService = new BubbleAttractionService(room);
-        bubbleContactSystem = new BubbleContactSystem(bubbleTerrain, bubbleAttractionService,
-                runtimePhysicsSystem.getPortals());
+        bubbleContactSystem = new BubbleContactSystem(bubbleTerrain, runtimePhysicsSystem.getPortals());
         portalService = new RoomPortalService(room, bubbleTerrain, viewport);
         physicsSystem = new RunPhysicsSystem(collisionWorld, portalService);
         combatService = new RunCombatService(this);
@@ -91,8 +91,12 @@ public class AreaRuntime implements GameplayContext {
         dropService = new RunDropService(this);
         survivalService = new RunSurvivalService(this, health);
         runtimeCombatSystem = new RuntimeCombatSystem(survivalService);
-        bubbleEmitterService = new RoomBubbleEmitterService(room, runtimeWorld, bubbleTerrain,
-                textureAtlas);
+        for (RoomAttractor focus : room.getAttractors()) {
+            RuntimeBubbleFocus.addTo(runtimeWorld, focus);
+        }
+        for (RoomBubbleEmitter emitter : room.getBubbleEmitters()) {
+            RuntimeBubbleEmitter.addTo(runtimeWorld, emitter, bubbleTerrain, textureAtlas);
+        }
         if (withPlayer) {
             runtimePlayer = RuntimePlayerFactory.nyam(spawnX, spawnY, playerInput, textureAtlas);
             runtimePlayerFireController = new RuntimePlayerFireController(runtimeWorld,
@@ -124,11 +128,9 @@ public class AreaRuntime implements GameplayContext {
             previousPlayerCenterX = runtimePlayer.getCollision().bounds.x
                     + runtimePlayer.getCollision().bounds.width / 2f;
         }
-        bubbleEmitterService.update(deltaTime);
         runtimeWorld.update(deltaTime);
         runtimeIntentSystem.apply(runtimeWorld);
         if (runtimePlayer != null) lastIntendedX = runtimePlayer.getIntentComponent().getIntent().horizontal;
-        bubbleContactSystem.prepareMotion(runtimeWorld, deltaTime);
         runtimePhysicsSystem.update(deltaTime);
         bubbleContactSystem.update(runtimeWorld);
         runtimeCombatSystem.update(runtimeWorld, deltaTime);

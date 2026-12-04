@@ -6,33 +6,15 @@ import com.aramirezochoa.nyamnyam.screen.game.run.runtime.RuntimePortalSystem;
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.RuntimeWorld;
 import com.badlogic.gdx.utils.Array;
 
-import static com.aramirezochoa.nyamnyam.screen.game.run.PrototypeBalance.*;
-
-/** Coordinates bubble steering and burst propagation. */
+/** Coordinates burst propagation after physical contacts. */
 public class BubbleContactSystem {
-    private final BubbleAttractionService attraction;
     private final RuntimePortalSystem portals;
     private final BubbleTerrain terrain;
     private final Array<RuntimeActor> bursts = new Array<RuntimeActor>();
 
-    public BubbleContactSystem(BubbleTerrain terrain, BubbleAttractionService attraction,
-                               RuntimePortalSystem portals) {
+    public BubbleContactSystem(BubbleTerrain terrain, RuntimePortalSystem portals) {
         this.terrain = terrain;
-        this.attraction = attraction;
         this.portals = portals;
-    }
-
-    public void prepareMotion(RuntimeWorld world, float deltaTime) {
-        for (int i = 0; i < world.getActors().size; i++) {
-            RuntimeActor actor = world.getActors().get(i);
-            RuntimeBubbleComponent bubble = actor.getComponent(RuntimeBubbleComponent.class);
-            if (bubble == null || !actor.getLifecycle().isActive() || bubble.isBursting()) continue;
-            bubble.getSteering().setZero();
-            attraction.setVelocity(actor.getId(), centerX(actor), centerY(actor), bubble.getSteering());
-            bubble.getSteering().add(bubble.getImpulse()).limit(BUBBLE_MAX_PUSH_SPEED);
-            actor.getMotion().velocity.set(bubble.getSteering());
-            bubble.dampImpulse(deltaTime);
-        }
     }
 
     public void update(RuntimeWorld world) {

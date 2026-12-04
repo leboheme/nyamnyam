@@ -255,20 +255,30 @@ El flujo JSON usa RunRuntime; GameWrapper conserva el flujo TMX para comparació
 | --- | --- |
 | `RunState` | Floors/sala actual y salud de dientes persistentes entre salas; sin salivación, modificadores ni mutaciones de build |
 | `PlacedRoom` / `PlacedArea` | Casilla y composición; estado, residentes, recompensas y enlaces independientes por área |
-| `RunRuntime` / `AreaRuntime` | Coordinación de la pantalla frente a simulación y GameplayContext local de cada área |
+| `RunRuntime` / `AreaRuntime` | Coordinación de la partida y montaje de cada área. `AreaRuntime` delimita la sala en `RuntimeExecutionContext` durante la simulación. |
 | `RoomInstance` | Material, colisión/layout y combatCleared de un área; sin salud ni reglas de puertas implícitas |
-| `EntityWorld` | Colecciones y actualización/render/limpieza de enemigos, comida, proyectiles, mascotas y Bubble; reúne cuerpos para la física JSON |
-| `GameplayContext` | Servicios de gameplay accesibles a entidades. Los nuevos servicios opcionales son null en TMX |
-| `CollisionLayer` / `CollisionBody` | Categorías lógicas y datos de contacto de entidades; independientes de capas de render/Tiled |
-| `RunPhysicsSystem` | Gravedad y terreno de objetos `FREE`, separación entre ellos y respuesta física a contactos según capas en JSON |
-| `RunCombatService` / `SeparatedSoul` | Relación cuerpo-alma, extracción, recuperación, devoración, latigazo y vuelo de derrota; atajo debug y recompensa única |
-| Burbujas de actores | Caja `REBOUND`, respuesta local al contacto y propagación de estallidos entre cajas solapadas mediante `BubbleContactSystem` |
-| `BubbleAttractionService` | Velocidad hacia focos de la room; foco/destino por entidad |
-| `RoomCompletionService` | Marca combate resuelto cuando no quedan enemigos vivos ni efectos de derrota pendientes. No emite WIN, UI ni recompensas; navegación consulta el estado resuelto para habilitar salidas |
-| `RunDropService` | Evaluación de drops al rematar, vuelos/cuerpos visuales, comida y propiedad/limpieza de pickups JSON |
-| `DropLaunch` | Vuelo visual de recompensas hasta aterrizar; entonces se crean los pickups o la comida física |
+| `RuntimeWorld` | Colección de actores, actualización de componentes, dibujo y retirada diferida |
+| `RuntimePhysicsSystem` / `RuntimePortalSystem` | Integración de movimiento, terreno, contactos y tránsito por portales |
+| `RuntimeCombatSystem` | Impactos de área de Walker y retirada de actores derrotados |
+| `RoomCompletionService` | Marca el combate resuelto cuando el mundo de actores deja de tener combatientes pendientes. La navegación consulta ese estado. |
 | `RunSurvivalService` | Daño de salud JSON, protección tras impacto y presentación de muerte antes de LOSE, sin respawn/vidas persistentes |
 | `GameUserInterface` / `ToothShape` | Representación provisional en viewport UI; mismo cuadrado de salud para HUD y pickups |
+
+Las dependencias pendientes del prototipo y el estado de drops y persistencia se registran en la [guía de migración](JSON_RUNTIME_MIGRATION.md#estado-de-la-migración).
+
+### Actores y componentes con comportamiento
+
+Un componente puede guardar estado y ejecutar la lógica del actor al que pertenece. El ciclo común le pasa ese actor en la actualización o en el contacto. La decisión que solo afecta a ese actor vive junto a su estado, aunque necesite consultar otros actores para tomarla.
+
+El emisor, el foco y la burbuja muestran tres usos del patrón:
+
+- `RuntimeBubbleEmitter` lleva su temporizador y crea una burbuja desde su boca de salida.
+- `RuntimeBubbleFocus` identifica un actor invisible y pasivo. Su transformada define la zona de atracción.
+- `RuntimeBubbleMotor` consulta los focos del área, calcula un destino estable por foco para su burbuja y elige el más cercano. Combina el guiado con el impulso de salida. `RuntimeBubbleComponent` responde al contacto y decide el estallido según el [GDD](GAME_DESIGN.md#p7a--ciclo-básico-de-combate).
+
+Para introducir una entidad, el primer paso es montarla con sus componentes y registrarla en `RuntimeWorld`. Un sistema compartido tiene sentido cuando varios cuerpos necesitan una resolución común. Por ejemplo, la física decide qué superficie se cruzó primero y dónde puede quedar el actor. El componente que recibe ese contacto decide qué hace su propio actor con el resultado.
+
+Si un comportamiento necesita respetar el orden del frame, se identifica primero qué debe haber ocurrido antes de ejecutarlo. La propagación de estallidos debe ver los contactos ya resueltos. Su ubicación actual y su traslado pendiente se registran en la [guía de migración](JSON_RUNTIME_MIGRATION.md#estado-de-la-migración).
 
 ### Materiales y doble salto
 
@@ -353,7 +363,7 @@ actual es dos tiles, para alojar la burbuja. No hay parejas ni rutas `path`.
 
 El compilador exporta `bubbleEmitters` con tipo y dirección enum, posición y longitud
 en píxeles interiores. RoomLoader crea bocas inmutables con el margen implícito.
-RoomBubbleEmitterService genera una burbuja centrada tangencialmente en cada segmento,
+Cada actor con `RuntimeBubbleEmitter` genera una burbuja centrada tangencialmente en su segmento,
 completamente fuera de la boca por su lado de salida; si el terreno impide alojarla,
 omite esa emisión. Las otras entidades no bloquean el spawn. Los segmentos se
 representan en azul con flecha de salida en el overlay provisional.

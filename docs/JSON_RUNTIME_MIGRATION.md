@@ -44,7 +44,7 @@ El orden previsto por frame es:
 
 Un actor tiene una única transformada, un único cuerpo lógico y un único propietario. Un actor trasladado entre áreas no se actualiza dos veces en el mismo frame.
 
-`AreaRuntime` delimita la sala en `RuntimeExecutionContext` durante su simulación. `RuntimeWorld` mantiene la colección de actores y cada componente recibe el actor que está actualizando o atendiendo un contacto.
+La [guía de actores y componentes con comportamiento](REMAKE_DIRECTION.md#actores-y-componentes-con-comportamiento) concreta dónde colocar la lógica al portar cada capacidad.
 
 ## Alcance jugable actual
 
@@ -93,37 +93,22 @@ Los emisores actuales crean únicamente burbujas `EMPTY` directamente en `Runtim
 - controles de teclado y táctiles;
 - Walker con movimiento, terreno, percepción, huida y estallido;
 - física y portales internos de actores;
-- daño básico al jugador desde el combate de actores.
+- daño básico al jugador desde el combate de actores;
+- Beam, burbujas físicas, emisores `EMPTY` y focos como actores. El motor de la burbuja elige su destino de atracción. `AreaRuntime` todavía coordina la propagación de estallidos.
 
-### Primer trabajo pendiente: retirar el híbrido
+### Trabajo pendiente
 
-`AreaRuntime` todavía ejecuta simultáneamente el prototipo y el runtime nuevo. Hay que retirar del camino de rooms:
+`AreaRuntime` simula y dibuja a los actores, pero todavía conserva dependencias del prototipo y usa su servicio de drops al guardar. Hay que retirar del camino de rooms:
 
 - `EntityWorld` y `GameplayContext`;
 - creación legacy de enemigos y comidas;
 - `RunPhysicsSystem` y `RoomPortalService`;
-- `BubbleContactSystem` y `RoomBubbleEmitterService` antiguos;
+- coordinación específica de burbujas en `BubbleContactSystem`;
 - `RunCombatService` basado en entidades;
 - `RunDropService` basado en `Meal` y pickups legacy;
 - render, debug y getters que consultan `MainAvatar` o `EntityWorld`.
 
-Durante este corte puede faltar temporalmente Beam, burbujas, drops y comidas. No se sustituyen silenciosamente por entidades antiguas.
-
-### Actores nuevos preparados antes de conectarlos
-
-Los actores de Beam, burbuja, drops y efectos se crean primero como piezas aisladas del runtime. Esta fase no modifica `AreaRuntime`, factorías de rooms, contenido ni sistemas de actualización.
-
-### Después del corte aislado
-
-La conexión se hará por incrementos pequeños:
-
-- Beam que vuela y expira;
-- burbuja vacía y conversión Beam → burbuja;
-- impacto y paralización/derrota de Walker;
-- burbujas ambientales `EMPTY`;
-- drops en vuelo, aterrizaje y recogida;
-- snapshots de datos y restauración;
-- resolución, debug y retirada del código exclusivo del prototipo.
+Las factorías de drops y efectos ya existen como piezas aisladas. Los siguientes cortes conectan drops en vuelo, aterrizaje y recogida, añaden snapshots de actores y retiran las dependencias del prototipo que dejen de tener callers.
 
 ## Persistencia
 
