@@ -97,7 +97,9 @@ public class AreaRuntime implements GameplayContext {
             return collisionWorld.containsBounds(x, y, width, height);
         }, room);
         bubbleTerrain = new BubbleTerrain(collisionWorld);
-        bubbleContactSystem = new BubbleContactSystem(bubbleTerrain);
+        bubbleAttractionService = new BubbleAttractionService(room);
+        bubbleContactSystem = new BubbleContactSystem(bubbleTerrain, bubbleAttractionService,
+                runtimePhysicsSystem.getPortals());
         portalService = new RoomPortalService(room, bubbleTerrain, viewport);
         physicsSystem = new RunPhysicsSystem(collisionWorld, portalService);
         combatService = new RunCombatService(this);
@@ -105,7 +107,6 @@ public class AreaRuntime implements GameplayContext {
         dropService = new RunDropService(this);
         survivalService = new RunSurvivalService(this, health);
         runtimeCombatSystem = new RuntimeCombatSystem(survivalService);
-        bubbleAttractionService = new BubbleAttractionService(room);
         bubbleEmitterService = new RoomBubbleEmitterService(room, runtimeWorld, bubbleTerrain,
                 textureAtlas);
         if (withPlayer) runtimePlayer = runtimeWorld.add(
@@ -134,6 +135,7 @@ public class AreaRuntime implements GameplayContext {
         runtimeWorld.update(deltaTime);
         runtimeIntentSystem.apply(runtimeWorld);
         if (runtimePlayer != null) lastIntendedX = runtimePlayer.getIntentComponent().getIntent().horizontal;
+        bubbleContactSystem.prepareMotion(runtimeWorld, deltaTime);
         runtimePhysicsSystem.update(runtimeWorld, deltaTime);
         bubbleContactSystem.update(runtimeWorld, runtimePlayer, deltaTime);
         runtimeCombatSystem.update(runtimeWorld, deltaTime);

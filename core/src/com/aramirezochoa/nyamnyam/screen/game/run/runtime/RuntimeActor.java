@@ -1,6 +1,7 @@
 package com.aramirezochoa.nyamnyam.screen.game.run.runtime;
 
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
+import com.badlogic.gdx.math.Rectangle;
 import com.badlogic.gdx.utils.Array;
 
 /** Any participant in a JSON runtime scene. Capabilities are optional components. */
@@ -9,6 +10,7 @@ public class RuntimeActor {
     private RuntimeRenderer renderer;
     private final Array<RuntimeComponent> components = new Array<RuntimeComponent>();
     private final RuntimeTransform transform = new RuntimeTransform();
+    private final Rectangle previousCollisionBounds = new Rectangle();
     private final RuntimeMotion motion = new RuntimeMotion();
     private final RuntimeCollision collision = new RuntimeCollision();
     private final RuntimeLifecycle lifecycle = new RuntimeLifecycle();
@@ -18,6 +20,7 @@ public class RuntimeActor {
     public RuntimeTransform getTransform() { return transform; }
     public RuntimeMotion getMotion() { return motion; }
     public RuntimeCollision getCollision() { return collision; }
+    public Rectangle getPreviousCollisionBounds() { return previousCollisionBounds; }
     public RuntimeLifecycle getLifecycle() { return lifecycle; }
     public RuntimeRenderer getRenderer() { return renderer; }
     public void setRenderer(RuntimeRenderer renderer) { this.renderer = renderer; }
@@ -44,6 +47,11 @@ public class RuntimeActor {
     }
 
     public void syncCollisionBounds() { collision.update(transform); }
+
+    /** Captures the exact pre-physics bounds used by swept contact systems. */
+    public void capturePreviousCollisionBounds() {
+        previousCollisionBounds.set(collision.bounds);
+    }
 
     public RuntimeIntentComponent getIntentComponent() {
         return getComponent(RuntimeIntentComponent.class);

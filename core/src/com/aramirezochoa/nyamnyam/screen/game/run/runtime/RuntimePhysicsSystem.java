@@ -29,6 +29,7 @@ public final class RuntimePhysicsSystem {
         if (deltaTime <= 0) return;
         for (RuntimeActor actor : world.getActors()) {
             if (!actor.getLifecycle().isActive() || !actor.getCollision().active) continue;
+            actor.capturePreviousCollisionBounds();
             RuntimeMotion motion = actor.getMotion();
             motion.beginStep();
             if (motion.affectedByGravity) {

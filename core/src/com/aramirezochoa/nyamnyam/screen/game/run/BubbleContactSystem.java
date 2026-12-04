@@ -1,9 +1,10 @@
 package com.aramirezochoa.nyamnyam.screen.game.run;
 
-import com.aramirezochoa.nyamnyam.Constant;
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.RuntimeActor;
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.RuntimeBubbleComponent;
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.RuntimePlayerComponent;
+import com.aramirezochoa.nyamnyam.screen.game.run.runtime.RuntimePlayerMotor;
+import com.aramirezochoa.nyamnyam.screen.game.run.runtime.RuntimePortalSystem;
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.RuntimeWorld;
 import com.badlogic.gdx.math.Rectangle;
 import com.badlogic.gdx.utils.Array;
@@ -13,12 +14,29 @@ import static com.aramirezochoa.nyamnyam.screen.game.run.PrototypeBalance.*;
 /** JSON bubble contacts, soft groups and iterative burst propagation. */
 public class BubbleContactSystem {
     private final BubbleTerrain terrain;
+    private final BubbleAttractionService attraction;
+    private final RuntimePortalSystem portals;
     private final Rectangle previousPlayer = new Rectangle();
     private final Rectangle previousBubble = new Rectangle();
     private final Array<RuntimeActor> bursts = new Array<RuntimeActor>();
 
-    public BubbleContactSystem(BubbleTerrain terrain) {
+    public BubbleContactSystem(BubbleTerrain terrain, BubbleAttractionService attraction,
+                               RuntimePortalSystem portals) {
         this.terrain = terrain;
+        this.attraction = attraction;
+        this.portals = portals;
+    }
+
+    public void prepareMotion(RuntimeWorld world, float deltaTime) {
+        for (RuntimeActor actor : world.getActors()) {
+            RuntimeBubbleComponent bubble = actor.getComponent(RuntimeBubbleComponent.class);
+            if (bubble == null || !actor.getLifecycle().isActive() || bubble.isBursting()) continue;
+            bubble.getSteering().setZero();
+            attraction.setVelocity(actor.getId(), centerX(actor), centerY(actor), bubble.getSteering());
+            bubble.getSteering().add(bubble.getImpulse()).limit(BUBBLE_MAX_PUSH_SPEED);
+            actor.getMotion().velocity.set(bubble.getSteering());
+            bubble.dampImpulse(deltaTime);
+        }
     }
 
     public void update(RuntimeWorld world, RuntimeActor player, float deltaTime) {
@@ -34,18 +52,17 @@ public class BubbleContactSystem {
             if (bubble.isBursting()) continue;
             if (bubble.getElapsedLifetime() >= BUBBLE_COLD_SECONDS
                     + BUBBLE_WARM_SECONDS + BUBBLE_HOT_SECONDS) {
-                bubble.requestBurst();
+                world.remove(actor);
             }
         }
 
         if (player != null && player.getLifecycle().isActive()
                 && player.getCollision().active
+                && !portals.isInTransit(player)
                 && !player.getComponent(RuntimePlayerComponent.class).isDefeated()) {
-            previousPlayer.set(player.getCollision().bounds);
-            previousPlayer.x -= player.getMotion().velocity.x * deltaTime;
-            previousPlayer.y -= player.getMotion().velocity.y * deltaTime;
-            boolean jumpRequested = player.getIntentComponent() != null
-                    && player.getIntentComponent().getIntent().jump;
+            previousPlayer.set(player.getPreviousCollisionBounds());
+            RuntimePlayerComponent playerComponent = player.getComponent(RuntimePlayerComponent.class);
+            boolean jumpRequested = player.getIntentComponent().getIntent().jump;
             float intendedX = player.getMotion().velocity.x;
             float intendedY = player.getMotion().velocity.y;
 
@@ -54,21 +71,20 @@ public class BubbleContactSystem {
                 if (bubble == null || !actor.getLifecycle().isActive()
                         || !actor.getCollision().active || bubble.isBurstRequested()) continue;
                 Rectangle bubbleBox = actor.getCollision().bounds;
-                previousBubble.set(bubbleBox);
-                previousBubble.x -= actor.getMotion().velocity.x * deltaTime;
-                previousBubble.y -= actor.getMotion().velocity.y * deltaTime;
+                previousBubble.set(actor.getPreviousCollisionBounds());
 
                 float oldGap = previousPlayer.y - (previousBubble.y + previousBubble.height);
                 float newGap = player.getCollision().bounds.y
                         - (bubbleBox.y + bubbleBox.height);
-                if (player.getMotion().velocity.y < 0 && oldGap >= -BUBBLE_CONTACT_MARGIN
-                        && newGap <= 0
-                        && overlapsHorizontallyAtCrossing(player.getCollision().bounds, bubbleBox,
-                        oldGap, newGap)) {
+                boolean horizontalOverlap = overlapsHorizontallyAtCrossing(
+                        player.getCollision().bounds, bubbleBox, oldGap, newGap);
+                if (player.getMotion().velocity.y <= 0 && oldGap >= -BUBBLE_CONTACT_MARGIN
+                        && newGap <= 0 && horizontalOverlap) {
                     if (jumpRequested) {
                         movePlayer(player, 0, -newGap);
-                        player.getMotion().velocity.y = Constant.AVATAR_JUMP_VELOCITY;
-                        player.getMotion().grounded = false;
+                        RuntimePlayerMotor motor = player.getComponent(RuntimePlayerMotor.class);
+                        if (motor != null) motor.rebound();
+                        break;
                     } else {
                         bubble.requestBurst();
                     }
@@ -91,11 +107,8 @@ public class BubbleContactSystem {
                     boolean dense = !canCompress(world, actor, 0, BUBBLE_BLOCKED_PROBE_DISTANCE);
                     boolean blocked = pushBubble(world, actor, 0,
                             Math.max(BUBBLE_MIN_UPWARD_PUSH_SPEED, risingSpeed), 0);
-                    if (risingSpeed > 0 || jumpRequested || dense) {
-                        bubble.addPressure(deltaTime
-                                * (blocked ? BUBBLE_BLOCKED_PRESSURE_GAIN_PER_SECOND
-                                        : BUBBLE_PRESSURE_GAIN_PER_SECOND));
-                    }
+                    if (risingSpeed > 0 || jumpRequested || dense)
+                        bubble.press(deltaTime, impactSpeed, blocked);
                     if (!bubble.isBurstRequested()) {
                         movePlayer(player, 0, Math.min(0, newHeadGap));
                         if (player.getMotion().velocity.y > 0) player.getMotion().velocity.y = 0;
@@ -114,9 +127,7 @@ public class BubbleContactSystem {
                         * (intendedX - actor.getMotion().velocity.x);
                 if (outward * intendedX > BUBBLE_CONTACT_MOVEMENT_EPSILON) {
                     boolean blocked = pushBubble(world, actor, 0, 0, outward * penetration);
-                    bubble.addPressure((blocked ? deltaTime : 0)
-                            * (blocked ? BUBBLE_BLOCKED_PRESSURE_GAIN_PER_SECOND
-                                    : BUBBLE_PRESSURE_GAIN_PER_SECOND));
+                    bubble.press(blocked ? deltaTime : 0, relativeSpeed, blocked);
                     if (blocked && !bubble.isBurstRequested()) {
                         float remaining = playerOnLeft
                                 ? player.getCollision().bounds.x + player.getCollision().bounds.width - bubbleBox.x
@@ -130,9 +141,7 @@ public class BubbleContactSystem {
                             : bubbleBox.x + bubbleBox.width - player.getCollision().bounds.x;
                     if (remaining > BUBBLE_CONTACT_MOVEMENT_EPSILON) {
                         boolean blocked = pushBubble(world, actor, 0, 0, outward * remaining);
-                        bubble.addPressure((blocked ? deltaTime : 0)
-                                * (blocked ? BUBBLE_BLOCKED_PRESSURE_GAIN_PER_SECOND
-                                        : BUBBLE_PRESSURE_GAIN_PER_SECOND));
+                        bubble.press(blocked ? deltaTime : 0, relativeSpeed, blocked);
                     }
                 }
             }
@@ -176,7 +185,7 @@ public class BubbleContactSystem {
                 actor.getTransform().position.y, actor.getTransform().size.x,
                 actor.getTransform().size.y, probeX, probeY)
                 || !canCompress(world, actor, probeX, probeY);
-        actor.getMotion().velocity.set(blocked ? 0 : x, blocked ? 0 : y);
+        bubble.push(blocked ? 0 : x, blocked ? 0 : y);
         if (displacementX != 0) {
             float fraction = travelFraction(actor.getTransform().position.x,
                     actor.getTransform().position.y, actor.getTransform().size.x,
@@ -195,7 +204,6 @@ public class BubbleContactSystem {
             actor.getTransform().position.x += displacementX * fraction;
             actor.syncCollisionBounds();
         }
-        bubble.getImpulse().set(actor.getMotion().velocity);
         return blocked;
     }
 
@@ -219,7 +227,7 @@ public class BubbleContactSystem {
                     + other.getCollision().bounds.height)
                     - Math.max(box.y + dy, other.getCollision().bounds.y);
             if (overlapX > 0 && overlapY > 0
-                    && terrain.connects(centerX(bubble), centerY(bubble),
+                    && terrain.connects(centerX(bubble) + dx, centerY(bubble) + dy,
                     centerX(other), centerY(other))) {
                 total += overlapX * overlapY / (box.width * box.height);
             }
@@ -231,7 +239,8 @@ public class BubbleContactSystem {
         bursts.clear();
         for (RuntimeActor actor : world.getActors()) {
             RuntimeBubbleComponent bubble = actor.getComponent(RuntimeBubbleComponent.class);
-            if (bubble != null && actor.getLifecycle().isActive() && bubble.isBurstRequested()) {
+            if (bubble != null && actor.getLifecycle().isActive() && actor.getCollision().active
+                    && bubble.isBurstRequested()) {
                 bursts.add(actor);
             }
         }
@@ -240,6 +249,7 @@ public class BubbleContactSystem {
             for (RuntimeActor candidate : world.getActors()) {
                 RuntimeBubbleComponent candidateBubble = candidate.getComponent(RuntimeBubbleComponent.class);
                 if (candidateBubble != null && candidate.getLifecycle().isActive()
+                        && candidate.getCollision().active
                         && !bursts.contains(candidate, true) && connected(bubble, candidate)) {
                     bursts.add(candidate);
                     candidateBubble.requestBurst();
@@ -287,4 +297,5 @@ public class BubbleContactSystem {
         float bubbleX = previousBubble.x + (bubble.x - previousBubble.x) * fraction;
         return playerX < bubbleX + bubble.width && playerX + player.width > bubbleX;
     }
+
 }

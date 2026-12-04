@@ -15,6 +15,14 @@ public final class RuntimePlayerMotor implements RuntimeComponent {
 
     public void enterRoom(RoomInstance room) { this.room = room; }
 
+    public void rebound() {
+        RuntimeMotion motion = actor.getMotion();
+        motion.velocity.y = Constant.AVATAR_JUMP_VELOCITY;
+        motion.inertia.y = 0;
+        motion.grounded = false;
+        airJumpReady = false;
+    }
+
     @Override public void init(RuntimeActor actor) { this.actor = actor; }
 
     @Override public void update(float deltaTime) {
