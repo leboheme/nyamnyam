@@ -44,6 +44,11 @@ public final class RuntimeWalkerController implements ActorController<RuntimeAct
     }
 
     @Override public void update(float deltaTime) {
+        RuntimeCombatComponent combatState = actor.getComponent(RuntimeCombatComponent.class);
+        if (combatState != null && combatState.isStunned()) {
+            intent.horizontal = 0;
+            return;
+        }
         RuntimeVisionDebugComponent vision = actor.getComponent(RuntimeVisionDebugComponent.class);
         if (fleeRemaining <= 0 && !states.is(CreatureAction.FATAL_PROXIMITY)
                 && !states.is(CreatureAction.BURST_DELAY)

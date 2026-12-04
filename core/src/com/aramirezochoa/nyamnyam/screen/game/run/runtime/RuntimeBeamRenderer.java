@@ -1,0 +1,40 @@
+package com.aramirezochoa.nyamnyam.screen.game.run.runtime;
+
+import com.aramirezochoa.nyamnyam.Constant;
+import com.badlogic.gdx.graphics.g2d.SpriteBatch;
+import com.badlogic.gdx.graphics.g2d.TextureAtlas;
+import com.badlogic.gdx.graphics.g2d.TextureRegion;
+import com.badlogic.gdx.utils.Array;
+
+/** Draws the legacy BEAM frames at their atlas size, centred on the shorter logical body. */
+public final class RuntimeBeamRenderer implements RuntimeRenderer {
+    private final Array<TextureAtlas.AtlasRegion> flying;
+    private final Array<TextureAtlas.AtlasRegion> exploding;
+    private boolean visible = true;
+    private boolean explosion;
+    private float elapsed;
+
+    public RuntimeBeamRenderer(TextureAtlas atlas) {
+        flying = atlas.findRegions("BEAM");
+        exploding = atlas.findRegions("EXPLODE");
+        if (flying.size == 0 || exploding.size == 0)
+            throw new IllegalStateException("Missing beam or explosion animation");
+    }
+
+    public void update(float deltaTime) { elapsed += deltaTime; }
+    public void hide() { visible = false; }
+    public void explode() { visible = true; explosion = true; elapsed = 0; }
+
+    @Override public void render(RuntimeActor actor, SpriteBatch batch) {
+        if (!visible) return;
+        Array<TextureAtlas.AtlasRegion> frames = explosion ? exploding : flying;
+        int index = explosion
+                ? Math.min(frames.size - 1, (int) (elapsed / Constant.EXPLODE_TIME * frames.size))
+                : (int) (elapsed / Constant.EXPLODE_TIME) % frames.size;
+        TextureRegion frame = frames.get(index);
+        RuntimeTransform transform = actor.getTransform();
+        batch.draw(frame, transform.position.x + (transform.size.x - frame.getRegionWidth()) / 2f,
+                transform.position.y + (transform.size.y - frame.getRegionHeight()) / 2f,
+                frame.getRegionWidth(), frame.getRegionHeight());
+    }
+}

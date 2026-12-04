@@ -46,8 +46,7 @@ public class RunRuntime {
         for (int i = 0; i < placement.getAreas().size; i++) {
             PlacedArea placedArea = placement.getAreas().get(i);
             AreaRuntime runtime = new AreaRuntime(mediaManager, gameStatus, runState.getToothHealth(),
-                    placedArea, camera.getViewport(), spawnX, spawnY, i == entryArea,
-                    playerInput);
+                    placedArea, camera.getViewport(), spawnX, spawnY, i == entryArea, playerInput);
             runtime.getPortalService().setRenderOffset(0, placedArea.getOffsetY());
             runtime.getRuntimePhysicsSystem().getPortals()
                     .setRenderContext(camera.getViewport(), placedArea.getOffsetY());

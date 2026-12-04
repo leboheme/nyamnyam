@@ -6,38 +6,25 @@ import com.aramirezochoa.nyamnyam.screen.game.core.CollisionWorld;
 import com.aramirezochoa.nyamnyam.screen.game.core.EntityWorld;
 import com.aramirezochoa.nyamnyam.screen.game.core.GameplayContext;
 import com.aramirezochoa.nyamnyam.screen.game.core.RoomCollisionWorld;
-import com.aramirezochoa.nyamnyam.screen.game.core.entity.EntityFactory;
 import com.aramirezochoa.nyamnyam.screen.game.core.entity.avatar.Avatar;
 import com.aramirezochoa.nyamnyam.screen.game.core.entity.avatar.enemy.Enemy;
-import com.aramirezochoa.nyamnyam.screen.game.run.creature.Creature;
-import com.aramirezochoa.nyamnyam.screen.game.run.creature.CreatureType;
-import com.aramirezochoa.nyamnyam.screen.game.run.runtime.RuntimePhysicsSystem;
-import com.aramirezochoa.nyamnyam.screen.game.run.runtime.RuntimeWorld;
-import com.aramirezochoa.nyamnyam.screen.game.run.runtime.RuntimeIntentSystem;
-import com.aramirezochoa.nyamnyam.screen.game.run.runtime.RuntimeCombatSystem;
-import com.aramirezochoa.nyamnyam.screen.game.run.runtime.RuntimeCreatureFactory;
-import com.aramirezochoa.nyamnyam.screen.game.run.runtime.RuntimePlayerFactory;
-import com.aramirezochoa.nyamnyam.screen.game.run.runtime.RuntimeActor;
-import com.aramirezochoa.nyamnyam.screen.game.run.runtime.RuntimePlayerComponent;
-import com.aramirezochoa.nyamnyam.screen.game.run.runtime.RuntimePlayerMotor;
-import com.aramirezochoa.nyamnyam.screen.game.run.runtime.RuntimePlayerRenderer;
-import com.aramirezochoa.nyamnyam.screen.game.run.actor.PlayerInput;
 import com.aramirezochoa.nyamnyam.screen.game.core.entity.avatar.main.MainAvatar;
 import com.aramirezochoa.nyamnyam.screen.game.core.entity.meal.Meal;
-import com.aramirezochoa.nyamnyam.screen.game.core.entity.meal.MealType;
 import com.aramirezochoa.nyamnyam.screen.game.core.entity.projectile.Projectile;
 import com.aramirezochoa.nyamnyam.screen.game.core.entity.projectile.ProjectileType;
 import com.aramirezochoa.nyamnyam.screen.game.core.entity.state.EntityStateFactory;
 import com.aramirezochoa.nyamnyam.screen.game.core.entity.state.meal.common.RaiseType;
 import com.aramirezochoa.nyamnyam.screen.game.room.RoomEnemySpawn;
 import com.aramirezochoa.nyamnyam.screen.game.room.RoomInstance;
-import com.aramirezochoa.nyamnyam.screen.game.room.RoomMealSpawn;
+import com.aramirezochoa.nyamnyam.screen.game.run.actor.PlayerInput;
+import com.aramirezochoa.nyamnyam.screen.game.run.creature.CreatureType;
+import com.aramirezochoa.nyamnyam.screen.game.run.runtime.*;
 import com.aramirezochoa.nyamnyam.screen.game.status.GameStatus;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
-import com.badlogic.gdx.math.Matrix4;
-import com.badlogic.gdx.utils.viewport.Viewport;
 import com.badlogic.gdx.graphics.g2d.TextureAtlas;
+import com.badlogic.gdx.math.Matrix4;
 import com.badlogic.gdx.utils.Array;
+import com.badlogic.gdx.utils.viewport.Viewport;
 
 /** Local gameplay context and simulation for one area of the visible room. */
 public class AreaRuntime implements GameplayContext {
@@ -68,8 +55,7 @@ public class AreaRuntime implements GameplayContext {
     private final RuntimePhysicsSystem runtimePhysicsSystem;
     private final RuntimeIntentSystem runtimeIntentSystem = new RuntimeIntentSystem();
     private final RuntimeCombatSystem runtimeCombatSystem;
-    private final float spawnX;
-    private final float spawnY;
+    private RuntimePlayerFireController runtimePlayerFireController;
     private float lastIntendedX;
     private float previousPlayerCenterX;
     private long nextEntityId;
@@ -82,8 +68,6 @@ public class AreaRuntime implements GameplayContext {
         this.placement = placement;
         this.gameStatus = gameStatus;
         this.mediaManager = mediaManager;
-        this.spawnX = spawnX;
-        this.spawnY = spawnY;
         navigation = placement.getRoom().getConnectors().size == 0 ? null : new RoomNavigation(placement);
         textureAtlas = mediaManager.get("data/game/game.atlas");
         collisionWorld = navigation == null ? new RoomCollisionWorld(room)
@@ -109,8 +93,13 @@ public class AreaRuntime implements GameplayContext {
         runtimeCombatSystem = new RuntimeCombatSystem(survivalService);
         bubbleEmitterService = new RoomBubbleEmitterService(room, runtimeWorld, bubbleTerrain,
                 textureAtlas);
-        if (withPlayer) runtimePlayer = runtimeWorld.add(
-                RuntimePlayerFactory.nyam(spawnX, spawnY, playerInput, room, textureAtlas));
+        if (withPlayer) {
+            runtimePlayer = RuntimePlayerFactory.nyam(spawnX, spawnY, playerInput, room, textureAtlas);
+            runtimePlayerFireController = new RuntimePlayerFireController(runtimeWorld,
+                    bubbleTerrain, runtimePhysicsSystem.getPortals(), textureAtlas, mediaManager);
+            runtimePlayer.addComponent(new RuntimeActorBehavior(runtimePlayerFireController));
+            runtimeWorld.add(runtimePlayer);
+        }
         if (runtimePlayer != null && health.isDefeated()) survivalService.beginDefeat(runtimePlayer);
         loadEnemies();
         roomCompletionService.update();
@@ -250,8 +239,13 @@ public class AreaRuntime implements GameplayContext {
         runtimeWorld.transferTo(player, destination.runtimeWorld);
         runtimePlayer = null;
         destination.runtimePlayer = player;
+        destination.runtimePlayerFireController = runtimePlayerFireController;
+        runtimePlayerFireController = null;
         RuntimePlayerMotor motor = player.getComponent(RuntimePlayerMotor.class);
         if (motor != null) motor.enterRoom(destination.room);
+        destination.runtimePlayerFireController.enterArea(destination.runtimeWorld,
+                destination.bubbleTerrain, destination.runtimePhysicsSystem.getPortals(),
+                destination.textureAtlas, destination.mediaManager);
         return true;
     }
 
