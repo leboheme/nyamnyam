@@ -66,7 +66,7 @@ El combate provisional es deliberadamente sencillo:
 - el contacto pasivo con una criatura no daña al jugador, salvo que una regla posterior lo cambie explícitamente;
 - la derrota, el drop y la resolución del área ocurren una sola vez.
 
-Estas reglas se implementan entre actores. No se reutiliza `RunCombatService` como fachada dual para `Enemy` y actores.
+Estas reglas se resuelven mediante los componentes de combate de los actores.
 
 ### Capacidades a portar
 
@@ -98,18 +98,11 @@ Los emisores actuales crean únicamente burbujas `EMPTY` directamente en `Runtim
 - El combate de actores evalúa la recompensa de los actores elegibles al confirmar su derrota. Fruta, verdura y dientes son actores desde el vuelo hasta la recogida.
 - Al cambiar de room se guardan y restauran los drops activos de cada área, tanto los que vuelan como los recogibles.
 
-### Trabajo pendiente
+### Retirada del prototipo
 
-`AreaRuntime` simula, dibuja y guarda a los actores. Todavía conserva dependencias del prototipo que hay que retirar del camino de rooms:
+`AreaRuntime` simula, dibuja y guarda residentes mediante `RuntimeWorld`. Se retiraron el contexto de entidades y los servicios anteriores de física, portales, combate y drops, junto con las ramas del prototipo que quedaban en las entidades de TMX.
 
-- `EntityWorld` y `GameplayContext`;
-- creación legacy de enemigos y comidas;
-- `RunPhysicsSystem` y `RoomPortalService`;
-- `RunCombatService` basado en entidades;
-- `RunDropService` basado en `Meal` y pickups legacy;
-- getters de `AreaRuntime` que consultan `MainAvatar` o `EntityWorld`. Cámara, recorte de portales y overlay de percepción ya usan la ruta de actores.
-
-El siguiente corte retira las dependencias del prototipo que hayan perdido sus callers. Los efectos de burbujas especiales siguen fuera del alcance actual.
+Queda la revisión final de referencias y la validación en partida de ambos recorridos. Los efectos de burbujas especiales siguen fuera del alcance actual.
 
 ## Persistencia
 

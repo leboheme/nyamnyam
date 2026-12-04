@@ -29,11 +29,6 @@ public abstract class Meal extends Entity {
     }
 
     @Override
-    protected float getBoxOffset() {
-        return parent.getDropService() == null ? super.getBoxOffset() : 0f;
-    }
-
-    @Override
     protected void checkCollisions() {
         // nothing
     }

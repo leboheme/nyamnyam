@@ -24,7 +24,7 @@ public class DropProjectileState extends ProjectileState {
         GameWrapperAssistant.updateProjectile(getProjectile(), deltaTime, getProjectile().getType().isTileCollision());
         if (getProjectile().getParent().getCollisionWorld().isEnclosed()) {
             // A blocked ceiling or a portal transit is not a landing.
-            return !getProjectile().isInPortalTransit() && getProjectile().grounded;
+            return getProjectile().grounded;
         }
         if (getProjectile().position.y < -getProjectile().dimension.y || getProjectile().velocity.y == 0) {
             return true;

@@ -8,8 +8,6 @@ import com.aramirezochoa.nyamnyam.screen.game.core.GameplayContext;
 import com.aramirezochoa.nyamnyam.screen.game.core.entity.avatar.Avatar;
 import com.aramirezochoa.nyamnyam.screen.game.core.entity.avatar.enemy.Enemy;
 import com.aramirezochoa.nyamnyam.screen.game.core.entity.avatar.enemy.EnemyType;
-import com.aramirezochoa.nyamnyam.screen.game.run.creature.Creature;
-import com.aramirezochoa.nyamnyam.screen.game.run.creature.CreatureType;
 import com.aramirezochoa.nyamnyam.screen.game.core.entity.avatar.main.EmptyEntity;
 import com.aramirezochoa.nyamnyam.screen.game.core.entity.avatar.main.MainAvatar;
 import com.aramirezochoa.nyamnyam.screen.game.core.entity.avatar.main.MainAvatarType;
@@ -20,7 +18,6 @@ import com.aramirezochoa.nyamnyam.screen.game.core.entity.meal.MealType;
 import com.aramirezochoa.nyamnyam.screen.game.core.entity.meal.air.Air;
 import com.aramirezochoa.nyamnyam.screen.game.core.entity.meal.air.AirSpikes;
 import com.aramirezochoa.nyamnyam.screen.game.core.entity.meal.air.AirTornado;
-import com.aramirezochoa.nyamnyam.screen.game.core.entity.bubble.Bubble;
 import com.aramirezochoa.nyamnyam.screen.game.core.entity.meal.boost.Boost;
 import com.aramirezochoa.nyamnyam.screen.game.core.entity.meal.candy.Candy;
 import com.aramirezochoa.nyamnyam.screen.game.core.entity.meal.fruit.Fruit;
@@ -64,22 +61,10 @@ public class EntityFactory {
         return enemy;
     }
 
-    public static Creature creature(CreatureType type, float x, float y, DirectionType facing, GameplayContext context) {
-        Creature creature = entity(Creature.class);
-        creature.init(type, x, y, facing, context);
-        return creature;
-    }
-
     public static Air air(MealType mealType, RaiseType raiseType, float x, float y, DirectionType lookingAt, GameplayContext gameWrapper) {
         Air air = entity(Air.class);
         air.init(mealType, x, y, lookingAt, gameWrapper, raiseType);
         return air;
-    }
-
-    public static Bubble bubble(float x, float y, DirectionType lookingAt, GameplayContext gameWrapper) {
-        Bubble bubble = entity(Bubble.class);
-        bubble.init(x, y, lookingAt, gameWrapper);
-        return bubble;
     }
 
     public static AirTornado tornado(MealType mealType, RaiseType raiseType, float x, float y, DirectionType lookingAt, GameplayContext gameWrapper) {

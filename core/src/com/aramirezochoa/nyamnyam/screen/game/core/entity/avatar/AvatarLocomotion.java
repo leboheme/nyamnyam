@@ -5,7 +5,7 @@ public final class AvatarLocomotion {
     private AvatarLocomotion() { }
 
     public static boolean jump(Avatar avatar) {
-        if (!avatar.grounded || avatar.isInPortalTransit()) return false;
+        if (!avatar.grounded) return false;
         avatar.setMovementY(avatar.getJumpVelocity());
         avatar.grounded = false;
         return true;

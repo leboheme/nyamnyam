@@ -1,19 +1,7 @@
 package com.aramirezochoa.nyamnyam.screen.game.run;
 
-import com.aramirezochoa.nyamnyam.Constant;
 import com.aramirezochoa.nyamnyam.media.MediaManager;
-import com.aramirezochoa.nyamnyam.screen.game.core.CollisionWorld;
-import com.aramirezochoa.nyamnyam.screen.game.core.EntityWorld;
-import com.aramirezochoa.nyamnyam.screen.game.core.GameplayContext;
 import com.aramirezochoa.nyamnyam.screen.game.core.RoomCollisionWorld;
-import com.aramirezochoa.nyamnyam.screen.game.core.entity.avatar.Avatar;
-import com.aramirezochoa.nyamnyam.screen.game.core.entity.avatar.enemy.Enemy;
-import com.aramirezochoa.nyamnyam.screen.game.core.entity.avatar.main.MainAvatar;
-import com.aramirezochoa.nyamnyam.screen.game.core.entity.meal.Meal;
-import com.aramirezochoa.nyamnyam.screen.game.core.entity.projectile.Projectile;
-import com.aramirezochoa.nyamnyam.screen.game.core.entity.projectile.ProjectileType;
-import com.aramirezochoa.nyamnyam.screen.game.core.entity.state.EntityStateFactory;
-import com.aramirezochoa.nyamnyam.screen.game.core.entity.state.meal.common.RaiseType;
 import com.aramirezochoa.nyamnyam.screen.game.room.RoomEnemySpawn;
 import com.aramirezochoa.nyamnyam.screen.game.room.RoomBubbleEmitter;
 import com.aramirezochoa.nyamnyam.screen.game.room.RoomAttractor;
@@ -24,11 +12,9 @@ import com.aramirezochoa.nyamnyam.screen.game.status.GameStatus;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.graphics.g2d.TextureAtlas;
 import com.badlogic.gdx.math.Matrix4;
-import com.badlogic.gdx.utils.Array;
-import com.badlogic.gdx.utils.viewport.Viewport;
 
-/** Local gameplay context and simulation for one area of the visible room. */
-public class AreaRuntime implements GameplayContext {
+/** Owns the actor simulation for one area of the visible room. */
+final class AreaRuntime {
 
     private final ToothHealth health;
     private final RoomInstance room;
@@ -36,17 +22,9 @@ public class AreaRuntime implements GameplayContext {
     private final GameStatus gameStatus;
     private final MediaManager mediaManager;
     private final TextureAtlas textureAtlas;
-    private final EntityWorld entityWorld = new EntityWorld();
     private final RoomCompletionService roomCompletionService;
-    private final Array<Constant.Coordinates> leftGuide = new Array<Constant.Coordinates>();
-    private final Array<Constant.Coordinates> rightGuide = new Array<Constant.Coordinates>();
     private final RoomCollisionWorld collisionWorld;
-    private final RunPhysicsSystem physicsSystem;
-    private final BubbleAttractionService bubbleAttractionService;
     private final BubbleTerrain bubbleTerrain;
-    private final RoomPortalService portalService;
-    private final RunCombatService combatService;
-    private final RunDropService dropService;
     private final RunSurvivalService survivalService;
     private final RoomNavigation navigation;
     private final RuntimeWorld runtimeWorld = new RuntimeWorld();
@@ -58,10 +36,9 @@ public class AreaRuntime implements GameplayContext {
     private RuntimePlayerFireController runtimePlayerFireController;
     private float lastIntendedX;
     private float previousPlayerCenterX;
-    private long nextEntityId;
 
     AreaRuntime(MediaManager mediaManager, GameStatus gameStatus, ToothHealth health,
-                PlacedArea placement, Viewport viewport,
+                PlacedArea placement,
                 float spawnX, float spawnY, boolean withPlayer, PlayerInput playerInput) {
         this.health = health;
         this.room = placement.getRoom();
@@ -81,12 +58,7 @@ public class AreaRuntime implements GameplayContext {
             return collisionWorld.containsBounds(x, y, width, height);
         }, runtimeWorld);
         bubbleTerrain = new BubbleTerrain(collisionWorld);
-        bubbleAttractionService = new BubbleAttractionService(room);
-        portalService = new RoomPortalService(room, bubbleTerrain, viewport);
-        physicsSystem = new RunPhysicsSystem(collisionWorld, portalService);
-        combatService = new RunCombatService(this);
         roomCompletionService = new RoomCompletionService(room, runtimeWorld);
-        dropService = new RunDropService(this);
         survivalService = new RunSurvivalService(this, health);
         dropRewards = new RuntimeDropRewards(placement, runtimeWorld, collisionWorld, bubbleTerrain, health,
                 mediaManager, textureAtlas);
@@ -166,13 +138,6 @@ public class AreaRuntime implements GameplayContext {
     }
 
     public void dispose() {
-        if (entityWorld.getMainAvatar() != null) {
-            entityWorld.getMainAvatar().free();
-            entityWorld.setMainAvatar(null);
-        }
-        dropService.dispose();
-        combatService.dispose();
-        entityWorld.clear();
         runtimeWorld.clear();
         dropRewards.dispose();
         runtimeCombatSystem.dispose();
@@ -192,52 +157,9 @@ public class AreaRuntime implements GameplayContext {
         }
     }
 
-    @Override public TextureAtlas getTextureAtlas() { return textureAtlas; }
-    @Override public MediaManager getMediaManager() { return mediaManager; }
-    @Override public GameStatus getGameStatus() { return gameStatus; }
-    @Override public EntityWorld getEntityWorld() { return entityWorld; }
-    @Override public CollisionWorld getCollisionWorld() { return collisionWorld; }
-    public ToothHealth getToothHealth() { return health; }
-    public RunSurvivalService getSurvivalService() { return survivalService; }
-    @Override public RunDropService getDropService() { return dropService; }
-    @Override public RunCombatService getCombatService() { return combatService; }
-    @Override public void addEnemy(Enemy enemy) {
-        entityWorld.addEnemy(enemy);
-    }
-    @Override public void addMeal(Meal meal) { entityWorld.addMeal(meal); }
-    @Override public void addProjectile(Projectile projectile) {
-        if (projectile.getType() == ProjectileType.BEAM
-                && !bubbleTerrain.canOccupy(projectile.position.x, projectile.position.y,
-                        projectile.dimension.x, projectile.dimension.y)) {
-            // A shot with no room for its full footprint bursts where it was fired.
-            projectile.setEnabled(false);
-            projectile.setCurrentState(EntityStateFactory.explode(projectile, false));
-        }
-        entityWorld.addProjectile(projectile);
-    }
-    @Override public void addPet(Avatar avatar) { entityWorld.addPet(avatar); }
-    @Override public void mainAvatarDead() { }
-    @Override public void notifyMessage(String message, float x, float y) { }
-    @Override public int getAutomaticAirMode() { return 0; }
-    @Override public RaiseType getBubbleRaiseType() { return RaiseType.STATIC; }
-    @Override public BubbleAttractionService getBubbleAttractionService() { return bubbleAttractionService; }
-    @Override public long nextEntityId() { return nextEntityId++; }
-    @Override public Array<Constant.Coordinates> getLeftGuide() { return leftGuide; }
-    @Override public Array<Constant.Coordinates> getRightGuide() { return rightGuide; }
-
-    @Override public RoomPortalService getPortalService() { return portalService; }
-
-    public RoomInstance getCurrentRoom() { return room; }
-
-    public BubbleTerrain getBubbleTerrain() { return bubbleTerrain; }
-
-    public MainAvatar getMainAvatar() {
-        return entityWorld.getMainAvatar();
-    }
-
-    boolean claimEnemyReward(CombatResident resident) {
-        return placement.claimEnemyReward(resident.getLayoutSpawnIndex());
-    }
+    RoomInstance getCurrentRoom() { return room; }
+    MediaManager getMediaManager() { return mediaManager; }
+    GameStatus getGameStatus() { return gameStatus; }
 
     boolean transferRuntimePlayerTo(AreaRuntime destination) {
         if (runtimePlayer == null || destination.runtimePlayer != null) return false;

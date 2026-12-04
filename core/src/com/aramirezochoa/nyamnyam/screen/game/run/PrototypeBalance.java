@@ -76,7 +76,7 @@ public final class PrototypeBalance {
     public static final float TOOTH_DROP_HALF_CHANCE = 0.5f;
     public static final float TOOTH_PICKUP_SIZE = 16f;
 
-    // Free room entities: px/s²; physics is applied centrally by RunPhysicsSystem.
+    // Drop launch and contact tuning for room actors.
     public static final float ROOM_FREE_ENTITY_GRAVITY = 650f;
     public static final float ROOM_RUNTIME_GRAVITY = 960f;
     public static final float ROOM_PHYSICS_MAX_MOVEMENT_STEP = 4f;

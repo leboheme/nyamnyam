@@ -1,8 +1,6 @@
 package com.aramirezochoa.nyamnyam.screen.game.run;
 
 import com.aramirezochoa.nyamnyam.screen.game.core.RoomCollisionWorld;
-import com.aramirezochoa.nyamnyam.screen.game.core.entity.Entity;
-import com.aramirezochoa.nyamnyam.screen.game.core.entity.avatar.main.MainAvatar;
 import com.aramirezochoa.nyamnyam.screen.game.room.RoomConnector;
 
 /** Open lateral doors admit half the player while other bodies stay inside the room. */
@@ -12,12 +10,6 @@ final class NavigationCollisionWorld extends RoomCollisionWorld {
     NavigationCollisionWorld(PlacedArea placement) {
         super(placement.getRoom());
         this.placement = placement;
-    }
-
-    @Override
-    public boolean containsBounds(Entity entity, float x, float y, float width, float height) {
-        if (super.containsBounds(x, y, width, height)) return true;
-        return entity instanceof MainAvatar && containsPlayerDoorBounds(x, y, width, height);
     }
 
     boolean containsRuntimePlayerBounds(float x, float y, float width, float height) {

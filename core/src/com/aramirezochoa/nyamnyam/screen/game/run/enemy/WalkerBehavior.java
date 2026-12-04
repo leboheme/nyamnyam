@@ -32,7 +32,7 @@ public class WalkerBehavior extends EnemyBehavior {
     @Override
     public boolean update(float deltaTime) {
         wallContact = false;
-        if (avatar.grounded && !avatar.isInPortalTransit()) {
+        if (avatar.grounded) {
             phaseTime -= deltaTime;
             if (phaseTime <= 0) {
                 if (moving) {
@@ -49,7 +49,7 @@ public class WalkerBehavior extends EnemyBehavior {
         }
         float speed = getEnemy().getVelocity();
         float step = (avatar.getLookingAt() == DirectionType.RIGHT ? speed : -speed) * deltaTime;
-        if (moving && avatar.grounded && !avatar.isInPortalTransit() && shouldTurnAtEdge(step)) turn();
+        if (moving && avatar.grounded && shouldTurnAtEdge(step)) turn();
         avatar.setMovementX(moving ? (avatar.getLookingAt() == DirectionType.RIGHT ? speed : -speed) : 0);
         GameWrapperAssistant.updateEntity(avatar, deltaTime, false);
         if (wallContact) turn();

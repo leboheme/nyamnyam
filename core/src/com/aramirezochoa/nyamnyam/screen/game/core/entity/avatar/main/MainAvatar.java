@@ -21,8 +21,6 @@ import com.aramirezochoa.nyamnyam.screen.game.core.entity.projectile.ProjectileT
 import com.aramirezochoa.nyamnyam.screen.game.core.entity.state.EntityState;
 import com.aramirezochoa.nyamnyam.screen.game.core.entity.state.avatar.main.MainAvatarStateFactory;
 import com.aramirezochoa.nyamnyam.screen.game.core.entity.state.avatar.main.SpawnEntityState;
-import com.aramirezochoa.nyamnyam.screen.game.room.RoomInstance;
-import static com.aramirezochoa.nyamnyam.screen.game.run.PrototypeBalance.DOUBLE_JUMP_FACTOR;
 
 /**
  * Created by boheme on 13/01/15.
@@ -32,11 +30,6 @@ public abstract class MainAvatar extends Avatar {
     public float fireTimer, spawnTimer, garlicBoostTimer;
     protected boolean fireEnabled;
     protected boolean jumpIfPossible;
-    private boolean jumpRequested;
-    private boolean actionRequested;
-    private boolean jumpHeldPreviously;
-    private boolean jumpStartedOnGround;
-    private boolean airJumpReady;
     private boolean petBoost;
     protected boolean garlicBoost;
     private boolean chilliBoost;
@@ -55,11 +48,6 @@ public abstract class MainAvatar extends Avatar {
         fireTimer = 0;
         fireEnabled = true;
         jumpIfPossible = false;
-        jumpRequested = false;
-        actionRequested = false;
-        jumpHeldPreviously = false;
-        jumpStartedOnGround = false;
-        airJumpReady = false;
         secondJump = false;
         petBoost = false;
         garlicBoost = false;
@@ -68,13 +56,6 @@ public abstract class MainAvatar extends Avatar {
         spawnTimer = getSpawnTime() * 2;
         color.a = 1;
         radians = 0;
-    }
-
-    /** Preserve the avatar and its state when a room composition transfers ownership. */
-    public void moveToContext(GameplayContext context) {
-        if (context == null) throw new IllegalArgumentException("Destination context is required");
-        if (parent.getPortalService() != null) parent.getPortalService().cancel(this);
-        parent = context;
     }
 
     @Override
@@ -142,21 +123,16 @@ public abstract class MainAvatar extends Avatar {
     protected void checkCollisions() {
         if (canReceiveHit()) {
             for (Meal meal : getParent().getEntityWorld().getFood()) {
-                if (meal.box.overlaps(box)
-                        && (getParent().getDropService() == null
-                        || CollisionLayer.canCollide(getCollisionLayer(), meal.getCollisionLayer()))) {
+                if (meal.box.overlaps(box)) {
                     checkEdible(meal);
                 }
             }
             for (int i = 0; i < getParent().getEntityWorld().getEnemies().size; i++) {
                 if (getParent().getEntityWorld().getEnemies().get(i).isCollisionActive()
-                        && (getParent().getDropService() == null
-                        || CollisionLayer.canCollide(getCollisionLayer(), getParent().getEntityWorld().getEnemies().get(i).getCollisionLayer()))
                         && box.overlaps(getParent().getEntityWorld().getEnemies().get(i).box)) {
                     if (garlicBoost && getParent().getEntityWorld().getEnemies().get(i).isEdible()) {
                         eat(getParent().getEntityWorld().getEnemies().get(i));
-                    } else if (getParent().getDropService() == null) {
-                        // JSON creatures harm through deliberate attacks, not passive body overlap.
+                    } else {
                         hit();
                     }
                 }
@@ -166,8 +142,6 @@ public abstract class MainAvatar extends Avatar {
     }
 
     protected void checkEdible(Meal meal) {
-        // JSON common food is collected by its resource service, without legacy eating rewards.
-        if (getParent().getDropService() != null && (meal.getType().isFruit() || meal.getType().isVerdure())) return;
         if (meal.isEnabled()) {
             if (meal.getType().isBoost()) {
                 checkBoost(meal);
@@ -210,7 +184,6 @@ public abstract class MainAvatar extends Avatar {
     }
 
     protected void createJump() {
-        airJumpReady = true;
         getParent().getMediaManager().playSound(MediaManager.SOUND_JUMP);
         setMovementY(getJumpVelocity());
     }
@@ -276,9 +249,7 @@ public abstract class MainAvatar extends Avatar {
 
     public void jump() {
         if (canPerformAction()) {
-            jumpRequested = true;
             if (grounded) {
-                jumpStartedOnGround = true;
                 createJump();
             } else if (velocity.y < 0) {
                 jumpIfPossible = true;
@@ -286,44 +257,7 @@ public abstract class MainAvatar extends Avatar {
         }
     }
 
-    public void action() {
-        if (getParent().getCombatService() == null) {
-            fire();
-        } else if (canReceiveHit()) {
-            actionRequested = true;
-        }
-    }
-
-    /** Physical jump held state, also used to rebound on bubbles. */
-    public boolean consumeJumpRequest() {
-        boolean requested = jumpRequested;
-        jumpRequested = false;
-        return requested;
-    }
-
-    public void updateRoomInput(RoomInstance room, boolean jumpHeld) {
-        boolean pressed = jumpHeld && !jumpHeldPreviously;
-        jumpHeldPreviously = jumpHeld;
-        if (pressed && !jumpStartedOnGround && airJumpReady && !grounded && canPerformAction()
-                && !isInPortalTransit() && room.supportsAirJump(position.x, position.y, dimension.x, dimension.y)) {
-            airJumpReady = false;
-            getMotion().stopVertical(velocity);
-            setMovementY(getJumpVelocity() * DOUBLE_JUMP_FACTOR);
-            getParent().getMediaManager().playSound(MediaManager.SOUND_JUMP);
-        }
-        jumpStartedOnGround = false;
-        if (actionRequested) {
-            actionRequested = false;
-            fire();
-        }
-    }
-
-    public void rebound() {
-        if (getMotion() != null) getMotion().stopVertical(velocity);
-        createJump();
-        grounded = false;
-        secondJump = false;
-    }
+    public void action() { fire(); }
 
     public abstract void fire();
 

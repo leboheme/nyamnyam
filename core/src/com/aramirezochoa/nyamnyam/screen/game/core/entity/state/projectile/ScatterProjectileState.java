@@ -18,7 +18,7 @@ public class ScatterProjectileState extends ProjectileState {
     public boolean update(float deltaTime) {
         GameWrapperAssistant.updateProjectile(getProjectile(), deltaTime, getProjectile().getType().isTileCollision());
         if (getProjectile().getParent().getCollisionWorld().isEnclosed()
-                && (getProjectile().isInPortalTransit() || !getProjectile().grounded)) {
+                && !getProjectile().grounded) {
             // A germinating spike must land before extending the floor trail.
             return false;
         }

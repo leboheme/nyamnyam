@@ -8,7 +8,6 @@ import com.aramirezochoa.nyamnyam.Constant;
 import com.aramirezochoa.nyamnyam.screen.game.core.TileType;
 import com.aramirezochoa.nyamnyam.screen.game.core.CollisionWorld;
 import com.aramirezochoa.nyamnyam.screen.game.core.entity.Entity;
-import com.aramirezochoa.nyamnyam.screen.game.core.BodyMotion;
 import com.aramirezochoa.nyamnyam.screen.game.core.entity.avatar.enemy.Enemy;
 import com.aramirezochoa.nyamnyam.screen.game.core.entity.projectile.Projectile;
 
@@ -39,31 +38,10 @@ public class GameWrapperAssistant {
 
     /** Updates an entity and keeps the requested speed when a collision blocks one movement axis. */
     public static void updateEntity(Entity entity, float deltaTime, boolean collideAllTiles, float collisionSpeed) {
-        BodyMotion motion = entity.getMotion();
-        if (motion != null) motion.beginStep(deltaTime);
-
-        if (motion == null) entity.velocity.add(Constant.GRAVITY).add(entity.acceleration);
-        else {
-            entity.velocity.x += Constant.GRAVITY.x + entity.acceleration.x;
-            motion.accelerateVertical(entity.velocity, Constant.GRAVITY.y + entity.acceleration.y);
-        }
-
-        float ownX = entity.velocity.x - (motion == null ? 0 : motion.getInertiaX());
-        if (Math.abs(ownX) < 1) entity.setMovementX(0);
-
-        if (motion == null) {
-            entity.velocity.y = Math.max(entity.getMaxNegativeVelocity(),
-                    Math.min(entity.getMaxPositiveVelocity(), entity.velocity.y));
-        } else {
-            motion.limitVertical(entity.velocity, entity.getMaxNegativeVelocity(), entity.getMaxPositiveVelocity());
-        }
-
-        if (entity.getParent().getPortalService() != null
-                && entity.getParent().getPortalService().tryMove(entity,
-                        entity.velocity.x * deltaTime, entity.velocity.y * deltaTime)) {
-            entity.dampOwnVelocity();
-            return;
-        }
+        entity.velocity.add(Constant.GRAVITY).add(entity.acceleration);
+        if (Math.abs(entity.velocity.x) < 1) entity.setMovementX(0);
+        entity.velocity.y = Math.max(entity.getMaxNegativeVelocity(),
+                Math.min(entity.getMaxPositiveVelocity(), entity.velocity.y));
         entity.velocity.scl(deltaTime);
         float requestedX = entity.velocity.x;
         float requestedY = entity.velocity.y;
@@ -80,21 +58,13 @@ public class GameWrapperAssistant {
 
         boolean blockedX = requestedX != 0 && entity.velocity.x == 0;
         boolean blockedY = requestedY != 0 && entity.velocity.y == 0;
-        if (motion != null) motion.contactTiles(blockedX, blockedY);
-        if (collisionSpeed > 0 && (blockedX || blockedY) && entity.velocity.len2() > 0) {
-            float ix = motion == null ? 0 : motion.getInertiaX() * deltaTime;
-            float iy = motion == null ? 0 : motion.getInertiaY() * deltaTime;
-            entity.velocity.sub(ix, iy);
-            if (!entity.velocity.isZero()) entity.velocity.nor().scl(collisionSpeed * deltaTime);
-            entity.velocity.add(ix, iy);
+        if (collisionSpeed > 0 && (blockedX || blockedY) && !entity.velocity.isZero()) {
+            entity.velocity.nor().scl(collisionSpeed * deltaTime);
         }
-
         checkContainment(entity, collisionWorld);
-        if (motion != null) motion.contactTiles(requestedX != 0 && entity.velocity.x == 0,
-                requestedY != 0 && entity.velocity.y == 0);
         entity.position.add(entity.velocity);
         entity.velocity.scl(1 / deltaTime);
-        entity.dampOwnVelocity();
+        entity.dampVelocity();
     }
 
     public static void updateBoss(Entity entity, float deltaTime) {
@@ -120,7 +90,7 @@ public class GameWrapperAssistant {
 
         entity.position.add(entity.velocity);
         entity.velocity.scl(1 / deltaTime);
-        entity.dampOwnVelocity();
+        entity.dampVelocity();
     }
 
     public static void updateProjectile(Projectile projectile, float deltaTime, boolean tileCollision) {
@@ -129,56 +99,32 @@ public class GameWrapperAssistant {
             updateEntity(projectile, deltaTime, true);
             return;
         }
-        BodyMotion motion = projectile.getMotion();
-        if (motion != null) motion.beginStep(deltaTime);
-        if (motion == null) projectile.velocity.add(Constant.GRAVITY).add(projectile.acceleration);
-        else {
-            projectile.velocity.x += Constant.GRAVITY.x + projectile.acceleration.x;
-            motion.accelerateVertical(projectile.velocity, Constant.GRAVITY.y + projectile.acceleration.y);
-        }
-
-        float ownX = projectile.velocity.x - (motion == null ? 0 : motion.getInertiaX());
-        if (Math.abs(ownX) < 1) projectile.setMovementX(0);
-        if (motion == null) projectile.velocity.y = Math.max(projectile.getMaxNegativeVelocity(), projectile.velocity.y);
-        else motion.limitVertical(projectile.velocity, projectile.getMaxNegativeVelocity(), Float.MAX_VALUE);
-
+        projectile.velocity.add(Constant.GRAVITY).add(projectile.acceleration);
+        if (Math.abs(projectile.velocity.x) < 1) projectile.setMovementX(0);
+        projectile.velocity.y = Math.max(projectile.getMaxNegativeVelocity(), projectile.velocity.y);
         projectile.velocity.scl(deltaTime);
 
-        float requestedX = projectile.velocity.x, requestedY = projectile.velocity.y;
         if (tileCollision) {
             checkCollisionX(projectile, projectile.getParent().getCollisionWorld(), true);
             checkCollisionY(projectile, projectile.getParent().getCollisionWorld(), true);
         }
 
-        if (tileCollision && motion != null) motion.contactTiles(requestedX != 0 && projectile.velocity.x == 0,
-                requestedY != 0 && projectile.velocity.y == 0);
         projectile.position.add(projectile.velocity);
         projectile.velocity.scl(1 / deltaTime);
-        projectile.dampOwnVelocity();
+        projectile.dampVelocity();
     }
 
     public static void updateEntityNoCollisions(Entity entity, float deltaTime) {
 
-        BodyMotion motion = entity.getMotion();
-        if (motion != null) motion.beginStep(deltaTime);
-        if (motion == null) entity.velocity.add(Constant.GRAVITY).add(entity.acceleration);
-        else {
-            entity.velocity.x += Constant.GRAVITY.x + entity.acceleration.x;
-            motion.accelerateVertical(entity.velocity, Constant.GRAVITY.y + entity.acceleration.y);
-        }
-
-        float ownX = entity.velocity.x - (motion == null ? 0 : motion.getInertiaX());
-        if (Math.abs(ownX) < 1) entity.setMovementX(0);
-        if (motion == null) {
-            entity.velocity.y = Math.max(entity.getMaxNegativeVelocity(),
-                    Math.min(entity.getMaxPositiveVelocity(), entity.velocity.y));
-        } else motion.limitVertical(entity.velocity, entity.getMaxNegativeVelocity(), entity.getMaxPositiveVelocity());
-
+        entity.velocity.add(Constant.GRAVITY).add(entity.acceleration);
+        if (Math.abs(entity.velocity.x) < 1) entity.setMovementX(0);
+        entity.velocity.y = Math.max(entity.getMaxNegativeVelocity(),
+                Math.min(entity.getMaxPositiveVelocity(), entity.velocity.y));
         entity.velocity.scl(deltaTime);
 
         entity.position.add(entity.velocity);
         entity.velocity.scl(1 / deltaTime);
-        entity.dampOwnVelocity();
+        entity.dampVelocity();
     }
 
     private static void checkContainment(Entity entity, CollisionWorld world) {

@@ -1,13 +1,12 @@
 package com.aramirezochoa.nyamnyam.screen.game.run.creature;
 
 import com.aramirezochoa.nyamnyam.Constant;
-import com.aramirezochoa.nyamnyam.screen.game.core.entity.EntityType;
 import com.aramirezochoa.nyamnyam.screen.game.run.EnemyDropConfig;
 import com.aramirezochoa.nyamnyam.screen.game.run.RoomRole;
 import com.badlogic.gdx.math.Vector2;
 
-/** Immutable species attributes; behavior state belongs to each Creature instance. */
-public enum CreatureType implements EntityType {
+/** Immutable species attributes shared by creature actors. */
+public enum CreatureType {
     WALKER(16, 16, CreatureSize.SMALL, RoomRole.ENEMY, Constant.ENEMY_WALK_VELOCITY);
 
     private final int width, height;
@@ -23,16 +22,10 @@ public enum CreatureType implements EntityType {
         this.walkSpeed = walkSpeed;
     }
 
-    @Override public Vector2 getDimension() { return new Vector2(width, height); }
+    public Vector2 getDimension() { return new Vector2(width, height); }
     public CreatureSize getSize() { return size; }
     public RoomRole getRoomRole() { return roomRole; }
     public float getWalkSpeed() { return walkSpeed; }
     public EnemyDropConfig.Profile getDropProfile() { return EnemyDropConfig.DEFAULT; }
 
-    public CreatureBehavior newBehavior() {
-        switch (this) {
-            case WALKER: return new WalkerInstinct();
-            default: throw new IllegalStateException("No behavior for " + this);
-        }
-    }
 }

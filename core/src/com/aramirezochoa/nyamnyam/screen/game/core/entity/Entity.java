@@ -11,11 +11,8 @@ import com.badlogic.gdx.math.Rectangle;
 import com.badlogic.gdx.math.Vector2;
 import com.badlogic.gdx.utils.Pool;
 import com.aramirezochoa.nyamnyam.Constant;
-import com.aramirezochoa.nyamnyam.screen.game.core.BodyMotion;
-import static com.aramirezochoa.nyamnyam.screen.game.run.PrototypeBalance.ROOM_TERMINAL_FALL_SPEED;
 import com.aramirezochoa.nyamnyam.screen.game.core.GameWrapper;
 import com.aramirezochoa.nyamnyam.screen.game.core.GameplayContext;
-import com.aramirezochoa.nyamnyam.screen.game.core.CollisionBody;
 import com.aramirezochoa.nyamnyam.screen.game.core.CollisionLayer;
 import com.aramirezochoa.nyamnyam.screen.game.core.entity.avatar.Avatar;
 import com.aramirezochoa.nyamnyam.screen.game.core.entity.avatar.types.DirectionType;
@@ -32,8 +29,7 @@ import java.util.Map;
 /**
  * Created by boheme on 13/01/15.
  */
-public abstract class Entity implements Pool.Poolable, CollisionBody {
-    private final BodyMotion motion = new BodyMotion();
+public abstract class Entity implements Pool.Poolable {
 
     protected GameplayContext parent;
     private long id;
@@ -63,7 +59,6 @@ public abstract class Entity implements Pool.Poolable, CollisionBody {
 
     public void init(EntityType type, float x, float y, DirectionType lookingAt, GameplayContext gameWrapper) {
         this.parent = gameWrapper;
-        motion.reset();
         renderRotation = 0;
         this.id = gameWrapper.nextEntityId();
         this.type = type;
@@ -119,7 +114,7 @@ public abstract class Entity implements Pool.Poolable, CollisionBody {
         if (dead) {
             remove();
         } else {
-            if (!isInPortalTransit()) checkCollisions();
+            checkCollisions();
             updateFacingFromMovement();
             try {
                 updateAnimation(deltaTime);
@@ -168,7 +163,6 @@ public abstract class Entity implements Pool.Poolable, CollisionBody {
     }
 
     public void free() {
-        if (parent.getPortalService() != null) parent.getPortalService().cancel(this);
         currentState.free();
         pool.free(this);
     }
@@ -283,22 +277,12 @@ public abstract class Entity implements Pool.Poolable, CollisionBody {
 
     public long getId() { return id; }
 
-    @Override public CollisionLayer getCollisionLayer() { return collisionLayer; }
+    public CollisionLayer getCollisionLayer() { return collisionLayer; }
     public void setCollisionLayer(CollisionLayer collisionLayer) {
         this.collisionLayer = collisionLayer == null ? CollisionLayer.NONE : collisionLayer;
     }
-    @Override public Rectangle getCollisionBounds() { return box; }
-    @Override public Vector2 getCollisionVelocity() { return velocity; }
-    @Override public float getCollisionRotation() { return renderRotation; }
-    @Override public void setCollisionRotation(float degrees) { setRenderRotation(degrees); }
-    public boolean isInPortalTransit() {
-        return parent.getPortalService() != null && parent.getPortalService().isInTransit(this);
-    }
-    @Override public boolean isCollisionActive() { return isEnabled() && !dead && !isInPortalTransit(); }
-    @Override public void moveByCollision(float x, float y) {
-        setPosition(position.x + x, position.y + y);
-    }
-
+    public Rectangle getCollisionBounds() { return box; }
+    public boolean isCollisionActive() { return isEnabled() && !dead; }
     public void setPosition(float x, float y) {
         position.set(x, y);
         updateBoxes();
@@ -308,26 +292,9 @@ public abstract class Entity implements Pool.Poolable, CollisionBody {
         dead = true;
     }
 
-    @Override public BodyMotion getMotion() { return parent.getPortalService() == null ? null : motion; }
+    public void setMovementX(float speed) { velocity.x = speed; }
 
-    public void setMovementX(float speed) {
-        if (getMotion() == null) velocity.x = speed;
-        else motion.setMovementX(velocity, speed);
-    }
-
-    public void setMovementY(float speed) {
-        if (getMotion() == null) velocity.y = speed;
-        else motion.setMovementY(velocity, speed);
-    }
-
-    /** Each behavior keeps its own damping; the common inertia component is never included. */
-    public void dampOwnVelocity() {
-        if (getMotion() == null) { dampVelocity(); return; }
-        motion.finishStep(velocity);
-        motion.removeInertia(velocity);
-        dampVelocity();
-        motion.restoreInertia(velocity);
-    }
+    public void setMovementY(float speed) { velocity.y = speed; }
 
     public abstract void dampVelocity();
 
@@ -365,7 +332,7 @@ public abstract class Entity implements Pool.Poolable, CollisionBody {
     }
 
     public float getMaxNegativeVelocity() {
-        return parent.getPortalService() == null ? Constant.MAX_NEGATIVE_VELOCITY : -ROOM_TERMINAL_FALL_SPEED;
+        return Constant.MAX_NEGATIVE_VELOCITY;
     }
 
     public float getMaxPositiveVelocity() {

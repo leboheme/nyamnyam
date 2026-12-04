@@ -44,12 +44,6 @@ public class HopperBehavior extends EnemyBehavior {
 
     @Override
     public boolean update(float deltaTime) {
-        if (avatar.isInPortalTransit()) {
-            phase = Phase.WALK;
-            blockedJump = false;
-            phaseTime = 0;
-            jumpDirection = null;
-        }
         updateIntent(deltaTime);
         if (phase == Phase.RECOVER) {
             phaseTime -= deltaTime;
@@ -70,7 +64,7 @@ public class HopperBehavior extends EnemyBehavior {
                 }
             }
         } else if (phase == Phase.WALK && wantsToMove() && avatar.grounded
-                && !avatar.isInPortalTransit() && wallAhead()) {
+                && wallAhead()) {
             if (clearJump()) {
                 jumpDirection = avatar.getLookingAt();
                 phaseTime = prepareDuration();

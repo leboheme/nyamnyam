@@ -3,13 +3,9 @@ package com.aramirezochoa.nyamnyam.screen.game.core;
 import com.aramirezochoa.nyamnyam.screen.game.core.entity.avatar.Avatar;
 import com.aramirezochoa.nyamnyam.screen.game.core.entity.Entity;
 import com.aramirezochoa.nyamnyam.screen.game.core.entity.avatar.enemy.Enemy;
-import com.aramirezochoa.nyamnyam.screen.game.run.creature.Creature;
-import com.aramirezochoa.nyamnyam.screen.game.run.RoomRole;
 import com.aramirezochoa.nyamnyam.screen.game.core.entity.avatar.main.MainAvatar;
 import com.aramirezochoa.nyamnyam.screen.game.core.entity.meal.Meal;
-import com.aramirezochoa.nyamnyam.screen.game.core.entity.bubble.Bubble;
 import com.aramirezochoa.nyamnyam.screen.game.core.entity.projectile.Projectile;
-import com.badlogic.gdx.utils.Array;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.utils.SnapshotArray;
 
@@ -17,16 +13,11 @@ import com.badlogic.gdx.utils.SnapshotArray;
 public class EntityWorld {
 
     private final SnapshotArray<Enemy> enemies = new SnapshotArray(true, 10, Enemy.class);
-    private final SnapshotArray<Creature> creatures = new SnapshotArray(true, 10, Creature.class);
     private final SnapshotArray<Meal> food = new SnapshotArray(true, 4, Meal.class);
     private final SnapshotArray<Projectile> projectiles = new SnapshotArray(true, 4, Projectile.class);
     private final SnapshotArray<Avatar> pets = new SnapshotArray(true, 4, Avatar.class);
-    private final SnapshotArray<Bubble> bubbles = new SnapshotArray(true, 4, Bubble.class);
     private MainAvatar mainAvatar;
 
-    public SnapshotArray<Bubble> getBubbles() { return bubbles; }
-    public void addBubble(Bubble bubble) { bubbles.add(bubble); }
-    public void removeBubble(Bubble bubble) { bubbles.removeValue(bubble, true); }
     private Enemy dark;
 
     public MainAvatar getMainAvatar() {
@@ -49,9 +40,6 @@ public class EntityWorld {
         return enemies;
     }
 
-    public SnapshotArray<Creature> getCreatures() { return creatures; }
-    public void addCreature(Creature creature) { creatures.add(creature); }
-    public void removeCreature(Creature creature) { creatures.removeValue(creature, true); }
 
     public SnapshotArray<Meal> getFood() {
         return food;
@@ -63,18 +51,6 @@ public class EntityWorld {
 
     public SnapshotArray<Avatar> getPets() {
         return pets;
-    }
-
-    public void collectCollisionBodies(Array<CollisionBody> output) {
-        output.clear();
-        if (mainAvatar != null) output.add(mainAvatar);
-        for (Enemy enemy : enemies) output.add(enemy);
-        for (Creature creature : creatures) output.add(creature);
-        for (Meal meal : food) output.add(meal);
-        for (Projectile projectile : projectiles) output.add(projectile);
-        for (Avatar pet : pets) output.add(pet);
-        for (Bubble bubble : bubbles) output.add(bubble);
-        if (dark != null && !output.contains(dark, true)) output.add(dark);
     }
 
     public void addEnemy(Enemy enemy) {
@@ -116,14 +92,8 @@ public class EntityWorld {
         for (int i = 0; i < enemies.size; i++) {
             enemies.get(i).update(deltaTime);
         }
-        for (int i = 0; i < creatures.size; i++) {
-            creatures.get(i).update(deltaTime);
-        }
         for (int i = 0; i < food.size; i++) {
             food.get(i).update(deltaTime);
-        }
-        for (int i = bubbles.size - 1; i >= 0; i--) {
-            bubbles.get(i).update(deltaTime);
         }
         for (int i = 0; i < projectiles.size; i++) {
             projectiles.get(i).update(deltaTime);
@@ -134,7 +104,6 @@ public class EntityWorld {
     }
 
     public void render(SpriteBatch batch) {
-        for (int i = 0; i < bubbles.size; i++) renderEntity(bubbles.get(i), batch);
         for (int i = 0; i < food.size; i++) {
             renderEntity(food.get(i), batch);
         }
@@ -147,7 +116,6 @@ public class EntityWorld {
         for (int i = 0; i < enemies.size; i++) {
             renderEntity(enemies.get(i), batch);
         }
-        for (int i = 0; i < creatures.size; i++) renderEntity(creatures.get(i), batch);
         if (mainAvatar != null) {
             renderEntity(mainAvatar, batch);
         }
@@ -157,39 +125,18 @@ public class EntityWorld {
     }
 
     private void renderEntity(Entity entity, SpriteBatch batch) {
-        if (entity.getParent().getPortalService() == null) entity.render(batch);
-        else entity.getParent().getPortalService().renderEntity(entity, batch);
+        entity.render(batch);
     }
 
     public boolean hasEnemies() {
         return enemies.size > 0;
     }
 
-    /** JSON combat is unresolved while any enemy remains free or owned by a bubble. */
-    public boolean hasUnresolvedEnemies() {
-        if (hasEnemies()) {
-            return true;
-        }
-        for (Creature creature : creatures) {
-            if (creature.getRoomRole() == RoomRole.ENEMY) return true;
-        }
-        for (int i = 0; i < bubbles.size; i++) {
-            if (bubbles.get(i).hasCapturedEnemy()) {
-                return true;
-            }
-        }
-        return false;
-    }
-
     public void clear() {
-        for (int i = 0; i < bubbles.size; i++) bubbles.get(i).free();
-        bubbles.clear();
         for (int i = 0; i < enemies.size; i++) {
             enemies.get(i).free();
         }
         enemies.clear();
-        for (int i = 0; i < creatures.size; i++) creatures.get(i).free();
-        creatures.clear();
         for (int i = 0; i < food.size; i++) {
             food.get(i).free();
         }

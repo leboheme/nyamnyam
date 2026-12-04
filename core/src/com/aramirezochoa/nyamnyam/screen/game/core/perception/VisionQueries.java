@@ -56,9 +56,6 @@ public final class VisionQueries {
         for (Enemy enemy : entities.getEnemies()) {
             addIfVisible(world, observer, enemy, eyeX, eyeY, direction, field, output);
         }
-        for (Avatar creature : entities.getCreatures()) {
-            addIfVisible(world, observer, creature, eyeX, eyeY, direction, field, output);
-        }
         for (Avatar pet : entities.getPets()) {
             addIfVisible(world, observer, pet, eyeX, eyeY, direction, field, output);
         }
@@ -67,9 +64,6 @@ public final class VisionQueries {
         }
         for (Entity projectile : entities.getProjectiles()) {
             addIfVisible(world, observer, projectile, eyeX, eyeY, direction, field, output);
-        }
-        for (Entity bubble : entities.getBubbles()) {
-            addIfVisible(world, observer, bubble, eyeX, eyeY, direction, field, output);
         }
         Enemy dark = entities.getDark();
         if (dark != null && !entities.getEnemies().contains(dark, true)) {

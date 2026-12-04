@@ -33,7 +33,6 @@ public class ChaserBehavior extends HopperBehavior implements VisionTrait {
 
     @Override
     protected void updateIntent(float deltaTime) {
-        if (avatar.isInPortalTransit()) return;
         memoryLeft = Math.max(0, memoryLeft - deltaTime);
         senseTimer -= deltaTime;
         if (mode == Mode.SEARCH) {
