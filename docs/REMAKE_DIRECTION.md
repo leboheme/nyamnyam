@@ -118,7 +118,7 @@ Los contactos y las cadenas siguen las reglas del [GDD](GAME_DESIGN.md#p7a--cicl
 
 ## IA de enemigos · primeros caminantes
 
-El ID `WALKER` del layout crea un actor de 16×16 con `RuntimeCreatureComponent` y `RuntimeWalkerController`. La dirección inicial viene del layout. La presentación usa un sprite provisional que se tiñe de azul al detectar peligro mortal y durante la mecha. El estallido se resuelve en `RuntimeCombatSystem` y la derrota usa el mismo flujo de recompensa que cualquier otra causa. El [GDD](GAME_DESIGN.md#ritmo-y-personalidad-de-los-primeros-enemigos) describe el comportamiento. Walker es la única especie disponible.
+El ID `WALKER` del layout crea un actor de 16×16 con `RuntimeCreatureComponent` y `RuntimeWalkerController`. La dirección inicial viene del layout. La presentación usa un sprite provisional que se tiñe de azul al detectar peligro mortal y durante la mecha. El estallido se resuelve en `RuntimeCombatSystem` y la derrota usa el mismo flujo de recompensa que cualquier otra causa. El [GDD](GAME_DESIGN.md#ritmo-y-personalidad-de-los-primeros-enemigos) describe el comportamiento. El ID `TURNER` compone su propio controlador con los mismos componentes de movimiento y combate. Los parámetros de percepción y movimiento de ambas especies viven en `PrototypeBalance`.
 
 ### Consultas de terreno y capacidades compartidas
 

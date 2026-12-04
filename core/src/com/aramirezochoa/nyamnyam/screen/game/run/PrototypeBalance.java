@@ -41,6 +41,19 @@ public final class PrototypeBalance {
     public static final float WALKER_BURST_DELAY_MIN_SECONDS = 0.5f;
     public static final float WALKER_BURST_DELAY_MAX_SECONDS = 0.75f;
     public static final float WALKER_BURST_VISUAL_SECONDS = 0.25f;
+    public static final float TURNER_SENSE_INTERVAL_SECONDS = 0.1f;
+    public static final float TURNER_VISION_RANGE_TILES = 5f;
+    public static final float TURNER_VISION_HALF_ANGLE_DEGREES = 60f;
+    public static final int TURNER_VISIBLE_SAMPLES = 2;
+    public static final float TURNER_RETREAT_TILES = 1f;
+    public static final float TURNER_FOLLOW_TILES = 2f;
+    public static final float TURNER_FOLLOW_SPEED_FACTOR = 0.5f;
+    public static final float TURNER_WALK_MIN_SECONDS = 0.35f;
+    public static final float TURNER_WALK_MAX_SECONDS = 0.9f;
+    public static final float TURNER_PAUSE_MIN_SECONDS = 0.4f;
+    public static final float TURNER_PAUSE_MAX_SECONDS = 0.9f;
+    public static final float TURNER_OBSTACLE_PAUSE_SECONDS = 0.15f;
+
     public static final float BIG_WALKER_MOVE_MIN_SECONDS = 2f;
     public static final float BIG_WALKER_MOVE_MAX_SECONDS = 4f;
     public static final float BIG_WALKER_REST_MIN_SECONDS = 0.5f;

@@ -37,6 +37,7 @@ restart
 
 - Comprobar la animación de disparo y la conversión de Beam en burbuja vacía.
 - Probar paso lateral, impacto vertical y rebote sobre burbujas. Comprobar que varias burbujas solapadas estallan en cadena y que una pared interrumpe la propagación.
+- Probar Turner en Shelves. Dejar que patrulle sin intervenir, acercarse dentro de su campo visual a la misma altura y comparar su reacción con Walker. Comprobar que conserva el apoyo al retirarse y que derrotarlo abre las salidas.
 - Parar a Walker con Beam o una burbuja y derrotarlo con el siguiente impacto válido. Revisar la animación previa a su estallido, el daño y la apertura de las puertas de la room.
 - Recoger drops tras un combate y revisar los dientes con `spawn list` y `spawn <id>`. Comprobar que un diente que Nyam no pueda recoger sigue desplazándose sin bloquearlo.
 - Agotar la salud y comprobar la animación de derrota, la pausa y el retorno al menú.

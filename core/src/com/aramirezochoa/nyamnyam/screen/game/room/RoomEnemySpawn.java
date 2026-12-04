@@ -1,7 +1,7 @@
 package com.aramirezochoa.nyamnyam.screen.game.room;
 
 import com.aramirezochoa.nyamnyam.screen.game.run.actor.DirectionType;
-import com.aramirezochoa.nyamnyam.screen.game.run.creature.CreatureType;
+import com.aramirezochoa.nyamnyam.screen.game.run.creatures.CreatureType;
 
 /** Runtime copy of an enemy entry in the room's selected layout. */
 public class RoomEnemySpawn {

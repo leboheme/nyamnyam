@@ -1,4 +1,4 @@
-package com.aramirezochoa.nyamnyam.screen.game.run.creature;
+package com.aramirezochoa.nyamnyam.screen.game.run.creatures;
 
 /** Semantic action exposed by a creature brain to movement and presentation. */
 public enum CreatureAction {

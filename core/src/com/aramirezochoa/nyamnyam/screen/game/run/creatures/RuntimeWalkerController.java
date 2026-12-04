@@ -1,17 +1,23 @@
-package com.aramirezochoa.nyamnyam.screen.game.run.runtime;
+package com.aramirezochoa.nyamnyam.screen.game.run.creatures;
 
 import com.aramirezochoa.nyamnyam.screen.game.room.CollisionWorld;
 import com.aramirezochoa.nyamnyam.screen.game.room.TerrainQueries;
-import com.aramirezochoa.nyamnyam.screen.game.run.actor.DirectionType;
-import com.aramirezochoa.nyamnyam.screen.game.run.actor.ActorBehaviorState;
 import com.aramirezochoa.nyamnyam.screen.game.run.actor.ActorController;
 import com.aramirezochoa.nyamnyam.screen.game.run.actor.ActorStateMachine;
 import com.aramirezochoa.nyamnyam.screen.game.run.actor.ActorStateSignal;
-import com.aramirezochoa.nyamnyam.screen.game.run.creature.CreatureAction;
+import com.aramirezochoa.nyamnyam.screen.game.run.actor.DirectionType;
+import com.aramirezochoa.nyamnyam.screen.game.run.actor.VisionQueries;
+import com.aramirezochoa.nyamnyam.screen.game.run.runtime.RuntimeActor;
+import com.aramirezochoa.nyamnyam.screen.game.run.runtime.RuntimeCombatComponent;
+import com.aramirezochoa.nyamnyam.screen.game.run.runtime.RuntimeCombatSystem;
+import com.aramirezochoa.nyamnyam.screen.game.run.runtime.RuntimeIntent;
+import com.aramirezochoa.nyamnyam.screen.game.run.runtime.RuntimeIntentComponent;
+import com.aramirezochoa.nyamnyam.screen.game.run.runtime.RuntimePlayerComponent;
+import com.aramirezochoa.nyamnyam.screen.game.run.runtime.RuntimeVisionDebugComponent;
+import com.aramirezochoa.nyamnyam.screen.game.run.runtime.RuntimeWorld;
 import com.badlogic.gdx.math.MathUtils;
 import com.badlogic.gdx.math.Rectangle;
 import com.badlogic.gdx.utils.Array;
-import com.aramirezochoa.nyamnyam.screen.game.run.actor.VisionQueries;
 
 import static com.aramirezochoa.nyamnyam.screen.game.run.PrototypeBalance.*;
 
@@ -100,8 +106,11 @@ public final class RuntimeWalkerController implements ActorController<RuntimeAct
                 return;
             }
         }
-        ActorStateSignal signal = states.update(actor, deltaTime);
-        if (signal == ActorStateSignal.COMPLETE) chooseNext();
+        if (patrolDirectionBlocked(deltaTime)) {
+            states.transitionTo(CreatureAction.OBSERVE, actor);
+        } else if (states.update(actor, deltaTime) == ActorStateSignal.COMPLETE) {
+            chooseNext();
+        }
         intent.horizontal = states.movementSign() * (facing == DirectionType.RIGHT ? 1 : -1);
         intent.facing = facing;
         if (vision != null) vision.setDirection(states.is(CreatureAction.RETREAT) ? facing.flip() : facing);
@@ -113,19 +122,33 @@ public final class RuntimeWalkerController implements ActorController<RuntimeAct
     }
 
     private void registerStates() {
-        states.register(CreatureAction.ADVANCE, new TimedState(CreatureAction.ADVANCE, 1, 0.6f, 1.4f));
-        states.register(CreatureAction.OBSERVE, new TimedState(CreatureAction.OBSERVE, 0, 0.8f, 1.8f));
-        states.register(CreatureAction.RETREAT, new TimedState(CreatureAction.RETREAT, -1, 0.3f, 0.8f));
-        states.register(CreatureAction.REST, new TimedState(CreatureAction.REST, 0, 0.4f, 1.2f));
-        states.register(CreatureAction.FLEE, new TimedState(CreatureAction.FLEE, 0, 0, 0));
-        states.register(CreatureAction.FATAL_PROXIMITY, new FatalProximityState());
-        states.register(CreatureAction.BURST_DELAY, new BurstDelayState());
+        states.register(CreatureAction.ADVANCE, new MovementState<>(CreatureAction.ADVANCE, 1, 0.6f, 1.4f));
+        states.register(CreatureAction.OBSERVE, new MovementState<>(CreatureAction.OBSERVE, 0, 0.8f, 1.8f));
+        states.register(CreatureAction.RETREAT, new MovementState<>(CreatureAction.RETREAT, -1, 0.3f, 0.8f));
+        states.register(CreatureAction.REST, new MovementState<>(CreatureAction.REST, 0, 0.4f, 1.2f));
+        states.register(CreatureAction.FLEE, new MovementState<>(CreatureAction.FLEE, 0));
+        states.register(CreatureAction.FATAL_PROXIMITY, new WalkerFatalProximityState(
+                terrain, world, () -> facing, visible, this::playerWithinBurstRadius,
+                () -> states.transitionTo(CreatureAction.OBSERVE, actor)));
+        states.register(CreatureAction.BURST_DELAY, new WalkerBurstDelayState(combat, world, terrain.getTileSize()));
         states.onEnd(CreatureAction.FATAL_PROXIMITY, CreatureAction.BURST_DELAY);
         states.onEnd(CreatureAction.ADVANCE, CreatureAction.OBSERVE);
         states.onEnd(CreatureAction.RETREAT, CreatureAction.OBSERVE);
         states.onEnd(CreatureAction.OBSERVE, CreatureAction.REST);
         states.onEnd(CreatureAction.REST, CreatureAction.ADVANCE);
         states.start(CreatureAction.OBSERVE, actor);
+    }
+
+    private boolean patrolDirectionBlocked(float deltaTime) {
+        int movement = states.movementSign();
+        if (movement == 0 || !actor.getMotion().grounded) return false;
+        DirectionType direction = movement > 0 ? facing : facing.flip();
+        Rectangle body = actor.getCollision().bounds;
+        float step = actor.getComponent(RuntimeCreatureComponent.class).getType().getWalkSpeed() * deltaTime;
+        if (!TerrainQueries.hasWallAhead(terrain, body, direction, step)
+                && TerrainQueries.hasGroundAhead(terrain, body, direction, step, 0)) return false;
+        facing = direction.flip();
+        return true;
     }
 
     private void chooseNext() {
@@ -145,106 +168,5 @@ public final class RuntimeWalkerController implements ActorController<RuntimeAct
                     && RuntimeCombatSystem.reaches(x, y, radius, candidate.getCollision().bounds)) return true;
         }
         return false;
-    }
-
-    private final class FatalProximityState implements ActorBehaviorState<RuntimeActor, CreatureAction> {
-        private float remaining;
-        private float nextObservation;
-
-        @Override public void enter(RuntimeActor actor) {
-            remaining = WALKER_FATAL_PROXIMITY_SECONDS;
-            nextObservation = 0;
-        }
-        @Override public ActorStateSignal update(float deltaTime) {
-            nextObservation -= deltaTime;
-            if (nextObservation <= 0) {
-                nextObservation = WALKER_SENSE_INTERVAL_SECONDS;
-                RuntimeVisionDebugComponent vision = actor.getComponent(RuntimeVisionDebugComponent.class);
-                Rectangle body = actor.getCollision().bounds;
-                VisionQueries.observe(terrain, world, actor, body.x + body.width / 2,
-                        body.y + body.height * vision.getEyeHeightFraction(), facing,
-                        vision.getField(), visible);
-            }
-            boolean seesPlayer = false;
-            for (RuntimeActor candidate : visible) {
-                if (candidate.getComponent(RuntimePlayerComponent.class) != null
-                        && candidate.getLifecycle().isActive() && candidate.getCollision().active) {
-                    seesPlayer = true;
-                    break;
-                }
-            }
-            if (!seesPlayer || !playerWithinBurstRadius()) {
-                states.transitionTo(CreatureAction.OBSERVE, actor);
-                return ActorStateSignal.NONE;
-            }
-            remaining -= deltaTime;
-            return remaining <= 0 ? ActorStateSignal.COMPLETE : ActorStateSignal.NONE;
-        }
-        @Override public CreatureAction key() { return CreatureAction.FATAL_PROXIMITY; }
-        @Override public int movementSign() { return 0; }
-    }
-
-    private final class BurstDelayState implements ActorBehaviorState<RuntimeActor, CreatureAction> {
-        private float remaining;
-        private boolean fired;
-
-        @Override public void enter(RuntimeActor actor) {
-            remaining = MathUtils.random(WALKER_BURST_DELAY_MIN_SECONDS,
-                    WALKER_BURST_DELAY_MAX_SECONDS);
-            fired = false;
-        }
-        @Override public ActorStateSignal update(float deltaTime) {
-            remaining -= deltaTime;
-            if (remaining <= 0 && !fired) {
-                fired = true;
-                combat.burst(world, actor, WALKER_BURST_RADIUS_TILES * terrain.getTileSize());
-                actor.getComponent(RuntimeCombatComponent.class).receiveHit(actor);
-            }
-            return ActorStateSignal.NONE;
-        }
-        @Override public CreatureAction key() { return CreatureAction.BURST_DELAY; }
-        @Override public int movementSign() { return 0; }
-        @Override public int priority() { return 100; }
-        @Override public boolean canBeInterruptedBy(int priority) { return false; }
-    }
-
-    private final class TimedState implements ActorBehaviorState<RuntimeActor, CreatureAction> {
-        private final CreatureAction action;
-        private final int movementSign;
-        private final float minSeconds, maxSeconds;
-        private float remaining;
-        private RuntimeActor activeActor;
-
-        private TimedState(CreatureAction action, int movementSign, float minSeconds, float maxSeconds) {
-            this.action = action;
-            this.movementSign = movementSign;
-            this.minSeconds = minSeconds;
-            this.maxSeconds = maxSeconds;
-        }
-
-        @Override public void enter(RuntimeActor actor) {
-            activeActor = actor;
-            remaining = MathUtils.random(minSeconds, maxSeconds);
-        }
-
-        @Override public ActorStateSignal update(float deltaTime) {
-            if (!activeActor.getMotion().grounded) return ActorStateSignal.NONE;
-            if (movementSign != 0) {
-                DirectionType direction = movementSign > 0 ? facing : facing.flip();
-                float step = activeActor.getComponent(RuntimeCreatureComponent.class)
-                        .getType().getWalkSpeed() * deltaTime;
-                if (TerrainQueries.hasWallAhead(terrain, activeActor.getCollision().bounds, direction, step)
-                        || !TerrainQueries.hasGroundAhead(terrain, activeActor.getCollision().bounds,
-                                direction, step, 0)) {
-                    facing = direction.flip();
-                    return ActorStateSignal.COMPLETE;
-                }
-            }
-            remaining -= deltaTime;
-            return remaining <= 0 ? ActorStateSignal.COMPLETE : ActorStateSignal.NONE;
-        }
-
-        @Override public CreatureAction key() { return action; }
-        @Override public int movementSign() { return movementSign; }
     }
 }

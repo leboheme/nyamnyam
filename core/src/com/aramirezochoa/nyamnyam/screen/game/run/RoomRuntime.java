@@ -1,12 +1,14 @@
 package com.aramirezochoa.nyamnyam.screen.game.run;
 
 import com.aramirezochoa.nyamnyam.media.MediaManager;
+import com.aramirezochoa.nyamnyam.screen.game.room.RoomAttractor;
+import com.aramirezochoa.nyamnyam.screen.game.room.RoomBubbleEmitter;
 import com.aramirezochoa.nyamnyam.screen.game.room.RoomCollisionWorld;
 import com.aramirezochoa.nyamnyam.screen.game.room.RoomEnemySpawn;
-import com.aramirezochoa.nyamnyam.screen.game.room.RoomBubbleEmitter;
-import com.aramirezochoa.nyamnyam.screen.game.room.RoomAttractor;
 import com.aramirezochoa.nyamnyam.screen.game.room.RoomInstance;
 import com.aramirezochoa.nyamnyam.screen.game.run.actor.PlayerInput;
+import com.aramirezochoa.nyamnyam.screen.game.run.creatures.RuntimeCreatureComponent;
+import com.aramirezochoa.nyamnyam.screen.game.run.creatures.RuntimeCreatureFactory;
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.*;
 import com.aramirezochoa.nyamnyam.screen.game.status.GameStatus;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;

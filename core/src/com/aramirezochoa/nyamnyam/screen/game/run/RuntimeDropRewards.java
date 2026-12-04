@@ -6,7 +6,7 @@ import com.aramirezochoa.nyamnyam.screen.game.room.CollisionWorld;
 import com.aramirezochoa.nyamnyam.screen.game.run.actor.DirectionType;
 
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.RuntimeActor;
-import com.aramirezochoa.nyamnyam.screen.game.run.runtime.RuntimeCreatureComponent;
+import com.aramirezochoa.nyamnyam.screen.game.run.creatures.RuntimeCreatureComponent;
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.RuntimeDropComponent;
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.RuntimeDropFactory;
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.RuntimeTransform;

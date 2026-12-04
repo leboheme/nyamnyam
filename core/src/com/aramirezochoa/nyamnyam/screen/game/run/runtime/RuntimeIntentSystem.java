@@ -1,5 +1,6 @@
 package com.aramirezochoa.nyamnyam.screen.game.run.runtime;
 
+import com.aramirezochoa.nyamnyam.screen.game.run.creatures.RuntimeCreatureComponent;
 /** Translates per-frame intentions into motion targets before physics resolves them. */
 public final class RuntimeIntentSystem {
     public void apply(RuntimeWorld world) {

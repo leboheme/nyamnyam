@@ -1,9 +1,8 @@
-package com.aramirezochoa.nyamnyam.screen.game.run.runtime;
+package com.aramirezochoa.nyamnyam.screen.game.run.creatures;
 
 import com.aramirezochoa.nyamnyam.screen.game.run.EnemyDropConfig;
 import com.aramirezochoa.nyamnyam.screen.game.run.RoomRole;
-import com.aramirezochoa.nyamnyam.screen.game.run.creature.CreatureSize;
-import com.aramirezochoa.nyamnyam.screen.game.run.creature.CreatureType;
+import com.aramirezochoa.nyamnyam.screen.game.run.runtime.RuntimeComponent;
 
 /** Creature identity and authored properties attached to a runtime actor. */
 public final class RuntimeCreatureComponent implements RuntimeComponent {

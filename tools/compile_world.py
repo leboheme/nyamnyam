@@ -8,7 +8,7 @@ import re
 from compile_stage import DESIGN_DIR, JAVA_SOURCE, ROOT, enum_values, read_room
 
 
-CREATURE_TYPES = JAVA_SOURCE.parent.parent / "run" / "creature" / "CreatureType.java"
+CREATURE_TYPES = JAVA_SOURCE.parent.parent / "run" / "creatures" / "CreatureType.java"
 
 
 def compile_definition(world):

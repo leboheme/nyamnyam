@@ -1,4 +1,4 @@
-package com.aramirezochoa.nyamnyam.screen.game.run.creature;
+package com.aramirezochoa.nyamnyam.screen.game.run.creatures;
 
 import com.aramirezochoa.nyamnyam.Constant;
 import com.aramirezochoa.nyamnyam.screen.game.run.EnemyDropConfig;
@@ -7,7 +7,8 @@ import com.badlogic.gdx.math.Vector2;
 
 /** Immutable species attributes shared by creature actors. */
 public enum CreatureType {
-    WALKER(16, 16, CreatureSize.SMALL, RoomRole.ENEMY, Constant.ENEMY_WALK_VELOCITY);
+    WALKER(16, 16, CreatureSize.SMALL, RoomRole.ENEMY, Constant.ENEMY_WALK_VELOCITY),
+    TURNER(16, 16, CreatureSize.SMALL, RoomRole.ENEMY, Constant.ENEMY_WALK_VELOCITY);
 
     private final int width, height;
     private final CreatureSize size;
