@@ -5,7 +5,7 @@ development launcher. `html` builds a TeaVM runtime and a small Vite shell for
 browser testing and distribution. The web canvas keeps a horizontal 640 × 360
 aspect ratio and scales to fit its container.
 
-The game uses an actor and component runtime. See the [migration history](docs/JSON_RUNTIME_MIGRATION.md#referencia-historica) for the original campaign and the [authoring contract](docs/REMAKE_DIRECTION.md) for the Tiled-to-world build.
+See the [legacy campaign reference](docs/LEGACY_GAME_DESIGN.md) and the [revamp runtime and authoring contract](docs/REMAKE_DIRECTION.md).
 
 ## Requirements
 
@@ -17,6 +17,8 @@ The game uses an actor and component runtime. See the [migration history](docs/J
 ```bash
 ./gradlew :desktop:run
 make compile
+./gradlew core:compileJava
+./gradlew build
 make web-dev
 make html-build
 make html-serve

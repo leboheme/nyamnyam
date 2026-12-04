@@ -1,59 +1,20 @@
-# Nyam Nyam — Prototipo
+# Nyam Nyam — Validación del revamp
 
-Fuente de verdad del **alcance inmediato y la validación**. Las reglas jugables pertenecen a [GAME_DESIGN.md](GAME_DESIGN.md); el contrato del código implementado, a [REMAKE_DIRECTION.md](REMAKE_DIRECTION.md). Actualizado el 01/12/2026 para probar movilidad y terreno sobre las rooms compuestas.
+El diseño jugable vive en [GAME_DESIGN.md](GAME_DESIGN.md) y el contrato técnico en [REMAKE_DIRECTION.md](REMAKE_DIRECTION.md).
+
+## Alcance del revamp
+
+La validación cubre [movilidad](GAME_DESIGN.md#movimiento-y-terreno--prueba-provisional), [combate](GAME_DESIGN.md#p7a--ciclo-básico-de-combate) y [recorridos con seed](REMAKE_DIRECTION.md#generación-de-rooms-con-seed). Para preparar una sala, seguir el [contrato de compilación](REMAKE_DIRECTION.md#catálogos-de-mundo-y-compilación).
 
 ## Objetivo actual — movilidad y terreno
 
-Probar los [cambios provisionales de movimiento y terreno](GAME_DESIGN.md#movimiento-y-terreno--prueba-provisional), conservando el salto ajustado por el usuario. Las almas quedan en observación sin retocar sus reglas. No incorporar todavía ataques enemigos nuevos ni revisar alcance o personajes.
-
-Controles actuales del prototipo JSON:
-
-| Entrada | Teclado | Función |
-| --- | --- | --- |
-| Izquierda/derecha | A/D o ←/→ | Moverse |
-| Acción A | J | Disparar |
-| Acción B | K | Saltar y rebotar |
-
-El layout táctil usa cruceta y dos acciones. Su activación inicial tiene una [incidencia pendiente](#incidencias-abiertas).
-
-Tras editar en Tiled, ejecutar `make compile-room` y empezar desde el menú o con `seed <n>`.
-
-Validación manual pendiente:
+Usar los [controles del revamp](REMAKE_DIRECTION.md#controles-y-consola).
 
 - Intentar coronar la plataforma a cinco tiles desde ambos lados con una segunda pulsación de K. Activar F10 para localizar los cantos de SOLID y comprobar que el lateral de PLATFORM no concede el salto.
 - Pintar REBOUND en un hueco. Mantener salto al caer sobre la tile y comprobar que se atraviesa. Soltar y volver a pulsar al cruzarla para gastar el doble salto, repetir la pulsación antes de aterrizar y comprobar que la carga se recupera después de rebotar sobre una burbuja.
 - Probar disparo y movimiento durante el doble salto, plataformas finas desde abajo y sólidos en pasos estrechos.
 
-### Incidencias abiertas
-
-- **Controles táctiles:** en el vídeo aparecen cuatro botones aunque el flujo sea JSON. `GamePad` recibe el modo antes de crear `RunRuntime`; corregir esa selección de layout en una tarea posterior. No afecta al mapeo de teclado usado para estas pruebas.
-- **Portal desde abajo:** el usuario puede bajar por un portal, pero no entrar desde la parte de abajo. Referencia: grabación local `Screen Recording 2026-12-01 at 11.19.43.mov` (carpeta temporal `NSIRD_screencaptureui_hvI6Ti`). Causa sin investigar; no se ha modificado la lógica de portales para resolverla.
-
-## Experimento conservado — almas P1
-
-Probar con Nyam el ciclo común de [P7.A](GAME_DESIGN.md#p7a--ciclo-básico-de-combate). No ampliar bestiario, generador, salud, economía, recursos, stats ni controles. El recorrido con seed sigue siendo el entorno de prueba. Implementación en [REMAKE_DIRECTION.md](REMAKE_DIRECTION.md#almas-y-ciclo-de-vida).
-
-Validación manual pendiente:
-
-- Golpear y observar cuerpo, extracción con impulso, suspensión y enlace; comprobar que la IA se detiene pero la física y el daño corporal continúan.
-- Volver a disparar al cuerpo y esperar el timeout por separado: recuperación sin derrota, drops ni extracción nueva por ese mismo impacto. Probar también ataque mantenido para valorar recuperaciones accidentales.
-- Devorar por contacto sin pulsar ataque; comprobar retracción, vuelo, aterrizaje, desaparición y recompensas únicas. Un disparo al alma no debe rematarla.
-- Probar varias almas simultáneas, terreno, límites y portales. Valorar si los destinos son alcanzables y el cuerpo permite acercarse; no se garantiza accesibilidad mediante navegación.
-- Para las burbujas vacías y ambientales del runtime de actores, seguir las comprobaciones de contacto del [diseño de burbujas](GAME_DESIGN.md#p7a--ciclo-básico-de-combate).
-- Verificar puertas independientes, cruce interno sin reinicio, reconstrucción al abandonar la room y ledger de recompensas; probar limpieza/restart durante extracción y latigazo.
-- Desktop por el usuario y después HTML/móvil. No se ha ejecutado el juego para esta iteración.
-
-Verificación de esta implementación: pasa `core:compileJava`, con los avisos previos de `MainAvatar`; la validación jugable sigue pendiente.
-
-Parámetros iniciales en `PrototypeBalance.SOUL_*`. La representación es provisional mediante formas, sin assets nuevos. Pendientes: balance, retorno/devoración más expresivos, casos sin espacio accesible, dirección/intensidad del vuelo y sensación con ataque sostenido.
-
-Las ampliaciones aparcadas en [IDEAS.md](IDEAS.md#personajes-y-combate) quedan fuera de P1. No recuperar resistencia, Power ni salivación.
-
-## Entorno conservado — recorridos con seed
-
-Los seis pasos acordados están implementados: pool independiente de áreas, compatibilidad de accesos, generación acotada, reproducibilidad, integración de debug y verificación de datos/build. El contrato y sus límites provisionales viven en [REMAKE_DIRECTION.md](REMAKE_DIRECTION.md#generación-de-rooms-con-seed); las reglas de producto, en [P6](GAME_DESIGN.md#p6--runs-áreas-y-generación).
-
-El recorrido generado usa únicamente el formato nuevo de una casilla por room, con una o dos áreas. Las geometrías y alternativas de población siguen siendo artesanales; ahora se sortean ambas áreas pequeñas sin parejas ni posiciones fijas, y el layout de cada área de manera independiente.
+## Recorridos con seed y persistencia
 
 ### Cómo probar al volver
 
@@ -66,160 +27,22 @@ seed 42
 restart
 ```
 
-- Recorrer distintas semillas y consultar `seed` para identificar mundo, seed, room, área, pieza y layout actuales. Repetir una seed debe reproducir el recorrido; reiniciar comienza una run nueva y restaura salud.
-- Revisar minimapa, ramas, callejones y puertas laterales de ambas alturas. En N/S se conserva el acceso frontal: cruzar horizontalmente el centro del rectángulo. Comprobar llegada despejada y vuelta inmediata por la misma puerta.
+- Recorrer distintas semillas y anotar la salida de `seed`. Comparar dos partidas con la misma seed y comprobar el estado inicial tras `restart`.
+- Revisar minimapa, ramas, callejones y puertas laterales de ambas alturas. Incluir los accesos N/S. Comprobar llegada despejada y vuelta inmediata por la misma puerta.
 - Limpiar un área y salir dejando la otra pendiente; regresar y comprobar combate resuelto, reconstrucción del pendiente y conservación de drops. No debe repetirse la recompensa de un enemigo reiniciado ni reaparecer comida recogida.
 - Cuando la selección incluya una zona sin portal, comprobar el rodeo exterior. Cuando incluya una zona sin puertas, visitarla por su portal sin bloquear las salidas del área principal. No todas las seeds contienen todos los casos.
 - Usar `killall` para revisar conexiones rápidamente. Comprueba que se resuelve el combate del área activa y aparecen las recompensas que salgan del sorteo. Después probar también combate normal y una sesión HTML/móvil representativa.
 
-### Evidencia y límites de validación
+## Combate, burbujas y derrota
 
-Para comprobar la independencia, revisar varias seeds y consultar `seed` en ambas mitades: una misma pieza debe poder aparecer arriba y abajo, con compañeras y layouts diferentes. Volver a una room debe mantener las elecciones iniciales y la persistencia previa. Las limitaciones del perfil de generación y los motivos de rechazo pertenecen a REMAKE_DIRECTION.md.
+- Comprobar la animación de disparo y la conversión de Beam en burbuja vacía.
+- Probar paso lateral, impacto vertical y rebote sobre burbujas. Comprobar que varias burbujas solapadas estallan en cadena y que una pared interrumpe la propagación.
+- Parar a Walker con Beam o una burbuja y derrotarlo con el siguiente impacto válido. Revisar la animación previa a su estallido, el daño y la apertura de las puertas del área.
+- Recoger drops tras un combate y revisar los dientes con `spawn list` y `spawn <id>`. Comprobar que un diente que Nyam no pueda recoger sigue desplazándose sin bloquearlo.
+- Agotar la salud y comprobar la animación de derrota, la pausa y el retorno al menú.
 
-Tras la reorganización por tamaño se validaron las referencias de Tiled y las composiciones, se recompiló el catálogo y se cargaron `split`, cuatro seeds y las diez salas archivadas desde sus nuevas rutas. Pasan el build completo y la actualización del runtime web. No cambia la geometría ni se ha ejecutado el juego para esta reorganización. Las rutas vigentes pertenecen al [contrato de contenido](REMAKE_DIRECTION.md#catálogos-de-mundo-y-compilación).
+## Evidencia y pendientes
 
-Entrada desde menú pendiente de validación manual: tanto empezar como continuar deben abrir `world_01` con una seed nueva, incluso con una campaña legacy terminada. Consultar `seed`, ejecutar `seed <n>` y `restart`; comprobar salud inicial, estado de rooms/drops limpio y reproducibilidad. `area` deja de ser un comando.
+Pasaron el build completo y la generación JavaScript de TeaVM. El usuario jugó tras retirar el runtime de la campaña legacy y no observó regresiones. Falta repetir la validación en navegador y móvil.
 
-Limpieza de assets: se retiran los JSON antiguos de navegación, `prototype_v1`, el primer experimento de dos áreas y todas las composiciones fijas. El comando `split` y su carga se han eliminado. Las fuentes TMX siguen disponibles para consulta; se prueba mediante `seed` y se conserva `stage` para comparación individual. Las menciones al recorrido fijo en la evidencia histórica corresponden a comprobaciones anteriores a su retirada.
-
-El contenido vigente se empaqueta en un único JSON de mundo; la estructura y el comando de compilación pertenecen al [contrato de contenido](REMAKE_DIRECTION.md#catálogos-de-mundo-y-compilación). Se retiran los JSON individuales y el índice de archivos anterior. Se verificaron 1.004 seeds dos veces cargando desde el JAR: las 33 parejas alcanzables, ambos layouts y posiciones, instancias independientes, llegadas, conectividad y reproducibilidad. Las siete definiciones empaquetadas coinciden con el contenido anterior y se comprobó la protección frente a sobrescritura sin FORCE. Pasan el build completo y la preparación web; la ejecución jugable en navegador queda pendiente.
-
-En la generación independiente se observaron las 33 parejas ordenadas alcanzables del catálogo: cada área pequeña apareció en ambas posiciones y cada pieza con sus dos layouts. Las instancias de las dos mitades son distintas incluso al reutilizar la misma pieza.
-
-Se comprobaron 1.004 seeds dos veces cada una, incluyendo negativas y extremos de `long`: coincidencia de áreas, posiciones, layouts y enlaces; ausencia de solapamientos; formato nuevo; llegadas despejadas y todas las áreas alcanzables. También se comprobó el rechazo explícito del catálogo antiguo y de un perfil sin área grande capaz de ramificar, además de la protección de `compile-world` contra sobrescrituras sin `FORCE`. La comprobación carga datos Java sin iniciar la aplicación. No equivale a probar movimiento, combate o rendimiento de navegador.
-
-Pasan `./gradlew build`, `:html:prepareWebRuntime`, la recompilación completa del catálogo nuevo y `git diff --check`. No se ha lanzado el juego. La ejecución manual del nuevo generador y su rendimiento móvil quedan pendientes.
-
-El usuario ya validó exploratoriamente en el recorrido fijo: doble simulación, portales entre áreas, persistencia y recompensas únicas, puertas independientes, minimapa por áreas, cuatro geometrías con dos poblaciones, sala grande, room sin portal y zona opcional sin puertas. Quedan posiciones por refinar y dificultad por explorar. Estas comprobaciones previas son la referencia para detectar regresiones; no se atribuyen al generador nuevo antes de jugarlo.
-
-No se incluyen aún variantes de theme, director de dificultad, bosses, economía ni objetos nuevos. La validación de conectividad tampoco demuestra que un salto o un encuentro concreto sean resolubles.
-
-## Iteración anterior — recuperar el combate arcade de Nyam
-
-Registro histórico: la captura en burbuja y la fuga enfadada de este apartado y de las evidencias anteriores de enemigos quedan sustituidas por el experimento de almas de arriba. Los criterios siguientes describen aquella iteración, no la prueba vigente.
-
-Antes de ampliar el área modular, simplificar la sala JSON de combate: ataque válido, captura inmediata, manipulación de burbuja, remate y drops. El juego debe dar protagonismo al movimiento y las plataformas. Esta iteración no amplía enemigos, personajes, economía, activas ni contenido de salas. Las reglas están en [P7.A–B](GAME_DESIGN.md#p7a--ciclo-básico-de-combate) y [P8](GAME_DESIGN.md#p8--personajes-y-uso-compartido-de-burbujas).
-
-Orden de trabajo propuesto para incrementos comprobables:
-
-1. Separar con claridad el proyectil de ataque y la burbuja física. Recuperar el arte legacy para el proyectil, mantener su conversión a burbuja vacía al fallar o topar con terreno, y eliminar la captura de enemigos por contacto pasivo con cualquier burbuja existente.
-2. Capturar a un enemigo común con un solo impacto válido. Retirar resistencia/Power, desgaste previo, feedback exclusivo de desgaste y restauración de resistencia al escapar. Preservar la instancia del cautivo, remate, expiración con fuga ENFADADO y evaluación única de drops.
-3. Retirar pickups y mecanismos de la build experimental: Power, Cadence, Salivation, Burbuja Gigante y Captura Prolongada. Actualizar consola y ayudas; dejar libres pero reservados los IDs 5–9.
-4. Retirar por completo la reserva, coste, regeneración y HUD de salivación del juego. Mantener el ataque sostenido y Cadence base. Hacer que frutas y verduras siempre se coman al contacto, sin efecto, conservando drops, vuelo, aterrizaje, física, arte e identificadores; no alterar dientes ni salud.
-5. Eliminar todo score del flujo nuevo: generación, estado, HUD, mensajes y comandos relacionados. Comprobar que ni remates ni recogidas conceden puntos o vidas extra. Conservar compatibilidad TMX mientras siga disponible para comparación; su score es legacy, no una regla del remake.
-6. Verificar la regresión del combate y la navegación en Desktop y una sesión HTML/móvil representativa; actualizar el estado implementado y validado de la documentación con lo efectivamente comprobado.
-
-La navegación modular, footprints, máscaras, conectores y minimapa quedan fuera de este cambio. Los enemigos siguen bloqueando la resolución del combate mientras estén libres o cautivos; las salidas del área modular ya se habilitan al resolver el combate, según [P7.A](GAME_DESIGN.md#p7a--ciclo-básico-de-combate); falta su validación manual.
-
-### Estado implementado de esta iteración
-
-El usuario validó exploratoriamente la sala JSON con burbujas, interacción, drops, dientes y una build de debug. Las cinco primeras tarjetas están implementadas: el ataque usa `BEAM`, distinto de las burbujas físicas `AIR_*`; el contacto con burbujas existentes no captura; un impacto captura de inmediato; ya no hay resistencia, Power, pickups de build, mutaciones, salivación ni score JSON. Los IDs debug 5–9 están reservados. La cadencia base se conserva y frutas/verduras se recogen sin efecto. El build completo pasó tras la cuarta tarjeta y `core:compileJava` pasó tras la quinta; falta la comprobación manual de esta iteración. La navegación modular de depuración con área generada sigue implementada. El detalle técnico vivo se registra en [REMAKE_DIRECTION.md](REMAKE_DIRECTION.md#runtime-de-actores).
-
-### Criterios de aceptación manual
-
-- Un impacto válido de Nyam captura a un enemigo común; no quedan resistencia, Power ni feedback de desgaste.
-- El proyectil usa el aspecto legacy y sigue siendo un concepto distinto de la burbuja física. Si falla por distancia o terreno, se convierte en burbuja vacía. Ninguna burbuja existente captura enemigos por simple contacto.
-- Mantener ataque dispara según Cadence base, sin gastar recursos. No quedan reserva, regeneración ni HUD de salivación.
-- Para el runtime de actores, probar que el Beam y el contacto lateral dejan pasar, que golpear desde abajo estalla la burbuja y que caer desde arriba estalla con o sin rebote. Probar el efecto dominó en un grupo cerrado para verificar que cada burbuja estalla una sola vez.
-- Acorralar a Walker y comprobar que el tinte azul avisa antes del estallido. Comprobar que una derrota por impacto y una muerte por estallido de miedo evalúan la recompensa según el [GDD](GAME_DESIGN.md#p7--combate-recursos-y-supervivencia). Probar también el vuelo y la recogida junto a una pared.
-- Salir por una puerta con un drop en vuelo y otro aterrizado. Volver y comprobar que retoman su fase. Recogerlos y repetir la reentrada. Comprobar también que un enemigo que reaparece por quedar el área sin resolver no vuelve a sortear su recompensa, incluso si la primera evaluación dio cero.
-- Expirar una captura libera al mismo enemigo ENFADADO, sin drops. Rematarlo resuelve una vez el cautivo y sortea los drops una sola vez.
-- Frutas y verduras vuelan, aterrizan, se recogen y desaparecen siempre, sin curar, recargar, alterar stats ni dar puntos. Dientes, daño, invulnerabilidad y game over funcionan como antes.
-- No hay score de ningún tipo en el flujo nuevo, incluidos remates y recogidas. Los IDs 5–9 no conceden las antiguas mejoras ni se reutilizan. Ayudas, spawn list y stats no anuncian efectos retirados.
-- Salas y puertas modulares, máscaras de exclusión y minimapa siguen funcionando.
-- Comprobar en Desktop y con una carga representativa en HTML/móvil. Registrar qué se probó realmente; la aplicación se verifica manualmente por el usuario.
-
-### Valores y herramientas que se conservan para la prueba
-
-Los tiempos de burbuja, física de contacto, vuelo de drops y salud siguen siendo provisionales en [PrototypeBalance.java](../core/src/com/aramirezochoa/nyamnyam/screen/game/run/PrototypeBalance.java). El perfil de drops permanece en [EnemyDropConfig.java](../core/src/com/aramirezochoa/nyamnyam/screen/game/run/EnemyDropConfig.java). No crear balance nuevo para sustituir Power o salivación.
-
-En Desktop, `restart` inicia una run con la misma seed y salud inicial. `killall` derrota a los enemigos del área activa mediante el flujo de recompensa normal. `spawn 1–4` lanza dientes de debug y `spawn list` muestra sus IDs. Usar un diente normal con la salud llena para comprobar que Nyam lo desplaza sin bloquearse. `stats` muestra Cadence base. Los IDs 5–9 quedan reservados. La consola se usa en Desktop.
-
-## Experimento modular anterior — navegación sin combate
-
-Registro histórico del formato multimódulo anterior, fuera del comando `seed` actual. Conserva plantillas, generación, conectores y minimapa como referencia; no es el alcance del generador nuevo. Las reglas de diseño están en [P6.C](GAME_DESIGN.md#p6c--mapa-modular-y-salas-artesanales); el contrato implementado, en [REMAKE_DIRECTION.md](REMAKE_DIRECTION.md#autoría-modular--contrato-inicial-de-huellas-y-conectores).
-
-La validación pendiente consiste en recorrer varias semillas con una rama y un callejón sin salida, cruzar N/S/E/O, regresar y comprobar puntos seguros de entrada. En esta prueba no hay enemigos ni bloqueo por combate. El mapa de depuración muestra huellas, conexiones y sala actual; no es el HUD final.
-
-### Criterios de prueba de navegación
-
-- Ningún módulo pertenece a dos salas; las huellas de varios módulos se tratan como una sala única. Una L puede coexistir con otra sala en su hueco.
-- No se crean conexiones hacia huecos, entre módulos de la misma sala ni por simple vecindad sin conectores compatibles. Los conectores disponibles que no se activen quedan cerrados físicamente.
-- Atravesar accesos laterales y verticales, regresar y recorrer una rama hasta su extremo conserva enlaces, orientación y posición de cada sala en el mapa. El movimiento básico de Nyam basta para llegar y pasar por los accesos.
-- Los puntos de llegada no incrustan al personaje en material ni disparan un retorno inmediato. La cámara sigue la sala activa sin cambiar la escala visual de referencia.
-- Una misma semilla reproduce el mismo mapa. Una semilla imposible con el catálogo actual produce un fallo o reintento acotado y visible, sin colgar el juego. Probar varias seeds y múltiples transiciones.
-
-**Fuera de esta prueba:** enemigos, loot, cierre/apertura por combate, bosses, salas especiales, tiendas, secretos funcionales, economía, plataformas generadas tile a tile, arte final y nuevos personajes. La sesión larga y la comprobación HTML/móvil del combate siguen pendientes.
-
-## Integración anterior del catálogo — histórico
-
-La primera integración utilizó diez adaptaciones de los originales 1–5. Sus archivos permanecen como referencia; `world_01` selecciona ahora composiciones del formato nuevo. La organización, compilación y comandos pertenecen al [contrato de catálogos](REMAKE_DIRECTION.md#catálogos-de-mundo-y-compilación). Validar las salas, sus accesos y el cierre/apertura por combate ya implementado. Los drops ya persisten entre visitas; el combate parcial aún se reconstruye al regresar. La navegación con combate y esta selección de contenido requieren prueba manual. Comprobar salidas rojas durante combate, cautivos y vuelo/desaparición de derrotados; verdes al resolver; regreso sin respawn y con drops conservados; y navegación por salas vacías sin bloqueo.
-
-La entrada parcial por puertas está implementada y validada exploratoriamente por el usuario: laterales abiertas permiten introducir medio cuerpo antes de la transición; los portales frontales esperan al cruce del centro del cuerpo. Verificar la altura del marco, puertas cerradas/no enlazadas y el retorno sin transición inmediata.
-
-Punto 6 implementado y validado exploratoriamente por el usuario: los tiles de material cubiertos por otros conservan sus laterales expuestos. Verificar las paredes de las «E» desde ambos lados, caminando y saltando, además de los apoyos superiores y el paso desde abajo. Referencia del fallo: vídeo del 28/11/2026 a las 01:19:39. Las activas, otros personajes y el catálogo de mutaciones no forman parte de esta secuencia inmediata. La duración de la run se contrastará midiendo una sala y una primera área, según P6.
-
-## Cámara, portales e inercia compartida
-
-El suavizado de pequeñas recolocaciones por colisión y la física compartida de inercia han sido validados exploratoriamente por el usuario en Desktop. La salida progresiva protegida de portales se ha sustituido por traslado instantáneo al cruzar el centro; esta nueva variante ha sido validada exploratoriamente por el usuario en Desktop, con mejor sensación general de movimiento. El balance del roce sigue abierto. Esta validación no sustituye una sesión completa ni las pruebas HTML/móvil.
-
-Las reglas están en [P6.D](GAME_DESIGN.md#p6d--portales-dentro-de-una-sala). La autoría y las parejas de ejemplo están en el [contrato de portales](REMAKE_DIRECTION.md#portales-internos--autoría-y-runtime); los componentes y parámetros de física, en el [contrato de movimiento](REMAKE_DIRECTION.md#movimiento-propio-e-inercia-compartida).
-
-Ampliar la validación manual con estos casos:
-
-- Caminar, saltar y soltar el control antes de tocar portales; comprobar la caída propia y la recuperación suave de cámara ante correcciones, entradas de sala y resize.
-- Entrar parcialmente y retroceder; completar parejas paralelas y giradas en ambos sentidos, con protagonista y enemigos. Verificar el traslado al cruzar el centro, la aparición completa en destino y que gravedad e IA continúan sin salida protegida. Comprobar velocidades de entrada pequeñas y rebotes en burbujas tras el cruce.
-- Contrarrestar el impulso en el aire y soltar: la inercia debe seguir existiendo. Comparar roce con suelo, pared, techo y marcos; no confundirlo con contactos entre entidades.
-- Repetir con burbuja vacía/cautiva, disparo y drops; revisar pausa del tiempo de burbuja durante la salida, transformación y liberación del cautivo, y conservación de inercia de residentes al volver a una sala.
-- Revisar extremos de boca, acercamiento por detrás, cuerpos que no caben, destinos bloqueados y varios cruces sin duplicación del impulso. Confirmar contención fuera de las bocas y comportamiento de puertas entre rooms.
-- Repetir las pruebas en HTML y en móvil.
-
-
-### Emisores de burbujas — primera prueba Desktop validada
-
-Implementados los emisores por segmento en la room 7; contrato y límites provisionales
-en [REMAKE_DIRECTION.md](REMAKE_DIRECTION.md#emisores-de-burbujas).
-Primera prueba Desktop confirmada por el usuario, incluida la corrección de aterrizaje
-y caída de Spikes tras portales. Pendiente validar su retirada por tiempo en un bucle
-de portales, afinar los efectos Spikes/Tornado y comprobar spawn bloqueado por terreno,
-expiración de burbujas y HTML/móvil.
-
-## Primera prueba de IA JSON · caminantes
-
-El catálogo vigente y la descripción de comportamiento de cada especie están únicamente en [GAME_DESIGN.md](GAME_DESIGN.md#ritmo-y-personalidad-de-los-primeros-enemigos). Esta sección registra escenarios de prueba y validación, no define reglas nuevas.
-
-La room 7 compara `WALKER` (azul claro, derecha) y `TURNER` (azul oscuro, izquierda), ambos de 16×16. Walker es la primera especie migrada a `Creature` y tiene `roomRole = ENEMY`: merodea, evita bordes y huye de criaturas mayores. Turner conserva provisionalmente su clase `Enemy` y su comportamiento anterior. Contrato y autoría en [REMAKE_DIRECTION.md](REMAKE_DIRECTION.md#ia-de-enemigos-json--primeros-caminantes).
-
-Pendiente de validación manual: observar que Walker combina avances, paradas de observación claras, retrocesos sin girarse y descansos cortos sin vibrar en los cambios de fase; revisar paredes y bordes en ambos sentidos. Con Nyam o varios cuerpos mayores, comprobar con F10 su triángulo frontal, que observar entre 4 y 6 tiles no inicia la huida, la carrera de 2–3 tiles al cruzar el umbral de 4, y que no detecta a través del terreno. Si una pared o borde corta la huida, debe girarse hacia la amenaza y reevaluarla inmediatamente. Validar que la proximidad fatal todavía puede cancelarse durante su tramo corto, pero que la mecha posterior de 0,5–0,75 s ya no se cancela; después debe producir un solo estallido de radio 1,5 tiles y la muerte sin drop, con cierre normal del área. Comprobar que el efecto visual coincide con el alcance, que se alcanzan todos los cuerpos próximos una sola vez y que el propio Walker no recibe su ataque. Revisar impulsos, tránsito de portales y funcionamiento sin protagonista local. El contacto pasivo con enemigos ya no daña en JSON; comprobar que el estallido sí aplica daño. Repetir extracción de alma, recuperación y vuelo de derrota. Las otras especies aún esperan su revisión ofensiva.
-
-### Hopper · primera prueba visual
-
-La franja superior de la room 7 incluye tres Hopper verdes de 32×32 y, de izquierda a derecha, un muro de un tile, uno de seis tiles y otro bajo con techo. El usuario confirma que se ve bien tras ampliar Hopper a 32×32. Queda pendiente validar explícitamente que el primero intenta saltar y los otros giran; comprobar ambos sentidos, enfado, fallo de salto, captura/escape y tránsito por portales. La consulta es una heurística local, no garantiza llegar a un punto concreto. Contrato en [REMAKE_DIRECTION.md](REMAKE_DIRECTION.md#hopper--salto-local-ante-muros). No hay navegación global ni simulación de acciones.
-
-### Extracción de consultas compartidas · pendiente de regresión manual
-
-Turner y Hopper usan ahora la [API geométrica común](REMAKE_DIRECTION.md#consultas-de-terreno-y-capacidades-compartidas), independiente de enemigos y sin asignaciones temporales. Repetir las pruebas anteriores de bordes, muros, techos, exclusiones y tránsito; verificar también colisiones TOP/laterales tras centralizar sus caras. La detección de pared cubre ahora toda la altura del cuerpo. No se ha ejecutado la aplicación ni medido rendimiento en móvil.
-
-### Normal A · caminante grande
-
-La room 7 incluye `BIG_WALKER`, azul intermedio de 32×32, en la plataforma izquierda por debajo de los caminantes pequeños. Validar su menor velocidad, caída de bordes, giro en paredes y captura/escape. Reutiliza el comportamiento básico; no introduce decisiones nuevas. Contrato en [REMAKE_DIRECTION.md](REMAKE_DIRECTION.md#ia-de-enemigos-json--primeros-caminantes).
-
-### Chaser y visión · primera prueba exploratoria
-
-La room 7 incluye un Chaser morado de 32×32. Validar adquisición frontal, objetivo fuera del triángulo, ocultación total/parcial con 2 de 5 muestras, pérdida y memoria de última posición, espera al alinearse y vuelta a patrulla al olvidar. Comprobar muros bajos/altos, captura/escape y portales, además de regresión de Hopper. Corregida la conexión de F10 al runtime JSON; validar que activa/desactiva hitboxes, campo potencial y posición recordada, también al desplazarse la cámara; su significado y contrato están en [REMAKE_DIRECTION.md](REMAKE_DIRECTION.md#visión-de-actores). Las reglas están en [P10](GAME_DESIGN.md#p10--percepción-y-primer-perseguidor).
-
-El usuario confirma en una primera prueba exploratoria que el comportamiento observado cuadra con la patrulla, detección y persecución descritas. No equivale a validar por separado todos los casos anteriores. Quedan pendientes esas comprobaciones específicas y medir carga representativa en HTML/móvil.
-
-Refinamiento pendiente de validar: al perder la pista, el Chaser busca detenido mirando dos veces a lados alternos antes de patrullar. Comprobar llegada a última posición, expiración sin poder llegar, redetección por cada lado, captura/escape y portales durante las miradas. Las duraciones están en `PrototypeBalance`; las reglas viven en P10 y el contrato en la sección de visión de REMAKE_DIRECTION.
-
-### Ritmos de los caminantes · prueba pendiente
-
-Comparar en room 7 ráfagas de Walker, idas/vueltas de Turner, marcha y giros pausados de BigWalker y preparación/recuperación de Hopper. Validar que Turner no vuelve a girar al acabar la pausa de un borde o pared; que nadie se congela en el aire durante una pausa; captura/escape, enfado, pooling y portales. Chaser debe conservar su respuesta inmediata y sus dos miradas de búsqueda. Reglas en [GAME_DESIGN.md](GAME_DESIGN.md#ritmo-y-personalidad-de-los-primeros-enemigos), parámetros y fases en [REMAKE_DIRECTION.md](REMAKE_DIRECTION.md#ritmos-de-movimiento). Falta validación jugable del usuario.
-
-### Validación pendiente: origen del disparo y burbuja junto a bordes
-
-Comprobar J + K para crear una burbuja debajo del protagonista y rebotar manteniendo salto, tanto en espacio abierto como junto a paredes. La burbuja debe estallar después de que se aplique el rebote. Comprobar disparo hacia ambos lados cerca de cornisas: cuerpo del BEAM más estrecho, pequeño ajuste vertical del origen y nacimiento de burbuja en espacio libre según el [contrato runtime](REMAKE_DIRECTION.md).
-
-### Alcance de Nyam · prueba pendiente
-
-Probar el [alcance nominal de 4 tiles](GAME_DESIGN.md#movimiento-y-terreno--prueba-provisional) del BEAM JSON contra enemigos a distintas distancias y comprobar dónde nacen las burbujas al fallar. La bonificación futura mediante stats/items queda pendiente; esta prueba solo cambia el alcance del BEAM de Nyam en el juego.
+Sigue pendiente reproducir la dificultad para entrar por debajo en un portal interior. Probar ambos sentidos con una seed y pieza identificadas.

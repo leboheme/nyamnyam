@@ -10,25 +10,9 @@ El canvas incluye transparencia: no implica una silueta de 36 px de ancho ni una
 
 ## Referencia técnica actual
 
-Medidas del runtime al redactar esta guía, no tamaños nuevos que haya que implementar. Las fuentes ejecutables son `Constant.java`, `GameplayCamera`, el viewport HUD de `GameScreen` y el render de `Entity`; verificar el código antes de integrar nuevos assets.
+Para integrar un sprite, consultar la [cámara](REMAKE_DIRECTION.md#cámara), el [cuerpo de Nyam](REMAKE_DIRECTION.md#materiales-y-doble-salto) y la [geometría de salas](GAME_DESIGN.md#p6c--mapa-modular-y-salas-artesanales).
 
-| Elemento | Referencia actual |
-| --- | --- |
-| Pantalla vertical | 360×640 |
-| Mundo visible | FitViewport de 320×400 unidades: 20×25 tiles |
-| Tile | 16×16 |
-| Proporción del mundo | 4:5; escala uniforme, espacio sobrante negro |
-| HUD y controles | ExtendViewport independiente, base 360×640 |
-| Personaje/enemigo normal | Base lógica 32×32; Nyam JSON ajusta su cuerpo lógico en el [contrato runtime](REMAKE_DIRECTION.md#materiales-y-doble-salto), sin escalar su sprite |
-| PHANT | Dimensión lógica 28×28 |
-| Comida | Dimensión lógica 32×32 |
-| Bosses actuales | Dimensión lógica 96×96; boss Nyam 128×128 |
-
-En una ventana de 360×640, el mundo ocupa aproximadamente 360×450 px, con 95 px libres arriba y abajo. La escala es ×1,125: un tile ocupa 18 px y un frame de 36×36 se mostraría a 40,5×40,5 px. Estas medidas de pantalla no son la resolución a la que dibujar el sprite.
-
-Actualmente los frames se dibujan al tamaño de su textura, sin normalizarlos a la dimensión lógica. Exportar el doble de resolución aumenta su presencia en escena. La lógica puede desacoplarse del arte, pero **pasar a canvas 36×36 no autoriza aumentar el tamaño físico vigente del personaje**. Comprobar alineación al suelo, centrado y márgenes transparentes al integrar; el render actual centra horizontalmente respecto a la dimensión lógica y parte de la posición inferior.
-
-Las salas mayores pueden ampliar el escenario con cámara móvil sin aumentar el tamaño de los personajes. Los módulos 1×1 del mapa de P6 son unidades lógicas de navegación, sin equivalencia en tiles ni píxeles; no sustituyen este encuadre de prueba. Los huecos de acceso de 3 tiles de alto o 2 de ancho son geometría de nivel, no tamaños de sprite. Los menús legacy no son referencia artística definitiva.
+Comprobar alineación al suelo, centrado y márgenes transparentes al integrar el frame. Conservar la caja física vigente al cambiar el canvas del sprite. Los menús legacy sirven como referencia histórica.
 
 ## Qué mostraron las comparativas
 
@@ -62,7 +46,7 @@ Un objeto característico puede diferenciar a un glotón: pañuelo, caramelo, cu
 
 ## Producción y animación
 
-- Dibujar nativamente a 36×36 para los personajes normales. El arte grande puede servir de concepto; reducirlo no sustituye el trabajo de simplificación y ajuste de píxeles.
+- El arte grande puede servir de concepto. Al adaptarlo a la escala de producción, simplificar y ajustar los píxeles directamente.
 - Validar silueta y contraste sobre fondos de gameplay, en movimiento y con HUD; no solo sobre un fondo neutro o con zoom del editor.
 - Mantener anclaje al suelo, posición de ojos y centro visual consistentes en las poses neutras y entre personajes. Los desplazamientos expresivos de una animación deben ser intencionales, sin vibración accidental entre frames.
 - Base de animaciones propuesta: `idle`, `run`, `jump`, `fall`, `attack`, `hurt`. Es una lista artística; no exige nuevos nombres de estado o regiones de atlas. Verificar el contrato existente antes de exportar.
@@ -70,7 +54,7 @@ Un objeto característico puede diferenciar a un glotón: pañuelo, caramelo, cu
 
 | Familia de arte | Orientación de producción |
 | --- | --- |
-| Glotones normales | Canvas nativo 36×36 |
+| Glotones normales | [Base de producción](#base-de-producción-provisional) |
 | Enemigos pequeños o simples | 36×36 o menos según rol; no obliga a cambiar todos los enemigos actuales |
 | Especiales / minibosses | Considerar 48×48 o 64×64 si el diseño lo requiere |
 | Bosses nuevos | Tamaño por caso: 64×64, 96×96 o mayor; no redefine sus dimensiones lógicas actuales |

@@ -5,8 +5,8 @@ Fuente de verdad de posibilidades futuras **sin compromiso de implementación**.
 ## Personajes y combate
 
 - Personaje que muerde, engulle enemigos aturdidos y los escupe; también podría existir como mutación específica. Escupitajos potentes o perforantes quedan asociados a esa exploración.
-- Saliva en el suelo como arma o cebo. Esta idea no implica recuperar un recurso de salivación: el ataque básico del remake no consume ninguno.
-- Reacciones específicas al recuperar el alma: enemigos más furiosos y resistentes, débiles, asustados que huyen del jugador o sin cambios de comportamiento. Son alternativas futuras, no estados nuevos obligatorios. La regla base vigente está en GAME_DESIGN.md, P7.A.
+- Saliva en el suelo como arma o cebo. Ver el [ataque básico vigente](GAME_DESIGN.md#p7b--ataque-libre-y-comida-común).
+- Reacciones específicas al recuperar el alma: enemigos más furiosos y resistentes, débiles, asustados que huyen del jugador o sin cambios de comportamiento. Son alternativas futuras, no estados nuevos obligatorios.
 
 - Comportamientos desalmados por especie: nerviosos, agresivos o protectores; almas que llaman a congéneres y criaturas que ayudan a recuperar otras almas.
 - Depredadores que consumen almas ajenas y entran en éxtasis violento.
@@ -32,5 +32,5 @@ Fuente de verdad de posibilidades futuras **sin compromiso de implementación**.
 No son alternativas vigentes a las reglas del diseño maestro:
 
 - Procesar comida para producir un recurso económico; ejemplo improvisado: caquitas con valor.
-- Indigestión, pedo y explosión como posible expresión de una habilidad. El consumible explosivo definido actualmente es el refresco agitado.
+- Indigestión, pedo y explosión como posible expresión de una habilidad. Ver las [bebidas acordadas](GAME_DESIGN.md#p9a--comida-bebidas-y-economía).
 - Dark como encuentro o sala especial, en lugar de trasladar automáticamente la presión temporal legacy.

@@ -14,7 +14,7 @@ La escala visual, anatomía compartida y convenciones de producción de assets s
 
 ## Visión general
 
-Nyam, un pequeño glotón que acaba de quedarse solo, sale de su hogar para buscarse la vida en un gigantesco parque temático subterráneo abandonado. Explora sus barrios, extrae y devora almas de criaturas, recoge comida y obtiene platos que transforman su build. El objetivo aspiracional de duración de una run se define en P6.A.
+Nyam, un pequeño glotón que acaba de quedarse solo, sale de su hogar para buscarse la vida en un gigantesco parque temático subterráneo abandonado. Explora sus barrios, se enfrenta a criaturas, recoge comida y obtiene platos que transforman su build. El objetivo aspiracional de duración de una run se define en P6.A.
 
 El remake no tiene score: ningún combate, recogida ni otro evento concede puntos, y no hay recompensa, vida extra ni progresión vinculada a puntuación.
 
@@ -113,7 +113,7 @@ Antes de fijar la extensión del recorrido, medir el tiempo real de una room y d
 
 ### P6.B · Progresión
 
-Dentro de la run se exploran platos, caramelos, stats, activas y mutaciones; todavía no forman un catálogo definitivo. Un objeto puede corregir debilidades de la build. Las frutas y verduras se recogen sin efecto mientras se decide su función.
+Dentro de la run se exploran platos, caramelos, stats, activas y mutaciones. Un objeto puede corregir debilidades de la build. Los efectos de cada familia pertenecen a [P9.A](#p9a--comida-bebidas-y-economía).
 
 Entre runs: candidatos a desbloqueo son personajes, objetos, destinos, eventos y rutas. No se ha decidido progresión permanente de stats.
 
@@ -132,7 +132,7 @@ Los límites y el separador se representan con el theme del mundo, como los bord
 
 Cada área se diseña de forma artesanal e independiente, con geometría, alternativas de población, focos y elementos ambientales propios. Las áreas pequeñas no tienen pareja ni posición fija: cualquiera puede ocupar arriba o abajo y combinarse con otra, incluida otra instancia de sí misma. La población se elige por área, independientemente de su compañera. Preparar al menos dos poblaciones compatibles por pieza; no todas las especies deben funcionar en todas las geometrías. La variedad procede de combinar piezas y layouts compatibles, no de generar plataformas aleatorias. La apariencia decorativa puede variar sin modificar colisión, visibilidad ni movilidad.
 
-Los encuentros favorecen recorridos horizontales y criaturas locales o territoriales; el protagonista puede aprovechar mayor movilidad. Mantener las cinco especies actuales para experimentar, sin exigir navegación global ni añadir tiradores. Cada encuentro debe poder resolverse desde sus accesos habilitados con las capacidades básicas del protagonista.
+Los encuentros favorecen recorridos horizontales y criaturas locales o territoriales; el protagonista puede aprovechar mayor movilidad. Walker es la especie disponible para probar los encuentros. Cada encuentro debe poder resolverse desde sus accesos habilitados con las capacidades básicas del protagonista.
 
 Cada área tiene sus propias puertas y puede carecer de puertas exteriores, por ejemplo para un encuentro opcional accesible desde la otra mitad. Una room admite hasta dos accesos por lateral: uno por cada área pequeña, o dos alturas distintas de la misma área grande. El área grande puede ofrecer además un acceso norte y otro sur. Los enlaces identifican explícitamente el área y la puerta de destino; no exigen coincidencia de altura ni de índice. Una puerta superior puede llegar a una inferior de la vecina, tanto en composiciones divididas como en áreas grandes. El recorrido debe mantener alcanzables todas las áreas previstas, también las opcionales, sin fusionar dos mitades por compartir casilla. Los accesos norte/sur de composiciones divididas siguen pendientes. El contrato de autoría y la generación reproducible están en [REMAKE_DIRECTION.md](REMAKE_DIRECTION.md#catálogos-de-mundo-y-compilación).
 
@@ -146,13 +146,13 @@ El suelo sólido bloquea por todas sus caras. La plataforma fina permite pasar d
 
 Cada salto normal, incluido el rebote sobre una burbuja, habilita un doble salto. Una nueva pulsación aérea de salto lo consume al tocar de lado un extremo expuesto de SOLID o al atravesar REBOUND. El doble salto inicia un nuevo ascenso con menor velocidad vertical que el salto normal y conserva el movimiento horizontal. Ambos apoyos comparten la carga. Una pulsación fuera de ellos conserva la carga, y mantener el botón permite seguir rebotando sobre burbujas.
 
-El ciclo de almas permanece como experimento provisional mientras se valida esta movilidad. No se modifica ahora para compensar la dificultad. Ataques enemigos con preparación/ejecución/recuperación quedan para una iteración posterior.
+Ataques enemigos con preparación/ejecución/recuperación quedan para una iteración posterior.
 
-La referencia de alcance ofensivo es 2 tiles. Nyam tiene una bonificación innata de 2 tiles: su BEAM recorre nominalmente 4 tiles antes de convertirse en burbuja. Por ahora es una constante del prototipo JSON.
+La referencia de alcance ofensivo es 2 tiles. Nyam tiene una bonificación innata de 2 tiles: su BEAM recorre nominalmente 4 tiles antes de convertirse en burbuja. Por ahora es una constante provisional del revamp.
 
 **Pendiente al incorporar a Gluty, Tfly y los items de alcance:**
 
-- Gluty: probar la lengua como extensión del cuerpo, con ataque de alcance cercano en lugar de un proyectil. Su alcance efectivo y la interacción con almas siguen abiertos.
+- Gluty: probar la lengua como extensión del cuerpo, con ataque de alcance cercano en lugar de un proyectil. Su alcance efectivo sigue abierto.
 - Tfly: partir de los 2 tiles de alcance ofensivo base y probar su doble salto innato como ventaja de movilidad. Ajustar cómo convive con el doble salto común apoyado en SOLID o REBOUND, sin permitir atravesar suelo sólido; la altura adicional queda por balancear.
 - Item de alcance +2 tiles: incorporarlo junto con la bonificación innata de Nyam a un mismo cálculo de stats del juego. Definir entonces acumulación y límites de bonificaciones; no quedan fijados por la constante actual.
 
@@ -160,7 +160,7 @@ La referencia de alcance ofensivo es 2 tiles. Nyam tiene una bonificación innat
 
 **Conexiones de las rooms compuestas:** cada área pequeña declara cero o una boca. Solo cuando ambas mitades tienen una se forma la pareja y se representa la conexión; no se activa una boca huérfana. Por ahora únicamente Nyam cruza entre áreas. Un área grande declara cero o dos bocas que forman una pareja interna con el comportamiento actual. No se restringen globalmente los portales existentes a Nyam. Si más adelante se permite el cruce de enemigos entre áreas, la intención provisional es que bloqueen el combate de su área actual; se revisará al incorporar esa capacidad.
 
-**Acordado para la primera prueba:** una room puede contener parejas de bocas ortogonales bidireccionales, independientes de las puertas entre rooms y disponibles durante el combate. Cada boca señala hacia fuera; se entra en sentido contrario. Las dos bocas deben tener el mismo tamaño, validado al compilar el TMX. Podrían representarse como tubos más adelante; no se fija ese arte ahora.
+**Acordado para la primera prueba:** una room puede contener parejas de bocas ortogonales bidireccionales, independientes de las puertas entre rooms y disponibles durante el combate. Cada boca señala hacia fuera; se entra en sentido contrario. La geometría de cada pareja se define en el [contrato de portales](REMAKE_DIRECTION.md#portales-internos--autoría-y-runtime). Podrían representarse como tubos más adelante; no se fija ese arte ahora.
 
 Cualquier entidad que quepa puede entrar. Una sola instancia y representación se introduce parcialmente en la boca, con física y control normales y posibilidad de retroceder. Cuando el centro del cuerpo cruza el plano del portal según su eje perpendicular, se traslada instantáneamente y aparece entero fuera de la boca de destino. No hay fase de salida protegida ni movimiento forzado: gravedad, control, IA y temporizadores continúan normalmente. Los contactos con otras entidades se suspenden solo durante la entrada parcial.
 
@@ -176,43 +176,23 @@ La caída propia mantiene una velocidad terminal común del mundo, independiente
 
 ### P7.A · Ciclo básico de combate
 
-**Experimento de almas P1:** ataque válido → extracción temporal del alma → alcanzar el alma → devorar por contacto → DERROTADO → evaluación del drop. Sustituye la captura del enemigo en una burbuja en el juego; se prueba primero con Nyam para valorar posicionamiento y ritmo, sin dar por cerrado el balance.
+Beam se convierte en burbuja vacía al alcanzar su límite de distancia o topar con terreno. Un impacto de Beam o el contacto con una burbuja física paralizan a Walker. Otro impacto válido mientras está paralizado lo derrota. El contacto pasivo con Walker no daña a Nyam. Su estallido anunciado sí puede causarle daño.
 
-Nyam conserva su proyectil actual, conceptualmente un golpetazo de burbuja. Si falla por distancia o terreno se convierte en burbuja vacía. Un impacto válido sobre un enemigo común extrae su alma sin resistencia, Power ni desgaste previo: el cuerpo recibe un pequeño desplazamiento en el sentido del golpe, y el alma sale con impulso hacia ese lado y arriba. El terreno y los límites recortan la extracción; no debe aparecer dentro de material ni fuera del área. Distancias, velocidades y accesibilidad deben ajustarse jugando.
+La autoría de emisores y el alcance de las variantes están en [REMAKE_DIRECTION.md](REMAKE_DIRECTION.md#emisores-de-burbujas).
 
-El mismo enemigo permanece en el área en estado provisional DESALMADO. En P1 deja de ejecutar su IA y queda parado, conservando gravedad, inercia y colisiones. El alma queda suspendida en su lugar con flotación visual, sin seguir al cuerpo ni a los attractors. Un enlace espiritual visible los une; no es una cuerda física ni limita su separación.
-
-El contacto pasivo con el cuerpo de una criatura no daña al protagonista. El daño procede de ataques deliberados y anunciados. Durante la migración del bestiario, las especies que aún no tienen ataque propio dejan de dañar por contacto; sus acciones ofensivas se incorporarán una a una.
-
-| Interacción | Resultado en P1 |
-| --- | --- |
-| Ataque válido al cuerpo normal | Extracción del alma |
-| Otro ataque válido al cuerpo desalmado | Recuperación automática, sin nueva extracción por ese mismo golpe |
-| Contacto con el cuerpo | Sin daño pasivo |
-| Contacto de remate del protagonista con el alma | Devoración y derrota definitiva, sin pulsar ataque |
-| Tiempo de separación agotado | Recuperación automática |
-| Ataque al alma | No constituye remate |
-
-Recuperar elimina alma y enlace y devuelve al mismo enemigo a su comportamiento normal, sin derrota, drops ni enfado automático. No necesita alcanzar físicamente el alma. Es una regla común de prueba; las reacciones por especie quedan para futuras iteraciones.
-
-Al devorar, el extremo libre del enlace se retrae rápidamente hacia el cuerpo y el latigazo lo hace salir despedido. Se conservan vuelo, aterrizaje, desaparición y drops actuales. En P1 ni el latigazo ni el cuerpo derrotado dañan a otras entidades. La derrota y la evaluación de recompensa ocurren una sola vez; la resolución del área espera también al latigazo y al cuerpo pendiente de desaparecer.
-
-Las almas del experimento P1 se regían por su propio ciclo. La iteración de actores usa burbujas vacías; la autoría de emisores y el alcance de las variantes están en [REMAKE_DIRECTION.md](REMAKE_DIRECTION.md#emisores-de-burbujas).
-
-Reglas de las burbujas físicas en el runtime de actores:
+Reglas de las burbujas físicas:
 
 - La burbuja estalla si el jugador o un enemigo activo la alcanza por arriba o por abajo. Saltar desde abajo también la revienta si las cajas ya se solapaban. Al caer desde arriba con salto activado, el rebote se aplica antes del estallido. Los contactos laterales permiten seguir de largo. El Beam y los pickups pueden atravesarla.
 - Las burbujas pueden solaparse y cada una conserva su temporizador. Un estallido alcanza a las burbujas solapadas que estén conectadas sin una pared por medio. Cada burbuja golpea a sus vecinas tras un intervalo breve, de modo que la cadena se ve como un efecto dominó.
 - Una pared frena a la burbuja. Si se agota su tiempo de vida, desaparece sin iniciar una cadena.
-- El contacto directo con Walker cuenta como impacto de burbuja en el combate provisional del [runtime de actores](JSON_RUNTIME_MIGRATION.md#combate-provisional).
 
-Cada área queda con el combate resuelto cuando no quedan enemigos vivos, incluidos los desalmados. La comida, los pickups y las burbujas vacías pendientes no lo bloquean. En cada área de combate, sus salidas enlazadas permanecen cerradas hasta resolver su combate, incluidos el latigazo y los cuerpos derrotados pendientes de aterrizar y terminar su desaparición. Entonces se abren y permanecen abiertas al regresar; las salas vacías permiten salir desde el inicio. Otras reglas de acceso por tipo de sala quedan para futuras iteraciones. No hay mensaje, WIN, avance automático ni premio por convertir aire en verduras.
+Cada área queda resuelta cuando no quedan enemigos vivos. La comida, los pickups y las burbujas vacías pueden permanecer al abrirse las salidas enlazadas. Las salidas siguen abiertas al regresar y las salas vacías permiten salir desde el inicio. El [estado de reentrada](#p6a--estructura-y-ritmo) conserva el registro de recompensas.
 
 ### P7.B · Ataque libre y comida común
 
 El ataque básico no consume salivación ni otro recurso. Mantener pulsado dispara conforme a la Cadence base. Las burbujas vacías pueden servir de apoyo en plataformas; no se recogen para recargar ataques.
 
-Frutas y verduras siguen apareciendo como drops y conservan su vuelo, aterrizaje y física. Al tocarlas, se comen y desaparecen siempre, sin curar, recargar recursos, modificar stats ni conceder puntos. Sus identificadores y arte se conservan mientras se decide su función futura.
+La recogida de comida se describe en [P9.A](#p9a--comida-bebidas-y-economía).
 
 ### P7.C · Supervivencia: cuatro dientes
 
@@ -236,11 +216,11 @@ Reglas acordadas para normales y caries:
 - La caries añade protección en espacios adicionales disponibles, sin sustituir contenedores normales vacíos. Dos medias caries comparten un cuadrado; al agotarse desaparece su espacio.
 - El límite cuenta contenedores normales, estén llenos o vacíos, y los espacios ocupados por caries. No se supera la capacidad; un pickup que no aporta nada permanece en la sala. Si solo cabe parte de una pieza entera, se aplica esa parte y se consume el pickup.
 - La run termina al no quedar ninguna mitad de vida normal ni caries, aunque queden contenedores vacíos. Se desactivan los controles y se deja una espera de presentación con la animación de muerte antes de mostrar Game over; no hay respawn ni consumo de vidas persistentes legacy.
-- No hay invencibilidad ni bloqueo inicial al entrar en la sala JSON. Tras recibir daño sí existe una ventana de invulnerabilidad, de duración provisional.
+- No hay invencibilidad ni bloqueo inicial al entrar en la sala. Tras recibir daño sí existe una ventana de invulnerabilidad, de duración provisional.
 
-Los dientes pueden aparecer al rematar enemigos, nunca por extraer o recuperar un alma. Las probabilidades y cantidades iniciales son de prueba. Colmillo e implante son contenido acordado para incorporar después de validar la base, no ideas descartables. No se han definido medias piezas para esos otros tipos.
+El origen de los drops se describe en [P9.A](#p9a--comida-bebidas-y-economía). Colmillo e implante son contenido acordado para incorporar después de validar la base, no ideas descartables. No se han definido medias piezas para esos otros tipos.
 
-Representación provisional: cuadrados con borde blanco, interior oscuro para contenedor vacío, blanco para vida normal y beige verdoso para caries; relleno por mitades. Se usa en pickups y en el HUD arriba a la izquierda. El arte definitivo sigue pendiente. La secuencia y los valores de implementación viven en [PROTOTYPE.md](PROTOTYPE.md).
+Representación provisional: cuadrados con borde blanco, interior oscuro para contenedor vacío, blanco para vida normal y beige verdoso para caries; relleno por mitades. Se usa en pickups y en el HUD arriba a la izquierda. El arte definitivo sigue pendiente. La validación vive en [PROTOTYPE.md](PROTOTYPE.md).
 
 ### P7.D · Estadísticas y atributos
 
@@ -256,8 +236,6 @@ No reintroducir Power, resistencia general ni salivación como stats del prototi
 
 Size y Range dejan de ser stats universales. Tamaño de personaje/burbujas, longitud de la lengua, empuje y trayectorias especiales pueden cambiar mediante efectos concretos.
 
-Bubble Duration no determina la duración de separación del alma; son temporizadores independientes.
-
 La locomoción base se mantiene fija por personaje durante esta prueba; no incorporar mejoras o penalizaciones que invaliden los recorridos obligatorios. Se revisará el papel de Speed al retomar las mutaciones.
 
 ## P8 · Personajes y uso compartido de burbujas
@@ -266,11 +244,11 @@ Los personajes comparten la física de burbujas, pero pueden tener ataques y for
 
 | Personaje | Ataque y generación | Rasgo propio |
 | --- | --- | --- |
-| Nyam | Lanza un proyectil; si falla, este se convierte en burbuja vacía. | Extracción de un impacto válido y devoración del alma por contacto. |
+| Nyam | Beam, descrito en [P7.A](#p7a--ciclo-básico-de-combate). | Puede paralizar y derrotar enemigos según [P7.A](#p7a--ciclo-básico-de-combate). |
 | Gluty | Lengüetazo. | Posible remate a distancia con lengua; reglas exactas pendientes. |
 | Tfly | Aleteo. | Posible empuje o remate de burbujas contra superficies; reglas exactas pendientes. |
 
-El ciclo de cuerpo y alma de [P7.A](#p7a--ciclo-básico-de-combate) es la base común. Gluty y Tfly son variantes futuras de ataque; sus formas concretas de remate siguen abiertas. La prueba actual no añade controles ni les atribuye las interacciones especiales con burbujas de propuestas anteriores. El cuerpo conserva su identidad; la frontera técnica vive en [REMAKE_DIRECTION.md](REMAKE_DIRECTION.md#almas-y-ciclo-de-vida).
+Gluty y Tfly son variantes futuras de ataque. Sus formas concretas de remate siguen abiertas.
 
 Posibilidades futuras relacionadas: [IDEAS.md](IDEAS.md).
 
@@ -280,8 +258,7 @@ Posibilidades futuras relacionadas: [IDEAS.md](IDEAS.md).
 
 | Familia | Función / estado |
 | --- | --- |
-| Frutas | Drops que se comen sin efecto por ahora; función futura pendiente. |
-| Verduras | Drops que se comen sin efecto por ahora; función futura pendiente. |
+| Frutas y verduras | Se comen al contacto y desaparecen sin curar, recargar recursos, modificar stats ni conceder puntos. Su función futura sigue pendiente. |
 | Caramelos | Subidones temporales conocidos: ventaja intensa + efecto secundario cómico. Cada variedad tiene temporizador independiente; se solapan. Envoltorio sorpresa elige uno de los efectos conocidos. |
 | Refrescos agitados | Consumibles relativamente escasos; se colocan a los pies y explotan tras aviso. Herramienta ofensiva y para abrir caminos. |
 | Platos preparados | Pasivas de estadísticas y mutaciones; identidad gastronómica se asignará después de definir los efectos. |
@@ -293,7 +270,7 @@ Presentación de recompensas acordada para el prototipo: al rematar, el cuerpo d
 
 Los drops sorteados salen simultáneamente, cada uno con su propia parábola y giro, más exagerados que el cuerpo. Rebotan en los límites exteriores, atraviesan la geometría interior al subir y aterrizan sobre la primera superficie cruzada al caer. Durante el vuelo inicial no se recogen, no chocan con entidades ni atraviesan portales, igual que los cuerpos rematados. Al aterrizar se convierten en comida o pickups físicos: desde entonces pueden recogerse también en el aire y atravesar portales conforme a la física normal. Si no hay recompensa, solo sale el cuerpo: no se transforma más tarde en comida.
 
-La recompensa de un actor con rol de enemigo se evalúa al confirmar su muerte, cualquiera que sea la causa. Los perfiles de drops pueden variar por tipo de enemigo, con un perfil común de respaldo. El efecto de la familia recogida es independiente del enemigo de procedencia. Dificultad, Luck y otros criterios futuros no tienen reglas implementadas todavía; disponer de perfiles no autoriza a inventarlas. Los pickups usan IDs numéricos explícitos y estables, independientes de sus nombres provisionales.
+La recompensa de un actor con rol de enemigo se evalúa al confirmar su muerte, cualquiera que sea la causa. Los perfiles de drops pueden variar por tipo de enemigo, con un perfil común de respaldo. El efecto de la familia recogida es independiente del enemigo de procedencia. Dificultad, Luck y otros criterios futuros no tienen reglas implementadas todavía; disponer de perfiles no autoriza a inventarlas.
 
 Refrescos: propuesta de explosión circular de 1,5 tiles, bloqueada por obstáculos; rompe tiles destructibles y accesos/cofres específicos. Una explosión no atraviesa los tiles que acaba de destruir.
 
@@ -305,9 +282,9 @@ Se retiran los boosts de oruga/huevo como mascotas asociadas a Tfly/Gluty; sus s
 
 Tipos: pasivas permanentes, pasivas temporales y activas recargables, preparadas manualmente.
 
-Los objetos sueltos (`FREE`) caen y chocan entre sí. Las frutas y verduras se recogen siempre, aunque hoy no produzcan efecto; los pickups con efecto condicionado permanecen si no pueden aplicarse. El protagonista atraviesa los objetos no recogibles desplazándolos gradualmente, sin usarlos como plataformas ni quedar bloqueado. Los enemigos ignoran los objetos sueltos.
+Los objetos sueltos (`FREE`) caen y chocan entre sí. Los pickups con efecto condicionado permanecen si no pueden aplicarse. El protagonista atraviesa los objetos no recogibles desplazándolos gradualmente, sin usarlos como plataformas ni quedar bloqueado. Los enemigos ignoran los objetos sueltos.
 
-Los objetos anclados (`ANCHORED`) conservan su posición relativa a un soporte, como un pedestal o un cofre. No se empujan por separado: si el soporte se mueve, se mueven con él. Un objeto anclado que no se pueda recoger bloquea al protagonista. Esta categoría tiene soporte de colisión, pero todavía no hay contenido JSON de pedestales o cofres. Los futuros refrescos/bombas interactuarán con protagonista, enemigos y objetos `FREE`; su comportamiento jugable aún no está implementado en JSON.
+Los objetos anclados (`ANCHORED`) conservan su posición relativa a un soporte, como un pedestal o un cofre. No se empujan por separado: si el soporte se mueve, se mueven con él. Un objeto anclado que no se pueda recoger bloquea al protagonista. Esta categoría tiene soporte de colisión, pero todavía no hay contenido de pedestales o cofres. Los futuros refrescos/bombas interactuarán con protagonista, enemigos y objetos `FREE`; su comportamiento jugable sigue pendiente.
 
 Calidad/tier numérico ascendente, inicialmente 0–2 (el kit básico usa sobre todo 0–1); escalable sin nombres de categoría rígidos.
 
@@ -345,11 +322,11 @@ El primer bestiario se construye a partir de comportamientos sencillos. La varie
 | **Hopper** | Caminante que intenta superar muros bajos. Se detiene para preparar el salto, conserva el rumbo en el aire y se recupera al aterrizar. Si descarta el obstáculo, gira; si choca durante el intento, gira al aterrizar. Puede caer por los bordes. |
 | **Chaser** | Patrulla y utiliza la visión para localizar al protagonista. Persigue horizontalmente su última posición observada e intenta saltar muros con una respuesta más inmediata que Hopper. Un muro que no considera saltable lo detiene durante la persecución. Si pierde la pista, investiga mirando a ambos lados antes de volver a patrullar; detectar de nuevo al objetivo interrumpe la búsqueda. |
 
-Walker es la primera especie migrada a esta dirección; las otras filas describen su implementación anterior mientras se revisan una a una. Su estallido alcanza una vez a cada cuerpo dentro de un radio de 1,5 tiles, medido desde el centro de Walker hasta el punto más cercano del cuerpo. Nyam recibe el daño normal del juego; las demás criaturas reciben el aviso de ataque y podrán reaccionar cuando se implemente su conducta. El estallido no crea una bomba física persistente y, por ahora, no comprueba si hay terreno entre Walker y el objetivo. La muerte por susto sigue el cierre normal del área. Las pequeñas variaciones de duración se eligen al empezar cada fase, no cada frame. Las pausas afectan al movimiento propio; no suspenden gravedad, inercia ni colisiones. Los tiempos y velocidades siguen siendo ajustes de prototipo, no balance definitivo.
+Walker es la única especie disponible en el revamp. Las demás filas recogen propuestas de diseño. Su estallido alcanza una vez a cada cuerpo dentro de un radio de 1,5 tiles, medido desde el centro de Walker hasta el punto más cercano del cuerpo. Nyam recibe el daño normal del juego; las demás criaturas reciben el aviso de ataque y podrán reaccionar cuando se implemente su conducta. El estallido no crea una bomba física persistente y, por ahora, no comprueba si hay terreno entre Walker y el objetivo. La muerte por susto sigue el cierre normal del área. Las pequeñas variaciones de duración se eligen al empezar cada fase, no cada frame. Las pausas afectan al movimiento propio; no suspenden gravedad, inercia ni colisiones. Los tiempos y velocidades siguen siendo ajustes de prototipo, no balance definitivo.
 
 El papel de una criatura en la sala es independiente de su conducta: `roomRole = ENEMY` hace que su presencia bloquee la apertura de puertas; `PREY` no la bloquea. Walker es `ENEMY` en esta primera prueba aunque huya de Nyam. Ser presa comestible o actuar agresivamente no se deduce de `roomRole`.
 
-Todos comparten provisionalmente el ciclo de extracción, recuperación y derrota definido en [P7.A](#p7a--ciclo-básico-de-combate). La personalidad de movimiento no introduce nuevas leyes físicas ni cambia sus hitboxes durante las pausas.
+La personalidad de movimiento no introduce nuevas leyes físicas ni cambia sus hitboxes durante las pausas.
 
 ### Percepción y búsqueda
 
@@ -363,7 +340,7 @@ El Chaser solo actualiza la posición conocida cuando ve al protagonista. Si que
 
 Este bestiario no incorpora tiradores. Los saltadores todavía no buscan plataformas superiores ni cruzan huecos intencionadamente. Los portales pueden afectarles físicamente, pero no los utilizan para planificar una ruta. No hay navegación global ni simulación de acciones futuras.
 
-Los comportamientos implementados y la autoría se describen en [REMAKE_DIRECTION.md](REMAKE_DIRECTION.md#ia-de-enemigos-json--primeros-caminantes). El alcance de las pruebas y qué se ha validado viven en [PROTOTYPE.md](PROTOTYPE.md#primera-prueba-de-ia-json--caminantes).
+Los comportamientos implementados y la autoría se describen en [REMAKE_DIRECTION.md](REMAKE_DIRECTION.md#ia-de-enemigos--primeros-caminantes). El alcance de las pruebas y qué se ha validado viven en [PROTOTYPE.md](PROTOTYPE.md#alcance-del-revamp).
 
 ## Próximos temas de diseño
 

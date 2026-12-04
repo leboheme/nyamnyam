@@ -2,20 +2,35 @@
 
 ## Project Overview
 
-Nyam Nyam is a LibGDX Java game with desktop and HTML targets. The game uses an actor and component runtime. See the [migration history](docs/JSON_RUNTIME_MIGRATION.md#referencia-historica) for the original campaign.
-
-The player-facing design reference is [`docs/GAME_DESIGN.md`](docs/GAME_DESIGN.md).
+See [README.md](README.md) for the project and build entry points.
 
 ## Documentation Ownership
 
-Keep each fact in one source of truth and link to it from other documents instead of copying it. Use `docs/GAME_DESIGN.md` for design decisions, `docs/PROTOTYPE.md` for current scope and validation, and `docs/REMAKE_DIRECTION.md` for the implemented authoring/runtime contract. When a decision changes, update its owner and replace conflicting or duplicated descriptions elsewhere with a reference. Distinguish provisional implementation limits from general design rules.
+Keep each fact in one source of truth. When a decision changes, update its owner and link to the relevant section from other documents.
+
+| Document | Owns |
+| --- | --- |
+| [README.md](README.md) | Build, launch and distribution |
+| [GAME_DESIGN.md](docs/GAME_DESIGN.md) | Player-facing rules and agreed design |
+| [ARCHITECTURE.md](docs/ARCHITECTURE.md) | Module boundaries, simulation lifecycle and behavior ownership |
+| [REMAKE_DIRECTION.md](docs/REMAKE_DIRECTION.md) | Implemented authoring, content, gameplay integration and input contracts |
+| [PROTOTYPE.md](docs/PROTOTYPE.md) | Validation scope, test procedures and evidence |
+| [ART_GUIDE.md](docs/ART_GUIDE.md) | Visual scale and art production |
+| [IDEAS.md](docs/IDEAS.md) | Uncommitted proposals |
+| [LEGACY_GAME_DESIGN.md](docs/LEGACY_GAME_DESIGN.md) | Historical campaign reference |
+
+Distinguish provisional implementation limits from general design rules.
+
+### Where to start
+
+- For gameplay changes, read the relevant design rule and architecture boundary first.
+- For rooms, controls or gameplay integration, start with the technical contract. Check the validation guide for existing evidence.
+- Use the legacy reference for historical behavior on `master`. Verify current behavior against the code on `revamp`.
 
 ## User Preferences
 
 - Work on one explicitly requested task at a time.
 - Prefer understanding and preserving existing behavior before refactoring.
-- Prefer composition and small behavior strategies over inheritance for gameplay. Give each species its own decisions and compose capabilities that another species can actually reuse. When changing an existing hierarchy, assess whether its shared behavior is a real capability; avoid adding unused abstractions.
-- Keep gameplay in the actor runtime. Read [JSON_RUNTIME_MIGRATION.md](docs/JSON_RUNTIME_MIGRATION.md) for the migration history and [REMAKE_DIRECTION.md](docs/REMAKE_DIRECTION.md) for the authoring and runtime contract.
 - Before adding or changing a shared gameplay or AI API, including internal perception queries, behavior contracts, and combat events, explain its proposed inputs, outputs, and rules to the user and obtain explicit agreement. Do not infer API approval from approval of a creature's behavior or a broader feature.
 - Follow existing Java, LibGDX, and project naming conventions.
 - Keep code and identifiers in English.
@@ -29,45 +44,19 @@ Keep each fact in one source of truth and link to it from other documents instea
 
 ## Build and Verification
 
-Useful commands:
-
-```bash
-./gradlew core:compileJava
-./gradlew build
-```
-
-The project uses Java 17 and LibGDX. The desktop launcher is under `desktop/`; the shared game logic is under `core/`; the browser target is under `html/`.
-
 Prefer the narrowest relevant compile check after a change. Run the full build when a change crosses modules, affects assets, or changes build configuration.
 
 ## High-Level Architecture
 
-### Application and screens
-
-- `CoreGame` is the LibGDX application entry point.
-- `ScreenManager` changes between splash, loading, intro, menu, help, store, game, and end screens.
-- `AbstractScreen` provides shared screen and asset-lifecycle behavior.
-- `MediaManager` owns per-screen asset loading, unloading, music, sounds, fonts, and texture atlases.
-- `ActivityEngine` and `ActivityManager` isolate platform services such as ads, analytics, rewarded video, and rating prompts.
-
-### Gameplay runtime
-
-- `GameScreen` coordinates input, HUD, pause, defeat and room transitions.
-- `RunRuntime` coordinates camera, rendering, input and area simulation.
-- `AreaRuntime` simulates an area. Actors and their components own gameplay behavior.
-- `RunState` owns run health and floors. `GameStatus` carries screen state and profile data used by the menu and store.
-
-Keep platform-independent gameplay in `core`. Actors communicate gameplay outcomes through the runtime. Screen navigation belongs to the screen layer.
+Read the [architecture guide](docs/ARCHITECTURE.md) for module boundaries, simulation order and guidance on where to put new behavior.
 
 ## Level and Asset Authoring
 
-Edit Tiled maps under `art_files/stages/rooms/world_01/` and run `make compile-room` to produce the world assets. See the [authoring contract](docs/REMAKE_DIRECTION.md) for layers, materials, dimensions and validation.
-
-Texture atlases, fonts, and sounds are grouped by screen under `assets/data/`. Add new assets to the relevant `MediaManager` group and ensure they are unloaded with that screen.
+Follow the [world authoring and compilation contract](docs/REMAKE_DIRECTION.md#catálogos-de-mundo-y-compilación).
 
 ## Input and State Changes
 
-`RunRuntime` consumes gameplay input from the keyboard and `GamePad`. Keep held actions distinct from one-shot menu actions. Use `GameStatus.setGameState()` for play, pause and defeat transitions.
+See the [input contract](docs/REMAKE_DIRECTION.md#controles-y-consola).
 
 ## Change Protocol
 

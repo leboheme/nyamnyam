@@ -1,10 +1,6 @@
 # Nyam Nyam — Legacy Game Design
 
-La campaña original se consulta desde la [referencia histórica de la migración](JSON_RUNTIME_MIGRATION.md#referencia-historica). Las comparativas de este documento describen el prototipo de aquella etapa.
-
-**Historical implementation reference.** The remake design lives in [GAME_DESIGN.md](GAME_DESIGN.md). These rules are not requirements for the new JSON flow.
-
-This document describes *Nyam Nyam* from the player’s point of view. It is a reconstruction of the game as implemented in the current code and assets, rather than a record of the original design intent.
+The legacy campaign lives on the `master` branch. The reference commit is `a22fee904241e9c591cad048381a3d00d6cbc6af`. The current revamp design lives in [GAME_DESIGN.md](GAME_DESIGN.md).
 
 ## High concept
 
@@ -199,22 +195,3 @@ The intended emotional loop seems to be playful accumulation: movement creates o
 > enemies are not simply destroyed; they become something the player wants to chase.
 
 That mechanic gives the original game a strong foundation for a remake. Additional complexity should ideally deepen the relationships between enemies, candy, air, food, and the three characters rather than replace the central shoot–transform–eat rhythm.
-
-## Inventario técnico de migración (referencia histórica)
-
-Estado observado durante las primeras pruebas de migración; no es una especificación del remake ni una garantía del estado actual del código.
-
-
-Los TMX de `art_files/stages/originals` describen tanto la geometría como parte de las reglas del nivel. La ruta JSON actual es una prueba de una room jugable, no una traducción completa de esas reglas. Antes de migrar niveles o rediseñar comidas y puntuación, conviene distinguir estos comportamientos:
-
-| Área | Comportamiento en el flujo TMX | Estado en el flujo JSON | Decisión pendiente para el diseño nuevo |
-| --- | --- | --- | --- |
-| Material y colisión | `ground` dibuja tiles y `collision` guarda tipos de colisión por celda. | `room` guarda `FLOOR`; `RoomInstance` deriva/cachea colisión desde el material. Las paredes perimetrales son límites invisibles añadidos por runtime. | Mantener materiales como fuente de colisión; decidir después el render de paredes y sombras. |
-| Enemigos y layouts | Una capa `enemies` define la colocación. El objeto también lleva orientación; las propiedades del mapa identifican niveles boss y su boost. | Cada object layer del grupo `content` compila a un layout tipado de enemigos y comidas. Se carga el primer layout; todavía no hay selección aleatoria. La orientación se conserva, pero el vínculo `bossLevel`/`bossBoost` no está portado como regla de sala. | Definir el contrato de layouts y cómo se configuran bosses/objetos asociados al boss. |
-| Comidas colocadas | La capa `meals` es una secuencia ordenada de spawns, no un conjunto simultáneo. Se intenta crear un objeto cada 7 segundos. Un boost se crea como temporal (`expiring`); los demás tipos son frutas/comidas normales. | Las comidas del layout se instancian todas al entrar. El JSON permite marcar boosts como `expiring`, pero no representa el temporizador, la secuencia ni una tabla/pool de elecciones. | Decidir si el layout describe objetos concretos, categorías/pools aleatorios, oleadas temporizadas o una combinación. |
-| Comida sin tipo | Muchos objetos legacy no tienen nombre reconocido; el runtime los interpreta como fruta aleatoria (`MealType.randomFruit()`). | Cada spawn requiere un `MealType` concreto. | Sustituir el objeto implícito por una categoría/pool explícita si se quiere conservar la variación. |
-| Aire guiado | Las polilíneas `left` y `right` de `path`, junto con `guidedAir`, `specialAir`, `extraAir` y `automaticAirMode`, gobiernan spawns periódicos. Cuando está guiado, salen objetos por ambos lados cada 3 segundos y se alternan aire normal y especial. `extraAir` también depende de la habilidad del personaje. | Las rutas/path y estas propiedades aún no forman parte de `RoomConfig`; el runtime nuevo no ejecuta el spawner legacy. El movimiento de burbujas ya se está explorando aparte con focos de atracción configurados en la room. | Reemplazar la mecánica de paths por reglas de aire/corrientes y focos, o decidir qué casos legacy merecen una configuración explícita. |
-| Puntuación | La puntuación se aplica en gameplay al comer/derrotar; `GameStatus` acumula score y da una vida extra por cada 5000 puntos. Los valores actuales son: aire 5, aire tornado/púas 10, candy 40, verdura 20, fruta 80, boost 50 y enemigo 50. | La ruta JSON usa las mismas entidades y `GameStatus`, por lo que hereda esos valores y el umbral; no los define el layout JSON. | Si cambia el sistema de score, separar las reglas de puntuación de las clases de entidad/constantes y definir qué acciones o recompensas puntúan. |
-| Cierre de sala | La condición actual compartida exige recoger los candies pendientes para completar el nivel. | Se reutiliza `StageCompletion`; la prueba JSON conserva esa condición. | Revisar si la condición de salida de una room será la misma cuando haya puertas, objetivos u otros tipos de contenido. |
-
-Este inventario describe el comportamiento observado en el código legacy y la implementación actual; no implica que las reglas antiguas deban conservarse. En particular, `RoomConfig` debería describir contenido y configuración de sala, mientras que recompensas, tiempos de aparición y reglas de score necesitan un contrato explícito si van a variar por run, floor o tipo de entidad.
