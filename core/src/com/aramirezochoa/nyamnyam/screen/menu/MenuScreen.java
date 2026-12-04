@@ -10,7 +10,7 @@ import com.aramirezochoa.nyamnyam.media.MediaManager;
 import com.aramirezochoa.nyamnyam.screen.AbstractScreen;
 import com.aramirezochoa.nyamnyam.screen.ScreenManager;
 import com.aramirezochoa.nyamnyam.screen.ScreenType;
-import com.aramirezochoa.nyamnyam.screen.game.core.entity.avatar.main.MainAvatarType;
+
 import com.aramirezochoa.nyamnyam.store.StoreManager;
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Graphics;
@@ -297,19 +297,19 @@ public class MenuScreen extends AbstractScreen {
                 ScreenManager.INSTANCE.changeTo(ScreenType.MENU);
                 break;
             case PLAY_NYAM:
-                DataManager.INSTANCE.setCurrentCharacter(MainAvatarType.NYAM);
+                DataManager.INSTANCE.setCurrentCharacter(CharacterType.NYAM);
                 ScreenManager.INSTANCE.changeTo(ScreenType.MENU);
-                ActivityManager.INSTANCE.trackPlayCharacter(MainAvatarType.NYAM);
+                ActivityManager.INSTANCE.trackPlayCharacter(CharacterType.NYAM);
                 break;
             case PLAY_GLUTY:
-                DataManager.INSTANCE.setCurrentCharacter(MainAvatarType.GLUTY);
+                DataManager.INSTANCE.setCurrentCharacter(CharacterType.GLUTY);
                 ScreenManager.INSTANCE.changeTo(ScreenType.MENU);
-                ActivityManager.INSTANCE.trackPlayCharacter(MainAvatarType.GLUTY);
+                ActivityManager.INSTANCE.trackPlayCharacter(CharacterType.GLUTY);
                 break;
             case PLAY_TFLY:
-                DataManager.INSTANCE.setCurrentCharacter(MainAvatarType.TFLY);
+                DataManager.INSTANCE.setCurrentCharacter(CharacterType.TFLY);
                 ScreenManager.INSTANCE.changeTo(ScreenType.MENU);
-                ActivityManager.INSTANCE.trackPlayCharacter(MainAvatarType.TFLY);
+                ActivityManager.INSTANCE.trackPlayCharacter(CharacterType.TFLY);
                 break;
             default:
                 if (isBackJustPressed()) {

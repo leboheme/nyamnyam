@@ -1,7 +1,7 @@
 package com.aramirezochoa.nyamnyam.screen.game.run;
 
 import com.aramirezochoa.nyamnyam.media.MediaManager;
-import com.aramirezochoa.nyamnyam.screen.game.core.RoomCollisionWorld;
+import com.aramirezochoa.nyamnyam.screen.game.room.RoomCollisionWorld;
 import com.aramirezochoa.nyamnyam.screen.game.room.RoomEnemySpawn;
 import com.aramirezochoa.nyamnyam.screen.game.room.RoomBubbleEmitter;
 import com.aramirezochoa.nyamnyam.screen.game.room.RoomAttractor;

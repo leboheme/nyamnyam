@@ -1,6 +1,6 @@
 package com.aramirezochoa.nyamnyam.screen.game.run.actor;
 
-/** Input intent sampled for one JSON gameplay frame. */
+/** Input intent sampled for one gameplay frame. */
 public final class PlayerInput {
     public boolean left;
     public boolean right;

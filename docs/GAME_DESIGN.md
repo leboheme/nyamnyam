@@ -16,7 +16,7 @@ La escala visual, anatomía compartida y convenciones de producción de assets s
 
 Nyam, un pequeño glotón que acaba de quedarse solo, sale de su hogar para buscarse la vida en un gigantesco parque temático subterráneo abandonado. Explora sus barrios, extrae y devora almas de criaturas, recoge comida y obtiene platos que transforman su build. El objetivo aspiracional de duración de una run se define en P6.A.
 
-El remake no tiene score: ningún combate, recogida ni otro evento concede puntos, y no hay recompensa, vida extra ni progresión vinculada a puntuación. El score del TMX legacy es comportamiento histórico pendiente de retirar al completar la migración.
+El remake no tiene score: ningún combate, recogida ni otro evento concede puntos, y no hay recompensa, vida extra ni progresión vinculada a puntuación.
 
 ## P1 · Premisa global
 
@@ -154,7 +154,7 @@ La referencia de alcance ofensivo es 2 tiles. Nyam tiene una bonificación innat
 
 - Gluty: probar la lengua como extensión del cuerpo, con ataque de alcance cercano en lugar de un proyectil. Su alcance efectivo y la interacción con almas siguen abiertos.
 - Tfly: partir de los 2 tiles de alcance ofensivo base y probar su doble salto innato como ventaja de movilidad. Ajustar cómo convive con el doble salto común apoyado en SOLID o REBOUND, sin permitir atravesar suelo sólido; la altura adicional queda por balancear.
-- Item de alcance +2 tiles: incorporarlo junto con la bonificación innata de Nyam a un mismo cálculo de stats del flujo JSON. Definir entonces acumulación y límites de bonificaciones; no quedan fijados por la constante actual.
+- Item de alcance +2 tiles: incorporarlo junto con la bonificación innata de Nyam a un mismo cálculo de stats del juego. Definir entonces acumulación y límites de bonificaciones; no quedan fijados por la constante actual.
 
 ### P6.D · Portales dentro de una sala
 
@@ -176,13 +176,13 @@ La caída propia mantiene una velocidad terminal común del mundo, independiente
 
 ### P7.A · Ciclo básico de combate
 
-**Experimento de almas P1:** ataque válido → extracción temporal del alma → alcanzar el alma → devorar por contacto → DERROTADO → evaluación del drop. Sustituye la captura del enemigo en una burbuja en el flujo JSON; se prueba primero con Nyam para valorar posicionamiento y ritmo, sin dar por cerrado el balance.
+**Experimento de almas P1:** ataque válido → extracción temporal del alma → alcanzar el alma → devorar por contacto → DERROTADO → evaluación del drop. Sustituye la captura del enemigo en una burbuja en el juego; se prueba primero con Nyam para valorar posicionamiento y ritmo, sin dar por cerrado el balance.
 
 Nyam conserva su proyectil actual, conceptualmente un golpetazo de burbuja. Si falla por distancia o terreno se convierte en burbuja vacía. Un impacto válido sobre un enemigo común extrae su alma sin resistencia, Power ni desgaste previo: el cuerpo recibe un pequeño desplazamiento en el sentido del golpe, y el alma sale con impulso hacia ese lado y arriba. El terreno y los límites recortan la extracción; no debe aparecer dentro de material ni fuera del área. Distancias, velocidades y accesibilidad deben ajustarse jugando.
 
 El mismo enemigo permanece en el área en estado provisional DESALMADO. En P1 deja de ejecutar su IA y queda parado, conservando gravedad, inercia y colisiones. El alma queda suspendida en su lugar con flotación visual, sin seguir al cuerpo ni a los attractors. Un enlace espiritual visible los une; no es una cuerda física ni limita su separación.
 
-En el flujo JSON, el contacto pasivo con el cuerpo de una criatura no daña al protagonista. El daño procede de ataques deliberados y anunciados. Durante la migración del bestiario, las especies que aún no tienen ataque propio dejan de dañar por contacto; sus acciones ofensivas se incorporarán una a una. Esta regla no cambia la campaña TMX.
+El contacto pasivo con el cuerpo de una criatura no daña al protagonista. El daño procede de ataques deliberados y anunciados. Durante la migración del bestiario, las especies que aún no tienen ataque propio dejan de dañar por contacto; sus acciones ofensivas se incorporarán una a una.
 
 | Interacción | Resultado en P1 |
 | --- | --- |
@@ -197,7 +197,7 @@ Recuperar elimina alma y enlace y devuelve al mismo enemigo a su comportamiento 
 
 Al devorar, el extremo libre del enlace se retrae rápidamente hacia el cuerpo y el latigazo lo hace salir despedido. Se conservan vuelo, aterrizaje, desaparición y drops actuales. En P1 ni el latigazo ni el cuerpo derrotado dañan a otras entidades. La derrota y la evaluación de recompensa ocurren una sola vez; la resolución del área espera también al latigazo y al cuerpo pendiente de desaparecer.
 
-Las almas del experimento P1 se regían por su propio ciclo. La iteración de actores usa burbujas vacías; la autoría de emisores y el alcance de las variantes están en [REMAKE_DIRECTION.md](REMAKE_DIRECTION.md#emisores-de-burbujas-en-rooms-json).
+Las almas del experimento P1 se regían por su propio ciclo. La iteración de actores usa burbujas vacías; la autoría de emisores y el alcance de las variantes están en [REMAKE_DIRECTION.md](REMAKE_DIRECTION.md#emisores-de-burbujas).
 
 Reglas de las burbujas físicas en el runtime de actores:
 
@@ -345,7 +345,7 @@ El primer bestiario se construye a partir de comportamientos sencillos. La varie
 | **Hopper** | Caminante que intenta superar muros bajos. Se detiene para preparar el salto, conserva el rumbo en el aire y se recupera al aterrizar. Si descarta el obstáculo, gira; si choca durante el intento, gira al aterrizar. Puede caer por los bordes. |
 | **Chaser** | Patrulla y utiliza la visión para localizar al protagonista. Persigue horizontalmente su última posición observada e intenta saltar muros con una respuesta más inmediata que Hopper. Un muro que no considera saltable lo detiene durante la persecución. Si pierde la pista, investiga mirando a ambos lados antes de volver a patrullar; detectar de nuevo al objetivo interrumpe la búsqueda. |
 
-Walker es la primera especie migrada a esta dirección; las otras filas describen su implementación anterior mientras se revisan una a una. Su estallido alcanza una vez a cada cuerpo dentro de un radio de 1,5 tiles, medido desde el centro de Walker hasta el punto más cercano del cuerpo. Nyam recibe el daño normal del flujo JSON; las demás criaturas reciben el aviso de ataque y podrán reaccionar cuando se implemente su conducta. El estallido no crea una bomba física persistente y, por ahora, no comprueba si hay terreno entre Walker y el objetivo. La muerte por susto sigue el cierre normal del área. Las pequeñas variaciones de duración se eligen al empezar cada fase, no cada frame. Las pausas afectan al movimiento propio; no suspenden gravedad, inercia ni colisiones. Los tiempos y velocidades siguen siendo ajustes de prototipo, no balance definitivo.
+Walker es la primera especie migrada a esta dirección; las otras filas describen su implementación anterior mientras se revisan una a una. Su estallido alcanza una vez a cada cuerpo dentro de un radio de 1,5 tiles, medido desde el centro de Walker hasta el punto más cercano del cuerpo. Nyam recibe el daño normal del juego; las demás criaturas reciben el aviso de ataque y podrán reaccionar cuando se implemente su conducta. El estallido no crea una bomba física persistente y, por ahora, no comprueba si hay terreno entre Walker y el objetivo. La muerte por susto sigue el cierre normal del área. Las pequeñas variaciones de duración se eligen al empezar cada fase, no cada frame. Las pausas afectan al movimiento propio; no suspenden gravedad, inercia ni colisiones. Los tiempos y velocidades siguen siendo ajustes de prototipo, no balance definitivo.
 
 El papel de una criatura en la sala es independiente de su conducta: `roomRole = ENEMY` hace que su presencia bloquee la apertura de puertas; `PREY` no la bloquea. Walker es `ENEMY` en esta primera prueba aunque huya de Nyam. Ser presa comestible o actuar agresivamente no se deduce de `roomRole`.
 
@@ -355,7 +355,7 @@ Todos comparten provisionalmente el ciclo de extracción, recuperación y derrot
 
 La percepción proporciona información; cada comportamiento decide qué hacer con ella. Las consultas sirven para cualquier entidad, incluidos aliados y neutrales. Visión, sonido y olor son canales distintos que podrán combinarse; esta primera prueba incorpora únicamente visión, sin fijar todavía cómo se propagan sonidos u olores.
 
-La visión usa un campo triangular orientado y comprueba la oclusión por terreno. La detección requiere varios puntos visibles del cuerpo, que no tienen que ser consecutivos: permite reconocer a un personaje parcialmente expuesto sin exigir una mitad continua. Las entidades no bloquean la vista en esta prueba. La opacidad del material es independiente de sus caras de colisión física. El muestreo y su umbral provisional se documentan en el [contrato técnico de visión](REMAKE_DIRECTION.md#visión-compartida-walker-y-chaser).
+La visión usa un campo triangular orientado y comprueba la oclusión por terreno. La detección requiere varios puntos visibles del cuerpo, que no tienen que ser consecutivos: permite reconocer a un personaje parcialmente expuesto sin exigir una mitad continua. Las entidades no bloquean la vista en esta prueba. La opacidad del material es independiente de sus caras de colisión física. El muestreo y su umbral provisional se documentan en el [contrato técnico de visión](REMAKE_DIRECTION.md#visión-de-actores).
 
 El Chaser solo actualiza la posición conocida cuando ve al protagonista. Si queda oculto, conserva esa información durante un tiempo limitado, sin acceder a su nueva posición. Si alcanza la posición horizontal recordada mientras aún lo ve, espera. Si llega sin volver a verlo o se agota el recuerdo, al estar apoyado se detiene y mira alternativamente hacia ambos lados. Sigue observando durante esas miradas: puede retomar la persecución o, si no lo encuentra, volver a patrullar.
 

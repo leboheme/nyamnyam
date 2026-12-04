@@ -2,7 +2,7 @@ package com.aramirezochoa.nyamnyam.screen.game.run.actor;
 
 import com.badlogic.gdx.utils.Array;
 import com.badlogic.gdx.utils.ObjectMap;
-import com.aramirezochoa.nyamnyam.screen.game.core.entity.avatar.types.DirectionType;
+
 
 /**
  * Small state-machine coordinator shared by controllable and autonomous actors.

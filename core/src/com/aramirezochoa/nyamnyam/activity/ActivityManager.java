@@ -2,7 +2,7 @@ package com.aramirezochoa.nyamnyam.activity;
 
 import com.aramirezochoa.nyamnyam.ActivityEngine;
 import com.aramirezochoa.nyamnyam.DataManager;
-import com.aramirezochoa.nyamnyam.screen.game.core.entity.avatar.main.MainAvatarType;
+import com.aramirezochoa.nyamnyam.screen.menu.CharacterType;
 
 /**
  * Created by leboheme on 15/02/15.
@@ -73,7 +73,7 @@ public enum ActivityManager {
         activityEngine.trackEvent(CATEGORY_GAME, ACTION_SUCCESS, level + "_" + lives + "_" + score);
     }
 
-    public void trackPlayCharacter(MainAvatarType mainAvatarType) {
+    public void trackPlayCharacter(CharacterType mainAvatarType) {
         activityEngine.trackEvent(CATEGORY_MENU, ACTION_PLAY_CHARACTER + mainAvatarType.name());
     }
 

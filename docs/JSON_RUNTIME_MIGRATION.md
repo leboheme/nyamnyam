@@ -4,23 +4,15 @@
 
 Las rooms del remake se ejecutan con el runtime de actores y componentes. JSON es únicamente el formato de contenido; no define una segunda arquitectura.
 
-Esta migración sustituye el prototipo inicial de rooms JSON, que reutilizaba cuerpos, estados, colecciones y servicios del juego TMX. La campaña TMX permanece separada y no es una compatibilidad que el runtime de actores deba conservar.
+El runtime de actores sustituyó al prototipo inicial de rooms, que reutilizaba entidades de la campaña original. Tanto el prototipo como el runtime de la campaña se retiraron de `revamp`.
 
-La referencia histórica del comienzo de esta sustitución es `e49bd34591759caa579e0c64eb1814c7e3553621`. Los commits posteriores construyeron progresivamente actores, Walker, Nyam, controles, puertas, portales, percepción y el primer combate local.
+## Referencia histórica
 
-## Límites arquitectónicos
+La campaña original está en la rama `master`. El commit de referencia es `a22fee904241e9c591cad048381a3d00d6cbc6af`. Consulta [el diseño histórico](LEGACY_GAME_DESIGN.md) para sus reglas.
 
-El runtime de rooms no debe crear, actualizar, renderizar ni consultar estas piezas legacy para suplir capacidades pendientes:
+Los assets y las fuentes de Tiled se conservan. El [contrato de autoría](REMAKE_DIRECTION.md) describe cómo se compilan los mapas de las salas a los paquetes JSON que lee el juego.
 
-- `MainAvatar`, `Enemy`, `Creature extends Avatar` y `EntityState`;
-- `EntityWorld`, `EntityFactory` y cuerpos `Entity`;
-- `Meal`, `Projectile` y `Bubble` legacy;
-- `GameplayContext` como frontera del remake;
-- la física, portales, contactos y combate del prototipo.
-
-Compartir datos, geometría, assets, constantes o utilidades puras sí es válido cuando no arrastra propiedad de cuerpos ni ciclos de actualización antiguos.
-
-El término “híbrido” describe únicamente que algunas reglas jugables sencillas se inspiran en TMX. No autoriza puentes técnicos entre TMX/prototipo y actores.
+La sustitución del prototipo comenzó en `e49bd34591759caa579e0c64eb1814c7e3553621`. Los commits posteriores incorporaron actores, Walker, Nyam, controles, puertas, portales, percepción y combate.
 
 ## Arquitectura objetivo
 
@@ -28,7 +20,7 @@ El término “híbrido” describe únicamente que algunas reglas jugables senc
 | --- | --- |
 | `RunState` y estado de área | Salud, resolución, recompensas, residentes persistentes y estado de la partida. |
 | `RunRuntime` | Cámara, presentación, input global y coordinación de áreas. |
-| `AreaRuntime` | Simulación de una área y orden de sus sistemas. No es `GameplayContext`. |
+| `AreaRuntime` | Simulación de un área y coordinación de sus actores. |
 | `RuntimeWorld` | Propiedad, actualización, render y retirada diferida de actores. |
 | `RuntimeActor` | Transformada, movimiento, colisión, ciclo de vida y componentes. |
 | Componentes y comportamientos | Capacidades locales, decisiones, estados y presentación. |
@@ -102,7 +94,7 @@ Los emisores actuales crean únicamente burbujas `EMPTY` directamente en `Runtim
 
 `AreaRuntime` simula, dibuja y guarda residentes mediante `RuntimeWorld`. Se retiraron el contexto de entidades y los servicios anteriores de física, portales, combate y drops, junto con las ramas del prototipo que quedaban en las entidades de TMX.
 
-Queda la revisión final de referencias y la validación en partida de ambos recorridos. Los efectos de burbujas especiales siguen fuera del alcance actual.
+La retirada de la campaña original elimina también el selector F11 y el comando `stage`. Los efectos de burbujas especiales siguen fuera del alcance actual.
 
 ## Persistencia
 
@@ -117,7 +109,6 @@ El registro de recompensas evaluadas por spawn permanece en `PlacedArea` al sust
 - Los sistemas coordinan actores; no duplican en ellos la propiedad de cuerpos ni toda la lógica local.
 - La presentación traduce estado a imagen, pero no decide movimiento ni combate.
 - Las API compartidas nuevas se acuerdan antes de cambiar sus entradas, salidas u orden de ejecución.
-- El código TMX se conserva intacto salvo que exista una tarea independiente para la campaña legacy.
 - Tras cada corte se ejecutan `git diff --check` y la compilación pertinente. La validación manual la realiza el usuario; no se lanza la aplicación para obtener logs.
 
 ## Criterios de finalización
@@ -130,5 +121,3 @@ La migración estará terminada cuando las rooms tengan:
 - resolución, portales, salud, debug y render consultando actores o estado de run;
 - ningún caller de `MainAvatar`, `EntityWorld`, `EntityFactory`, `Meal`, `Projectile`, `Bubble` o `EntityState` en el runtime de rooms;
 - ningún adaptador dual mantenido únicamente para conservar el prototipo JSON.
-
-El borrado o rediseño de la campaña TMX es un trabajo separado.

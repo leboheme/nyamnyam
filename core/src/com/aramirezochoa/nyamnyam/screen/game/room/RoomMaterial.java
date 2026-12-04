@@ -1,7 +1,5 @@
 package com.aramirezochoa.nyamnyam.screen.game.room;
 
-import com.aramirezochoa.nyamnyam.screen.game.core.TileType;
-
 /** Collision materials shared by room cells and runtime actor boxes. */
 public enum RoomMaterial {
     DEFAULT(TileType.NO_BLOCK),

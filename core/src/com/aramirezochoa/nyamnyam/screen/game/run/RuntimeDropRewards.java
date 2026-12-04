@@ -1,9 +1,10 @@
 package com.aramirezochoa.nyamnyam.screen.game.run;
 
+import com.aramirezochoa.nyamnyam.Constant;
 import com.aramirezochoa.nyamnyam.media.MediaManager;
-import com.aramirezochoa.nyamnyam.screen.game.core.CollisionWorld;
-import com.aramirezochoa.nyamnyam.screen.game.core.entity.avatar.types.DirectionType;
-import com.aramirezochoa.nyamnyam.screen.game.core.entity.meal.MealType;
+import com.aramirezochoa.nyamnyam.screen.game.room.CollisionWorld;
+import com.aramirezochoa.nyamnyam.screen.game.run.actor.DirectionType;
+
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.RuntimeActor;
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.RuntimeCreatureComponent;
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.RuntimeDropComponent;
@@ -33,8 +34,8 @@ final class RuntimeDropRewards {
     private final MediaManager media;
     private final TextureAtlas atlas;
     private final Random random = new Random();
-    private final Array<MealType> fruits = new Array<>();
-    private final Array<MealType> vegetables = new Array<>();
+    private final Array<DropFoodType> fruits = new Array<>();
+    private final Array<DropFoodType> vegetables = new Array<>();
     private final EnumMap<PickupType, TextureRegion> toothRegions = new EnumMap<>(PickupType.class);
     private final Vector2 spawn = new Vector2();
 
@@ -47,7 +48,7 @@ final class RuntimeDropRewards {
         this.health = health;
         this.media = media;
         this.atlas = atlas;
-        for (MealType type : MealType.values()) {
+        for (DropFoodType type : DropFoodType.values()) {
             if (type.isFruit()) fruits.add(type);
             if (type.isVerdure()) vegetables.add(type);
         }
@@ -74,9 +75,9 @@ final class RuntimeDropRewards {
         int count = roll < profile.noDropChance ? 0
                 : roll < profile.noDropChance + profile.oneDropChance ? 1 : 2;
         for (int i = 0; i < count; i++) {
-            Array<MealType> family = random.nextFloat() < profile.fruitChance ? fruits : vegetables;
-            MealType food = family.get(random.nextInt(family.size));
-            launch(body, food.getDimension().x,
+            Array<DropFoodType> family = random.nextFloat() < profile.fruitChance ? fruits : vegetables;
+            DropFoodType food = family.get(random.nextInt(family.size));
+            launch(body, Constant.CANDY_DIMENSION.x,
                     (i == 0 ? direction : -direction) * DROP_HORIZONTAL_SPEED,
                     DROP_UPWARD_SPEED * (i == 0 ? 1 : DROP_SECOND_UPWARD_SPEED_MULTIPLIER),
                     food.name(), null, atlas.findRegion(food.name()));

@@ -6,7 +6,7 @@ import com.aramirezochoa.nyamnyam.screen.game.run.RunRuntime;
 import java.util.Locale;
 import java.util.function.Supplier;
 
-/** Read-only view of the active JSON runtime's base attack cadence. */
+/** Read-only view of the player's base attack cadence. */
 public final class StatsCommand implements DebugCommand {
     private final Supplier<RunRuntime> runtimeSupplier;
 

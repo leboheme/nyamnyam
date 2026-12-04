@@ -1,8 +1,8 @@
 package com.aramirezochoa.nyamnyam.screen.game.run.runtime;
 
-import com.aramirezochoa.nyamnyam.screen.game.core.CollisionWorld;
-import com.aramirezochoa.nyamnyam.screen.game.core.TerrainQueries;
-import com.aramirezochoa.nyamnyam.screen.game.core.entity.avatar.types.DirectionType;
+import com.aramirezochoa.nyamnyam.screen.game.room.CollisionWorld;
+import com.aramirezochoa.nyamnyam.screen.game.room.TerrainQueries;
+import com.aramirezochoa.nyamnyam.screen.game.run.actor.DirectionType;
 import com.aramirezochoa.nyamnyam.screen.game.run.actor.ActorBehaviorState;
 import com.aramirezochoa.nyamnyam.screen.game.run.actor.ActorController;
 import com.aramirezochoa.nyamnyam.screen.game.run.actor.ActorStateMachine;
@@ -11,7 +11,7 @@ import com.aramirezochoa.nyamnyam.screen.game.run.creature.CreatureAction;
 import com.badlogic.gdx.math.MathUtils;
 import com.badlogic.gdx.math.Rectangle;
 import com.badlogic.gdx.utils.Array;
-import com.aramirezochoa.nyamnyam.screen.game.core.perception.VisionQueries;
+import com.aramirezochoa.nyamnyam.screen.game.run.actor.VisionQueries;
 
 import static com.aramirezochoa.nyamnyam.screen.game.run.PrototypeBalance.*;
 

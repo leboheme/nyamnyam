@@ -1,7 +1,7 @@
 package com.aramirezochoa.nyamnyam.screen.game.run.runtime;
 
 import com.aramirezochoa.nyamnyam.media.MediaManager;
-import com.aramirezochoa.nyamnyam.screen.game.core.CollisionWorld;
+import com.aramirezochoa.nyamnyam.screen.game.room.CollisionWorld;
 import com.aramirezochoa.nyamnyam.screen.game.run.PickupType;
 import com.aramirezochoa.nyamnyam.screen.game.run.RoomContainment;
 import com.aramirezochoa.nyamnyam.screen.game.run.ToothHealth;

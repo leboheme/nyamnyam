@@ -6,7 +6,7 @@ import com.aramirezochoa.nyamnyam.screen.game.run.runtime.RuntimeActor;
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.RuntimePlayerComponent;
 import static com.aramirezochoa.nyamnyam.screen.game.run.PrototypeBalance.*;
 
-/** JSON damage never decrements persistent lives or respawns the player. */
+/** Tracks player damage and defeat for the current run. */
 public class RunSurvivalService {
     private final AreaRuntime runtime;
     private final ToothHealth health;
@@ -17,7 +17,7 @@ public class RunSurvivalService {
         this.health = health;
     }
 
-    /** Applies a deliberate attack to the current JSON player, once per protection window. */
+    /** Applies a deliberate attack to the current player, once per protection window. */
     public boolean hit(RuntimeActor player) {
         if (player == null || !player.getLifecycle().isActive() || health.isDefeated()) return false;
         RuntimePlayerComponent component = player.getComponent(RuntimePlayerComponent.class);

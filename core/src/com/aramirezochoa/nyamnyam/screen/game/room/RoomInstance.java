@@ -2,7 +2,6 @@ package com.aramirezochoa.nyamnyam.screen.game.room;
 
 import java.util.EnumMap;
 import com.badlogic.gdx.utils.Array;
-import com.aramirezochoa.nyamnyam.screen.game.core.TileType;
 
 /** Mutable room cells with collision types cached and refreshed when a cell changes. */
 public class RoomInstance {

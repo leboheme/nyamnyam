@@ -105,7 +105,7 @@ Orden de trabajo propuesto para incrementos comprobables:
 1. Separar con claridad el proyectil de ataque y la burbuja física. Recuperar el arte legacy para el proyectil, mantener su conversión a burbuja vacía al fallar o topar con terreno, y eliminar la captura de enemigos por contacto pasivo con cualquier burbuja existente.
 2. Capturar a un enemigo común con un solo impacto válido. Retirar resistencia/Power, desgaste previo, feedback exclusivo de desgaste y restauración de resistencia al escapar. Preservar la instancia del cautivo, remate, expiración con fuga ENFADADO y evaluación única de drops.
 3. Retirar pickups y mecanismos de la build experimental: Power, Cadence, Salivation, Burbuja Gigante y Captura Prolongada. Actualizar consola y ayudas; dejar libres pero reservados los IDs 5–9.
-4. Retirar por completo la reserva, coste, regeneración y HUD de salivación del flujo JSON. Mantener el ataque sostenido y Cadence base. Hacer que frutas y verduras siempre se coman al contacto, sin efecto, conservando drops, vuelo, aterrizaje, física, arte e identificadores; no alterar dientes ni salud.
+4. Retirar por completo la reserva, coste, regeneración y HUD de salivación del juego. Mantener el ataque sostenido y Cadence base. Hacer que frutas y verduras siempre se coman al contacto, sin efecto, conservando drops, vuelo, aterrizaje, física, arte e identificadores; no alterar dientes ni salud.
 5. Eliminar todo score del flujo nuevo: generación, estado, HUD, mensajes y comandos relacionados. Comprobar que ni remates ni recogidas conceden puntos o vidas extra. Conservar compatibilidad TMX mientras siga disponible para comparación; su score es legacy, no una regla del remake.
 6. Verificar la regresión del combate y la navegación en Desktop y una sesión HTML/móvil representativa; actualizar el estado implementado y validado de la documentación con lo efectivamente comprobado.
 
@@ -113,7 +113,7 @@ La navegación modular, footprints, máscaras, conectores y minimapa quedan fuer
 
 ### Estado implementado de esta iteración
 
-El usuario validó exploratoriamente la sala JSON con burbujas, interacción, drops, dientes y una build de debug. Las cinco primeras tarjetas están implementadas: el ataque usa `BEAM`, distinto de las burbujas físicas `AIR_*`; el contacto con burbujas existentes no captura; un impacto captura de inmediato; ya no hay resistencia, Power, pickups de build, mutaciones, salivación ni score JSON. Los IDs debug 5–9 están reservados. La cadencia base se conserva y frutas/verduras se recogen sin efecto. El build completo pasó tras la cuarta tarjeta y `core:compileJava` pasó tras la quinta; falta la comprobación manual de esta iteración. La navegación modular de depuración con área generada sigue implementada. El detalle técnico vivo se registra en [REMAKE_DIRECTION.md](REMAKE_DIRECTION.md#runtime-json-implementado).
+El usuario validó exploratoriamente la sala JSON con burbujas, interacción, drops, dientes y una build de debug. Las cinco primeras tarjetas están implementadas: el ataque usa `BEAM`, distinto de las burbujas físicas `AIR_*`; el contacto con burbujas existentes no captura; un impacto captura de inmediato; ya no hay resistencia, Power, pickups de build, mutaciones, salivación ni score JSON. Los IDs debug 5–9 están reservados. La cadencia base se conserva y frutas/verduras se recogen sin efecto. El build completo pasó tras la cuarta tarjeta y `core:compileJava` pasó tras la quinta; falta la comprobación manual de esta iteración. La navegación modular de depuración con área generada sigue implementada. El detalle técnico vivo se registra en [REMAKE_DIRECTION.md](REMAKE_DIRECTION.md#runtime-de-actores).
 
 ### Criterios de aceptación manual
 
@@ -133,7 +133,7 @@ El usuario validó exploratoriamente la sala JSON con burbujas, interacción, dr
 
 Los tiempos de burbuja, física de contacto, vuelo de drops y salud siguen siendo provisionales en [PrototypeBalance.java](../core/src/com/aramirezochoa/nyamnyam/screen/game/run/PrototypeBalance.java). El perfil de drops permanece en [EnemyDropConfig.java](../core/src/com/aramirezochoa/nyamnyam/screen/game/run/EnemyDropConfig.java). No crear balance nuevo para sustituir Power o salivación.
 
-En Desktop, stage 7 recarga la sala conservando la salud y restart la reinicia con la salud inicial. `killall` derrota a los enemigos del área activa mediante el flujo de recompensa normal. `spawn 1–4` lanza dientes de debug y `spawn list` muestra sus IDs. Usar un diente normal con la salud llena para comprobar que Nyam lo desplaza sin bloquearse. `stats` muestra Cadence base. Los IDs 5–9 quedan reservados. La consola se usa en Desktop. F11 permite comparar el flujo JSON con el TMX legacy mientras ambos existan.
+En Desktop, `restart` inicia una run con la misma seed y salud inicial. `killall` derrota a los enemigos del área activa mediante el flujo de recompensa normal. `spawn 1–4` lanza dientes de debug y `spawn list` muestra sus IDs. Usar un diente normal con la salud llena para comprobar que Nyam lo desplaza sin bloquearse. `stats` muestra Cadence base. Los IDs 5–9 quedan reservados. La consola se usa en Desktop.
 
 ## Experimento modular anterior — navegación sin combate
 
@@ -163,7 +163,7 @@ Punto 6 implementado y validado exploratoriamente por el usuario: los tiles de m
 
 El suavizado de pequeñas recolocaciones por colisión y la física compartida de inercia han sido validados exploratoriamente por el usuario en Desktop. La salida progresiva protegida de portales se ha sustituido por traslado instantáneo al cruzar el centro; esta nueva variante ha sido validada exploratoriamente por el usuario en Desktop, con mejor sensación general de movimiento. El balance del roce sigue abierto. Esta validación no sustituye una sesión completa ni las pruebas HTML/móvil.
 
-Las reglas están en [P6.D](GAME_DESIGN.md#p6d--portales-dentro-de-una-sala). La autoría y las parejas de ejemplo de `stage 7` están en el [contrato de portales](REMAKE_DIRECTION.md#portales-internos--autoría-y-runtime); los componentes y parámetros de física, en el [contrato de movimiento](REMAKE_DIRECTION.md#movimiento-propio-e-inercia-compartida).
+Las reglas están en [P6.D](GAME_DESIGN.md#p6d--portales-dentro-de-una-sala). La autoría y las parejas de ejemplo están en el [contrato de portales](REMAKE_DIRECTION.md#portales-internos--autoría-y-runtime); los componentes y parámetros de física, en el [contrato de movimiento](REMAKE_DIRECTION.md#movimiento-propio-e-inercia-compartida).
 
 Ampliar la validación manual con estos casos:
 
@@ -172,13 +172,13 @@ Ampliar la validación manual con estos casos:
 - Contrarrestar el impulso en el aire y soltar: la inercia debe seguir existiendo. Comparar roce con suelo, pared, techo y marcos; no confundirlo con contactos entre entidades.
 - Repetir con burbuja vacía/cautiva, disparo y drops; revisar pausa del tiempo de burbuja durante la salida, transformación y liberación del cautivo, y conservación de inercia de residentes al volver a una sala.
 - Revisar extremos de boca, acercamiento por detrás, cuerpos que no caben, destinos bloqueados y varios cruces sin duplicación del impulso. Confirmar contención fuera de las bocas y comportamiento de puertas entre rooms.
-- Contrastar el flujo TMX legacy para confirmar su tacto anterior y repetir las pruebas en HTML/móvil.
+- Repetir las pruebas en HTML y en móvil.
 
 
 ### Emisores de burbujas — primera prueba Desktop validada
 
 Implementados los emisores por segmento en la room 7; contrato y límites provisionales
-en [REMAKE_DIRECTION.md](REMAKE_DIRECTION.md#emisores-de-burbujas-en-rooms-json).
+en [REMAKE_DIRECTION.md](REMAKE_DIRECTION.md#emisores-de-burbujas).
 Primera prueba Desktop confirmada por el usuario, incluida la corrección de aterrizaje
 y caída de Spikes tras portales. Pendiente validar su retirada por tiempo en un bucle
 de portales, afinar los efectos Spikes/Tornado y comprobar spawn bloqueado por terreno,
@@ -190,7 +190,7 @@ El catálogo vigente y la descripción de comportamiento de cada especie están 
 
 La room 7 compara `WALKER` (azul claro, derecha) y `TURNER` (azul oscuro, izquierda), ambos de 16×16. Walker es la primera especie migrada a `Creature` y tiene `roomRole = ENEMY`: merodea, evita bordes y huye de criaturas mayores. Turner conserva provisionalmente su clase `Enemy` y su comportamiento anterior. Contrato y autoría en [REMAKE_DIRECTION.md](REMAKE_DIRECTION.md#ia-de-enemigos-json--primeros-caminantes).
 
-Pendiente de validación manual: observar que Walker combina avances, paradas de observación claras, retrocesos sin girarse y descansos cortos sin vibrar en los cambios de fase; revisar paredes y bordes en ambos sentidos. Con Nyam o varios cuerpos mayores, comprobar con F10 su triángulo frontal, que observar entre 4 y 6 tiles no inicia la huida, la carrera de 2–3 tiles al cruzar el umbral de 4, y que no detecta a través del terreno. Si una pared o borde corta la huida, debe girarse hacia la amenaza y reevaluarla inmediatamente. Validar que la proximidad fatal todavía puede cancelarse durante su tramo corto, pero que la mecha posterior de 0,5–0,75 s ya no se cancela; después debe producir un solo estallido de radio 1,5 tiles y la muerte sin drop, con cierre normal del área. Comprobar que el efecto visual coincide con el alcance, que se alcanzan todos los cuerpos próximos una sola vez y que el propio Walker no recibe su ataque. Revisar impulsos, tránsito de portales y funcionamiento sin protagonista local. El contacto pasivo con enemigos ya no daña en JSON; comprobar que el estallido sí aplica daño y que TMX conserva su regla anterior. Repetir extracción de alma, recuperación y vuelo de derrota. Las otras especies aún esperan su revisión ofensiva.
+Pendiente de validación manual: observar que Walker combina avances, paradas de observación claras, retrocesos sin girarse y descansos cortos sin vibrar en los cambios de fase; revisar paredes y bordes en ambos sentidos. Con Nyam o varios cuerpos mayores, comprobar con F10 su triángulo frontal, que observar entre 4 y 6 tiles no inicia la huida, la carrera de 2–3 tiles al cruzar el umbral de 4, y que no detecta a través del terreno. Si una pared o borde corta la huida, debe girarse hacia la amenaza y reevaluarla inmediatamente. Validar que la proximidad fatal todavía puede cancelarse durante su tramo corto, pero que la mecha posterior de 0,5–0,75 s ya no se cancela; después debe producir un solo estallido de radio 1,5 tiles y la muerte sin drop, con cierre normal del área. Comprobar que el efecto visual coincide con el alcance, que se alcanzan todos los cuerpos próximos una sola vez y que el propio Walker no recibe su ataque. Revisar impulsos, tránsito de portales y funcionamiento sin protagonista local. El contacto pasivo con enemigos ya no daña en JSON; comprobar que el estallido sí aplica daño. Repetir extracción de alma, recuperación y vuelo de derrota. Las otras especies aún esperan su revisión ofensiva.
 
 ### Hopper · primera prueba visual
 
@@ -198,7 +198,7 @@ La franja superior de la room 7 incluye tres Hopper verdes de 32×32 y, de izqui
 
 ### Extracción de consultas compartidas · pendiente de regresión manual
 
-Turner y Hopper usan ahora la [API geométrica común](REMAKE_DIRECTION.md#consultas-de-terreno-y-capacidades-compartidas), independiente de enemigos y sin asignaciones temporales. Repetir las pruebas anteriores de bordes, muros, techos, exclusiones y tránsito; verificar también colisiones TOP/laterales en JSON y TMX tras centralizar sus caras. La detección de pared cubre ahora toda la altura del cuerpo. No se ha ejecutado la aplicación ni medido rendimiento en móvil.
+Turner y Hopper usan ahora la [API geométrica común](REMAKE_DIRECTION.md#consultas-de-terreno-y-capacidades-compartidas), independiente de enemigos y sin asignaciones temporales. Repetir las pruebas anteriores de bordes, muros, techos, exclusiones y tránsito; verificar también colisiones TOP/laterales tras centralizar sus caras. La detección de pared cubre ahora toda la altura del cuerpo. No se ha ejecutado la aplicación ni medido rendimiento en móvil.
 
 ### Normal A · caminante grande
 
@@ -206,7 +206,7 @@ La room 7 incluye `BIG_WALKER`, azul intermedio de 32×32, en la plataforma izqu
 
 ### Chaser y visión · primera prueba exploratoria
 
-La room 7 incluye un Chaser morado de 32×32. Validar adquisición frontal, objetivo fuera del triángulo, ocultación total/parcial con 2 de 5 muestras, pérdida y memoria de última posición, espera al alinearse y vuelta a patrulla al olvidar. Comprobar muros bajos/altos, captura/escape y portales, además de regresión de Hopper. Corregida la conexión de F10 al runtime JSON; validar que activa/desactiva hitboxes, campo potencial y posición recordada, también al desplazarse la cámara; su significado y contrato están en [REMAKE_DIRECTION.md](REMAKE_DIRECTION.md#visión-compartida-walker-y-chaser). Las reglas están en [P10](GAME_DESIGN.md#p10--percepción-y-primer-perseguidor).
+La room 7 incluye un Chaser morado de 32×32. Validar adquisición frontal, objetivo fuera del triángulo, ocultación total/parcial con 2 de 5 muestras, pérdida y memoria de última posición, espera al alinearse y vuelta a patrulla al olvidar. Comprobar muros bajos/altos, captura/escape y portales, además de regresión de Hopper. Corregida la conexión de F10 al runtime JSON; validar que activa/desactiva hitboxes, campo potencial y posición recordada, también al desplazarse la cámara; su significado y contrato están en [REMAKE_DIRECTION.md](REMAKE_DIRECTION.md#visión-de-actores). Las reglas están en [P10](GAME_DESIGN.md#p10--percepción-y-primer-perseguidor).
 
 El usuario confirma en una primera prueba exploratoria que el comportamiento observado cuadra con la patrulla, detección y persecución descritas. No equivale a validar por separado todos los casos anteriores. Quedan pendientes esas comprobaciones específicas y medir carga representativa en HTML/móvil.
 
@@ -222,4 +222,4 @@ Comprobar J + K para crear una burbuja debajo del protagonista y rebotar manteni
 
 ### Alcance de Nyam · prueba pendiente
 
-Probar el [alcance nominal de 4 tiles](GAME_DESIGN.md#movimiento-y-terreno--prueba-provisional) del BEAM JSON contra enemigos a distintas distancias y comprobar dónde nacen las burbujas al fallar. La bonificación futura mediante stats/items queda pendiente; esta prueba solo cambia el alcance del BEAM de Nyam en el flujo JSON.
+Probar el [alcance nominal de 4 tiles](GAME_DESIGN.md#movimiento-y-terreno--prueba-provisional) del BEAM JSON contra enemigos a distintas distancias y comprobar dónde nacen las burbujas al fallar. La bonificación futura mediante stats/items queda pendiente; esta prueba solo cambia el alcance del BEAM de Nyam en el juego.

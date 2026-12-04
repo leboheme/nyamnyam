@@ -4,7 +4,7 @@ import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.math.Rectangle;
 import com.badlogic.gdx.utils.Array;
 
-/** Any participant in a JSON runtime scene. Capabilities are optional components. */
+/** Any participant in a scene. Capabilities are optional components. */
 public class RuntimeActor {
     private long id;
     private RuntimeRenderer renderer;

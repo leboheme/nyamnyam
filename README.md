@@ -5,6 +5,8 @@ development launcher. `html` builds a TeaVM runtime and a small Vite shell for
 browser testing and distribution. The web canvas keeps a horizontal 640 × 360
 aspect ratio and scales to fit its container.
 
+The game uses an actor and component runtime. See the [migration history](docs/JSON_RUNTIME_MIGRATION.md#referencia-historica) for the original campaign and the [authoring contract](docs/REMAKE_DIRECTION.md) for the Tiled-to-world build.
+
 ## Requirements
 
 - Java 17 or later as the Gradle runtime. The TeaVM Gradle plugin requires it.

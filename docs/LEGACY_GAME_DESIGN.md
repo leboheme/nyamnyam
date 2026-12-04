@@ -1,5 +1,7 @@
 # Nyam Nyam — Legacy Game Design
 
+La campaña original se consulta desde la [referencia histórica de la migración](JSON_RUNTIME_MIGRATION.md#referencia-historica). Las comparativas de este documento describen el prototipo de aquella etapa.
+
 **Historical implementation reference.** The remake design lives in [GAME_DESIGN.md](GAME_DESIGN.md). These rules are not requirements for the new JSON flow.
 
 This document describes *Nyam Nyam* from the player’s point of view. It is a reconstruction of the game as implemented in the current code and assets, rather than a record of the original design intent.

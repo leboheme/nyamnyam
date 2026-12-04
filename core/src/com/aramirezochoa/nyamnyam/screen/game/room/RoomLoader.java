@@ -352,8 +352,4 @@ public class RoomLoader {
         }
         return layout;
     }
-
-    public RoomInstance loadIfPresent(String internalPath) {
-        return Gdx.files.internal(internalPath).exists() ? load(internalPath) : null;
-    }
 }

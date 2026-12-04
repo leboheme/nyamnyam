@@ -1,6 +1,6 @@
 package com.aramirezochoa.nyamnyam.screen.game.run.runtime;
 
-/** Lifecycle flags shared by JSON objects and consumed by their container. */
+/** Lifecycle flags shared by actors and consumed by their world. */
 public final class RuntimeLifecycle {
     private boolean active = true;
     private boolean removalRequested;

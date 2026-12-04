@@ -2,7 +2,6 @@ package com.aramirezochoa.nyamnyam.screen.game.run;
 
 import com.aramirezochoa.nyamnyam.Constant;
 import com.aramirezochoa.nyamnyam.media.MediaManager;
-import com.aramirezochoa.nyamnyam.screen.game.core.GameplayCamera;
 import com.aramirezochoa.nyamnyam.screen.game.run.actor.PlayerInput;
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.RuntimeActor;
 import com.aramirezochoa.nyamnyam.screen.game.room.RoomInstance;
@@ -27,11 +26,6 @@ public class RunRuntime {
     private final PlayerInput playerInput = new PlayerInput();
     private final PlayerInput touchInput = new PlayerInput();
     private boolean perceptionDebug;
-
-    public RunRuntime(MediaManager mediaManager, RunState runState, GameStatus gameStatus) {
-        this(mediaManager, runState, gameStatus,
-                Constant.MAIN_AVATAR_SPAWN_POSITION.x, Constant.MAIN_AVATAR_SPAWN_POSITION.y);
-    }
 
     public RunRuntime(MediaManager mediaManager, RunState runState, GameStatus gameStatus,
                       float spawnX, float spawnY) {

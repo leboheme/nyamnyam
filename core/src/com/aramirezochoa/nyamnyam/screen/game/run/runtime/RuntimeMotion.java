@@ -4,7 +4,7 @@ import com.badlogic.gdx.math.Vector2;
 
 import static com.aramirezochoa.nyamnyam.screen.game.run.PrototypeBalance.TILE_INERTIA_FRICTION;
 
-/** Motion data for a JSON runtime object; physics systems own its integration. */
+/** Motion data for a runtime actor; physics systems own its integration. */
 public final class RuntimeMotion {
     public final Vector2 velocity = new Vector2();
     public final Vector2 acceleration = new Vector2();

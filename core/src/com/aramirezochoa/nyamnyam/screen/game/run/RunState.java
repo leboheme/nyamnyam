@@ -1,6 +1,5 @@
 package com.aramirezochoa.nyamnyam.screen.game.run;
 
-import com.aramirezochoa.nyamnyam.screen.game.room.RoomInstance;
 import com.badlogic.gdx.utils.Array;
 
 /** Mutable state shared across rooms during one game run. */
@@ -26,22 +25,6 @@ public class RunState {
             throw new IllegalArgumentException("Floor is required");
         }
         floors.add(floor);
-    }
-
-    public RoomInstance getCurrentRoom() {
-        FloorState floor = getCurrentFloor();
-        return floor == null ? null : floor.getCurrentRoom();
-    }
-
-    /** Compatibility helper for the current one-room JSON prototype. */
-    public void setCurrentRoom(RoomInstance currentRoom) {
-        floors.clear();
-        currentFloorIndex = 0;
-        if (currentRoom != null) {
-            FloorState floor = new FloorState();
-            floor.addRoom(currentRoom);
-            floors.add(floor);
-        }
     }
 
     public void setCurrentFloorIndex(int currentFloorIndex) {

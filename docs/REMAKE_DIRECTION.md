@@ -4,7 +4,7 @@
 
 Fuente de verdad de la **dirección arquitectónica orientativa y la autoría de contenido**, no de las reglas de producto ni del alcance inmediato. Consultar [GAME_DESIGN.md](GAME_DESIGN.md), [PROTOTYPE.md](PROTOTYPE.md) e [IDEAS.md](IDEAS.md) para esos ámbitos.
 
-Destino: web jugable en móvil, con desktop como entorno de desarrollo. Mantener el flujo TMX legacy como comparación mientras el flujo de rooms JSON evoluciona. El contrato describe el runtime JSON actual; las comprobaciones manuales y pendientes pertenecen a PROTOTYPE.md. El diagrama objetivo sigue siendo orientativo. Verificar el código antes de modificarlo.
+Destino: web jugable en móvil, con desktop como entorno de desarrollo. Este documento describe el contrato de autoría y del runtime de actores. Las comprobaciones manuales están en [PROTOTYPE.md](PROTOTYPE.md).
 
 La referencia de escala y las convenciones de producción de arte viven en [ART_GUIDE.md](ART_GUIDE.md). Sus tamaños de canvas no cambian automáticamente las dimensiones lógicas ni las colisiones.
 
@@ -16,7 +16,7 @@ Las reglas y medidas pertenecen a [P6](GAME_DESIGN.md#p6--runs-áreas-y-generaci
 
 ### Primer incremento implementado — una sola área
 
-El primer incremento separó la coordinación de teclado, cámara y render en `RunRuntime` de la simulación local en `AreaRuntime`. Las responsabilidades actuales se describen en [Runtime JSON implementado](#runtime-json-implementado).
+El primer incremento separó la coordinación de teclado, cámara y render en `RunRuntime` de la simulación local en `AreaRuntime`. Las responsabilidades actuales se describen en [Runtime de actores](#runtime-de-actores).
 
 En aquel primer incremento el comportamiento seguía siendo de una sola área con protagonista, usando la configuración y persistencia anteriores. No hay aún composición de dos piezas, transferencia de protagonista, simulación sin protagonista ni registro persistente de recompensas. La separación no implica que esos casos estén soportados. `core:compileJava` pasa; la regresión jugable está pendiente.
 
@@ -118,50 +118,13 @@ Esto valida conectividad topológica, no caminos físicos dentro de un área, sa
 
 La revisión inicial detectó que `RunRuntime` reunía geometría, entidades y gameplay con cámara, input y recursos de pantalla. La separación permitió simular dos recintos sin duplicar al protagonista ni mezclar sus físicas. Las referencias técnicas primarias de una sola área se mantienen para el generador antiguo retirado; no determinan el formato del nuevo recorrido. Las especies JSON actuales admiten un área sin protagonista local; las especies legacy que asumen siempre un objetivo no se incorporan por ello automáticamente al nuevo bestiario.
 
-## Arquitectura objetivo (borrador)
+## Organización del runtime
 
-Este dibujo expresa una dirección para experimentar, no un contrato que haya que implementar literalmente. La idea es que Tiled siga siendo una herramienta de edición y que el runtime use datos propios sin cargar TMX.
+- `screen.game` contiene la pantalla y sus paquetes de HUD, controles y consola.
+- `screen.game.room` describe salas, materiales, carga, render y consultas de terreno.
+- `screen.game.run` coordina generación, navegación, cámara y estado de partida. `run.actor` contiene capacidades y consultas de actores. `run.runtime` contiene actores, componentes y simulación compartida.
 
-```mermaid
-flowchart TD
-    subgraph Authoring["Autoría"]
-        Tiled["Tiled: room.tmx"] --> Compiler["Compilador de contenido"]
-        Compiler --> RoomJson["RoomConfig JSON"]
-        RunJson["RunConfig JSON<br/>floors, pools y pesos"]
-    end
-
-    subgraph Runtime["Runtime"]
-        Loader["Loaders LibGDX Json"]
-        RoomJson --> Loader
-        RunJson --> Loader
-        Loader --> Configs["Configuración tipada<br/>RoomConfig + RunConfig"]
-        Configs --> Factory["RunFactory<br/>selección reproducible con seed"]
-        Factory --> RunState["RunState"]
-        RunState --> FloorState["FloorState<br/>salas y conexiones"]
-        FloorState --> Room["RoomInstance<br/>material mutable y colisión cacheada<br/>layout y estado local"]
-        Room --> Actors["Entidades de la sala<br/>Layouts de enemigos"]
-
-        Wrapper["GameWrapper<br/>coordinador"] --> RunState
-        Wrapper --> Systems["Sistemas de gameplay<br/>movimiento, combate, spawns y transiciones"]
-        Systems --> Room
-        Systems --> Actors
-        Renderer["Renderers"] --> Room
-        Renderer --> Actors
-        Status["GameStatus<br/>estado legacy durante la migración"] --> Wrapper
-    end
-```
-
-### Responsabilidades orientativas
-
-- `RoomConfig` describe geometría, materiales, propiedades de sala y alternativas de layout. Cada layout combina enemigos y comidas.
-- `RunConfig` describe floors, candidatos de salas, pesos de selección, pools de contenido y temas visuales.
-- Los loaders convierten los JSON en datos Java tipados. Los enums representan conceptos cerrados del juego, como materiales, enemigos, comidas y tipos de conexión. Los nombres de archivo localizan contenido editable.
-- `RunFactory` crea una run con una semilla. Las selecciones usan el mismo generador aleatorio para poder reproducir una run durante depuración.
-- `RunState` conserva el estado que cambia durante la partida: semilla, floor actual, conexiones y sala activa.
-- `RoomInstance` copia solo los datos que necesita para jugar. Conserva la cuadrícula mutable, la colisión derivada y el estado local; no guarda el `RoomConfig` original.
-- `GameWrapper` coordina sistemas y render, mientras el estado de la run y de la sala vive en sus propios objetos.
-
-`GameStatus` conserva responsabilidades legacy. Su encaje con los nuevos recursos y `RunState` debe revisarse al implementar cada incremento; no trasladar sus reglas antiguas como requisitos del remake.
+La campaña original se consulta desde la [referencia histórica](JSON_RUNTIME_MIGRATION.md#referencia-historica).
 
 En el TMX de una room, la capa `room` define el material. El grupo `content` contiene un object layer por alternativa de layout; los objetos con nombre de enum (`BOOF`, `FRUIT_APPLE`, etc.) se convierten a spawns tipados. Los objetos se alinean a la cuadrícula y usan coordenadas de tiles desde la esquina inferior izquierda en el JSON. Las imágenes de tileset son solo previews de Tiled: `make compile-world WORLD=world_01 FORCE=1` genera el paquete de runtime sin referencias a esas imágenes. `art_files/stages/rooms/everything.tmx` conserva el laboratorio independiente de funcionalidades; no se incluye en el mundo.
 
@@ -211,7 +174,7 @@ El archivo declara `format: "nyam-world"`, `version: 1`, `theme: "STATIC_TILES"`
 
 `WorldLoader` carga y valida el paquete con LibGDX Json. `RoomGenerator` recorre sus claves en orden estable y usa `RoomLoader` para crear instancias independientes desde las definiciones en memoria, tanto para inspección como para cada colocación. Valida dimensiones, escala, portales y llegadas; aplica el theme sin retener la configuración en el estado vivo. Cada `PlacedArea` guarda el nombre local de su pieza y la instancia con el layout elegido.
 
-Los prototipos anteriores se conservan como fuentes TMX, no como assets compilados. Se han retirado `7.json`, los JSON `nav_*`, `prototype_v1`, los experimentos, las composiciones fijas y sus generadores/cargas específicos. `stage 7` carga ahora el TMX legacy; la room JSON de laboratorio ya no forma parte de la distribución.
+Las fuentes TMX de los prototipos anteriores se conservan como referencia de autoría. El contenido jugable se carga desde los paquetes de mundo.
 
 ### Generación de rooms con seed
 
@@ -233,7 +196,7 @@ La validación no hace pathfinding ni demuestra que todos los saltos o combates 
 
 ### Navegación y persistencia del recorrido
 
-Empezar o continuar desde el menú inicia una partida nueva en `world_01` con una seed aleatoria, sin restaurar la campaña legacy ni pasar por la intro. `seed <n>` utiliza el mismo inicio con una seed explícita; `seed` consulta mundo, seed, room, área actual, ruta de pieza y layout. El comando ya no acepta otro mundo. `restart` reconstruye el mismo recorrido con salud y estados de una run nueva. `stage <n>` permite seguir comparando con las salas individuales y el legacy.
+Empezar o continuar desde el menú inicia una partida nueva en `world_01` con una seed aleatoria directamente. `seed <n>` utiliza el mismo inicio con una seed explícita; `seed` consulta mundo, seed, room, área actual, ruta de pieza y layout. El comando ya no acepta otro mundo. `restart` reconstruye el mismo recorrido con salud y estados de una run nueva.
 
 `FloorState` conserva la seed y las colocaciones. Solo la room visitada tiene runtime, con todas sus áreas vivas. Las transiciones por puerta guardan los residentes de todas ellas y crean las simulaciones de la room de destino; Nyam llega al área y acceso indicados por el enlace. Se conservan salud, material, áreas resueltas, drops y evaluaciones de recompensas; los encuentros pendientes se reconstruyen al abandonar la room completa según [P6.A](GAME_DESIGN.md#p6a--estructura-y-ritmo). Cruzar un portal interno no reinicia encuentros.
 
@@ -241,9 +204,9 @@ Las puertas consultan exclusivamente el combate de su área: rojo mientras está
 
 El minimapa se muestra en las partidas generadas, ocupando provisionalmente el espacio del botón de pausa. Cada room ocupa una casilla, con un color por área y división discontinua si son dos. Las marcas distinguen los accesos laterales por altura; el encabezado muestra seed y room actual. Sigue siendo una vista completa de debug sin niebla de exploración. El procedimiento y los resultados de verificación viven en [PROTOTYPE.md](PROTOTYPE.md#objetivo-actual--movilidad-y-terreno).
 
-## Runtime JSON implementado
+## Runtime de actores
 
-El flujo JSON usa RunRuntime; GameWrapper conserva el flujo TMX para comparación. `GameplayCamera` sigue el objetivo acotado a la sala con una velocidad máxima basada en el movimiento físico del protagonista (como mínimo su velocidad normal de marcha), más recuperación proporcional a la distancia pendiente. Usa `deltaTime`, no deriva velocidad de las correcciones de posición y se coloca directamente en el primer frame de cada runtime. Redimensionar conserva la posición. El seguimiento TMX mantiene su colocación inmediata; el usuario validó exploratoriamente que el suavizado JSON reduce los tirones por colisión. GameScreen selecciona el runtime y coordina UI/input, sin alojar las reglas nuevas de combate, recursos o resolución de sala.
+`GameplayCamera` sigue el objetivo acotado a la sala con una velocidad máxima basada en el movimiento físico del protagonista (como mínimo su velocidad normal de marcha), más recuperación proporcional a la distancia pendiente. Usa `deltaTime`, no deriva velocidad de las correcciones de posición y se coloca directamente en el primer frame de cada runtime. Redimensionar conserva la posición. El seguimiento TMX mantiene su colocación inmediata; el usuario validó exploratoriamente que el suavizado JSON reduce los tirones por colisión. GameScreen selecciona el runtime y coordina UI/input, sin alojar las reglas nuevas de combate, recursos o resolución de sala.
 
 **Runtime JSON actual:** el objetivo pendiente y las pruebas manuales están en [PROTOTYPE.md](PROTOTYPE.md#objetivo-actual--movilidad-y-terreno). Las reglas de diseño vigentes están en [GAME_DESIGN.md](GAME_DESIGN.md#p7--combate-recursos-y-supervivencia). Actualizar esta fotografía al cambiar el código, sin tratar decisiones provisionales como requisitos.
 
@@ -284,17 +247,17 @@ El tileset compartido `room-tools/materials.tsx` asigna SOLID, PLATFORM y REBOUN
 
 `RoomInstance` cachea los laterales expuestos de superficies con espacio jugable encima. Al mutar el terreno actualiza la celda, sus vecinos laterales y el inferior. Al pulsar salto se consultan únicamente las celdas que toca el cuerpo lógico. Nyam usa 28×28 para terreno y conserva su sprite de atlas y su hitbox de contactos con inset.
 
-`MainAvatar` gestiona la carga según las [reglas de movilidad](GAME_DESIGN.md#movimiento-y-terreno--prueba-provisional). El factor de velocidad vertical se ajusta en `PrototypeBalance.DOUBLE_JUMP_FACTOR`.
+`RuntimePlayerMotor` gestiona la carga según las [reglas de movilidad](GAME_DESIGN.md#movimiento-y-terreno--prueba-provisional). El factor de velocidad vertical se ajusta en `PrototypeBalance.DOUBLE_JUMP_FACTOR`.
 
-Acción A llama a `fire()`. Nyam usa `FireAvatarState`, que emite en su primera actualización.
+`RuntimePlayerFireController` procesa el ataque de Nyam.
 
-`PrototypeBalance.NYAM_SHOT_FORWARD_FRACTION` controla la posición horizontal del centro del BEAM normal JSON, reflejada al mirar a la izquierda. El cuerpo lógico JSON del BEAM tiene 16 px de altura (`BEAM_LOGICAL_HEIGHT`), centrado verticalmente en Nyam; el sprite conserva su tamaño y se centra sobre ese cuerpo. Al crearlo, su cara de avance puede ajustar el origen vertical hasta 8 px (`BEAM_ORIGIN_VERTICAL_ADJUSTMENT`) para aprovechar una abertura próxima, sin desplazarlo horizontalmente. `NyamAvatar.createNormalFire()` coloca el proyectil antes de añadirlo al mundo. El estado del proyectil calcula su recorrido desde ese origen al comenzar a actualizarse. No se altera `ProjectileType.BEAM` ni el origen legacy.
+`PrototypeBalance.NYAM_SHOT_FORWARD_FRACTION` controla la posición horizontal del centro del BEAM normal, reflejada al mirar a la izquierda. El cuerpo lógico del BEAM tiene 16 px de altura (`BEAM_LOGICAL_HEIGHT`), centrado verticalmente en Nyam; el sprite conserva su tamaño y se centra sobre ese cuerpo. Al crearlo, su cara de avance puede ajustar el origen vertical hasta 8 px (`BEAM_ORIGIN_VERTICAL_ADJUSTMENT`) para aprovechar una abertura próxima, sin desplazarlo horizontalmente. `RuntimePlayerFireController` coloca el proyectil y `RuntimeBeamController` se encarga de su recorrido.
 
-En el flujo JSON, `NyamAvatar.getFireDistance()` suma `BASE_ATTACK_RANGE_TILES` y `NYAM_ATTACK_RANGE_BONUS_TILES` de `PrototypeBalance` y convierte el resultado a píxeles. La distancia limita el recorrido del proyectil desde su origen; la anchura del cuerpo del BEAM puede hacer que contacte con un enemigo antes de que su centro recorra toda esa distancia. El flujo TMX conserva `MainAvatar.getFireDistance()`.
+El alcance de Beam suma `BASE_ATTACK_RANGE_TILES` y `NYAM_ATTACK_RANGE_BONUS_TILES` de `PrototypeBalance` y convierte el resultado a píxeles. La distancia limita el recorrido del proyectil desde su origen; la anchura del cuerpo del BEAM puede hacer que contacte con un enemigo antes de que su centro recorra toda esa distancia.
 
-Al convertirse en burbuja, el BEAM conserva el centro como origen de referencia. `BubbleTerrain.findFreePosition()` busca la posición libre más cercana dentro de 16 px por eje (`BUBBLE_SPAWN_ADJUSTMENT`), usando caras de tiles como candidatos. Si no cabe el cuerpo completo de la burbuja, esta revienta. Se mantiene la explosión por solapamiento con el tirador al acabar un disparo bloqueado, así como el retraso existente de conversión BEAM→burbuja; no hay inmunidad especial para saltar sobre una recién creada. Este ajuste corresponde al flujo JSON.
+Al convertirse en burbuja, el BEAM conserva el centro como origen de referencia. `BubbleTerrain.findFreePosition()` busca la posición libre más cercana dentro de 16 px por eje (`BUBBLE_SPAWN_ADJUSTMENT`), usando caras de tiles como candidatos. Si no cabe el cuerpo completo de la burbuja, esta revienta. Se mantiene la explosión por solapamiento con el tirador al acabar un disparo bloqueado, así como el retraso existente de conversión BEAM→burbuja; no hay inmunidad especial para saltar sobre una recién creada.
 
-`GamePad.PlayerActions` comparte seis intenciones explícitas con el teclado: left/right/up/down/action/jump. Implementa un layout JSON con cruceta a la izquierda y dos botones de acción a la derecha (su activación inicial tiene una [incidencia pendiente](PROTOTYPE.md#incidencias-abiertas)), con hitboxes ajustadas al tamaño visible y un puntero independiente por botón. El layout usa el viewport HUD y ancla las acciones al lateral derecho al redimensionar. Las flechas se dibujan con shapes y su renderer se libera al disponer el GamePad. No hay gestos de arrastre ni combinación de salto/UP. En TMX se conservan los cuatro botones, posiciones y márgenes de toque anteriores, sin agarres.
+`GamePad.PlayerActions` entrega cuatro acciones a `RunRuntime`: izquierda, derecha, ataque y salto. Los botones mantienen el layout de cuatro botones.
 
 
 ### Combate y ciclo de vida
@@ -307,13 +270,13 @@ El [alcance de la migración](JSON_RUNTIME_MIGRATION.md#combate-provisional) fij
 
 ### Recursos, carga y derrota
 
-ToothHealth guarda unidades enteras de medio diente en RunState, fuera de RoomInstance y GameStatus. Ya no existe reserva de salivación en el flujo JSON; el ataque se rige por Cadence base. Las reglas jugables están en [P7.B–C](GAME_DESIGN.md#p7b--ataque-libre-y-comida-común).
+ToothHealth guarda unidades enteras de medio diente en RunState, fuera de RoomInstance y GameStatus. Ya no existe reserva de salivación en el juego; el ataque se rige por Cadence base. Las reglas jugables están en [P7.B–C](GAME_DESIGN.md#p7b--ataque-libre-y-comida-común).
 
-`stage <n>` recarga contenido sin restaurar recursos. `restart` los restaura expresamente y recarga la sala actual. La navegación modular conserva los residentes descritos en el contrato de catálogos; los enemigos de combates parciales aún se reconstruyen. Nueva pantalla/run crea un RunState nuevo.
+La navegación conserva los residentes descritos en el contrato de catálogos. Los enemigos de combates parciales aún se reconstruyen. Una nueva partida crea un `RunState` nuevo.
 
-La entrada JSON usa idle y spawnTimer=-1: sin bloqueo SPAWN ni inmunidad inicial. El daño reutiliza el timer/parpadeo existente para su ventana de protección. Al agotar salud se usa una pose DEAD propia, sin los efectos legacy de DeadEntityState; después de una espera se llama a GameStatus.setGameState(LOSE). Cargar sala a cero no revive. Pausa detiene la espera.
+Nyam entra en reposo. Al agotar la salud, el runtime muestra la pose de derrota y espera antes de señalar `GameState.LOSE`. La pausa detiene esa espera.
 
-GameStatus sigue siendo la señal de estado para los listeners y conserva puntuación/vidas legacy; no se ha migrado globalmente. El flujo JSON no lee ni concede puntuación: remates, comida y dientes tampoco activan vidas extra por puntos. Su HUD oculta score y limpia mensajes de puntos al entrar; el score de GameStatus y su presentación quedan para TMX. La salud JSON no consume vidas persistentes, no reduce boosts al recibir daño y no usa su respawn. StageCompletion queda reservado a TMX.
+`GameStatus` señala los cambios de estado de pantalla y conserva los datos de perfil que usan el menú y la tienda. La partida usa `ToothHealth`.
 
 ### Configuración y herramientas de balance
 
@@ -324,7 +287,6 @@ GameStatus sigue siendo la señal de estado para los listeners y conserva puntua
 - `PickupType`: IDs numéricos explícitos y estables: 1–4 dientes provisionales; 5–9 están reservados y no aparecen en la enumeración. No usar ordinal ni nombres provisionales como identidad persistente. Aún no es un catálogo general de objetos.
 - `DebugConsole`: comandos `stage`, `restart`, `killall`, `spawn` y `stats`; disponibilidad actual solo Desktop. `spawn list` ofrece dientes 1–4 e identifica 5–9 como reservados. `stats` consulta solo Cadence base. Los comandos conservados para la prueba se resumen en [PROTOTYPE.md](PROTOTYPE.md#valores-y-herramientas-que-se-conservan-para-la-prueba).
 
-No se ha introducido ECS ni sistema genérico de drops de calidad o efectos. Las constantes de movimiento/cadencia todavía compartidas con el legacy no se han trasladado indiscriminadamente.
 
 ## Criterios de evolución
 
@@ -338,7 +300,7 @@ No se ha introducido ECS ni sistema genérico de drops de calidad o efectos. Las
 El inventario de reglas TMX y las brechas observadas durante la migración se conservan como referencia histórica en [LEGACY_GAME_DESIGN.md](LEGACY_GAME_DESIGN.md#inventario-técnico-de-migración-referencia-histórica).
 
 
-### Emisores de burbujas en rooms JSON
+### Emisores de burbujas
 
 La capa opcional de objetos `bubbleEmitters` usa segmentos polyline de dos puntos,
 ortogonales, sin rotación y alineados a la rejilla. Color de autoría recomendado:
@@ -371,7 +333,7 @@ Cada bola y cada pincho tiene además un máximo absoluto de 10 s desde su creac
 (`PrototypeBalance.SPIKE_MAX_LIFETIME_SECONDS`), incluido el tránsito protegido por
 portales. Al agotarlo se retira sin germinar; los timers normales pueden retirarlo antes.
 
-## IA de enemigos JSON · primeros caminantes
+## IA de enemigos · primeros caminantes
 
 El ID `WALKER` del layout crea un actor de 16×16 con `RuntimeCreatureComponent` y `RuntimeWalkerController`. La dirección inicial viene del layout. La presentación usa un sprite provisional que se tiñe de azul al detectar peligro mortal y durante la mecha. El estallido se resuelve en `RuntimeCombatSystem` y la derrota usa el mismo flujo de recompensa que cualquier otra causa. El [GDD](GAME_DESIGN.md#ritmo-y-personalidad-de-los-primeros-enemigos) describe el comportamiento y la [guía de migración](JSON_RUNTIME_MIGRATION.md#participantes) delimita las especies disponibles.
 
@@ -399,19 +361,11 @@ Las consultas recorren directamente filas y columnas afectadas, sin barridos por
 
 `AvatarLocomotion` sustituye a `EnemyLocomotion`: la capacidad de salto sirve para cualquier `Avatar`, no solo enemigos. No se atribuye esa capacidad a todas las entidades. Las decisiones de patrulla, enfado, captura o salto siguen en los comportamientos correspondientes. No se añade un framework universal de IA ni un grafo de navegación.
 
-### Visión compartida, Walker y Chaser
+### Visión de actores
 
-Las reglas jugables de percepción están en [P10](GAME_DESIGN.md#p10--percepción-y-primer-perseguidor). `VisionField` guarda el alcance frontal, la pendiente precalculada del semiángulo y el umbral de muestras. `VisionTrait` ofrece por defecto la dirección de `Entity.lookingAt`, pero permite que el comportamiento la sobreescriba según el estado actual. `WalkerInstinct` usa la dirección opuesta durante `RETREAT`; en el resto de estados sigue su orientación visual. `VisionQueries.observe()` reemplaza un array proporcionado por el llamador con las entidades activas que ve el observador en su área: protagonista, enemigos, criaturas, mascotas, comida, proyectiles y burbujas; excluye al propio observador. No filtra por especie, tamaño ni bando. El comportamiento interpreta el resultado y conserva su propia memoria. La comprobación geométrica queda interna: el filtro triángulo–rectángulo usa ejes separadores; las cinco muestras se sitúan al 10/30/50/70/90 % de altura en el centro horizontal. El barrido reutiliza el array y no crea objetos por consulta. Se corta al cumplir el umbral o resultar imposible alcanzarlo con las muestras restantes.
+`VisionField` guarda alcance, pendiente y umbral de muestras. `VisionQueries.observe()` rellena el array del llamador con actores activos visibles de su área y excluye al observador. Walker interpreta ese resultado en su controlador. `TerrainQueries.hasLineOfSight()` recorre las celdas y consulta su opacidad.
 
-`VisionTrait` es una capacidad opcional del comportamiento: expone únicamente su `VisionField` y la altura relativa de los ojos. Posición, cuerpo y dirección proceden del `Avatar`; objetivos, resultados observados, memoria y decisiones quedan fuera del trait. `Avatar.getVisionTrait()` devuelve null por defecto. `Enemy` delega en su estado activo y `Creature` en su comportamiento compuesto, de modo que cualquier implementación futura del trait entra automáticamente en el debug sin acoplar el renderer a una especie.
-
-`TerrainQueries.hasLineOfSight()` recorre la cuadrícula con DDA. El primer tile opaco interrumpe la línea; los pasos que cruzan exactamente una esquina comprueban también las dos celdas laterales. No se transforma la línea por portales. `CollisionWorld.blocksSight()` es la frontera óptica; en JSON consulta `RoomMaterial.blocksSight()` y el área jugable, con límites/exclusiones opacos. Ambos materiales son opacos por ahora, también por debajo. El movimiento y las caras de `TileType` no definen la opacidad.
-
-`ChaserEnemy` (`CHASER`) tiene placeholder morado y cuerpo/hitbox de 32×32; preview en el tile 59 de `enemies`. `ChaserBehavior` reutiliza Hopper mediante puntos de extensión para intención, movimiento y reacción ante muros. Consulta todas las entidades visibles, pero por ahora solo reacciona si entre ellas está el protagonista activo. La observación guarda coordenadas, no una referencia que permita seguir al objetivo oculto. Los parámetros están en `PrototypeBalance.CHASER_*`. La primera evaluación se escalona según el ID estable del observador; después hay como máximo una evaluación por intervalo, sin ráfagas para recuperar frames perdidos. El tránsito protegido suspende la actualización como en las demás entidades.
-
-F10 se procesa en `RunRuntime` y activa el overlay JSON de `NavigationDebugRenderer`, que usa la proyección de la cámara activa y su propio renderer. No depende del flag ni del renderer estático de `GameWrapper`. Incluye hitboxes y dibuja en morado el triángulo potencial de cualquier avatar cuyo comportamiento implemente `VisionTrait`, sin recortarlo por obstáculos. Los trazos rojos marcan los cantos disponibles para el doble salto. La cruz verde del Chaser indica la última posición recordada, no necesariamente un objetivo visible en ese instante; esta memoria sigue siendo debug específico suyo. La room 7 incluye uno en la plataforma derecha bajo los caminantes pequeños. No hay oído, olfato ni mediciones de rendimiento móvil todavía.
-
-`ChaserBehavior` distingue PATROL, CHASE y SEARCH. SEARCH comienza al llegar sin visión a la posición recordada o al expirar la memoria, esperando a estar apoyado para iniciar las miradas. Hace dos giros alternos con duración sorteada una vez por lado entre `CHASER_SEARCH_LOOK_MIN_SECONDS` y `CHASER_SEARCH_LOOK_MAX_SECONDS`; detiene el movimiento propio sin anular inercia ni gravedad. Cada giro adelanta la próxima evaluación visual. Detectar al objetivo cancela la búsqueda; completar ambas miradas devuelve a patrulla. F10 conserva la cruz de última posición durante SEARCH. El pooling reinicia fases, temporizadores y observaciones.
+F10 activa el overlay de navegación y percepción en `RunRuntime`.
 
 ### Ritmos de movimiento
 

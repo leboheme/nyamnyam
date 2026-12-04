@@ -10,7 +10,7 @@ import java.util.function.Consumer;
 
 import static com.aramirezochoa.nyamnyam.screen.game.run.PrototypeBalance.WALKER_BURST_VISUAL_SECONDS;
 
-/** Resolves attacks between actors belonging to one JSON runtime area. */
+/** Resolves attacks between actors belonging to one area. */
 public final class RuntimeCombatSystem {
     private static final class Burst {
         float x, y, radius, elapsed;

@@ -1,6 +1,6 @@
 package com.aramirezochoa.nyamnyam.screen.game.room;
 
-/** Temporary fixed tile-sheet assignment used by the first JSON room renderer. */
+/** Temporary fixed tile-sheet assignment used by the room renderer. */
 public enum RoomAppearance {
     STATIC_TILES(112);
 

@@ -1,0 +1,13 @@
+package com.aramirezochoa.nyamnyam.screen.game.room;
+
+/** Directional terrain faces shared by collision resolution and read-only queries. */
+public enum TileType {
+    SOLID,
+    PLATFORM,
+    NO_BLOCK;
+
+    public boolean blocksFromBelow() { return this == SOLID; }
+    public boolean supportsTop() { return this != NO_BLOCK; }
+    public boolean blocksFromLeft() { return this == SOLID; }
+    public boolean blocksFromRight() { return this == SOLID; }
+}

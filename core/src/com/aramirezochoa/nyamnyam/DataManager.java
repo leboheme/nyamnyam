@@ -1,6 +1,6 @@
 package com.aramirezochoa.nyamnyam;
 
-import com.aramirezochoa.nyamnyam.screen.game.core.entity.avatar.main.MainAvatarType;
+import com.aramirezochoa.nyamnyam.screen.menu.CharacterType;
 import com.aramirezochoa.nyamnyam.screen.game.status.GameStatus;
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Preferences;
@@ -32,7 +32,7 @@ public enum DataManager {
     private boolean firstTime = false;
     private long nextFreeLiveTimer;
     private long lastDailyGift;
-    private MainAvatarType currentCharacter = MainAvatarType.NYAM;
+    private CharacterType currentCharacter = CharacterType.NYAM;
     private boolean externalGift;
     private boolean showRateUs;
 
@@ -49,7 +49,7 @@ public enum DataManager {
 
     public void loadNewGame() {
         gameStatus = new GameStatus(1, Constant.GAME_NEW_GAME_LIVES, 0);
-        saveGameStatus(false);
+        saveGameStatus();
     }
 
     public void init() {
@@ -138,14 +138,8 @@ public enum DataManager {
         return gameStatus;
     }
 
-    public void saveGameStatus(boolean decreaseLive) {
-        // save status
+    public void saveGameStatus() {
         saveStatus(gameStatus);
-        // check if lives < Constant.GAME_NEW_GAME_LIVES, then activate timer
-        if (decreaseLive && gameStatus.getLives() == 2) {
-            nextFreeLiveTimer = getTime() + Constant.GAME_FREE_LIVE_TIMER;
-            saveNextFreeLiveTimer();
-        }
     }
 
     private void saveNextFreeLiveTimer() {
@@ -201,11 +195,11 @@ public enum DataManager {
         saveLastDailyGift();
     }
 
-    public MainAvatarType getCurrentCharacter() {
+    public CharacterType getCurrentCharacter() {
         return currentCharacter;
     }
 
-    public void setCurrentCharacter(MainAvatarType currentCharacter) {
+    public void setCurrentCharacter(CharacterType currentCharacter) {
         this.currentCharacter = currentCharacter;
         saveCurrentCharacter();
         loadCurrentGame(getDataCode());
@@ -214,11 +208,11 @@ public enum DataManager {
     private void loadCurrentCharacter() {
         Preferences prefs = Gdx.app.getPreferences(COMMON_DATA);
         if (!prefs.contains(CURRENT_CHARACTER)) {
-            currentCharacter = MainAvatarType.NYAM;
+            currentCharacter = CharacterType.NYAM;
             prefs.putString(CURRENT_CHARACTER, currentCharacter.name());
             prefs.flush();
         } else {
-            currentCharacter = MainAvatarType.valueOf(prefs.getString(CURRENT_CHARACTER));
+            currentCharacter = CharacterType.valueOf(prefs.getString(CURRENT_CHARACTER));
         }
     }
 

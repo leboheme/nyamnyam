@@ -1,6 +1,6 @@
 package com.aramirezochoa.nyamnyam.screen.game.run.runtime;
 
-/** Marks the single player actor in a JSON area. */
+/** Marks the player actor in an area. */
 public final class RuntimePlayerComponent implements RuntimeComponent {
     private float invulnerability;
     private boolean defeated;

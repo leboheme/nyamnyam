@@ -1,9 +1,8 @@
 package com.aramirezochoa.nyamnyam.screen.game.run.runtime;
 
-import com.aramirezochoa.nyamnyam.screen.game.core.CollisionLayer;
-import com.aramirezochoa.nyamnyam.screen.game.core.CollisionWorld;
-import com.aramirezochoa.nyamnyam.screen.game.core.entity.avatar.types.DirectionType;
-import com.aramirezochoa.nyamnyam.screen.game.core.perception.VisionField;
+import com.aramirezochoa.nyamnyam.screen.game.room.CollisionWorld;
+import com.aramirezochoa.nyamnyam.screen.game.run.actor.DirectionType;
+import com.aramirezochoa.nyamnyam.screen.game.run.actor.VisionField;
 import com.aramirezochoa.nyamnyam.screen.game.run.creature.CreatureType;
 import com.badlogic.gdx.graphics.g2d.TextureAtlas;
 
@@ -11,7 +10,7 @@ import static com.aramirezochoa.nyamnyam.screen.game.run.PrototypeBalance.WALKER
 import static com.aramirezochoa.nyamnyam.screen.game.run.PrototypeBalance.WALKER_VISION_RANGE_TILES;
 import static com.aramirezochoa.nyamnyam.screen.game.run.PrototypeBalance.WALKER_VISIBLE_SAMPLES;
 
-/** Creates composed creature actors without using the legacy EntityFactory. */
+/** Creates composed creature actors. */
 public final class RuntimeCreatureFactory {
     private RuntimeCreatureFactory() { }
 

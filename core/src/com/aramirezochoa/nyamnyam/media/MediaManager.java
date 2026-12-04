@@ -16,8 +16,6 @@ import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.BitmapFont;
 import com.badlogic.gdx.graphics.g2d.TextureAtlas;
-import com.badlogic.gdx.maps.tiled.TiledMap;
-import com.badlogic.gdx.maps.tiled.TmxMapLoader;
 import com.badlogic.gdx.scenes.scene2d.Actor;
 import com.badlogic.gdx.scenes.scene2d.ui.Button;
 import com.badlogic.gdx.scenes.scene2d.ui.CheckBox;
@@ -62,7 +60,6 @@ public enum MediaManager {
     GAME {
         @Override
         public void loadAssets(AssetManager manager) {
-            manager.load("data/stages/entities.png", Texture.class);
             manager.load("data/stages/tiles.png", Texture.class);
             manager.load("data/game/game.atlas", TextureAtlas.class);
             manager.load("data/game/background.atlas", TextureAtlas.class);
@@ -304,12 +301,5 @@ public enum MediaManager {
         if (((Music) get(theme)).isPlaying()) {
             ((Music) get(theme)).stop();
         }
-    }
-
-    public TiledMap loadMap(String map) {
-        manager.setLoader(TiledMap.class, new TmxMapLoader(new InternalFileHandleResolver()));
-        manager.load(map, TiledMap.class);
-        manager.finishLoading();
-        return manager.get(map);
     }
 }

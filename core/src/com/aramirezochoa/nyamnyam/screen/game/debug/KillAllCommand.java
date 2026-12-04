@@ -2,7 +2,7 @@ package com.aramirezochoa.nyamnyam.screen.game.debug;
 
 import java.util.function.IntSupplier;
 
-/** Debug shortcut through the normal JSON defeat/reward path. */
+/** Debug shortcut through the normal defeat and reward path. */
 public final class KillAllCommand implements DebugCommand {
     private final IntSupplier defeatAll;
 

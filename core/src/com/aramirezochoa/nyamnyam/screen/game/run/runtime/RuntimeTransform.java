@@ -2,7 +2,7 @@ package com.aramirezochoa.nyamnyam.screen.game.run.runtime;
 
 import com.badlogic.gdx.math.Vector2;
 
-/** Mutable spatial data owned by a JSON runtime object. */
+/** Mutable spatial data owned by a runtime actor. */
 public final class RuntimeTransform {
     public final Vector2 position = new Vector2();
     public final Vector2 size = new Vector2();

@@ -1,14 +1,13 @@
 package com.aramirezochoa.nyamnyam.screen.game.run.runtime;
 
 import com.aramirezochoa.nyamnyam.media.MediaManager;
-import com.aramirezochoa.nyamnyam.screen.game.core.CollisionLayer;
 import com.aramirezochoa.nyamnyam.screen.game.run.actor.PlayerInput;
 import com.badlogic.gdx.graphics.g2d.TextureAtlas;
 
 import static com.aramirezochoa.nyamnyam.screen.game.run.PrototypeBalance.NYAM_LOGICAL_HEIGHT;
 import static com.aramirezochoa.nyamnyam.screen.game.run.PrototypeBalance.NYAM_LOGICAL_WIDTH;
 
-/** Builds the JSON player without creating a MainAvatar. */
+/** Creates the player actor and its components. */
 public final class RuntimePlayerFactory {
     private RuntimePlayerFactory() { }
 

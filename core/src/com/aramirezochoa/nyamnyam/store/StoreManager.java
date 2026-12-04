@@ -100,6 +100,6 @@ public enum StoreManager {
                 ScreenManager.INSTANCE.getCurrentScreen().getMediaManager().playSound(MediaManager.SOUND_NYAM_BOOST);
                 break;
         }
-        DataManager.INSTANCE.saveGameStatus(false);
+        DataManager.INSTANCE.saveGameStatus();
     }
 }

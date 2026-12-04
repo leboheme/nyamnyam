@@ -1,12 +1,12 @@
 package com.aramirezochoa.nyamnyam.screen.game.run;
 
-import com.aramirezochoa.nyamnyam.screen.game.core.CollisionWorld;
+import com.aramirezochoa.nyamnyam.screen.game.room.CollisionWorld;
 import com.badlogic.gdx.math.Vector2;
 import com.badlogic.gdx.utils.FloatArray;
 
 import static com.aramirezochoa.nyamnyam.screen.game.run.PrototypeBalance.*;
 
-/** Terrain clearance for JSON bubble movement, shots and contact propagation. */
+/** Terrain clearance for bubble movement, shots and contact propagation. */
 public class BubbleTerrain {
     private final CollisionWorld world;
     private final FloatArray placementXs = new FloatArray(16);

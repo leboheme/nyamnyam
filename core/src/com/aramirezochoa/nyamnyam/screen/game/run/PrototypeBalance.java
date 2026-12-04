@@ -1,8 +1,8 @@
 package com.aramirezochoa.nyamnyam.screen.game.run;
 
 /**
- * Tuning panel for the JSON prototype. Values are provisional; edit and rebuild to try them.
- * Distances use logical world pixels and times use seconds. Legacy TMX keeps its own constants.
+ * Tuning panel for the gameplay prototype. Values are provisional; edit and rebuild to try them.
+ * Distances use logical world pixels and times use seconds.
  */
 public final class PrototypeBalance {
     private PrototypeBalance() { }
@@ -10,7 +10,7 @@ public final class PrototypeBalance {
     // Camera recovery adds this speed (px/s) per pixel of remaining distance to the target.
     public static final float CAMERA_CATCHUP_PER_SECOND = 8f;
 
-    // Shared JSON-world falling terminal speed (px/s); does not cap horizontal momentum or jumps.
+    // Terminal falling speed (px/s); does not cap horizontal momentum or jumps.
     public static final float ROOM_TERMINAL_FALL_SPEED = 200f;
     // Terrain contact dissipates inertia tangent to the surface (px/s²), for every body.
     public static final float TILE_INERTIA_FRICTION = 1800f;
@@ -100,16 +100,16 @@ public final class PrototypeBalance {
     // Empty and occupied bubbles currently share these phases: total lifetime = their sum.
     // Absolute lifetime for spike balls and individual spikes, including portal transit.
     public static final float SPIKE_MAX_LIFETIME_SECONDS = 10f;
-    // Nyam JSON logical body; atlas frames keep their original render size.
+    // Nyam's logical body; atlas frames keep their original render size.
     public static final float NYAM_LOGICAL_WIDTH = 28f;
     public static final float NYAM_LOGICAL_HEIGHT = 28f;
     public static final float BASE_ATTACK_RANGE_TILES = 2f;
-    // TODO: Apply character and item range bonuses through the same JSON-run stat calculation.
+    // TODO: Apply character and item range bonuses through the same run stat calculation.
     public static final float NYAM_ATTACK_RANGE_BONUS_TILES = 2f;
-    // Nyam JSON shot origin, reflected horizontally with facing direction.
+    // Nyam's shot origin, reflected horizontally with facing direction.
     public static final float NYAM_SHOT_FORWARD_FRACTION = 0.8f;
 
-    // JSON beam body and local origin adjustments; the visual frame keeps its atlas size.
+    // Beam body and local origin adjustments; the visual frame keeps its atlas size.
     public static final float BEAM_LOGICAL_HEIGHT = 16f;
     public static final float BEAM_ORIGIN_VERTICAL_ADJUSTMENT = 8f;
     public static final float BUBBLE_SPAWN_ADJUSTMENT = 16f;
@@ -152,7 +152,7 @@ public final class PrototypeBalance {
 
     // Contact margin in px, shared by player contact, grouping and chain propagation.
     public static final float BUBBLE_CONTACT_MARGIN = 0.25f;
-    // The JSON beam holds its final position briefly before becoming a bubble.
+    // The Beam holds its final position briefly before becoming a bubble.
     public static final float BEAM_TO_BUBBLE_DELAY_SECONDS = 0.1f;
 
     // Collision solver tolerances, not balance controls. Change with care.

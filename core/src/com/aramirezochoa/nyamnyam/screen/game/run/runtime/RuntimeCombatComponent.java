@@ -1,6 +1,6 @@
 package com.aramirezochoa.nyamnyam.screen.game.run.runtime;
 
-/** Combat participation for a runtime actor, independent of legacy Avatar bodies. */
+/** Combat participation for a runtime actor. */
 public final class RuntimeCombatComponent implements RuntimeComponent {
     private boolean active = true;
     private boolean stunned;

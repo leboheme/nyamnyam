@@ -9,7 +9,6 @@ public enum MenuAction {
     BACK,
     EXIT,
     PAUSE,
-    NEXT,
     HELP,
     GIFT,
     PLAY_GLUTY,

@@ -1,7 +1,6 @@
 package com.aramirezochoa.nyamnyam.screen.game.run.runtime;
 
-import com.aramirezochoa.nyamnyam.screen.game.core.CollisionLayer;
-import com.aramirezochoa.nyamnyam.screen.game.core.RoomCollisionWorld;
+import com.aramirezochoa.nyamnyam.screen.game.room.RoomCollisionWorld;
 import com.aramirezochoa.nyamnyam.screen.game.room.RoomInstance;
 import com.aramirezochoa.nyamnyam.screen.game.room.RoomMaterial;
 import com.badlogic.gdx.math.Intersector;

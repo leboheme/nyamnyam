@@ -1,6 +1,6 @@
 package com.aramirezochoa.nyamnyam.screen.game.run;
 
-import com.aramirezochoa.nyamnyam.screen.game.core.CollisionWorld;
+import com.aramirezochoa.nyamnyam.screen.game.room.CollisionWorld;
 
 /** Clips a small, axis-aligned movement to the room perimeter, including exclusions. */
 public final class RoomContainment {
