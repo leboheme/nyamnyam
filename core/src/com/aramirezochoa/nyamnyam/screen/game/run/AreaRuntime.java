@@ -101,7 +101,7 @@ public class AreaRuntime implements GameplayContext {
         physicsSystem = new RunPhysicsSystem(collisionWorld, portalService);
         bubbleContactSystem = new BubbleContactSystem(bubbleTerrain);
         combatService = new RunCombatService(this);
-        roomCompletionService = new RoomCompletionService(room, entityWorld, combatService, runtimeWorld);
+        roomCompletionService = new RoomCompletionService(room, runtimeWorld);
         dropService = new RunDropService(this);
         survivalService = new RunSurvivalService(this, health);
         runtimeCombatSystem = new RuntimeCombatSystem(survivalService);
