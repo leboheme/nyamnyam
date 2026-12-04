@@ -10,9 +10,9 @@ En el TMX de una room, la capa `room` define el material. El grupo `content` con
 
 ### Portales internos — autoría y runtime
 
-La capa `portals` usa cuadrados de **2×2 tiles** de tipo `portal`, alineados a la cuadrícula. El nombre lleva el lado de salida `N/S/E/W` seguido del número de pareja. Debe haber exactamente dos bocas de cada pareja. El compilador exporta `pair`, `x`, `y`, `length`, `direction` y `square: true`, con coordenadas en píxeles desde la esquina inferior izquierda del interior.
+La capa `portals` usa cuadrados de **2×2 tiles** de tipo `portal`, alineados a la cuadrícula. El nombre conserva el prefijo `N/S/E/W` seguido del número de pareja. En el overlay, el prefijo orienta la flecha de la boca. Debe haber exactamente dos bocas de cada pareja. El compilador exporta `pair`, `x`, `y`, `length`, `direction` y `square: true`, con coordenadas en píxeles desde la esquina inferior izquierda del interior.
 
-El tránsito de [P6.D](GAME_DESIGN.md#p6d--portales-dentro-de-una-sala) dura 0,18 s. Al salir se reinicia el barrido del cuerpo para que un salto de posición no genere contactos en el recorrido. La salida cancela la velocidad previa. El sistema comprueba el espacio de salida antes de empezar y al terminar. Si la salida se bloquea, Nyam reaparece donde entró. El overlay coloreado de las bocas es provisional.
+El tránsito de [P6.D](GAME_DESIGN.md#p6d--portales-dentro-de-una-sala) dedica 0,18 s al desplazamiento de la cámara y espera 0,5 s en destino antes de que Nyam reaparezca. Al salir se reinicia el barrido del cuerpo para que un salto de posición no genere contactos en el recorrido. La salida cancela la velocidad previa. El sistema comprueba el espacio de salida antes de empezar y al terminar. Si la salida se bloquea, Nyam reaparece donde entró. El overlay coloreado de las bocas es provisional.
 
 ### Movimiento propio e inercia compartida
 
@@ -46,7 +46,7 @@ Los layouts de contenido declaran enemigos con los nombres de `CreatureType`. El
 
 ### Cámara
 
-La cámara sigue al protagonista dentro de los límites de la sala. Limita la velocidad de seguimiento a partir de su velocidad física y recupera distancia de forma proporcional. Usa el tiempo del frame y toma la posición inicial directamente al entrar. Al redimensionar, conserva la posición.
+La cámara sigue al protagonista dentro de los límites de la sala. Limita la velocidad de seguimiento a partir de su velocidad física y recupera distancia de forma proporcional. Usa el tiempo del frame y toma la posición inicial directamente al entrar. Al redimensionar, conserva la posición. En un tránsito por portal, interpola desde el encuadre actual hasta el de salida y mantiene ese encuadre durante la espera.
 
 ### Materiales y doble salto
 

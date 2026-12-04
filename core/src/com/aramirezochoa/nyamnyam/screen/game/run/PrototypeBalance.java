@@ -9,6 +9,8 @@ public final class PrototypeBalance {
 
     // Camera recovery adds this speed (px/s) per pixel of remaining distance to the target.
     public static final float CAMERA_CATCHUP_PER_SECOND = 8f;
+    public static final float PORTAL_CAMERA_TRAVEL_SECONDS = 0.18f;
+    public static final float PORTAL_REAPPEAR_DELAY_SECONDS = 0.25f;
 
     // Terminal falling speed (px/s); does not cap horizontal momentum or jumps.
     public static final float ROOM_TERMINAL_FALL_SPEED = 200f;

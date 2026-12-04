@@ -143,7 +143,7 @@ La referencia de alcance ofensivo es 2 tiles. Nyam tiene una bonificación innat
 
 ### P6.D · Portales dentro de una sala
 
-Una room puede incluir una pareja de portales bidireccionales como atajo interno, disponible durante el combate. Por ahora solo Nyam puede usarla. Al pulsar `W` con más de la mitad de su caja de colisión solapada con la boca, Nyam entra en un tránsito breve y reaparece entero por el lado indicado de la boca de destino. Durante la pausa se suspenden su movimiento y sus contactos. La salida requiere espacio libre y la cámara se coloca en el destino. Otra entrada requiere una pulsación nueva.
+Una room puede incluir una pareja de portales bidireccionales como atajo interno, disponible durante el combate. Por ahora solo Nyam puede usarla. Al pulsar `W` con más de la mitad de su caja de colisión solapada con la boca, Nyam entra en un tránsito breve y reaparece con el cuerpo centrado en la boca de destino. Durante la pausa se suspenden su movimiento y sus contactos. La salida requiere espacio libre y la cámara se coloca en el destino. Otra entrada requiere una pulsación nueva.
 
 Las puertas frontales comparten el gesto y el umbral de solape, y comunican rooms. Las puertas laterales se cruzan caminando. La forma y orientación de las bocas se definen en el [contrato de autoría](REMAKE_DIRECTION.md#portales-internos--autoría-y-runtime).
 

@@ -4,11 +4,11 @@ import com.aramirezochoa.nyamnyam.screen.game.room.RoomPortal;
 import com.badlogic.gdx.math.Rectangle;
 import com.badlogic.gdx.math.Vector2;
 
+import static com.aramirezochoa.nyamnyam.screen.game.run.PrototypeBalance.PORTAL_CAMERA_TRAVEL_SECONDS;
+import static com.aramirezochoa.nyamnyam.screen.game.run.PrototypeBalance.PORTAL_REAPPEAR_DELAY_SECONDS;
+
 /** Handles an explicit, delayed player transit between two mouths in the current room. */
 public final class RuntimePortalSystem {
-    private static final float EPSILON = 0.01f;
-    private static final float INTERACTION_DELAY_SECONDS = 0.18f;
-
     private final RuntimePhysicsSystem physics;
     private final Vector2 exitPosition = new Vector2();
     private RuntimeActor player;
@@ -25,6 +25,14 @@ public final class RuntimePortalSystem {
     }
 
     public boolean isInTransit(RuntimeActor actor) { return actor == player; }
+
+    /** Copies the exit center and returns camera progress, or -1 outside transit. */
+    public float readPlayerTransit(Vector2 destination) {
+        if (player == null) return -1f;
+        Vector2 size = player.getTransform().size;
+        destination.set(exitPosition).add(size.x / 2f, size.y / 2f);
+        return 1f - Math.max(0f, remaining - PORTAL_REAPPEAR_DELAY_SECONDS) / PORTAL_CAMERA_TRAVEL_SECONDS;
+    }
 
     public static boolean overlapsMostOfBody(Rectangle body, float x, float y, float width, float height) {
         float overlapWidth = Math.max(0, Math.min(body.x + body.width, x + width) - Math.max(body.x, x));
@@ -45,7 +53,7 @@ public final class RuntimePortalSystem {
                     || !findExit(actor, portal.getDestination())) continue;
             player = actor;
             exit = portal.getDestination();
-            remaining = INTERACTION_DELAY_SECONDS;
+            remaining = PORTAL_CAMERA_TRAVEL_SECONDS + PORTAL_REAPPEAR_DELAY_SECONDS;
             actor.getCollision().active = false;
             actor.getMotion().inheritVelocity(0, 0);
             return true;
@@ -68,12 +76,9 @@ public final class RuntimePortalSystem {
 
     private boolean findExit(RuntimeActor actor, RoomPortal exit) {
         Rectangle body = actor.getCollision().bounds;
-        RoomPortal.Direction direction = exit.getDirection();
         float size = exit.getLength();
         float x = exit.getX() + (size - body.width) / 2f;
         float y = exit.getY() + (size - body.height) / 2f;
-        x += direction.x * ((size + body.width) / 2f + EPSILON);
-        y += direction.y * ((size + body.height) / 2f + EPSILON);
         exitPosition.set(x, y);
         return physics.canOccupy(actor, x, y, body.width, body.height);
     }

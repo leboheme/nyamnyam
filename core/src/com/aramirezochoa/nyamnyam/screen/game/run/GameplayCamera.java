@@ -2,7 +2,9 @@ package com.aramirezochoa.nyamnyam.screen.game.run;
 
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.graphics.OrthographicCamera;
+import com.badlogic.gdx.math.Interpolation;
 import com.badlogic.gdx.math.MathUtils;
+import com.badlogic.gdx.math.Vector2;
 import com.badlogic.gdx.utils.viewport.FitViewport;
 
 import static com.aramirezochoa.nyamnyam.screen.game.run.PrototypeBalance.CAMERA_CATCHUP_PER_SECOND;
@@ -13,6 +15,8 @@ public class GameplayCamera {
     private final OrthographicCamera camera;
     private final FitViewport viewport;
     private boolean positioned;
+    private final Vector2 transitStart = new Vector2();
+    private boolean trackingTransit;
 
     public GameplayCamera(float width, float height) {
         camera = new OrthographicCamera(width, height);
@@ -20,19 +24,23 @@ public class GameplayCamera {
         viewport.update(Gdx.graphics.getWidth(), Gdx.graphics.getHeight(), true);
     }
 
-    /** Legacy callers retain their immediate camera positioning. */
-    public void follow(float targetX, float targetY, float worldWidth, float worldHeight) {
-        follow(targetX, targetY, worldWidth, worldHeight, Float.MAX_VALUE, 1f);
+    public void followTransit(float targetX, float targetY, float worldWidth, float worldHeight, float progress) {
+        if (!trackingTransit) transitStart.set(camera.position.x, camera.position.y);
+        float x = clampToRoom(targetX, worldWidth, camera.viewportWidth);
+        float y = clampToRoom(targetY, worldHeight, camera.viewportHeight);
+        float eased = Interpolation.smooth.apply(progress);
+        camera.position.set(MathUtils.lerp(transitStart.x, x, eased),
+                MathUtils.lerp(transitStart.y, y, eased), 0);
+        trackingTransit = progress < 1f;
+        positioned = true;
+        camera.update();
     }
 
     public void follow(float targetX, float targetY, float worldWidth, float worldHeight,
                        float movementSpeed, float deltaTime) {
-        float halfWidth = camera.viewportWidth / 2;
-        float halfHeight = camera.viewportHeight / 2;
-        float x = worldWidth <= camera.viewportWidth ? worldWidth / 2
-                : MathUtils.clamp(targetX, halfWidth, worldWidth - halfWidth);
-        float y = worldHeight <= camera.viewportHeight ? worldHeight / 2
-                : MathUtils.clamp(targetY, halfHeight, worldHeight - halfHeight);
+        trackingTransit = false;
+        float x = clampToRoom(targetX, worldWidth, camera.viewportWidth);
+        float y = clampToRoom(targetY, worldHeight, camera.viewportHeight);
         if (!positioned) {
             camera.position.set(x, y, 0);
             positioned = true;
@@ -46,6 +54,11 @@ public class GameplayCamera {
             }
         }
         camera.update();
+    }
+
+    private float clampToRoom(float target, float worldSize, float viewportSize) {
+        float half = viewportSize / 2f;
+        return worldSize <= viewportSize ? worldSize / 2f : MathUtils.clamp(target, half, worldSize - half);
     }
 
     public void apply() {

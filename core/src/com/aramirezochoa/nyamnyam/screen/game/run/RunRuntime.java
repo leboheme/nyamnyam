@@ -6,6 +6,7 @@ import com.aramirezochoa.nyamnyam.screen.game.run.actor.PlayerInput;
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.RuntimeActor;
 import com.aramirezochoa.nyamnyam.screen.game.room.RoomInstance;
 import com.badlogic.gdx.math.Matrix4;
+import com.badlogic.gdx.math.Vector2;
 import com.aramirezochoa.nyamnyam.screen.game.room.RoomRenderer;
 import com.aramirezochoa.nyamnyam.screen.game.status.GameStatus;
 import com.badlogic.gdx.Gdx;
@@ -17,6 +18,7 @@ public class RunRuntime {
     private final PlacedRoom placement;
     private final RoomRuntime roomRuntime;
     private final GameplayCamera camera;
+    private final Vector2 portalDestination = new Vector2();
     private final RoomRenderer roomRenderer;
     private final SpriteBatch entityBatch = new SpriteBatch();
     private final NavigationDebugRenderer navigationDebugRenderer = new NavigationDebugRenderer();
@@ -61,8 +63,12 @@ public class RunRuntime {
         float targetX = player.getTransform().position.x + player.getTransform().size.x / 2;
         float targetY = player.getTransform().position.y + player.getTransform().size.y / 2;
         float speed = Math.max(Constant.AVATAR_WALK_VELOCITY, player.getMotion().velocity.len());
-        if (roomRuntime.getRuntimePhysicsSystem().getPortals().consumePlayerTeleport()) {
-            camera.follow(targetX, targetY, worldWidth, worldHeight);
+        var portals = roomRuntime.getRuntimePhysicsSystem().getPortals();
+        float transitProgress = portals.readPlayerTransit(portalDestination);
+        if (transitProgress >= 0f) {
+            camera.followTransit(portalDestination.x, portalDestination.y, worldWidth, worldHeight, transitProgress);
+        } else if (portals.consumePlayerTeleport()) {
+            camera.followTransit(targetX, targetY, worldWidth, worldHeight, 1f);
         } else {
             camera.follow(targetX, targetY, worldWidth, worldHeight, speed, deltaTime);
         }
