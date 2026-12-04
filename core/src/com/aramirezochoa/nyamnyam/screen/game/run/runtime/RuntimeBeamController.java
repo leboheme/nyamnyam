@@ -148,7 +148,7 @@ public final class RuntimeBeamController implements ActorController<RuntimeActor
         RuntimeActor source = projectile.getSource();
         if (!fits || blocked && source != null && world.getActors().contains(source, true)
                 && bubble.getCollision().bounds.overlaps(source.getCollision().bounds)) {
-            bubble.getComponent(RuntimeBubbleComponent.class).requestBurst();
+            bubble.getComponent(RuntimeBubbleComponent.class).requestBurst(bubble);
         }
         world.add(bubble);
         world.remove(actor);

@@ -1,6 +1,6 @@
 package com.aramirezochoa.nyamnyam.screen.game.run.runtime;
 
-import com.aramirezochoa.nyamnyam.screen.game.core.CollisionWorld;
+import com.aramirezochoa.nyamnyam.screen.game.core.RoomCollisionWorld;
 import com.aramirezochoa.nyamnyam.screen.game.room.RoomInstance;
 import com.aramirezochoa.nyamnyam.screen.game.room.RoomMaterial;
 import com.badlogic.gdx.math.Intersector;
@@ -15,26 +15,26 @@ import static com.aramirezochoa.nyamnyam.screen.game.run.PrototypeBalance.ROOM_T
 /** Integrates runtime actors against room terrain independently of their behavior or role. */
 public final class RuntimePhysicsSystem {
     private static final float EPSILON = 0.01f;
-    private final CollisionWorld collisionWorld;
+    private final RoomCollisionWorld collisionWorld;
     private final RuntimeContainment containment;
     private final RuntimePortalSystem portals;
-    private final RoomInstance room;
     private final RuntimeWorld world;
     private final Rectangle tileBounds = new Rectangle();
     private final Rectangle nextBounds = new Rectangle();
     private final Rectangle contactBounds = new Rectangle();
     private final IdentityMap<RuntimeActor, RuntimeActor> reboundSupports = new IdentityMap<>();
 
-    public RuntimePhysicsSystem(CollisionWorld collisionWorld, RuntimeContainment containment,
+    public RuntimePhysicsSystem(RoomCollisionWorld collisionWorld, RuntimeContainment containment,
                                 RuntimeWorld world) {
         this.collisionWorld = collisionWorld;
         this.containment = containment;
-        this.room = world.room;
         this.world = world;
-        portals = new RuntimePortalSystem(this, world.room);
+        portals = new RuntimePortalSystem(this);
     }
 
     public RuntimePortalSystem getPortals() { return portals; }
+
+    RoomInstance room() { return collisionWorld.getRoom(); }
 
     public void update(float deltaTime) {
         if (deltaTime <= 0) return;
@@ -81,8 +81,8 @@ public final class RuntimePhysicsSystem {
                 boolean firstRebounded = second == reboundSupports.get(first);
                 boolean secondRebounded = first == reboundSupports.get(second);
                 if (!firstRebounded && !secondRebounded && !touchDuringStep(first, second)) continue;
-                if (firstHandler != null) firstHandler.onContact(second, secondRebounded);
-                if (secondHandler != null) secondHandler.onContact(first, firstRebounded);
+                if (firstHandler != null) firstHandler.onContact(first, second, secondRebounded);
+                if (secondHandler != null) secondHandler.onContact(second, first, firstRebounded);
             }
         }
         reboundSupports.clear();
@@ -92,7 +92,7 @@ public final class RuntimePhysicsSystem {
         RuntimeIntentComponent input = actor.getIntentComponent();
         if (input == null || !input.getIntent().jump || actor.getMotion().velocity.y > 0) return;
         RuntimeRebound rebound = actor.getComponent(RuntimeRebound.class);
-        if (rebound == null || !rebound.canRebound()) return;
+        if (rebound == null || !rebound.canRebound(actor)) return;
 
         Rectangle before = actor.getPreviousCollisionBounds();
         Rectangle now = actor.getCollision().bounds;
@@ -100,6 +100,7 @@ public final class RuntimePhysicsSystem {
         float supportTop = 0;
         RuntimeActor support = null;
         int tile = collisionWorld.getTileSize();
+        RoomInstance room = room();
         int firstCol = Math.max(1, (int) Math.floor(Math.min(before.x, now.x) / tile));
         int lastCol = Math.min(room.getWidth(), (int) Math.floor(
                 Math.max(before.x + before.width, now.x + now.width) / tile));
@@ -134,7 +135,7 @@ public final class RuntimePhysicsSystem {
         }
         if (firstCrossing == Float.POSITIVE_INFINITY) return;
         move(actor, 0, supportTop - now.y);
-        rebound.rebound();
+        rebound.rebound(actor);
         if (support != null) reboundSupports.put(actor, support);
     }
 
@@ -248,6 +249,7 @@ public final class RuntimePhysicsSystem {
     }
 
     private RoomMaterial materialAt(int column, int row) {
+        RoomInstance room = room();
         if (column < 1 || column > room.getWidth() || row < 1 || row > room.getHeight())
             return RoomMaterial.DEFAULT;
         RoomMaterial material = room.getMaterialAt(column - 1, room.getHeight() - row);

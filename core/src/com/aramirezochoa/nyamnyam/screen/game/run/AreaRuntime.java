@@ -39,7 +39,7 @@ public class AreaRuntime implements GameplayContext {
     private final RoomCompletionService roomCompletionService;
     private final Array<Constant.Coordinates> leftGuide = new Array<Constant.Coordinates>();
     private final Array<Constant.Coordinates> rightGuide = new Array<Constant.Coordinates>();
-    private final CollisionWorld collisionWorld;
+    private final RoomCollisionWorld collisionWorld;
     private final RunPhysicsSystem physicsSystem;
     private final BubbleAttractionService bubbleAttractionService;
     private final BubbleContactSystem bubbleContactSystem;
@@ -50,7 +50,7 @@ public class AreaRuntime implements GameplayContext {
     private final RunDropService dropService;
     private final RunSurvivalService survivalService;
     private final RoomNavigation navigation;
-    private final RuntimeWorld runtimeWorld;
+    private final RuntimeWorld runtimeWorld = new RuntimeWorld();
     private RuntimeActor runtimePlayer;
     private final RuntimePhysicsSystem runtimePhysicsSystem;
     private final RuntimeIntentSystem runtimeIntentSystem = new RuntimeIntentSystem();
@@ -65,7 +65,6 @@ public class AreaRuntime implements GameplayContext {
                 float spawnX, float spawnY, boolean withPlayer, PlayerInput playerInput) {
         this.health = health;
         this.room = placement.getRoom();
-        runtimeWorld = new RuntimeWorld(room);
         this.placement = placement;
         this.gameStatus = gameStatus;
         this.mediaManager = mediaManager;
@@ -98,7 +97,7 @@ public class AreaRuntime implements GameplayContext {
             runtimePlayer = RuntimePlayerFactory.nyam(spawnX, spawnY, playerInput, textureAtlas);
             runtimePlayerFireController = new RuntimePlayerFireController(runtimeWorld,
                     bubbleTerrain, runtimePhysicsSystem.getPortals(), textureAtlas, mediaManager);
-            runtimePlayer.addComponent(new RuntimeActorBehavior(runtimePlayerFireController));
+            RuntimeActorBehavior.attach(runtimePlayer, runtimePlayerFireController);
             runtimeWorld.add(runtimePlayer);
         }
         if (runtimePlayer != null && health.isDefeated()) survivalService.beginDefeat(runtimePlayer);
@@ -107,10 +106,14 @@ public class AreaRuntime implements GameplayContext {
     }
 
     public void update(float deltaTime) {
+        RuntimeExecutionContext.runInRoom(room, () -> simulate(deltaTime));
+    }
+
+    private void simulate(float deltaTime) {
         if (health.isDefeated()) {
             if (runtimePlayer != null) {
                 RuntimePlayerRenderer renderer = runtimePlayer.getComponent(RuntimePlayerRenderer.class);
-                if (renderer != null) renderer.update(deltaTime);
+                if (renderer != null) renderer.update(deltaTime, runtimePlayer);
             }
             runtimeCombatSystem.update(runtimeWorld, deltaTime);
             runtimeWorld.cleanup();

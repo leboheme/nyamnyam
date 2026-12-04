@@ -57,7 +57,7 @@ public class BubbleContactSystem {
                         && !portals.isInTransit(candidate)
                         && !bursts.contains(candidate, true) && connected(bubble, candidate)) {
                     bursts.add(candidate);
-                    candidateBubble.requestBurst();
+                    candidateBubble.requestBurst(candidate);
                 }
             }
             RuntimeBubbleComponent component = bubble.getComponent(RuntimeBubbleComponent.class);

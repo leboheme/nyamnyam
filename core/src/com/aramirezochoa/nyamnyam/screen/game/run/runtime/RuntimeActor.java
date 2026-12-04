@@ -6,7 +6,6 @@ import com.badlogic.gdx.utils.Array;
 
 /** Any participant in a JSON runtime scene. Capabilities are optional components. */
 public class RuntimeActor {
-    RuntimeWorld world;
     private long id;
     private RuntimeRenderer renderer;
     private final Array<RuntimeComponent> components = new Array<RuntimeComponent>();
@@ -29,7 +28,6 @@ public class RuntimeActor {
 
     public <T extends RuntimeComponent> T addComponent(T component) {
         components.add(component);
-        component.init(this);
         return component;
     }
 
@@ -44,7 +42,7 @@ public class RuntimeActor {
         if (!lifecycle.isActive()) return;
         RuntimeIntentComponent intent = getIntentComponent();
         if (intent != null) intent.getIntent().clear();
-        for (int i = 0; i < components.size; i++) components.get(i).update(deltaTime);
+        for (int i = 0; i < components.size; i++) components.get(i).update(deltaTime, this);
     }
 
     public void syncCollisionBounds() { collision.update(transform); }

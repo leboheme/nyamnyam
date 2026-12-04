@@ -44,6 +44,8 @@ El orden previsto por frame es:
 
 Un actor tiene una única transformada, un único cuerpo lógico y un único propietario. Un actor trasladado entre áreas no se actualiza dos veces en el mismo frame.
 
+`AreaRuntime` delimita la sala en `RuntimeExecutionContext` durante su simulación. `RuntimeWorld` mantiene la colección de actores y cada componente recibe el actor que está actualizando o atendiendo un contacto.
+
 ## Alcance jugable actual
 
 ### Participantes

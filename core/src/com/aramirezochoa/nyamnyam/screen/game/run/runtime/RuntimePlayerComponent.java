@@ -5,7 +5,7 @@ public final class RuntimePlayerComponent implements RuntimeComponent {
     private float invulnerability;
     private boolean defeated;
 
-    @Override public void update(float deltaTime) {
+    @Override public void update(float deltaTime, RuntimeActor actor) {
         invulnerability = Math.max(0, invulnerability - deltaTime);
     }
 

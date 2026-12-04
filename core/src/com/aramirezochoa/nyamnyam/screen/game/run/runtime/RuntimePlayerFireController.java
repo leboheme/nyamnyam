@@ -61,8 +61,8 @@ public final class RuntimePlayerFireController implements ActorController<Runtim
         RuntimeActor beam = RuntimeProjectileFactory.beam(x, y, true, player);
         RuntimeBeamRenderer renderer = new RuntimeBeamRenderer(atlas);
         beam.setRenderer(renderer);
-        beam.addComponent(new RuntimeActorBehavior(new RuntimeBeamController(world, terrain,
-                portals, atlas, media, right ? 1 : -1, renderer)));
+        RuntimeActorBehavior.attach(beam, new RuntimeBeamController(world, terrain,
+                portals, atlas, media, right ? 1 : -1, renderer));
         world.add(beam);
         media.playSound(MediaManager.SOUND_SHOT);
     }

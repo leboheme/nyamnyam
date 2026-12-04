@@ -18,7 +18,7 @@ public final class RuntimePlayerFactory {
         actor.getMotion().affectedByGravity = true;
         actor.addComponent(new RuntimePlayerComponent());
         actor.addComponent(new RuntimeIntentComponent());
-        actor.addComponent(new RuntimeActorBehavior(new RuntimePlayerController(input)));
+        RuntimeActorBehavior.attach(actor, new RuntimePlayerController(input));
         actor.addComponent(new RuntimePlayerMotor());
         RuntimePlayerRenderer renderer = actor.addComponent(new RuntimePlayerRenderer(atlas));
         actor.setRenderer(renderer);

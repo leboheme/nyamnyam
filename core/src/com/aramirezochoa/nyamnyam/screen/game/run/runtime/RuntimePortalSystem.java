@@ -22,7 +22,6 @@ public final class RuntimePortalSystem {
     }
 
     private final RuntimePhysicsSystem physics;
-    private final RoomInstance room;
     private final Array<Transit> transits = new Array<Transit>();
     private final Vector2 exitPosition = new Vector2();
     private final Rectangle clip = new Rectangle();
@@ -32,9 +31,8 @@ public final class RuntimePortalSystem {
     private Viewport viewport;
     private boolean playerTeleported;
 
-    RuntimePortalSystem(RuntimePhysicsSystem physics, RoomInstance room) {
+    RuntimePortalSystem(RuntimePhysicsSystem physics) {
         this.physics = physics;
-        this.room = room;
     }
 
     public void setRenderContext(Viewport viewport, float offsetY) {
@@ -50,6 +48,7 @@ public final class RuntimePortalSystem {
             return;
         }
         RoomPortal mouth = transit.mouth;
+        RoomInstance room = physics.room();
         float width = (room.getWidth() + 2) * room.getTileSize();
         float height = (room.getHeight() + 2) * room.getTileSize();
         clip.set(0, 0, width, height);
@@ -69,10 +68,12 @@ public final class RuntimePortalSystem {
 
     /** Only the player may cross an inter-area pair; local pairs accept every fitting actor. */
     public void connectPlayerDestination(RuntimePortalSystem other) {
-        if (room.getPortals().size != 1 || other.room.getPortals().size != 1) {
+        RoomInstance room = physics.room();
+        RoomInstance destination = other.physics.room();
+        if (room.getPortals().size != 1 || destination.getPortals().size != 1) {
             throw new IllegalArgumentException("Inter-area connection requires one mouth in each area");
         }
-        room.getPortals().first().connect(other.room.getPortals().first());
+        room.getPortals().first().connect(destination.getPortals().first());
         areaDestination = other;
     }
 
@@ -104,7 +105,7 @@ public final class RuntimePortalSystem {
         RoomPortal entrance = null;
         float firstTime = Float.POSITIVE_INFINITY;
         float entranceX = body.x, entranceY = body.y;
-        for (RoomPortal portal : room.getPortals()) {
+        for (RoomPortal portal : physics.room().getPortals()) {
             if (portal.getDestination() == null
                     || areaDestination != null && actor.getComponent(RuntimePlayerComponent.class) == null) continue;
             float travel = dx * portal.getEntryX() + dy * portal.getEntryY();
@@ -141,7 +142,7 @@ public final class RuntimePortalSystem {
 
     private void move(Transit transit, float dx, float dy) {
         int steps = Math.max(1, (int) Math.ceil(Math.max(Math.abs(dx), Math.abs(dy))
-                / (room.getTileSize() / 4f)));
+                / (physics.room().getTileSize() / 4f)));
         for (int i = 0; i < steps; i++) {
             moveAxis(transit, dx / steps, true);
             moveAxis(transit, dy / steps, false);

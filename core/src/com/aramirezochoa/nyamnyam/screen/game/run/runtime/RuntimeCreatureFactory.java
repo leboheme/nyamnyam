@@ -27,7 +27,7 @@ public final class RuntimeCreatureFactory {
                 WALKER_VISION_RANGE_TILES * terrain.getTileSize(),
                 WALKER_VISION_HALF_ANGLE_DEGREES, WALKER_VISIBLE_SAMPLES), 0.75f));
         actor.addComponent(new RuntimeCombatComponent());
-        actor.addComponent(new RuntimeActorBehavior(new RuntimeWalkerController(terrain, world, combat)));
+        RuntimeActorBehavior.attach(actor, new RuntimeWalkerController(terrain, world, combat));
         if (atlas != null) actor.setRenderer(new RuntimeSpriteRenderer(atlas.findRegion("WALKER_STAND")));
         actor.syncCollisionBounds();
         return actor;

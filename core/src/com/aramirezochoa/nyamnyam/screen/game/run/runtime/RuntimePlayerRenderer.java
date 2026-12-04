@@ -30,7 +30,7 @@ public final class RuntimePlayerRenderer implements RuntimeRenderer, RuntimeComp
         }
     }
 
-    @Override public void update(float deltaTime) {
+    @Override public void update(float deltaTime, RuntimeActor actor) {
         elapsed += deltaTime;
         presentationTime += deltaTime;
     }
