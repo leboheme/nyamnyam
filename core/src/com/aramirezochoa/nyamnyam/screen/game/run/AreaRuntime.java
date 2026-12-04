@@ -44,7 +44,6 @@ public class AreaRuntime implements GameplayContext {
     private final RoomCollisionWorld collisionWorld;
     private final RunPhysicsSystem physicsSystem;
     private final BubbleAttractionService bubbleAttractionService;
-    private final BubbleContactSystem bubbleContactSystem;
     private final BubbleTerrain bubbleTerrain;
     private final RoomPortalService portalService;
     private final RunCombatService combatService;
@@ -83,7 +82,6 @@ public class AreaRuntime implements GameplayContext {
         }, runtimeWorld);
         bubbleTerrain = new BubbleTerrain(collisionWorld);
         bubbleAttractionService = new BubbleAttractionService(room);
-        bubbleContactSystem = new BubbleContactSystem(bubbleTerrain, runtimePhysicsSystem.getPortals());
         portalService = new RoomPortalService(room, bubbleTerrain, viewport);
         physicsSystem = new RunPhysicsSystem(collisionWorld, portalService);
         combatService = new RunCombatService(this);
@@ -95,7 +93,8 @@ public class AreaRuntime implements GameplayContext {
             RuntimeBubbleFocus.addTo(runtimeWorld, focus);
         }
         for (RoomBubbleEmitter emitter : room.getBubbleEmitters()) {
-            RuntimeBubbleEmitter.addTo(runtimeWorld, emitter, bubbleTerrain, textureAtlas);
+            RuntimeBubbleEmitter.addTo(runtimeWorld, emitter, bubbleTerrain,
+                    runtimePhysicsSystem.getPortals(), textureAtlas);
         }
         if (withPlayer) {
             runtimePlayer = RuntimePlayerFactory.nyam(spawnX, spawnY, playerInput, textureAtlas);
@@ -132,7 +131,6 @@ public class AreaRuntime implements GameplayContext {
         runtimeIntentSystem.apply(runtimeWorld);
         if (runtimePlayer != null) lastIntendedX = runtimePlayer.getIntentComponent().getIntent().horizontal;
         runtimePhysicsSystem.update(deltaTime);
-        bubbleContactSystem.update(runtimeWorld);
         runtimeCombatSystem.update(runtimeWorld, deltaTime);
         runtimeWorld.cleanup();
         if (health.isDefeated()) return;

@@ -274,11 +274,11 @@ El emisor, el foco y la burbuja muestran tres usos del patrón:
 
 - `RuntimeBubbleEmitter` lleva su temporizador y crea una burbuja desde su boca de salida.
 - `RuntimeBubbleFocus` identifica un actor invisible y pasivo. Su transformada define la zona de atracción.
-- `RuntimeBubbleMotor` consulta los focos del área, calcula un destino estable por foco para su burbuja y elige el más cercano. Combina el guiado con el impulso de salida. `RuntimeBubbleComponent` responde al contacto y decide el estallido según el [GDD](GAME_DESIGN.md#p7a--ciclo-básico-de-combate).
+- `RuntimeBubbleMotor` consulta los focos del área, calcula un destino estable por foco para su burbuja y elige el más cercano. Combina el guiado con el impulso de salida. `RuntimeBubbleComponent` responde al contacto, controla su animación de estallido y emite un golpe de área desde su caja según el [GDD](GAME_DESIGN.md#p7a--ciclo-básico-de-combate).
 
 Para introducir una entidad, el primer paso es montarla con sus componentes y registrarla en `RuntimeWorld`. Un sistema compartido tiene sentido cuando varios cuerpos necesitan una resolución común. Por ejemplo, la física decide qué superficie se cruzó primero y dónde puede quedar el actor. El componente que recibe ese contacto decide qué hace su propio actor con el resultado.
 
-Si un comportamiento necesita respetar el orden del frame, se identifica primero qué debe haber ocurrido antes de ejecutarlo. La propagación de estallidos debe ver los contactos ya resueltos. Su ubicación actual y su traslado pendiente se registran en la [guía de migración](JSON_RUNTIME_MIGRATION.md#estado-de-la-migración).
+Si un comportamiento necesita respetar el orden del frame, se identifica primero qué debe haber ocurrido antes de ejecutarlo. El contacto solicita el estallido y la burbuja lo procesa en su actualización. Al cruzar una sola vez el umbral `BUBBLE_CHAIN_DELAY_SECONDS` de la animación, busca burbujas solapadas y les solicita el estallido. Una burbuja con un estallido pendiente o iniciado ignora nuevas solicitudes.
 
 ### Materiales y doble salto
 

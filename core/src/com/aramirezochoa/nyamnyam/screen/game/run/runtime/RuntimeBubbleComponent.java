@@ -2,7 +2,11 @@ package com.aramirezochoa.nyamnyam.screen.game.run.runtime;
 
 import com.aramirezochoa.nyamnyam.Constant;
 import com.aramirezochoa.nyamnyam.screen.game.room.RoomMaterial;
+import com.aramirezochoa.nyamnyam.screen.game.run.BubbleTerrain;
+import com.badlogic.gdx.math.Rectangle;
+import com.badlogic.gdx.utils.Array;
 
+import static com.aramirezochoa.nyamnyam.screen.game.run.PrototypeBalance.BUBBLE_CHAIN_DELAY_SECONDS;
 import static com.aramirezochoa.nyamnyam.screen.game.run.PrototypeBalance.BUBBLE_COLD_SECONDS;
 import static com.aramirezochoa.nyamnyam.screen.game.run.PrototypeBalance.BUBBLE_HOT_SECONDS;
 import static com.aramirezochoa.nyamnyam.screen.game.run.PrototypeBalance.BUBBLE_WARM_SECONDS;
@@ -10,20 +14,44 @@ import static com.aramirezochoa.nyamnyam.screen.game.run.PrototypeBalance.BUBBLE
 /** Physical and environmental state for an actor-runtime bubble. */
 public final class RuntimeBubbleComponent implements RuntimeContactHandler {
     private RuntimeBubbleContent content;
+    private final RuntimeWorld world;
+    private final BubbleTerrain terrain;
+    private final RuntimePortalSystem portals;
     private float elapsedLifetime;
     private boolean burstRequested;
     private boolean bursting;
     private float burstElapsed;
 
-    public RuntimeBubbleComponent(RuntimeBubbleContent content) {
+    RuntimeBubbleComponent(RuntimeBubbleContent content, RuntimeWorld world,
+                           BubbleTerrain terrain, RuntimePortalSystem portals) {
         if (content == null) throw new IllegalArgumentException("Bubble content is required");
         this.content = content;
+        this.world = world;
+        this.terrain = terrain;
+        this.portals = portals;
     }
 
     @Override public void update(float deltaTime, RuntimeActor actor) {
-        advance(deltaTime);
-        if (isBurstFinished() || !bursting && elapsedLifetime >= BUBBLE_COLD_SECONDS
-                + BUBBLE_WARM_SECONDS + BUBBLE_HOT_SECONDS) actor.getLifecycle().requestRemoval();
+        if (burstRequested) {
+            burstRequested = false;
+            bursting = true;
+            actor.getCollision().active = false;
+            return;
+        }
+
+        float elapsed = Math.max(0, deltaTime);
+        if (bursting) {
+            float previous = burstElapsed;
+            burstElapsed += elapsed;
+            if (previous < BUBBLE_CHAIN_DELAY_SECONDS && burstElapsed >= BUBBLE_CHAIN_DELAY_SECONDS) {
+                hitOverlappingBubbles(actor);
+            }
+            if (burstElapsed >= Constant.EXPLODE_TIME) actor.getLifecycle().requestRemoval();
+        } else {
+            elapsedLifetime += elapsed;
+            if (elapsedLifetime >= BUBBLE_COLD_SECONDS + BUBBLE_WARM_SECONDS + BUBBLE_HOT_SECONDS)
+                actor.getLifecycle().requestRemoval();
+        }
     }
 
     public RuntimeBubbleContent getContent() { return content; }
@@ -32,10 +60,8 @@ public final class RuntimeBubbleComponent implements RuntimeContactHandler {
         this.content = content;
     }
     public float getElapsedLifetime() { return elapsedLifetime; }
-    public boolean isBurstRequested() { return burstRequested; }
     public boolean isBursting() { return bursting; }
     public float getBurstElapsed() { return burstElapsed; }
-    public boolean isBurstFinished() { return bursting && burstElapsed >= Constant.EXPLODE_TIME; }
 
     @Override public void onContact(RuntimeActor actor, RuntimeActor other, boolean otherRebounded) {
         if (burstRequested || bursting
@@ -45,19 +71,27 @@ public final class RuntimeBubbleComponent implements RuntimeContactHandler {
         requestBurst(actor);
     }
 
-    public void advance(float deltaTime) {
-        float amount = Math.max(0, deltaTime);
-        if (bursting) burstElapsed += amount;
-        else elapsedLifetime += amount;
-    }
-    public void requestBurst(RuntimeActor actor) {
+    void requestBurst(RuntimeActor actor) {
+        if (burstRequested || bursting) return;
         burstRequested = true;
         actor.getCollision().material = RoomMaterial.DEFAULT;
     }
-    public void beginBurst() {
-        burstRequested = false;
-        bursting = true;
-        burstElapsed = 0;
+
+    private void hitOverlappingBubbles(RuntimeActor actor) {
+        Rectangle blast = actor.getCollision().bounds;
+        float x = blast.x + blast.width / 2, y = blast.y + blast.height / 2;
+        Array<RuntimeActor> actors = world.getActors();
+        for (int i = 0; i < actors.size; i++) {
+            RuntimeActor target = actors.get(i);
+            if (!target.getLifecycle().isActive() || !target.getCollision().active
+                    || portals.isInTransit(target)) continue;
+            RuntimeBubbleComponent bubble = target.getComponent(RuntimeBubbleComponent.class);
+            Rectangle bounds = target.getCollision().bounds;
+            if (bubble != null && blast.overlaps(bounds)
+                    && terrain.connects(x, y, bounds.x + bounds.width / 2, bounds.y + bounds.height / 2)) {
+                bubble.requestBurst(target);
+            }
+        }
     }
 
 }

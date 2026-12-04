@@ -202,7 +202,7 @@ Las almas del experimento P1 se regían por su propio ciclo. La iteración de ac
 Reglas de las burbujas físicas en el runtime de actores:
 
 - Un contacto con un actor distinto de una burbuja hace que estalle, incluso si el actor rebota sobre ella. El rebote se aplica cuando el actor cae desde arriba y activa el salto. En los demás contactos ambos cuerpos conservan su trayectoria hasta que la burbuja estalla, sin empujarse entre sí.
-- Las burbujas pueden solaparse y cada una conserva su temporizador. Un estallido alcanza a las burbujas solapadas que estén conectadas sin una pared por medio.
+- Las burbujas pueden solaparse y cada una conserva su temporizador. Un estallido alcanza a las burbujas solapadas que estén conectadas sin una pared por medio. Cada burbuja golpea a sus vecinas tras un intervalo breve, de modo que la cadena se ve como un efecto dominó.
 - Una pared frena a la burbuja. Si se agota su tiempo de vida, desaparece sin iniciar una cadena.
 - El contacto directo con Walker cuenta como impacto de burbuja en el combate provisional del [runtime de actores](JSON_RUNTIME_MIGRATION.md#combate-provisional).
 

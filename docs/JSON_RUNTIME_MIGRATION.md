@@ -94,7 +94,7 @@ Los emisores actuales crean únicamente burbujas `EMPTY` directamente en `Runtim
 - Walker con movimiento, terreno, percepción, huida y estallido;
 - física y portales internos de actores;
 - daño básico al jugador desde el combate de actores;
-- Beam, burbujas físicas, emisores `EMPTY` y focos como actores. El motor de la burbuja elige su destino de atracción. `AreaRuntime` todavía coordina la propagación de estallidos.
+- Beam, burbujas físicas, emisores `EMPTY` y focos como actores. La atracción y el estallido en cadena se resuelven desde los componentes de cada burbuja.
 
 ### Trabajo pendiente
 
@@ -103,7 +103,6 @@ Los emisores actuales crean únicamente burbujas `EMPTY` directamente en `Runtim
 - `EntityWorld` y `GameplayContext`;
 - creación legacy de enemigos y comidas;
 - `RunPhysicsSystem` y `RoomPortalService`;
-- coordinación específica de burbujas en `BubbleContactSystem`;
 - `RunCombatService` basado en entidades;
 - `RunDropService` basado en `Meal` y pickups legacy;
 - render, debug y getters que consultan `MainAvatar` o `EntityWorld`.
