@@ -9,12 +9,13 @@ import com.badlogic.gdx.utils.Array;
 /** Nyam presentation derived from resolved motion, with no gameplay decisions. */
 public final class RuntimePlayerRenderer implements RuntimeRenderer, RuntimeComponent {
     private static final float FRAME_SECONDS = 0.1f;
-    private final Frames[] animations = new Frames[4];
+    private final Frames[] animations = new Frames[5];
     private int currentAnimation = -1;
     private float elapsed;
+    private float presentationTime;
 
     public RuntimePlayerRenderer(TextureAtlas atlas) {
-        String[] names = { "NYAM_STAND", "NYAM_WALK", "NYAM_JUMP", "NYAM_FALL" };
+        String[] names = { "NYAM_STAND", "NYAM_WALK", "NYAM_JUMP", "NYAM_FALL", "NYAM_DEAD" };
         for (int i = 0; i < names.length; i++) {
             Array<TextureAtlas.AtlasRegion> regions = atlas.findRegions(names[i]);
             if (regions.size == 0) throw new IllegalStateException("Missing player animation: " + names[i]);
@@ -31,10 +32,14 @@ public final class RuntimePlayerRenderer implements RuntimeRenderer, RuntimeComp
 
     @Override public void update(float deltaTime) {
         elapsed += deltaTime;
+        presentationTime += deltaTime;
     }
 
     @Override public void render(RuntimeActor actor, SpriteBatch batch) {
-        int animation = animationFor(actor.getMotion());
+        RuntimePlayerComponent player = actor.getComponent(RuntimePlayerComponent.class);
+        if (!player.isDefeated() && !player.canReceiveHit()
+                && ((int) (presentationTime / FRAME_SECONDS) & 1) != 0) return;
+        int animation = player.isDefeated() ? 4 : animationFor(actor.getMotion());
         if (animation != currentAnimation) {
             currentAnimation = animation;
             elapsed = 0;

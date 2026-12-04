@@ -1,14 +1,76 @@
 package com.aramirezochoa.nyamnyam.screen.game.run.runtime;
 
-/** Resolves the minimal runtime combat lifecycle without legacy combat residents. */
+import com.aramirezochoa.nyamnyam.screen.game.run.RunSurvivalService;
+import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
+import com.badlogic.gdx.math.MathUtils;
+import com.badlogic.gdx.math.Matrix4;
+import com.badlogic.gdx.math.Rectangle;
+import com.badlogic.gdx.utils.Array;
+
+import static com.aramirezochoa.nyamnyam.screen.game.run.PrototypeBalance.WALKER_BURST_VISUAL_SECONDS;
+
+/** Resolves attacks between actors belonging to one JSON runtime area. */
 public final class RuntimeCombatSystem {
-    public void update(RuntimeWorld world) {
-        for (int i = world.getActors().size - 1; i >= 0; i--) {
-            RuntimeActor actor = world.getActors().get(i);
-            RuntimeCombatComponent combat = actor.getComponent(RuntimeCombatComponent.class);
-            if (combat != null && combat.consumeDefeatRequest()) {
-                actor.getLifecycle().requestRemoval();
+    private static final class Burst {
+        float x, y, radius, elapsed;
+        Burst(float x, float y, float radius) {
+            this.x = x; this.y = y; this.radius = radius;
+        }
+    }
+
+    private final RunSurvivalService survival;
+    private final Array<Burst> bursts = new Array<Burst>();
+    private final ShapeRenderer renderer = new ShapeRenderer();
+
+    public RuntimeCombatSystem(RunSurvivalService survival) { this.survival = survival; }
+
+    public static boolean reaches(float x, float y, float radius, Rectangle body) {
+        float nearestX = MathUtils.clamp(x, body.x, body.x + body.width);
+        float nearestY = MathUtils.clamp(y, body.y, body.y + body.height);
+        float dx = x - nearestX, dy = y - nearestY;
+        return dx * dx + dy * dy <= radius * radius;
+    }
+
+    /** Every active actor in the blast receives one hit, except its source. */
+    public void burst(RuntimeWorld world, RuntimeActor source, float radius) {
+        Rectangle body = source.getCollision().bounds;
+        float x = body.x + body.width / 2, y = body.y + body.height / 2;
+        bursts.add(new Burst(x, y, radius));
+        for (RuntimeActor target : world.getActors()) {
+            if (target == source || !target.getLifecycle().isActive() || !target.getCollision().active
+                    || !reaches(x, y, radius, target.getCollision().bounds)) continue;
+            if (target.getComponent(RuntimePlayerComponent.class) != null) survival.hit(target);
+            else {
+                RuntimeCombatComponent combat = target.getComponent(RuntimeCombatComponent.class);
+                if (combat != null) combat.receiveHit(source);
             }
         }
     }
+
+    public void update(RuntimeWorld world, float deltaTime) {
+        for (int i = world.getActors().size - 1; i >= 0; i--) {
+            RuntimeActor actor = world.getActors().get(i);
+            RuntimeCombatComponent combat = actor.getComponent(RuntimeCombatComponent.class);
+            if (combat != null && combat.consumeDefeatRequest()) actor.getLifecycle().requestRemoval();
+        }
+        for (int i = bursts.size - 1; i >= 0; i--) {
+            if ((bursts.get(i).elapsed += deltaTime) >= WALKER_BURST_VISUAL_SECONDS) bursts.removeIndex(i);
+        }
+    }
+
+    public void render(Matrix4 projection) {
+        if (bursts.size == 0) return;
+        renderer.setProjectionMatrix(projection);
+        renderer.begin(ShapeRenderer.ShapeType.Line);
+        for (Burst burst : bursts) {
+            renderer.setColor(1f, 0.35f, 0.1f, 1f);
+            renderer.circle(burst.x, burst.y, burst.radius, 28);
+            renderer.setColor(1f, 0.82f, 0.25f, 1f);
+            renderer.circle(burst.x, burst.y,
+                    burst.radius * (0.25f + burst.elapsed / WALKER_BURST_VISUAL_SECONDS * 0.75f), 28);
+        }
+        renderer.end();
+    }
+
+    public void dispose() { renderer.dispose(); }
 }

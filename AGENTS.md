@@ -17,6 +17,7 @@ Keep each fact in one source of truth and link to it from other documents instea
 - Work on one explicitly requested task at a time.
 - Prefer understanding and preserving existing behavior before refactoring.
 - Prefer composition and small behavior strategies over inheritance for new JSON-room gameplay. Give each species its own decisions and compose capabilities that another species can actually reuse. When changing an existing hierarchy, assess whether its shared behavior is a real capability; avoid refactoring unrelated legacy TMX code or adding unused abstractions.
+- The actor runtime replaces the initial JSON-room prototype, which reused TMX entities. Neither that prototype nor legacy TMX is a compatibility target. Never bridge their bodies, combat, perception, physics or collections with runtime actors, or retain dual service APIs to keep the prototype alive. Incomplete migration cuts may temporarily lack gameplay features; do not restore them through old entities. Read `docs/JSON_RUNTIME_MIGRATION.md` before continuing this migration, including after context compaction; it owns the inventory, progress and removal plan.
 - Before adding or changing a shared gameplay or AI API, including internal perception queries, behavior contracts, and combat events, explain its proposed inputs, outputs, and rules to the user and obtain explicit agreement. Do not infer API approval from approval of a creature's behavior or a broader feature.
 - Follow existing Java, LibGDX, and project naming conventions.
 - Keep code and identifiers in English.
@@ -61,6 +62,8 @@ Prefer the narrowest relevant compile check after a change. Run the full build w
 Do not move gameplay rules casually into UI classes or platform launchers. Keep platform-independent gameplay in `core`.
 
 ### Entities and behavior
+
+The hierarchy below describes the legacy implementation and the superseded room prototype. It is not the target architecture for the actor runtime; follow [JSON_RUNTIME_MIGRATION.md](docs/JSON_RUNTIME_MIGRATION.md) for that work.
 
 - `Entity` is the common runtime base for world objects.
 - `Avatar` covers characters and enemies.

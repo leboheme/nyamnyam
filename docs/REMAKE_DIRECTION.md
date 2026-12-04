@@ -1,5 +1,7 @@
 # Nyam Nyam — Dirección técnica del remake
 
+> **Migración arquitectónica activa:** las descripciones de entidades y servicios del prototipo en este documento son referencia de comportamiento, no requisitos de compatibilidad. El inventario, el estado real y el plan de sustitución por actores viven únicamente en [JSON_RUNTIME_MIGRATION.md](JSON_RUNTIME_MIGRATION.md). El contenido de rooms se conserva; no deben conectarse cuerpos del prototipo con actores para mantener sus funciones durante la migración.
+
 Fuente de verdad de la **dirección arquitectónica orientativa y la autoría de contenido**, no de las reglas de producto ni del alcance inmediato. Consultar [GAME_DESIGN.md](GAME_DESIGN.md), [PROTOTYPE.md](PROTOTYPE.md) e [IDEAS.md](IDEAS.md) para esos ámbitos.
 
 Destino: web jugable en móvil, con desktop como entorno de desarrollo. Mantener el flujo TMX legacy como comparación mientras el flujo de rooms JSON evoluciona. El contrato describe el runtime JSON actual; las comprobaciones manuales y pendientes pertenecen a PROTOTYPE.md. El diagrama objetivo sigue siendo orientativo. Verificar el código antes de modificarlo.

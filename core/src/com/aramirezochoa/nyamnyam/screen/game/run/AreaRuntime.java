@@ -1,7 +1,6 @@
 package com.aramirezochoa.nyamnyam.screen.game.run;
 
 import com.aramirezochoa.nyamnyam.Constant;
-import com.aramirezochoa.nyamnyam.DataManager;
 import com.aramirezochoa.nyamnyam.media.MediaManager;
 import com.aramirezochoa.nyamnyam.screen.game.core.CollisionWorld;
 import com.aramirezochoa.nyamnyam.screen.game.core.EntityWorld;
@@ -21,16 +20,15 @@ import com.aramirezochoa.nyamnyam.screen.game.run.runtime.RuntimePlayerFactory;
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.RuntimeActor;
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.RuntimePlayerComponent;
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.RuntimePlayerMotor;
+import com.aramirezochoa.nyamnyam.screen.game.run.runtime.RuntimePlayerRenderer;
 import com.aramirezochoa.nyamnyam.screen.game.run.actor.PlayerInput;
 import com.aramirezochoa.nyamnyam.screen.game.core.entity.avatar.main.MainAvatar;
-import com.aramirezochoa.nyamnyam.screen.game.core.entity.avatar.types.DirectionType;
 import com.aramirezochoa.nyamnyam.screen.game.core.entity.meal.Meal;
 import com.aramirezochoa.nyamnyam.screen.game.core.entity.meal.MealType;
 import com.aramirezochoa.nyamnyam.screen.game.core.entity.projectile.Projectile;
 import com.aramirezochoa.nyamnyam.screen.game.core.entity.projectile.ProjectileType;
 import com.aramirezochoa.nyamnyam.screen.game.core.entity.state.EntityStateFactory;
 import com.aramirezochoa.nyamnyam.screen.game.core.entity.state.meal.common.RaiseType;
-import com.aramirezochoa.nyamnyam.screen.game.core.entity.state.avatar.main.MainAvatarStateFactory;
 import com.aramirezochoa.nyamnyam.screen.game.room.RoomEnemySpawn;
 import com.aramirezochoa.nyamnyam.screen.game.room.RoomInstance;
 import com.aramirezochoa.nyamnyam.screen.game.room.RoomMealSpawn;
@@ -69,7 +67,7 @@ public class AreaRuntime implements GameplayContext {
     private RuntimeActor runtimePlayer;
     private final RuntimePhysicsSystem runtimePhysicsSystem;
     private final RuntimeIntentSystem runtimeIntentSystem = new RuntimeIntentSystem();
-    private final RuntimeCombatSystem runtimeCombatSystem = new RuntimeCombatSystem();
+    private final RuntimeCombatSystem runtimeCombatSystem;
     private final float spawnX;
     private final float spawnY;
     private float lastIntendedX;
@@ -106,10 +104,12 @@ public class AreaRuntime implements GameplayContext {
         roomCompletionService = new RoomCompletionService(room, entityWorld, combatService, runtimeWorld);
         dropService = new RunDropService(this);
         survivalService = new RunSurvivalService(this, health);
+        runtimeCombatSystem = new RuntimeCombatSystem(survivalService);
         bubbleAttractionService = new BubbleAttractionService(room);
         bubbleEmitterService = new RoomBubbleEmitterService(this);
         if (withPlayer) runtimePlayer = runtimeWorld.add(
                 RuntimePlayerFactory.nyam(spawnX, spawnY, playerInput, room, textureAtlas));
+        if (runtimePlayer != null && health.isDefeated()) survivalService.beginDefeat(runtimePlayer);
         loadEnemies();
         loadMeals(placement.getState() != null);
         if (placement.getState() != null) placement.getState().restore(this);
@@ -118,11 +118,16 @@ public class AreaRuntime implements GameplayContext {
 
     public void update(float deltaTime) {
         if (health.isDefeated()) {
-            if (getMainAvatar() != null) getMainAvatar().update(deltaTime);
+            if (runtimePlayer != null) {
+                RuntimePlayerRenderer renderer = runtimePlayer.getComponent(RuntimePlayerRenderer.class);
+                if (renderer != null) renderer.update(deltaTime);
+            }
+            runtimeCombatSystem.update(runtimeWorld, deltaTime);
+            runtimeWorld.cleanup();
             dropService.update(deltaTime);
             combatService.update(deltaTime);
             physicsSystem.update(entityWorld, dropService.getPickups(), deltaTime, false);
-            if (getMainAvatar() != null) survivalService.updateDefeat(deltaTime);
+            if (runtimePlayer != null) survivalService.updateDefeat(deltaTime);
             return;
         }
         MainAvatar player = entityWorld.getMainAvatar();
@@ -141,7 +146,7 @@ public class AreaRuntime implements GameplayContext {
         runtimeIntentSystem.apply(runtimeWorld);
         if (runtimePlayer != null) lastIntendedX = runtimePlayer.getIntentComponent().getIntent().horizontal;
         runtimePhysicsSystem.update(runtimeWorld, deltaTime);
-        runtimeCombatSystem.update(runtimeWorld);
+        runtimeCombatSystem.update(runtimeWorld, deltaTime);
         runtimeWorld.cleanup();
         if (health.isDefeated()) return;
         dropService.update(deltaTime);
@@ -155,6 +160,7 @@ public class AreaRuntime implements GameplayContext {
         entityWorld.render(batch);
         runtimeWorld.render(batch, runtimePhysicsSystem.getPortals());
         combatService.render(batch);
+        runtimeCombatSystem.render(projection);
         dropService.render(batch);
         dropService.renderPickups(projection);
     }
@@ -173,18 +179,7 @@ public class AreaRuntime implements GameplayContext {
         combatService.dispose();
         entityWorld.clear();
         runtimeWorld.clear();
-    }
-
-    private void loadMainAvatar() {
-        MainAvatar avatar = EntityFactory.mainAvatar(DataManager.INSTANCE.getCurrentCharacter(),
-                spawnX, spawnY,
-                DirectionType.RIGHT, this);
-        entityWorld.setMainAvatar(avatar);
-        // JSON room entry starts playable and vulnerable, without the legacy spawn delay/blink.
-        avatar.setCurrentState(MainAvatarStateFactory.idle(avatar));
-        avatar.spawnTimer = -1;
-        // Debug room loading preserves a defeated run; only an explicit restart restores health.
-        if (health.isDefeated()) survivalService.beginDefeat(avatar);
+        runtimeCombatSystem.dispose();
     }
 
     private void loadEnemies() {
@@ -199,7 +194,7 @@ public class AreaRuntime implements GameplayContext {
                 if (room.isCombatCleared() && creatureType.getRoomRole() == RoomRole.ENEMY) continue;
                 runtimeWorld.add(RuntimeCreatureFactory.walker(
                         (spawn.getX() + 1) * tileSize, (spawn.getY() + 1) * tileSize,
-                        collisionWorld, runtimeWorld, textureAtlas));
+                        collisionWorld, runtimeWorld, runtimeCombatSystem, textureAtlas));
                 continue;
             }
             if (room.isCombatCleared()) continue;
@@ -241,7 +236,7 @@ public class AreaRuntime implements GameplayContext {
     @Override public EntityWorld getEntityWorld() { return entityWorld; }
     @Override public CollisionWorld getCollisionWorld() { return collisionWorld; }
     public ToothHealth getToothHealth() { return health; }
-    @Override public RunSurvivalService getSurvivalService() { return survivalService; }
+    public RunSurvivalService getSurvivalService() { return survivalService; }
     @Override public RunDropService getDropService() { return dropService; }
     @Override public RunCombatService getCombatService() { return combatService; }
     @Override public void addEnemy(Enemy enemy) {
@@ -259,7 +254,7 @@ public class AreaRuntime implements GameplayContext {
         entityWorld.addProjectile(projectile);
     }
     @Override public void addPet(Avatar avatar) { entityWorld.addPet(avatar); }
-    @Override public void mainAvatarDead() { loadMainAvatar(); }
+    @Override public void mainAvatarDead() { }
     @Override public void notifyMessage(String message, float x, float y) { }
     @Override public int getAutomaticAirMode() { return 0; }
     @Override public RaiseType getBubbleRaiseType() { return RaiseType.STATIC; }

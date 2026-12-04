@@ -2,8 +2,8 @@ package com.aramirezochoa.nyamnyam.screen.game.run;
 
 import com.aramirezochoa.nyamnyam.media.MediaManager;
 import com.aramirezochoa.nyamnyam.screen.game.GameState;
-import com.aramirezochoa.nyamnyam.screen.game.core.entity.avatar.main.MainAvatar;
-import com.aramirezochoa.nyamnyam.screen.game.core.entity.state.EntityState;
+import com.aramirezochoa.nyamnyam.screen.game.run.runtime.RuntimeActor;
+import com.aramirezochoa.nyamnyam.screen.game.run.runtime.RuntimePlayerComponent;
 import static com.aramirezochoa.nyamnyam.screen.game.run.PrototypeBalance.*;
 
 /** JSON damage never decrements persistent lives or respawns the player. */
@@ -17,21 +17,23 @@ public class RunSurvivalService {
         this.health = health;
     }
 
-    public void hit(MainAvatar player) {
-        if (health.isDefeated() || !player.canReceiveHit() || player.spawnTimer > 0) return;
+    /** Applies a deliberate attack to the current JSON player, once per protection window. */
+    public boolean hit(RuntimeActor player) {
+        if (player == null || !player.getLifecycle().isActive() || health.isDefeated()) return false;
+        RuntimePlayerComponent component = player.getComponent(RuntimePlayerComponent.class);
+        if (component == null || !component.canReceiveHit()) return false;
         health.damage(BASIC_ENEMY_DAMAGE_HALVES);
         runtime.getMediaManager().playSound(MediaManager.SOUND_NYAM_HIT);
-        // Reuse the existing blinking/invulnerability timer instead of a second overlapping window.
-        player.spawnTimer = PLAYER_HIT_INVULNERABILITY_SECONDS;
+        component.protect(PLAYER_HIT_INVULNERABILITY_SECONDS);
         if (health.isDefeated()) beginDefeat(player);
+        return true;
     }
 
-    public void beginDefeat(MainAvatar player) {
+    public void beginDefeat(RuntimeActor player) {
         defeatElapsed = 0;
-        player.setEnabled(false);
-        player.velocity.setZero();
-        player.spawnTimer = -1;
-        player.setCurrentState(new DeathPoseState());
+        player.getComponent(RuntimePlayerComponent.class).defeat();
+        player.getMotion().clear();
+        player.getCollision().active = false;
     }
 
     /** Gameplay is stopped; only the death pose and presentation effects advance. */
@@ -42,10 +44,4 @@ public class RunSurvivalService {
         }
     }
 
-    // Reuse the DEAD atlas animation without DeadEntityState's legacy lives/respawn side effects.
-    private static class DeathPoseState extends EntityState {
-        @Override public boolean update(float deltaTime) { return false; }
-        @Override public String getCode() { return "DEAD"; }
-        @Override public void reset() { }
-    }
 }

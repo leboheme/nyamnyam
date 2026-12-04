@@ -24,13 +24,15 @@ public final class RuntimeWalkerController implements ActorController<RuntimeAct
     private DirectionType facing = DirectionType.RIGHT;
     private final CollisionWorld terrain;
     private final RuntimeWorld world;
+    private final RuntimeCombatSystem combat;
     private final Array<RuntimeActor> visible = new Array<RuntimeActor>(8);
     private float senseTimer;
     private float fleeRemaining;
 
-    public RuntimeWalkerController(CollisionWorld terrain, RuntimeWorld world) {
+    public RuntimeWalkerController(CollisionWorld terrain, RuntimeWorld world, RuntimeCombatSystem combat) {
         this.terrain = terrain;
         this.world = world;
+        this.combat = combat;
     }
 
     @Override public void init(RuntimeActor actor) {
@@ -43,7 +45,9 @@ public final class RuntimeWalkerController implements ActorController<RuntimeAct
 
     @Override public void update(float deltaTime) {
         RuntimeVisionDebugComponent vision = actor.getComponent(RuntimeVisionDebugComponent.class);
-        if (fleeRemaining <= 0 && (senseTimer -= deltaTime) <= 0 && vision != null) {
+        if (fleeRemaining <= 0 && !states.is(CreatureAction.FATAL_PROXIMITY)
+                && !states.is(CreatureAction.BURST_DELAY)
+                && (senseTimer -= deltaTime) <= 0 && vision != null) {
             senseTimer = WALKER_SENSE_INTERVAL_SECONDS;
             Rectangle body = actor.getCollision().bounds;
             VisionQueries.observe(terrain, world, actor, body.x + body.width / 2,
@@ -74,7 +78,9 @@ public final class RuntimeWalkerController implements ActorController<RuntimeAct
                 fleeRemaining = 0;
                 facing = facing.flip();
                 senseTimer = 0;
-                states.transitionTo(CreatureAction.OBSERVE, actor);
+                if (playerWithinBurstRadius()) {
+                    states.transitionTo(CreatureAction.FATAL_PROXIMITY, actor);
+                } else states.transitionTo(CreatureAction.OBSERVE, actor);
             } else {
                 fleeRemaining -= step;
                 intent.horizontal = facing == DirectionType.RIGHT ? 1 : -1;
@@ -105,6 +111,9 @@ public final class RuntimeWalkerController implements ActorController<RuntimeAct
         states.register(CreatureAction.RETREAT, new TimedState(CreatureAction.RETREAT, -1, 0.3f, 0.8f));
         states.register(CreatureAction.REST, new TimedState(CreatureAction.REST, 0, 0.4f, 1.2f));
         states.register(CreatureAction.FLEE, new TimedState(CreatureAction.FLEE, 0, 0, 0));
+        states.register(CreatureAction.FATAL_PROXIMITY, new FatalProximityState());
+        states.register(CreatureAction.BURST_DELAY, new BurstDelayState());
+        states.onEnd(CreatureAction.FATAL_PROXIMITY, CreatureAction.BURST_DELAY);
         states.onEnd(CreatureAction.ADVANCE, CreatureAction.OBSERVE);
         states.onEnd(CreatureAction.RETREAT, CreatureAction.OBSERVE);
         states.onEnd(CreatureAction.OBSERVE, CreatureAction.REST);
@@ -117,6 +126,79 @@ public final class RuntimeWalkerController implements ActorController<RuntimeAct
             if (MathUtils.randomBoolean(0.35f)) facing = facing.flip();
             if (MathUtils.randomBoolean(0.3f)) states.restart(CreatureAction.OBSERVE, actor);
         }
+    }
+
+    private boolean playerWithinBurstRadius() {
+        Rectangle body = actor.getCollision().bounds;
+        float x = body.x + body.width / 2, y = body.y + body.height / 2;
+        float radius = WALKER_BURST_RADIUS_TILES * terrain.getTileSize();
+        for (RuntimeActor candidate : world.getActors()) {
+            if (candidate.getComponent(RuntimePlayerComponent.class) != null
+                    && candidate.getLifecycle().isActive() && candidate.getCollision().active
+                    && RuntimeCombatSystem.reaches(x, y, radius, candidate.getCollision().bounds)) return true;
+        }
+        return false;
+    }
+
+    private final class FatalProximityState implements ActorBehaviorState<RuntimeActor, CreatureAction> {
+        private float remaining;
+        private float nextObservation;
+
+        @Override public void enter(RuntimeActor actor) {
+            remaining = WALKER_FATAL_PROXIMITY_SECONDS;
+            nextObservation = 0;
+        }
+        @Override public ActorStateSignal update(float deltaTime) {
+            nextObservation -= deltaTime;
+            if (nextObservation <= 0) {
+                nextObservation = WALKER_SENSE_INTERVAL_SECONDS;
+                RuntimeVisionDebugComponent vision = actor.getComponent(RuntimeVisionDebugComponent.class);
+                Rectangle body = actor.getCollision().bounds;
+                VisionQueries.observe(terrain, world, actor, body.x + body.width / 2,
+                        body.y + body.height * vision.getEyeHeightFraction(), facing,
+                        vision.getField(), visible);
+            }
+            boolean seesPlayer = false;
+            for (RuntimeActor candidate : visible) {
+                if (candidate.getComponent(RuntimePlayerComponent.class) != null
+                        && candidate.getLifecycle().isActive() && candidate.getCollision().active) {
+                    seesPlayer = true;
+                    break;
+                }
+            }
+            if (!seesPlayer || !playerWithinBurstRadius()) {
+                states.transitionTo(CreatureAction.OBSERVE, actor);
+                return ActorStateSignal.NONE;
+            }
+            remaining -= deltaTime;
+            return remaining <= 0 ? ActorStateSignal.COMPLETE : ActorStateSignal.NONE;
+        }
+        @Override public CreatureAction key() { return CreatureAction.FATAL_PROXIMITY; }
+        @Override public int movementSign() { return 0; }
+    }
+
+    private final class BurstDelayState implements ActorBehaviorState<RuntimeActor, CreatureAction> {
+        private float remaining;
+        private boolean fired;
+
+        @Override public void enter(RuntimeActor actor) {
+            remaining = MathUtils.random(WALKER_BURST_DELAY_MIN_SECONDS,
+                    WALKER_BURST_DELAY_MAX_SECONDS);
+            fired = false;
+        }
+        @Override public ActorStateSignal update(float deltaTime) {
+            remaining -= deltaTime;
+            if (remaining <= 0 && !fired) {
+                fired = true;
+                combat.burst(world, actor, WALKER_BURST_RADIUS_TILES * terrain.getTileSize());
+                actor.getComponent(RuntimeCombatComponent.class).receiveHit(actor);
+            }
+            return ActorStateSignal.NONE;
+        }
+        @Override public CreatureAction key() { return CreatureAction.BURST_DELAY; }
+        @Override public int movementSign() { return 0; }
+        @Override public int priority() { return 100; }
+        @Override public boolean canBeInterruptedBy(int priority) { return false; }
     }
 
     private final class TimedState implements ActorBehaviorState<RuntimeActor, CreatureAction> {

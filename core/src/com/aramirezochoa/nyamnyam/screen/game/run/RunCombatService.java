@@ -126,10 +126,6 @@ public class RunCombatService {
         float x = source.box.x + source.box.width / 2;
         float y = source.box.y + source.box.height / 2;
         bursts.add(new CreatureBurst(x, y, radius));
-        MainAvatar player = context.getMainAvatar();
-        if (player != null && player.isCollisionActive() && CreatureBurst.reaches(x, y, radius, player.box)) {
-            context.getSurvivalService().hit(player);
-        }
         for (Creature creature : context.getEntityWorld().getCreatures()) {
             if (creature != source && creature.isCollisionActive()
                     && CreatureBurst.reaches(x, y, radius, creature.box)) {

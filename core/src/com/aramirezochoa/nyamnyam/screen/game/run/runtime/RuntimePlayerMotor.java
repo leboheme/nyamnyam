@@ -18,6 +18,7 @@ public final class RuntimePlayerMotor implements RuntimeComponent {
     @Override public void init(RuntimeActor actor) { this.actor = actor; }
 
     @Override public void update(float deltaTime) {
+        if (actor.getComponent(RuntimePlayerComponent.class).isDefeated()) return;
         RuntimeIntent intent = actor.getIntentComponent().getIntent();
         RuntimeMotion motion = actor.getMotion();
         motion.setMovementX(intent.horizontal * Constant.AVATAR_WALK_VELOCITY);
