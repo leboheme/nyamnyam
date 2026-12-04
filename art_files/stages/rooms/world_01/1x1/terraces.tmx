@@ -1,56 +1,38 @@
-<?xml version='1.0' encoding='UTF-8'?>
-<map version="1.10" tiledversion="1.12.0" orientation="orthogonal" renderorder="right-down" width="18" height="11" tilewidth="16" tileheight="16" infinite="0" nextobjectid="9" nextlayerid="7">
-  <properties>
-    <property name="sourceStage" value="1" />
-    <property name="designNote" value="Portal-free terraces: lateral encounters and an upper central shelf; access via exterior doors only." />
-  </properties>
-  <tileset firstgid="2" source="../../../room-tools/enemies.tsx" />
-  <tileset firstgid="10000" source="../../../room-tools/materials.tsx"/>
+<?xml version="1.0" encoding="UTF-8"?>
+<map version="1.10" tiledversion="1.12.0" orientation="orthogonal" renderorder="right-down" width="18" height="11" tilewidth="16" tileheight="16" infinite="0" nextlayerid="7" nextobjectid="9">
+ <properties>
+  <property name="designNote" value="Portal-free terraces: lateral encounters and an upper central shelf; access via exterior doors only."/>
+  <property name="sourceStage" value="1"/>
+ </properties>
+ <tileset firstgid="1" source="../../../room-tools/enemies.tsx"/>
+ <tileset firstgid="65" source="../../../room-tools/materials.tsx"/>
  <layer id="1" name="room" width="18" height="11">
-    <data encoding="base64">AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQJwAAECcAABAnAAAQJwAAECcAABAnAAAQJwAAECcAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQJwAAECcAABAnAAAQJwAAECcAAAAAAAAAAAAAAAAAAAAAAAAQJwAAECcAABAnAAAQJwAAECcAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA</data>
-  </layer>
-  <group id="2" name="content">
-    <objectgroup id="3" name="0" visible="1">
-      <object id="1" gid="64" x="48" y="128" width="16" height="16">
-        <properties>
-          <property name="facing" value="RIGHT" />
-        </properties>
-      </object>
-      <object id="2" gid="65" x="192" y="128" width="16" height="16">
-        <properties>
-          <property name="facing" value="LEFT" />
-        </properties>
-      </object>
-      <object id="3" gid="62" x="112" y="64" width="32" height="32">
-        <properties>
-          <property name="facing" value="RIGHT" />
-        </properties>
-      </object>
-    </objectgroup>
-    <objectgroup id="4" name="1" visible="0">
-      <object id="4" gid="63" x="48" y="128" width="32" height="32">
-        <properties>
-          <property name="facing" value="RIGHT" />
-        </properties>
-      </object>
-      <object id="5" gid="61" x="112" y="64" width="32" height="32">
-        <properties>
-          <property name="facing" value="LEFT" />
-        </properties>
-      </object>
-      <object id="6" gid="64" x="192" y="176" width="16" height="16">
-        <properties>
-          <property name="facing" value="LEFT" />
-        </properties>
-      </object>
-    </objectgroup>
-  </group>
-  <objectgroup id="6" name="connectors" color="#33ff55">
-    <object id="7" name="W0" type="door" x="0" y="128">
-      <polyline points="0,0 0,48" />
-    </object>
-    <object id="8" name="E0" type="door" x="288" y="128">
-      <polyline points="0,0 0,48" />
-    </object>
+  <data encoding="base64">
+   AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABBAAAAQQAAAEEAAABBAAAAQQAAAEEAAABBAAAAQQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABBAAAAQQAAAEEAAABBAAAAQQAAAAAAAAAAAAAAAAAAAAAAAABBAAAAQQAAAEEAAABBAAAAQQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+  </data>
+ </layer>
+ <group id="2" name="content">
+  <objectgroup id="3" name="0">
+   <object id="1" gid="63" x="48" y="128" width="16" height="16">
+    <properties>
+     <property name="facing" value="RIGHT"/>
+    </properties>
+   </object>
   </objectgroup>
+  <objectgroup id="4" name="1">
+   <object id="6" gid="63" x="192" y="176" width="16" height="16">
+    <properties>
+     <property name="facing" value="LEFT"/>
+    </properties>
+   </object>
+  </objectgroup>
+ </group>
+ <objectgroup color="#33ff55" id="6" name="connectors">
+  <object id="7" name="W0" type="door" x="0" y="128">
+   <polyline points="0,0 0,48"/>
+  </object>
+  <object id="8" name="E0" type="door" x="288" y="128">
+   <polyline points="0,0 0,48"/>
+  </object>
+ </objectgroup>
 </map>

@@ -81,8 +81,7 @@ public class GameScreen extends AbstractScreen {
 
         gamePad = new GamePad(getMediaManager(), new GamePad.PlayerActions() {
             private com.aramirezochoa.nyamnyam.screen.game.core.entity.avatar.main.MainAvatar player() {
-                return runRuntime == null ? gameWrapper.getEntityWorld().getMainAvatar()
-                        : runRuntime.getMainAvatar();
+                return gameWrapper.getEntityWorld().getMainAvatar();
             }
 
             @Override public void left() {
@@ -110,10 +109,6 @@ public class GameScreen extends AbstractScreen {
         debugConsole.registerCommand(new StageCommand(this::loadStage));
         debugConsole.registerCommand(new SeedCommand(this::startRun, this::areaStatus));
         debugConsole.registerCommand(new RestartCommand(this::restartRun));
-        debugConsole.registerCommand(new SpawnCommand(id -> runRuntime == null
-                ? -1 : runRuntime.getDropService().spawnPickup(id)));
-        debugConsole.registerCommand(new KillAllCommand(() -> runRuntime == null
-                ? -1 : runRuntime.getCombatService().defeatAllEnemies()));
         debugConsole.registerCommand(new StatsCommand(() -> runRuntime));
 
         InputMultiplexer im = new InputMultiplexer();

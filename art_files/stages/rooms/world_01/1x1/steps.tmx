@@ -18,28 +18,8 @@
      <property name="facing" value="RIGHT"/>
     </properties>
    </object>
-   <object id="2" gid="64" x="128" y="96" width="16" height="16">
-    <properties>
-     <property name="facing" value="LEFT"/>
-    </properties>
-   </object>
-   <object id="3" gid="62" x="176" y="64" width="32" height="32">
-    <properties>
-     <property name="facing" value="LEFT"/>
-    </properties>
-   </object>
   </objectgroup>
-  <objectgroup id="4" name="1" visible="0">
-   <object id="4" gid="61" x="48" y="128" width="32" height="32">
-    <properties>
-     <property name="facing" value="RIGHT"/>
-    </properties>
-   </object>
-   <object id="5" gid="60" x="176" y="64" width="32" height="32">
-    <properties>
-     <property name="facing" value="LEFT"/>
-    </properties>
-   </object>
+  <objectgroup id="4" name="1">
    <object id="6" gid="63" x="224" y="32" width="16" height="16">
     <properties>
      <property name="facing" value="LEFT"/>

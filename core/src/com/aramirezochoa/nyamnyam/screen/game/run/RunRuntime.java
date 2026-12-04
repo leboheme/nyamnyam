@@ -3,7 +3,6 @@ package com.aramirezochoa.nyamnyam.screen.game.run;
 import com.aramirezochoa.nyamnyam.Constant;
 import com.aramirezochoa.nyamnyam.media.MediaManager;
 import com.aramirezochoa.nyamnyam.screen.game.core.GameplayCamera;
-import com.aramirezochoa.nyamnyam.screen.game.core.entity.avatar.main.MainAvatar;
 import com.aramirezochoa.nyamnyam.screen.game.run.actor.PlayerInput;
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.RuntimeActor;
 import com.aramirezochoa.nyamnyam.screen.game.room.RoomInstance;
@@ -124,7 +123,6 @@ public class RunRuntime {
             entityBatch.setProjectionMatrix(areaProjection);
             runtime.renderEntities(entityBatch, areaProjection);
             if (perceptionDebug) {
-                navigationDebugRenderer.renderPerception(runtime.getEntityWorld(), areaProjection);
                 navigationDebugRenderer.renderRuntimePerception(runtime.getRuntimeWorld(), areaProjection);
                 navigationDebugRenderer.renderLedges(placedArea.getRoom(), areaProjection);
             }
@@ -142,9 +140,6 @@ public class RunRuntime {
 
     public int getCurrentAreaIndex() { return areas.indexOf(playerArea(), true); }
 
-    public MainAvatar getMainAvatar() { return playerArea().getMainAvatar(); }
-    public RunDropService getDropService() { return playerArea().getDropService(); }
-    public RunCombatService getCombatService() { return playerArea().getCombatService(); }
     public void saveRoomState() { for (AreaRuntime runtime : areas) runtime.saveRoomState(); }
     public RoomLink findNavigationTransition() { return playerArea().findNavigationTransition(); }
 
