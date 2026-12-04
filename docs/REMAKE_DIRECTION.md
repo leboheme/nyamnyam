@@ -201,7 +201,7 @@ El laboratorio `everything.tmx` contiene dos parejas de prueba: `N0` en una plat
 
 `CollisionBody.getMotion()` expone el componente común `BodyMotion` para los cuerpos JSON: entidades, pickups y drops en vuelo. `velocity` sigue siendo la velocidad efectiva que leen cámara, contactos y estados. Los controles, estados de IA y el guiado de burbujas escriben su movimiento propio mediante `setMovementX/Y`, sin sobrescribir la inercia. FOLL conserva su trayectoria directa pero, en JSON, la expresa como movimiento físico desde su posición actual hacia el destino; el legacy mantiene su recorrido anterior.
 
-`BodyMotion.addImpulse` añade inercia y la misma variación a la velocidad efectiva. `inheritVelocity` sustituye la inercia por el vector de salida calculado en `transfer()`, sin sumarlo de nuevo. `Entity.dampOwnVelocity` excluye temporalmente la inercia del frenado específico de cada comportamiento. `contactTiles` cancela la componente bloqueada y `finishStep` aplica `TILE_INERTIA_FRICTION` a la tangencial solo cuando hubo contacto con terreno, marco o contención. Pulsar en contra o tocar otra entidad no aplica roce de terreno. `BodyMotion.stopVertical()` resuelve un impacto vertical anulando velocidad efectiva e inercia en ese eje, sin tocar la horizontal ni activar fricción: lo usan el rebote del protagonista y su contacto ascendente bloqueado bajo una burbuja.
+`BodyMotion.addImpulse` añade inercia y la misma variación a la velocidad efectiva. `inheritVelocity` sustituye la inercia por el vector de salida calculado en `transfer()`, sin sumarlo de nuevo. `Entity.dampOwnVelocity` excluye temporalmente la inercia del frenado específico de cada comportamiento. `contactTiles` cancela la componente bloqueada y `finishStep` aplica `TILE_INERTIA_FRICTION` a la tangencial solo cuando hubo contacto con terreno, marco o contención. Pulsar en contra o tocar otra entidad no aplica roce de terreno. En ese prototipo, `BodyMotion.stopVertical()` anulaba la velocidad efectiva y la inercia vertical sin tocar la horizontal. Las reglas actuales de contacto con burbujas están en el [GDD](GAME_DESIGN.md#p7a--ciclo-básico-de-combate).
 
 `BodyMotion.accelerateVertical()` aplica la aceleración vertical efectiva y consume primero la inercia de sentido opuesto. La locomoción compartida y los cuerpos libres usan esta operación, incluida la gravedad tras salir hacia arriba. `ROOM_TERMINAL_FALL_SPEED` limita la caída propia, no la inercia, en la locomoción compartida y los cuerpos libres; los límites de subida propios se conservan. Los valores de terminal y roce pertenecen a `PrototypeBalance`; las reglas jugables están en [P6.D](GAME_DESIGN.md#p6d--portales-dentro-de-una-sala). Los residentes guardan también sus componentes de inercia; esta se transfiere al materializar un drop y al cambiar el cuerpo físico entre enemigo y burbuja. No hay todavía zonas de viento ni autoría de fuerzas ambientales.
 
@@ -301,7 +301,7 @@ Los impactos se procesan durante la actualización de entidades; después de fí
 
 `EntityWorld` posee los enemigos normales y desalmados. Tras devorar, combate posee el cuerpo hasta completar latigazo, vuelo, aterrizaje y fade. La limpieza libera esos cuerpos y los vuelos una vez; las almas no liberan cuerpos vivos y no se guardan como residentes. Salir de la room reconstruye encuentros pendientes según el contrato habitual y conserva el ledger de recompensas por spawn. Los renderers de formas se liberan al disponer el área.
 
-Burbujas vacías y ambientales conservan presión, clusters, cadenas y su propio temporizador; no interactúan con almas. Frutas y verduras conservan factories/pools. `ToothPickup` sigue siendo un placeholder poligonal propiedad del servicio, sin textura ni entidad pooled.
+La interacción de burbujas del runtime de actores se define en el [GDD](GAME_DESIGN.md#p7a--ciclo-básico-de-combate). En el prototipo P1, frutas y verduras conservaban factories y pools. `ToothPickup` era un placeholder poligonal propiedad del servicio.
 
 ### Física de sala y vuelos de drops
 
@@ -361,15 +361,12 @@ representan en azul con flecha de salida en el overlay provisional.
 El intervalo provisional está en `PrototypeBalance.BUBBLE_EMISSION_SECONDS` (3 s),
 con primera emisión tras ese intervalo y reinicio del temporizador al entrar en la
 room. No se emite durante la derrota. No hay límite adicional simultáneo ni
-persistencia de burbujas entre rooms; se usa su expiración normal. Cada emisor mantiene
-su tipo, sin alternancia legacy. El impulso inicial de salida usa el empuje normal
-de las burbujas y decae; los attractors siguen resolviendo su movimiento.
+persistencia de burbujas entre rooms. El impulso inicial de salida decae; los
+attractors siguen resolviendo su movimiento.
 
-Los tres tipos usan Bubble y sus contactos, presión y cadenas. Spikes y Tornado
-reutilizan sus frames y proyectiles legacy: al reventar generan SPIKE_BALL o TORNADO
-amistoso; al expirar no activan el efecto. Spikes conserva su animación cold porque
-el atlas actual no incluye warm/hot. El flujo TMX legacy queda independiente.
-El laboratorio `everything.tmx` incluye un emisor de cada tipo.
+Los emisores del runtime de actores generan burbujas `EMPTY`. `SPIKES` y `TORNADO`
+quedan pendientes según el [alcance de la migración](JSON_RUNTIME_MIGRATION.md#capacidades-a-portar).
+Los contactos y las cadenas siguen las reglas del [GDD](GAME_DESIGN.md#p7a--ciclo-básico-de-combate).
 
 Los proyectiles con colisión usan la física común en rooms JSON, incluyendo límites,
 áreas excluidas y portales. Spikes usa gravedad normal también tras rotar su velocidad

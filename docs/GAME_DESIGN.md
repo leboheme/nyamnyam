@@ -197,11 +197,11 @@ Recuperar elimina alma y enlace y devuelve al mismo enemigo a su comportamiento 
 
 Al devorar, el extremo libre del enlace se retrae rápidamente hacia el cuerpo y el latigazo lo hace salir despedido. Se conservan vuelo, aterrizaje, desaparición y drops actuales. En P1 ni el latigazo ni el cuerpo derrotado dañan a otras entidades. La derrota y la evaluación de recompensa ocurren una sola vez; la resolución del área espera también al latigazo y al cuerpo pendiente de desaparecer.
 
-Las almas no heredan presión, agrupación, rebote, cadenas ni atracción de las burbujas. Estas conservan su utilidad de plataformas y los emisores ambientales vacíos, de pinchos y de tornado. Los efectos especiales siguen pendientes de refinar; autoría y runtime en [REMAKE_DIRECTION.md](REMAKE_DIRECTION.md#emisores-de-burbujas-en-rooms-json).
+Las almas del experimento P1 se regían por su propio ciclo. La iteración de actores usa burbujas vacías; la autoría de emisores y el alcance de las variantes están en [REMAKE_DIRECTION.md](REMAKE_DIRECTION.md#emisores-de-burbujas-en-rooms-json).
 
 Reglas de las burbujas físicas en el runtime de actores:
 
-- Al rebotar por arriba, la burbuja se conserva. Cualquier otro contacto con un actor distinto de una burbuja la hace estallar y deja al otro actor seguir su trayectoria.
+- Un contacto con un actor distinto de una burbuja hace que estalle, incluso si el actor rebota sobre ella. El rebote se aplica cuando el actor cae desde arriba y activa el salto. En los demás contactos ambos cuerpos conservan su trayectoria hasta que la burbuja estalla, sin empujarse entre sí.
 - Las burbujas pueden solaparse y cada una conserva su temporizador. Un estallido alcanza a las burbujas solapadas que estén conectadas sin una pared por medio.
 - Una pared frena a la burbuja. Si se agota su tiempo de vida, desaparece sin iniciar una cadena.
 - El contacto directo con Walker cuenta como impacto de burbuja en el combate provisional del [runtime de actores](JSON_RUNTIME_MIGRATION.md#combate-provisional).
