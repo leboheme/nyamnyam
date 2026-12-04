@@ -50,7 +50,7 @@ public class AreaRuntime implements GameplayContext {
     private final RunDropService dropService;
     private final RunSurvivalService survivalService;
     private final RoomNavigation navigation;
-    private final RuntimeWorld runtimeWorld = new RuntimeWorld();
+    private final RuntimeWorld runtimeWorld;
     private RuntimeActor runtimePlayer;
     private final RuntimePhysicsSystem runtimePhysicsSystem;
     private final RuntimeIntentSystem runtimeIntentSystem = new RuntimeIntentSystem();
@@ -65,6 +65,7 @@ public class AreaRuntime implements GameplayContext {
                 float spawnX, float spawnY, boolean withPlayer, PlayerInput playerInput) {
         this.health = health;
         this.room = placement.getRoom();
+        runtimeWorld = new RuntimeWorld(room);
         this.placement = placement;
         this.gameStatus = gameStatus;
         this.mediaManager = mediaManager;
@@ -79,7 +80,7 @@ public class AreaRuntime implements GameplayContext {
                         .containsRuntimePlayerBounds(x, y, width, height);
             }
             return collisionWorld.containsBounds(x, y, width, height);
-        }, room);
+        }, runtimeWorld);
         bubbleTerrain = new BubbleTerrain(collisionWorld);
         bubbleAttractionService = new BubbleAttractionService(room);
         bubbleContactSystem = new BubbleContactSystem(bubbleTerrain, bubbleAttractionService,
@@ -94,7 +95,7 @@ public class AreaRuntime implements GameplayContext {
         bubbleEmitterService = new RoomBubbleEmitterService(room, runtimeWorld, bubbleTerrain,
                 textureAtlas);
         if (withPlayer) {
-            runtimePlayer = RuntimePlayerFactory.nyam(spawnX, spawnY, playerInput, room, textureAtlas);
+            runtimePlayer = RuntimePlayerFactory.nyam(spawnX, spawnY, playerInput, textureAtlas);
             runtimePlayerFireController = new RuntimePlayerFireController(runtimeWorld,
                     bubbleTerrain, runtimePhysicsSystem.getPortals(), textureAtlas, mediaManager);
             runtimePlayer.addComponent(new RuntimeActorBehavior(runtimePlayerFireController));
@@ -125,8 +126,8 @@ public class AreaRuntime implements GameplayContext {
         runtimeIntentSystem.apply(runtimeWorld);
         if (runtimePlayer != null) lastIntendedX = runtimePlayer.getIntentComponent().getIntent().horizontal;
         bubbleContactSystem.prepareMotion(runtimeWorld, deltaTime);
-        runtimePhysicsSystem.update(runtimeWorld, deltaTime);
-        bubbleContactSystem.update(runtimeWorld, runtimePlayer, deltaTime);
+        runtimePhysicsSystem.update(deltaTime);
+        bubbleContactSystem.update(runtimeWorld);
         runtimeCombatSystem.update(runtimeWorld, deltaTime);
         runtimeWorld.cleanup();
         if (health.isDefeated()) return;
@@ -241,8 +242,6 @@ public class AreaRuntime implements GameplayContext {
         destination.runtimePlayer = player;
         destination.runtimePlayerFireController = runtimePlayerFireController;
         runtimePlayerFireController = null;
-        RuntimePlayerMotor motor = player.getComponent(RuntimePlayerMotor.class);
-        if (motor != null) motor.enterRoom(destination.room);
         destination.runtimePlayerFireController.enterArea(destination.runtimeWorld,
                 destination.bubbleTerrain, destination.runtimePhysicsSystem.getPortals(),
                 destination.textureAtlas, destination.mediaManager);

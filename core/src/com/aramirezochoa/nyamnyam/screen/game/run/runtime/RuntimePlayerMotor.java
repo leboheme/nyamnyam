@@ -1,21 +1,19 @@
 package com.aramirezochoa.nyamnyam.screen.game.run.runtime;
 
 import com.aramirezochoa.nyamnyam.Constant;
-import com.aramirezochoa.nyamnyam.screen.game.room.RoomInstance;
 
 import static com.aramirezochoa.nyamnyam.screen.game.run.PrototypeBalance.DOUBLE_JUMP_FACTOR;
 
 /** Player locomotion: held ground jump and one new-press air jump near room supports. */
-public final class RuntimePlayerMotor implements RuntimeComponent {
-    private RoomInstance room;
+public final class RuntimePlayerMotor implements RuntimeRebound {
     private RuntimeActor actor;
     private boolean jumpHeld, airJumpReady;
 
-    public RuntimePlayerMotor(RoomInstance room) { this.room = room; }
+    @Override public boolean canRebound() {
+        return !actor.getComponent(RuntimePlayerComponent.class).isDefeated();
+    }
 
-    public void enterRoom(RoomInstance room) { this.room = room; }
-
-    public void rebound() {
+    @Override public void rebound() {
         RuntimeMotion motion = actor.getMotion();
         motion.velocity.y = Constant.AVATAR_JUMP_VELOCITY;
         motion.inertia.y = 0;
@@ -36,8 +34,7 @@ public final class RuntimePlayerMotor implements RuntimeComponent {
             motion.grounded = false;
             airJumpReady = true;
         } else if (intent.jump && !jumpHeld && airJumpReady && !motion.grounded
-                && room.supportsAirJump(actor.getTransform().position.x, actor.getTransform().position.y,
-                        actor.getTransform().size.x, actor.getTransform().size.y)) {
+                && actor.world != null && actor.world.supportsAirJump(actor)) {
             motion.velocity.y = Constant.AVATAR_JUMP_VELOCITY * DOUBLE_JUMP_FACTOR;
             motion.inertia.y = 0;
             airJumpReady = false;

@@ -1,29 +1,36 @@
 package com.aramirezochoa.nyamnyam.screen.game.run.runtime;
 
 import com.aramirezochoa.nyamnyam.Constant;
+import com.aramirezochoa.nyamnyam.screen.game.room.RoomMaterial;
 import com.badlogic.gdx.math.Vector2;
 
-import static com.aramirezochoa.nyamnyam.screen.game.run.PrototypeBalance.BUBBLE_BURST_IMPACT_SPEED;
 import static com.aramirezochoa.nyamnyam.screen.game.run.PrototypeBalance.BUBBLE_IMPULSE_DAMPING_PER_SECOND;
-import static com.aramirezochoa.nyamnyam.screen.game.run.PrototypeBalance.BUBBLE_MAX_PUSH_SPEED;
-import static com.aramirezochoa.nyamnyam.screen.game.run.PrototypeBalance.BUBBLE_PRESSURE_GAIN_PER_SECOND;
-import static com.aramirezochoa.nyamnyam.screen.game.run.PrototypeBalance.BUBBLE_PRESSURE_THRESHOLD;
-import static com.aramirezochoa.nyamnyam.screen.game.run.PrototypeBalance.BUBBLE_BLOCKED_PRESSURE_GAIN_PER_SECOND;
+import static com.aramirezochoa.nyamnyam.screen.game.run.PrototypeBalance.BUBBLE_COLD_SECONDS;
+import static com.aramirezochoa.nyamnyam.screen.game.run.PrototypeBalance.BUBBLE_HOT_SECONDS;
+import static com.aramirezochoa.nyamnyam.screen.game.run.PrototypeBalance.BUBBLE_WARM_SECONDS;
 
 /** Physical and environmental state for an actor-runtime bubble. */
-public final class RuntimeBubbleComponent implements RuntimeComponent {
+public final class RuntimeBubbleComponent implements RuntimeContactHandler {
     private RuntimeBubbleContent content;
     private final Vector2 impulse = new Vector2();
     private final Vector2 steering = new Vector2();
-    private float pressure;
     private float elapsedLifetime;
     private boolean burstRequested;
     private boolean bursting;
     private float burstElapsed;
+    private RuntimeActor actor;
 
     public RuntimeBubbleComponent(RuntimeBubbleContent content) {
         if (content == null) throw new IllegalArgumentException("Bubble content is required");
         this.content = content;
+    }
+
+    @Override public void init(RuntimeActor actor) { this.actor = actor; }
+
+    @Override public void update(float deltaTime) {
+        advance(deltaTime);
+        if (isBurstFinished() || !bursting && elapsedLifetime >= BUBBLE_COLD_SECONDS
+                + BUBBLE_WARM_SECONDS + BUBBLE_HOT_SECONDS) actor.getLifecycle().requestRemoval();
     }
 
     public RuntimeBubbleContent getContent() { return content; }
@@ -32,29 +39,29 @@ public final class RuntimeBubbleComponent implements RuntimeComponent {
         this.content = content;
     }
     public Vector2 getImpulse() { return impulse; }
-    public float getPressure() { return pressure; }
     public float getElapsedLifetime() { return elapsedLifetime; }
     public boolean isBurstRequested() { return burstRequested; }
     public boolean isBursting() { return bursting; }
     public float getBurstElapsed() { return burstElapsed; }
     public boolean isBurstFinished() { return bursting && burstElapsed >= Constant.EXPLODE_TIME; }
 
-    public void addPressure(float amount) { pressure = Math.max(0, pressure + amount); }
-    public void press(float deltaTime, float impactSpeed, boolean blocked) {
-        pressure += deltaTime * (blocked ? BUBBLE_BLOCKED_PRESSURE_GAIN_PER_SECOND
-                : BUBBLE_PRESSURE_GAIN_PER_SECOND);
-        if (impactSpeed >= BUBBLE_BURST_IMPACT_SPEED || pressure >= BUBBLE_PRESSURE_THRESHOLD) {
-            requestBurst();
-        }
+    @Override public void onContact(RuntimeActor other, boolean otherRebounded) {
+        if (burstRequested || bursting || otherRebounded
+                || other.getComponent(RuntimeBubbleComponent.class) != null) return;
+        RuntimeCombatComponent combat = other.getComponent(RuntimeCombatComponent.class);
+        if (combat != null) combat.receiveBubbleHit(actor);
+        requestBurst();
     }
-    public void relaxPressure(float amount) { pressure = Math.max(0, pressure - Math.max(0, amount)); }
+
     public void advance(float deltaTime) {
         float amount = Math.max(0, deltaTime);
         if (bursting) burstElapsed += amount;
         else elapsedLifetime += amount;
     }
-    public void requestBurst() { burstRequested = true; }
-    public void push(float x, float y) { impulse.set(x, y).limit(BUBBLE_MAX_PUSH_SPEED); }
+    public void requestBurst() {
+        burstRequested = true;
+        actor.getCollision().material = RoomMaterial.DEFAULT;
+    }
     public void dampImpulse(float deltaTime) {
         impulse.scl(Math.max(0, 1 - BUBBLE_IMPULSE_DAMPING_PER_SECOND * deltaTime));
     }

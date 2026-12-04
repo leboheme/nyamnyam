@@ -1,9 +1,12 @@
 package com.aramirezochoa.nyamnyam.screen.game.run.runtime;
 
 import com.aramirezochoa.nyamnyam.screen.game.core.CollisionWorld;
-import com.aramirezochoa.nyamnyam.screen.game.core.TileType;
 import com.aramirezochoa.nyamnyam.screen.game.room.RoomInstance;
+import com.aramirezochoa.nyamnyam.screen.game.room.RoomMaterial;
+import com.badlogic.gdx.math.Intersector;
 import com.badlogic.gdx.math.Rectangle;
+import com.badlogic.gdx.utils.Array;
+import com.badlogic.gdx.utils.IdentityMap;
 
 import static com.aramirezochoa.nyamnyam.screen.game.run.PrototypeBalance.ROOM_RUNTIME_GRAVITY;
 import static com.aramirezochoa.nyamnyam.screen.game.run.PrototypeBalance.ROOM_PHYSICS_MAX_MOVEMENT_STEP;
@@ -15,17 +18,25 @@ public final class RuntimePhysicsSystem {
     private final CollisionWorld collisionWorld;
     private final RuntimeContainment containment;
     private final RuntimePortalSystem portals;
+    private final RoomInstance room;
+    private final RuntimeWorld world;
+    private final Rectangle tileBounds = new Rectangle();
+    private final Rectangle nextBounds = new Rectangle();
+    private final Rectangle contactBounds = new Rectangle();
+    private final IdentityMap<RuntimeActor, RuntimeActor> reboundSupports = new IdentityMap<>();
 
     public RuntimePhysicsSystem(CollisionWorld collisionWorld, RuntimeContainment containment,
-                                RoomInstance room) {
+                                RuntimeWorld world) {
         this.collisionWorld = collisionWorld;
         this.containment = containment;
-        portals = new RuntimePortalSystem(this, room);
+        this.room = world.room;
+        this.world = world;
+        portals = new RuntimePortalSystem(this, world.room);
     }
 
     public RuntimePortalSystem getPortals() { return portals; }
 
-    public void update(RuntimeWorld world, float deltaTime) {
+    public void update(float deltaTime) {
         if (deltaTime <= 0) return;
         for (RuntimeActor actor : world.getActors()) {
             if (!actor.getLifecycle().isActive() || !actor.getCollision().active) continue;
@@ -50,6 +61,113 @@ public final class RuntimePhysicsSystem {
             }
             motion.finishStep(deltaTime);
         }
+        resolveActorContacts(world.getActors());
+    }
+
+    private void resolveActorContacts(Array<RuntimeActor> actors) {
+        for (int i = 0; i < actors.size; i++) {
+            RuntimeActor actor = actors.get(i);
+            if (canContact(actor)) resolveRebound(actor, actors);
+        }
+        for (int i = 0; i < actors.size; i++) {
+            RuntimeActor first = actors.get(i);
+            if (!canContact(first)) continue;
+            RuntimeContactHandler firstHandler = first.getComponent(RuntimeContactHandler.class);
+            for (int j = i + 1; j < actors.size && canContact(first); j++) {
+                RuntimeActor second = actors.get(j);
+                if (!canContact(second)) continue;
+                RuntimeContactHandler secondHandler = second.getComponent(RuntimeContactHandler.class);
+                if (firstHandler == null && secondHandler == null) continue;
+                boolean firstRebounded = second == reboundSupports.get(first);
+                boolean secondRebounded = first == reboundSupports.get(second);
+                if (!firstRebounded && !secondRebounded && !touchDuringStep(first, second)) continue;
+                if (firstHandler != null) firstHandler.onContact(second, secondRebounded);
+                if (secondHandler != null) secondHandler.onContact(first, firstRebounded);
+            }
+        }
+        reboundSupports.clear();
+    }
+
+    private void resolveRebound(RuntimeActor actor, Array<RuntimeActor> actors) {
+        RuntimeIntentComponent input = actor.getIntentComponent();
+        if (input == null || !input.getIntent().jump || actor.getMotion().velocity.y > 0) return;
+        RuntimeRebound rebound = actor.getComponent(RuntimeRebound.class);
+        if (rebound == null || !rebound.canRebound()) return;
+
+        Rectangle before = actor.getPreviousCollisionBounds();
+        Rectangle now = actor.getCollision().bounds;
+        float firstCrossing = Float.POSITIVE_INFINITY;
+        float supportTop = 0;
+        RuntimeActor support = null;
+        int tile = collisionWorld.getTileSize();
+        int firstCol = Math.max(1, (int) Math.floor(Math.min(before.x, now.x) / tile));
+        int lastCol = Math.min(room.getWidth(), (int) Math.floor(
+                Math.max(before.x + before.width, now.x + now.width) / tile));
+        int firstRow = Math.max(1, (int) Math.floor(now.y / tile) - 1);
+        int lastRow = Math.min(room.getHeight(), (int) Math.floor(before.y / tile));
+        for (int row = firstRow; row <= lastRow; row++) {
+            for (int col = firstCol; col <= lastCol; col++) {
+                if (materialAt(col, row) != RoomMaterial.REBOUND) continue;
+                tileBounds.set(col * tile, row * tile, tile, tile);
+                float crossing = topCrossing(before, now, tileBounds, tileBounds);
+                float top = tileBounds.y + tileBounds.height;
+                if (crossing < firstCrossing && canOccupy(actor, now, 0, top - now.y)) {
+                    firstCrossing = crossing;
+                    supportTop = top;
+                }
+            }
+        }
+        for (int i = 0; i < actors.size; i++) {
+            RuntimeActor candidate = actors.get(i);
+            if (candidate == actor || candidate.getCollision().material != RoomMaterial.REBOUND
+                    || !canContact(candidate)) continue;
+            Rectangle bounds = candidate.getCollision().bounds;
+            float crossing = topCrossing(before, now, candidate.getPreviousCollisionBounds(), bounds);
+            float top = bounds.y + bounds.height;
+            if ((crossing < firstCrossing || (crossing == firstCrossing
+                    && crossing != Float.POSITIVE_INFINITY && top > supportTop))
+                    && canOccupy(actor, now, 0, top - now.y)) {
+                support = candidate;
+                firstCrossing = crossing;
+                supportTop = top;
+            }
+        }
+        if (firstCrossing == Float.POSITIVE_INFINITY) return;
+        move(actor, 0, supportTop - now.y);
+        rebound.rebound();
+        if (support != null) reboundSupports.put(actor, support);
+    }
+
+    private float topCrossing(Rectangle before, Rectangle now,
+                              Rectangle supportBefore, Rectangle supportNow) {
+        float oldGap = before.y - (supportBefore.y + supportBefore.height);
+        float newGap = now.y - (supportNow.y + supportNow.height);
+        if (oldGap < -EPSILON || newGap > EPSILON || newGap >= oldGap)
+            return Float.POSITIVE_INFINITY;
+
+        float time = Math.max(0, Math.min(1, oldGap / (oldGap - newGap)));
+        float x = before.x + (now.x - before.x) * time;
+        float supportX = supportBefore.x + (supportNow.x - supportBefore.x) * time;
+        return x < supportX + supportNow.width && x + now.width > supportX
+                ? time : Float.POSITIVE_INFINITY;
+    }
+
+    private boolean canContact(RuntimeActor actor) {
+        return actor.getLifecycle().isActive() && actor.getCollision().active
+                && !portals.isInTransit(actor);
+    }
+
+    private boolean touchDuringStep(RuntimeActor first, RuntimeActor second) {
+        Rectangle firstNow = first.getCollision().bounds;
+        Rectangle firstBefore = first.getPreviousCollisionBounds();
+        Rectangle secondNow = second.getCollision().bounds;
+        Rectangle secondBefore = second.getPreviousCollisionBounds();
+        // Sweep the first box's origin in the second box's frame of reference.
+        contactBounds.set(-firstNow.width, -firstNow.height,
+                firstNow.width + secondNow.width, firstNow.height + secondNow.height);
+        return Intersector.intersectSegmentRectangle(firstBefore.x - secondBefore.x,
+                firstBefore.y - secondBefore.y, firstNow.x - secondNow.x,
+                firstNow.y - secondNow.y, contactBounds);
     }
 
     private void moveHorizontal(RuntimeActor actor, float dx) {
@@ -69,7 +187,7 @@ public final class RuntimePhysicsSystem {
         if (portals.tryMove(actor, 0, dy)) return;
         Rectangle bounds = actor.getCollision().bounds;
         if (dy < 0) {
-            float floor = findCrossedFloor(bounds, dy);
+            float floor = findCrossedFloor(actor, bounds, dy);
             if (!Float.isNaN(floor)) {
                 move(actor, 0, floor - bounds.y);
                 actor.getMotion().velocity.y = 0;
@@ -93,7 +211,7 @@ public final class RuntimePhysicsSystem {
     }
 
     /** A supporting top is hit only when crossed downwards from above. */
-    private float findCrossedFloor(Rectangle bounds, float dy) {
+    private float findCrossedFloor(RuntimeActor actor, Rectangle bounds, float dy) {
         int tile = collisionWorld.getTileSize();
         float nextBottom = bounds.y + dy;
         int firstColumn = (int) Math.floor((bounds.x + 0.01f) / tile);
@@ -101,16 +219,39 @@ public final class RuntimePhysicsSystem {
         int firstRow = Math.max(0, (int) Math.floor(nextBottom / tile) - 1);
         int lastRow = (int) Math.floor(bounds.y / tile);
         float floor = nextBottom < tile ? tile : Float.NaN;
+        nextBounds.set(bounds.x, nextBottom, bounds.width, bounds.height);
         for (int row = firstRow; row <= lastRow; row++) {
             float top = (row + 1) * tile;
-            if (top > bounds.y + EPSILON || top < nextBottom - EPSILON) continue;
+            if (!Float.isNaN(floor) && top <= floor) continue;
             for (int column = firstColumn; column <= lastColumn; column++) {
-                if (collisionWorld.hasTile(column, row)
-                        && collisionWorld.getTileType(column, row).supportsTop()
-                        && (Float.isNaN(floor) || top > floor)) floor = top;
+                if (!materialAt(column, row).supportsTop()) continue;
+                tileBounds.set(column * tile, row * tile, tile, tile);
+                if (topCrossing(bounds, nextBounds, tileBounds, tileBounds) < Float.POSITIVE_INFINITY) {
+                    floor = top;
+                    break;
+                }
+            }
+        }
+        Array<RuntimeActor> actors = world.getActors();
+        for (int i = 0; i < actors.size; i++) {
+            RuntimeActor candidate = actors.get(i);
+            if (candidate == actor || !candidate.getCollision().material.supportsTop()
+                    || !canContact(candidate)) continue;
+            Rectangle support = candidate.getCollision().bounds;
+            float top = support.y + support.height;
+            if ((Float.isNaN(floor) || top > floor)
+                    && topCrossing(bounds, nextBounds, support, support) < Float.POSITIVE_INFINITY) {
+                floor = top;
             }
         }
         return floor;
+    }
+
+    private RoomMaterial materialAt(int column, int row) {
+        if (column < 1 || column > room.getWidth() || row < 1 || row > room.getHeight())
+            return RoomMaterial.DEFAULT;
+        RoomMaterial material = room.getMaterialAt(column - 1, room.getHeight() - row);
+        return material == null ? RoomMaterial.DEFAULT : material;
     }
 
     private float movementFraction(RuntimeActor actor, Rectangle bounds, float dx, float dy) {
@@ -138,9 +279,18 @@ public final class RuntimePhysicsSystem {
         int lastRow = (int) Math.floor((y + height - 0.01f) / tile);
         for (int row = firstRow; row <= lastRow; row++) {
             for (int column = firstColumn; column <= lastColumn; column++) {
-                if (collisionWorld.hasTile(column, row)
-                        && collisionWorld.getTileType(column, row) == TileType.SOLID) return false;
+                if (materialAt(column, row).blocksOccupancy()) return false;
             }
+        }
+        Array<RuntimeActor> actors = world.getActors();
+        for (int i = 0; i < actors.size; i++) {
+            RuntimeActor candidate = actors.get(i);
+            if (candidate == actor || !candidate.getCollision().material.blocksOccupancy()
+                    || !canContact(candidate)) continue;
+            Rectangle bounds = candidate.getCollision().bounds;
+            if (x + EPSILON < bounds.x + bounds.width && x + width - EPSILON > bounds.x
+                    && y + EPSILON < bounds.y + bounds.height && y + height - EPSILON > bounds.y)
+                return false;
         }
         return true;
     }

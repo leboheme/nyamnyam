@@ -142,7 +142,7 @@ El formato nominal 20×15 es una alternativa pendiente de concretar, fuera de la
 
 El salto reducido conserva la agilidad horizontal y el control aéreo, pero esquivar no debe permitir abandonar automáticamente el territorio del enemigo. Las capacidades de locomoción base se mantienen conocidas por personaje para diseñar recorridos obligatorios accesibles; las ventajas innatas pueden abrir atajos. Las alturas observadas en una prueba no son una plantilla para todas las áreas.
 
-El suelo sólido bloquea por todas sus caras. La plataforma fina permite pasar desde abajo o de lado y sostiene al caer. El material REBOUND es atravesable.
+El suelo sólido bloquea por todas sus caras. La plataforma fina permite pasar desde abajo o de lado y sostiene al caer. Al cruzar por arriba una superficie REBOUND, mantener salto permite rebotar. En las demás direcciones se puede atravesar.
 
 Cada salto normal, incluido el rebote sobre una burbuja, habilita un doble salto. Una nueva pulsación aérea de salto lo consume al tocar de lado un extremo expuesto de SOLID o al atravesar REBOUND. El doble salto inicia un nuevo ascenso con menor velocidad vertical que el salto normal y conserva el movimiento horizontal. Ambos apoyos comparten la carga. Una pulsación fuera de ellos conserva la carga, y mantener el botón permite seguir rebotando sobre burbujas.
 
@@ -199,17 +199,12 @@ Al devorar, el extremo libre del enlace se retrae rápidamente hacia el cuerpo y
 
 Las almas no heredan presión, agrupación, rebote, cadenas ni atracción de las burbujas. Estas conservan su utilidad de plataformas y los emisores ambientales vacíos, de pinchos y de tornado. Los efectos especiales siguen pendientes de refinar; autoría y runtime en [REMAKE_DIRECTION.md](REMAKE_DIRECTION.md#emisores-de-burbujas-en-rooms-json).
 
-Reglas conservadas de interacción de burbujas físicas:
+Reglas de las burbujas físicas en el runtime de actores:
 
-- Las burbujas físicas no contienen enemigos en el experimento de almas. Conservan su contacto y estallido, incluido el contenido ambiental especial.
-- Al avanzar lateralmente, en suelo o aire, el protagonista desplaza las burbujas que toca para reunirlas; no las lanza con un impulso lateral. Una burbuja que llega lateralmente al protagonista quieto lo empuja. La compresión contra terreno o contra un cluster demasiado denso acumula presión hasta el estallido; agrupar con espacio libre no lo hace. Si el avance del protagonista no puede desplazar una burbuja bloqueada y la atraviesa, esta revienta sin frenar al protagonista ni pasar a su otro lado. Los impactos suficientemente fuertes pueden romperlas directamente.
-- Desde abajo, el contacto suave empuja y un impacto fuerte revienta. Quedarse quieto no genera presión por sí solo; una compresión que aumente demasiado la densidad sí puede generarla.
-- Al caer sobre una burbuja, mantener salto permite rebotar conservándola; sin salto se revienta.
-- Las burbujas pueden solaparse para formar clusters, sin separarse automáticamente ni fusionarse. Cada una conserva su temporizador. La densidad mide el solapamiento local: estar denso no provoca estallidos por sí solo; la presión aparece al intentar comprimir más allá del límite. Esta interacción está en prueba y requiere validación jugable.
-- Un estallido se propaga entre burbujas en contacto, con una tolerancia técnica mínima; las paredes bloquean la conexión. La propagación no depende de qué haya provocado el estallido. Actualmente el protagonista es quien inicia los estallidos.
-- Tocar una pared por sí solo frena la burbuja, sin romperla. Disparar sin espacio contra una pared puede reventarla por compresión contra el propio protagonista.
-- Expirar es distinto de estallar: elimina la burbuja sin iniciar cadenas ni afectar a las almas.
-- El contacto de un enemigo con una burbuja existente no constituye un ataque válido ni extrae su alma.
+- Al rebotar por arriba, la burbuja se conserva. Cualquier otro contacto con un actor distinto de una burbuja la hace estallar y deja al otro actor seguir su trayectoria.
+- Las burbujas pueden solaparse y cada una conserva su temporizador. Un estallido alcanza a las burbujas solapadas que estén conectadas sin una pared por medio.
+- Una pared frena a la burbuja. Si se agota su tiempo de vida, desaparece sin iniciar una cadena.
+- El contacto directo con Walker cuenta como impacto de burbuja en el combate provisional del [runtime de actores](JSON_RUNTIME_MIGRATION.md#combate-provisional).
 
 Cada área queda con el combate resuelto cuando no quedan enemigos vivos, incluidos los desalmados. La comida, los pickups y las burbujas vacías pendientes no lo bloquean. En cada área de combate, sus salidas enlazadas permanecen cerradas hasta resolver su combate, incluidos el latigazo y los cuerpos derrotados pendientes de aterrizar y terminar su desaparición. Entonces se abren y permanecen abiertas al regresar; las salas vacías permiten salir desde el inicio. Otras reglas de acceso por tipo de sala quedan para futuras iteraciones. No hay mensaje, WIN, avance automático ni premio por convertir aire en verduras.
 

@@ -262,7 +262,7 @@ El flujo JSON usa RunRuntime; GameWrapper conserva el flujo TMX para comparació
 | `CollisionLayer` / `CollisionBody` | Categorías lógicas y datos de contacto de entidades; independientes de capas de render/Tiled |
 | `RunPhysicsSystem` | Gravedad y terreno de objetos `FREE`, separación entre ellos y respuesta física a contactos según capas en JSON |
 | `RunCombatService` / `SeparatedSoul` | Relación cuerpo-alma, extracción, recuperación, devoración, latigazo y vuelo de derrota; atajo debug y recompensa única |
-| `BubbleContactSystem` / `BubbleTerrain` | Contacto del jugador, arrastre lateral, solapamiento/densidad de clusters, presión y propagación iterativa bloqueada por terreno |
+| Burbujas de actores | Caja `REBOUND`, respuesta local al contacto y propagación de estallidos entre cajas solapadas mediante `BubbleContactSystem` |
 | `BubbleAttractionService` | Velocidad hacia focos de la room; foco/destino por entidad |
 | `RoomCompletionService` | Marca combate resuelto cuando no quedan enemigos vivos ni efectos de derrota pendientes. No emite WIN, UI ni recompensas; navegación consulta el estado resuelto para habilitar salidas |
 | `RunDropService` | Evaluación de drops al rematar, vuelos/cuerpos visuales, comida y propiedad/limpieza de pickups JSON |
@@ -272,7 +272,7 @@ El flujo JSON usa RunRuntime; GameWrapper conserva el flujo TMX para comparació
 
 ### Materiales y doble salto
 
-El tileset compartido `room-tools/materials.tsx` asigna SOLID, PLATFORM y REBOUND a los códigos de celda `s`, `p` y `r`. El compilador sigue aceptando el nombre histórico `floor` como SOLID. En runtime, REBOUND usa NO_BLOCK y deja pasar la visión.
+El tileset compartido `room-tools/materials.tsx` asigna SOLID, PLATFORM y REBOUND a los códigos de celda `s`, `p` y `r`. El compilador sigue aceptando el nombre histórico `floor` como SOLID. El runtime de actores usa `RoomMaterial` tanto para celdas como para cajas de actores. Las cajas empiezan en DEFAULT y las burbujas usan REBOUND. La física resuelve los cruces por arriba y comunica a los actores el resultado del contacto.
 
 `RoomInstance` cachea los laterales expuestos de superficies con espacio jugable encima. Al mutar el terreno actualiza la celda, sus vecinos laterales y el inferior. Al pulsar salto se consultan únicamente las celdas que toca el cuerpo lógico. Nyam usa 28×28 para terreno y conserva su sprite de atlas y su hitbox de contactos con inset.
 

@@ -6,6 +6,7 @@ import com.badlogic.gdx.utils.Array;
 
 /** Any participant in a JSON runtime scene. Capabilities are optional components. */
 public class RuntimeActor {
+    RuntimeWorld world;
     private long id;
     private RuntimeRenderer renderer;
     private final Array<RuntimeComponent> components = new Array<RuntimeComponent>();

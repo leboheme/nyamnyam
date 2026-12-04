@@ -39,7 +39,7 @@ Validación manual pendiente:
 - Volver a disparar al cuerpo y esperar el timeout por separado: recuperación sin derrota, drops ni extracción nueva por ese mismo impacto. Probar también ataque mantenido para valorar recuperaciones accidentales.
 - Devorar por contacto sin pulsar ataque; comprobar retracción, vuelo, aterrizaje, desaparición y recompensas únicas. Un disparo al alma no debe rematarla.
 - Probar varias almas simultáneas, terreno, límites y portales. Valorar si los destinos son alcanzables y el cuerpo permite acercarse; no se garantiza accesibilidad mediante navegación.
-- Comprobar que las burbujas vacías/ambientales mantienen plataformas, presión, clusters, cadenas y attractors sin afectar a las almas.
+- Para las burbujas vacías y ambientales del runtime de actores, seguir las comprobaciones de contacto del [diseño de burbujas](GAME_DESIGN.md#p7a--ciclo-básico-de-combate).
 - Verificar puertas independientes, cruce interno sin reinicio, reconstrucción al abandonar la room y ledger de recompensas; probar limpieza/restart durante extracción y latigazo.
 - Desktop por el usuario y después HTML/móvil. No se ha ejecutado el juego para esta iteración.
 
@@ -120,7 +120,7 @@ El usuario validó exploratoriamente la sala JSON con burbujas, interacción, dr
 - Un impacto válido de Nyam captura a un enemigo común; no quedan resistencia, Power ni feedback de desgaste.
 - El proyectil usa el aspecto legacy y sigue siendo un concepto distinto de la burbuja física. Si falla por distancia o terreno, se convierte en burbuja vacía. Ninguna burbuja existente captura enemigos por simple contacto.
 - Mantener ataque dispara según Cadence base, sin gastar recursos. No quedan reserva, regeneración ni HUD de salivación.
-- Empuje lateral o desde abajo, presión, rebote al mantener salto, agrupaciones y cadenas bloqueadas por paredes siguen funcionando. Expirar no inicia cadenas.
+- Comprobar el rebote en el borde, el estallido lateral sin desplazamiento del jugador y una cadena entre burbujas solapadas. Expirar no inicia cadenas.
 - Expirar una captura libera al mismo enemigo ENFADADO, sin drops. Rematarlo resuelve una vez el cautivo y sortea los drops una sola vez.
 - Frutas y verduras vuelan, aterrizan, se recogen y desaparecen siempre, sin curar, recargar, alterar stats ni dar puntos. Dientes, daño, invulnerabilidad y game over funcionan como antes.
 - No hay score de ningún tipo en el flujo nuevo, incluidos remates y recogidas. Los IDs 5–9 no conceden las antiguas mejoras ni se reutilizan. Ayudas, spawn list y stats no anuncian efectos retirados.

@@ -85,7 +85,10 @@ public final class RuntimePortalSystem {
     public boolean isInTransit(RuntimeActor actor) { return find(actor) != null; }
 
     private Transit find(RuntimeActor actor) {
-        for (Transit transit : transits) if (transit.actor == actor) return transit;
+        for (int i = 0; i < transits.size; i++) {
+            Transit transit = transits.get(i);
+            if (transit.actor == actor) return transit;
+        }
         return null;
     }
 
@@ -266,6 +269,7 @@ public final class RuntimePortalSystem {
                 normal * exit.getDirection().y);
         actor.getMotion().grounded = false;
         place(actor, exitPosition.x, exitPosition.y);
+        actor.capturePreviousCollisionBounds();
         transits.removeValue(transit, true);
         if (actor.getComponent(RuntimePlayerComponent.class) != null) playerTeleported = true;
         return true;
