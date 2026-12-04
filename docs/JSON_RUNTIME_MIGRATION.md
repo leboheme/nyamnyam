@@ -95,6 +95,7 @@ Los emisores actuales crean únicamente burbujas `EMPTY` directamente en `Runtim
 - física y portales internos de actores;
 - daño básico al jugador desde el combate de actores;
 - Beam, burbujas físicas, emisores `EMPTY` y focos como actores. La atracción y el estallido en cadena se resuelven desde los componentes de cada burbuja.
+- El combate de actores evalúa la recompensa de los actores elegibles al confirmar su derrota. Fruta, verdura y dientes son actores desde el vuelo hasta la recogida.
 
 ### Trabajo pendiente
 
@@ -107,7 +108,7 @@ Los emisores actuales crean únicamente burbujas `EMPTY` directamente en `Runtim
 - `RunDropService` basado en `Meal` y pickups legacy;
 - render, debug y getters que consultan `MainAvatar` o `EntityWorld`.
 
-Las factorías de drops y efectos ya existen como piezas aisladas. Los siguientes cortes conectan drops en vuelo, aterrizaje y recogida, añaden snapshots de actores y retiran las dependencias del prototipo que dejen de tener callers.
+El siguiente corte añade snapshots de actores y retira las dependencias del prototipo que dejen de tener callers. Los efectos de burbujas especiales siguen fuera del alcance actual.
 
 ## Persistencia
 

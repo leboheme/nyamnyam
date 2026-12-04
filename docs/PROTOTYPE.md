@@ -121,6 +121,7 @@ El usuario validó exploratoriamente la sala JSON con burbujas, interacción, dr
 - El proyectil usa el aspecto legacy y sigue siendo un concepto distinto de la burbuja física. Si falla por distancia o terreno, se convierte en burbuja vacía. Ninguna burbuja existente captura enemigos por simple contacto.
 - Mantener ataque dispara según Cadence base, sin gastar recursos. No quedan reserva, regeneración ni HUD de salivación.
 - Para el runtime de actores, comprobar el estallido al rebotar en el borde y al aterrizar sin salto, el contacto lateral sin empuje en ninguna dirección y el efecto dominó entre burbujas solapadas. Probar un grupo cerrado para verificar que cada burbuja estalla una sola vez.
+- Comprobar que una derrota por impacto y una muerte por estallido de miedo evalúan la recompensa de Walker según el [GDD](GAME_DESIGN.md#p7--combate-recursos-y-supervivencia). Probar también el vuelo y la recogida junto a una pared. La restauración de los drops de actores al reentrar sigue pendiente.
 - Expirar una captura libera al mismo enemigo ENFADADO, sin drops. Rematarlo resuelve una vez el cautivo y sortea los drops una sola vez.
 - Frutas y verduras vuelan, aterrizan, se recogen y desaparecen siempre, sin curar, recargar, alterar stats ni dar puntos. Dientes, daño, invulnerabilidad y game over funcionan como antes.
 - No hay score de ningún tipo en el flujo nuevo, incluidos remates y recogidas. Los IDs 5–9 no conceden las antiguas mejoras ni se reutilizan. Ayudas, spawn list y stats no anuncian efectos retirados.

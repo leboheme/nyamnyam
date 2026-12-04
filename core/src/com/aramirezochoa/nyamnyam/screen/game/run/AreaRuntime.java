@@ -55,6 +55,7 @@ public class AreaRuntime implements GameplayContext {
     private final RuntimePhysicsSystem runtimePhysicsSystem;
     private final RuntimeIntentSystem runtimeIntentSystem = new RuntimeIntentSystem();
     private final RuntimeCombatSystem runtimeCombatSystem;
+    private final RuntimeDropRewards dropRewards;
     private RuntimePlayerFireController runtimePlayerFireController;
     private float lastIntendedX;
     private float previousPlayerCenterX;
@@ -88,7 +89,10 @@ public class AreaRuntime implements GameplayContext {
         roomCompletionService = new RoomCompletionService(room, runtimeWorld);
         dropService = new RunDropService(this);
         survivalService = new RunSurvivalService(this, health);
-        runtimeCombatSystem = new RuntimeCombatSystem(survivalService);
+        dropRewards = new RuntimeDropRewards(placement, runtimeWorld, collisionWorld, bubbleTerrain, health,
+                mediaManager, textureAtlas);
+        runtimeCombatSystem = new RuntimeCombatSystem(survivalService,
+                defeated -> dropRewards.onDefeat(defeated, runtimePlayer));
         for (RoomAttractor focus : room.getAttractors()) {
             RuntimeBubbleFocus.addTo(runtimeWorld, focus);
         }
@@ -156,6 +160,7 @@ public class AreaRuntime implements GameplayContext {
         combatService.dispose();
         entityWorld.clear();
         runtimeWorld.clear();
+        dropRewards.dispose();
         runtimeCombatSystem.dispose();
     }
 
@@ -170,7 +175,7 @@ public class AreaRuntime implements GameplayContext {
             if (creatureType != null) {
                 if (room.isCombatCleared() && creatureType.getRoomRole() == RoomRole.ENEMY) continue;
                 runtimeWorld.add(RuntimeCreatureFactory.walker(
-                        (spawn.getX() + 1) * tileSize, (spawn.getY() + 1) * tileSize,
+                        (spawn.getX() + 1) * tileSize, (spawn.getY() + 1) * tileSize, i,
                         collisionWorld, runtimeWorld, runtimeCombatSystem, textureAtlas));
                 continue;
             }

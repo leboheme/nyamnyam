@@ -1,21 +1,106 @@
 package com.aramirezochoa.nyamnyam.screen.game.run.runtime;
 
-/** Persistent identity and flight state for an actor-runtime drop. */
-public final class RuntimeDropComponent implements RuntimeComponent {
-    public enum Kind { FOOD, TOOTH }
+import com.aramirezochoa.nyamnyam.media.MediaManager;
+import com.aramirezochoa.nyamnyam.screen.game.core.CollisionWorld;
+import com.aramirezochoa.nyamnyam.screen.game.run.PickupType;
+import com.aramirezochoa.nyamnyam.screen.game.run.RoomContainment;
+import com.aramirezochoa.nyamnyam.screen.game.run.ToothHealth;
+import com.badlogic.gdx.math.Vector2;
 
-    private final Kind kind;
-    private final int typeId;
+import static com.aramirezochoa.nyamnyam.screen.game.run.PrototypeBalance.*;
+
+/** Runs the initial reward flight and handles pickup contacts once landed. */
+public final class RuntimeDropComponent implements RuntimeContactHandler {
+    private static final float EPSILON = 0.001f;
+
+    private final String foodId;
+    private final PickupType tooth;
+    private final CollisionWorld terrain;
+    private final ToothHealth health;
+    private final MediaManager media;
     private boolean landed;
 
-    public RuntimeDropComponent(Kind kind, int typeId) {
-        if (kind == null) throw new IllegalArgumentException("Drop kind is required");
-        this.kind = kind;
-        this.typeId = typeId;
+    RuntimeDropComponent(String foodId, PickupType tooth, CollisionWorld terrain,
+                         ToothHealth health, MediaManager media) {
+        this.foodId = foodId;
+        this.tooth = tooth;
+        this.terrain = terrain;
+        this.health = health;
+        this.media = media;
     }
 
-    public Kind getKind() { return kind; }
-    public int getTypeId() { return typeId; }
+    public String getFoodId() { return foodId; }
+    public PickupType getTooth() { return tooth; }
     public boolean isLanded() { return landed; }
-    public void setLanded(boolean landed) { this.landed = landed; }
+
+    @Override public void update(float deltaTime, RuntimeActor actor) {
+        if (landed || deltaTime <= 0) return;
+        RuntimeTransform body = actor.getTransform();
+        Vector2 velocity = actor.getMotion().velocity;
+        velocity.y = Math.max(-ROOM_TERMINAL_FALL_SPEED, velocity.y - ROOM_FREE_ENTITY_GRAVITY * deltaTime);
+        int steps = Math.max(1, (int) Math.ceil(Math.max(Math.abs(velocity.x), Math.abs(velocity.y))
+                * deltaTime / ROOM_PHYSICS_MAX_MOVEMENT_STEP));
+        float dt = deltaTime / steps;
+        float width = body.size.x, height = body.size.y;
+        for (int i = 0; i < steps; i++) {
+            float x = body.position.x, y = body.position.y;
+            float dx = velocity.x * dt;
+            float horizontal = RoomContainment.movementFraction(terrain, x, y, width, height, dx, 0);
+            x += dx * horizontal;
+            if (horizontal < 1) velocity.x *= -DROP_ROOM_RESTITUTION;
+
+            float dy = velocity.y * dt;
+            float vertical = RoomContainment.movementFraction(terrain, x, y, width, height, 0, dy);
+            float nextY = y + dy * vertical;
+            if (dy < 0) {
+                float floor = crossedFloor(x, width, y, nextY, vertical < 1);
+                if (floor != Float.NEGATIVE_INFINITY) {
+                    body.position.set(x, floor);
+                    body.rotation = 0;
+                    actor.syncCollisionBounds();
+                    actor.getMotion().clear();
+                    actor.getMotion().affectedByGravity = true;
+                    actor.getCollision().active = true;
+                    landed = true;
+                    return;
+                }
+            } else if (dy > 0 && vertical < 1) {
+                velocity.y *= -DROP_ROOM_RESTITUTION;
+            }
+            body.position.set(x, nextY);
+        }
+        body.rotation -= Math.signum(velocity.x) * DROP_SPIN_DEGREES_PER_SECOND * deltaTime;
+        actor.syncCollisionBounds();
+    }
+
+    private float crossedFloor(float x, float width, float y, float nextY, boolean atBoundary) {
+        int tile = terrain.getTileSize();
+        float floor = atBoundary ? nextY : Float.NEGATIVE_INFINITY;
+        for (int row = Math.max(0, (int) Math.floor(nextY / tile) - 1);
+             row <= (int) Math.floor(y / tile); row++) {
+            float top = (row + 1) * tile;
+            if (top > y + EPSILON || top < nextY || top <= floor) continue;
+            for (int col = (int) Math.floor((x + EPSILON) / tile);
+                 col <= (int) Math.floor((x + width - EPSILON) / tile); col++) {
+                if (terrain.hasTile(col, row) && terrain.getTileType(col, row).supportsTop()) {
+                    floor = top;
+                    break;
+                }
+            }
+        }
+        return floor;
+    }
+
+    @Override public void onContact(RuntimeActor actor, RuntimeActor other, boolean otherRebounded) {
+        RuntimePlayerComponent player = other.getComponent(RuntimePlayerComponent.class);
+        if (!landed || !actor.getLifecycle().isActive() || player == null
+                || player.isDefeated() || health.isDefeated()) return;
+        if (tooth != null && !applyTooth()) return;
+        actor.getLifecycle().requestRemoval();
+        media.playSound(MediaManager.SOUND_NYAM_MEAL);
+    }
+
+    private boolean applyTooth() {
+        return tooth.caries ? health.addCaries(tooth.halves) : health.restoreNormal(tooth.halves);
+    }
 }

@@ -14,14 +14,15 @@ import static com.aramirezochoa.nyamnyam.screen.game.run.PrototypeBalance.WALKER
 public final class RuntimeCreatureFactory {
     private RuntimeCreatureFactory() { }
 
-    public static RuntimeActor walker(float x, float y, CollisionWorld terrain, RuntimeWorld world,
+    public static RuntimeActor walker(float x, float y, int layoutSpawnIndex,
+                                      CollisionWorld terrain, RuntimeWorld world,
                                       RuntimeCombatSystem combat, TextureAtlas atlas) {
         RuntimeActor actor = new RuntimeActor();
         CreatureType type = CreatureType.WALKER;
         actor.getTransform().set(x, y, type.getDimension().x, type.getDimension().y);
         actor.getCollision().layer = CollisionLayer.ENEMY;
         actor.getMotion().affectedByGravity = true;
-        actor.addComponent(new RuntimeCreatureComponent(type));
+        actor.addComponent(new RuntimeCreatureComponent(type, layoutSpawnIndex));
         actor.addComponent(new RuntimeIntentComponent());
         actor.addComponent(new RuntimeVisionDebugComponent(new VisionField(
                 WALKER_VISION_RANGE_TILES * terrain.getTileSize(),

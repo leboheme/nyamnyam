@@ -1,18 +1,26 @@
 package com.aramirezochoa.nyamnyam.screen.game.run.runtime;
 
-import com.aramirezochoa.nyamnyam.Constant;
+import com.aramirezochoa.nyamnyam.media.MediaManager;
+import com.aramirezochoa.nyamnyam.screen.game.core.CollisionWorld;
 import com.aramirezochoa.nyamnyam.screen.game.core.CollisionLayer;
+import com.aramirezochoa.nyamnyam.screen.game.run.PickupType;
+import com.aramirezochoa.nyamnyam.screen.game.run.ToothHealth;
+import com.badlogic.gdx.graphics.g2d.TextureRegion;
 
-/** Creates drop actors without registering them in a world. */
+/** Creates a reward actor in flight. Its transform and motion survive landing. */
 public final class RuntimeDropFactory {
     private RuntimeDropFactory() { }
 
-    public static RuntimeActor drop(float x, float y, RuntimeDropComponent.Kind kind, int typeId) {
+    public static RuntimeActor launch(float x, float y, float size, float vx, float vy,
+                                      String foodId, PickupType tooth, TextureRegion image,
+                                      CollisionWorld terrain, ToothHealth health, MediaManager media) {
         RuntimeActor actor = new RuntimeActor();
-        actor.getTransform().set(x, y, Constant.CANDY_DIMENSION.x, Constant.CANDY_DIMENSION.y);
+        actor.getTransform().set(x, y, size, size);
         actor.getCollision().layer = CollisionLayer.FREE;
-        actor.getMotion().affectedByGravity = true;
-        actor.addComponent(new RuntimeDropComponent(kind, typeId));
+        actor.getCollision().active = false;
+        actor.getMotion().velocity.set(vx, vy);
+        actor.addComponent(new RuntimeDropComponent(foodId, tooth, terrain, health, media));
+        if (image != null) actor.setRenderer(new RuntimeSpriteRenderer(image));
         actor.syncCollisionBounds();
         return actor;
     }

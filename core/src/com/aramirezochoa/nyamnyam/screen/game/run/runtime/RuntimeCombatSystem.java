@@ -6,6 +6,7 @@ import com.badlogic.gdx.math.MathUtils;
 import com.badlogic.gdx.math.Matrix4;
 import com.badlogic.gdx.math.Rectangle;
 import com.badlogic.gdx.utils.Array;
+import java.util.function.Consumer;
 
 import static com.aramirezochoa.nyamnyam.screen.game.run.PrototypeBalance.WALKER_BURST_VISUAL_SECONDS;
 
@@ -19,10 +20,14 @@ public final class RuntimeCombatSystem {
     }
 
     private final RunSurvivalService survival;
+    private final Consumer<RuntimeActor> rewardDefeat;
     private final Array<Burst> bursts = new Array<Burst>();
     private final ShapeRenderer renderer = new ShapeRenderer();
 
-    public RuntimeCombatSystem(RunSurvivalService survival) { this.survival = survival; }
+    public RuntimeCombatSystem(RunSurvivalService survival, Consumer<RuntimeActor> rewardDefeat) {
+        this.survival = survival;
+        this.rewardDefeat = rewardDefeat;
+    }
 
     public static boolean reaches(float x, float y, float radius, Rectangle body) {
         float nearestX = MathUtils.clamp(x, body.x, body.x + body.width);
@@ -51,7 +56,9 @@ public final class RuntimeCombatSystem {
         for (int i = world.getActors().size - 1; i >= 0; i--) {
             RuntimeActor actor = world.getActors().get(i);
             RuntimeCombatComponent combat = actor.getComponent(RuntimeCombatComponent.class);
-            if (combat != null && combat.consumeDefeatRequest()) actor.getLifecycle().requestRemoval();
+            if (combat == null || !combat.consumeDefeatRequest()) continue;
+            rewardDefeat.accept(actor);
+            actor.getLifecycle().requestRemoval();
         }
         for (int i = bursts.size - 1; i >= 0; i--) {
             if ((bursts.get(i).elapsed += deltaTime) >= WALKER_BURST_VISUAL_SECONDS) bursts.removeIndex(i);
