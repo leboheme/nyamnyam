@@ -2,6 +2,7 @@ package com.aramirezochoa.nyamnyam.screen.game.run.runtime;
 
 import com.aramirezochoa.nyamnyam.screen.game.core.CollisionLayer;
 import com.aramirezochoa.nyamnyam.screen.game.core.CollisionWorld;
+import com.aramirezochoa.nyamnyam.screen.game.core.entity.avatar.types.DirectionType;
 import com.aramirezochoa.nyamnyam.screen.game.core.perception.VisionField;
 import com.aramirezochoa.nyamnyam.screen.game.run.creature.CreatureType;
 import com.badlogic.gdx.graphics.g2d.TextureAtlas;
@@ -14,7 +15,7 @@ import static com.aramirezochoa.nyamnyam.screen.game.run.PrototypeBalance.WALKER
 public final class RuntimeCreatureFactory {
     private RuntimeCreatureFactory() { }
 
-    public static RuntimeActor walker(float x, float y, int layoutSpawnIndex,
+    public static RuntimeActor walker(float x, float y, int layoutSpawnIndex, DirectionType facing,
                                       CollisionWorld terrain, RuntimeWorld world,
                                       RuntimeCombatSystem combat, TextureAtlas atlas) {
         RuntimeActor actor = new RuntimeActor();
@@ -26,10 +27,11 @@ public final class RuntimeCreatureFactory {
         actor.addComponent(new RuntimeIntentComponent());
         actor.addComponent(new RuntimeVisionDebugComponent(new VisionField(
                 WALKER_VISION_RANGE_TILES * terrain.getTileSize(),
-                WALKER_VISION_HALF_ANGLE_DEGREES, WALKER_VISIBLE_SAMPLES), 0.75f));
+                WALKER_VISION_HALF_ANGLE_DEGREES, WALKER_VISIBLE_SAMPLES), 0.75f)).setDirection(facing);
         actor.addComponent(new RuntimeCombatComponent());
-        RuntimeActorBehavior.attach(actor, new RuntimeWalkerController(terrain, world, combat));
-        if (atlas != null) actor.setRenderer(new RuntimeSpriteRenderer(atlas.findRegion("WALKER_STAND")));
+        RuntimeWalkerController controller = new RuntimeWalkerController(terrain, world, combat, facing);
+        RuntimeActorBehavior.attach(actor, controller);
+        if (atlas != null) actor.setRenderer(new RuntimeWalkerRenderer(atlas.findRegion("WALKER_STAND"), controller));
         actor.syncCollisionBounds();
         return actor;
     }

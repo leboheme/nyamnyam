@@ -139,7 +139,7 @@ flowchart TD
         Factory --> RunState["RunState"]
         RunState --> FloorState["FloorState<br/>salas y conexiones"]
         FloorState --> Room["RoomInstance<br/>material mutable y colisión cacheada<br/>layout y estado local"]
-        Room --> Actors["Entidades de la sala<br/>EnemyType / MealType"]
+        Room --> Actors["Entidades de la sala<br/>Layouts de enemigos"]
 
         Wrapper["GameWrapper<br/>coordinador"] --> RunState
         Wrapper --> Systems["Sistemas de gameplay<br/>movimiento, combate, spawns y transiciones"]
@@ -266,6 +266,8 @@ El flujo JSON usa RunRuntime; GameWrapper conserva el flujo TMX para comparació
 
 Las dependencias pendientes del prototipo y el estado de drops y persistencia se registran en la [guía de migración](JSON_RUNTIME_MIGRATION.md#estado-de-la-migración).
 
+Los layouts de contenido declaran enemigos. Fruta, verdura y dientes se generan como drops durante la partida.
+
 ### Actores y componentes con comportamiento
 
 Un componente puede guardar estado y ejecutar la lógica del actor al que pertenece. El ciclo común le pasa ese actor en la actualización o en el contacto. La decisión que solo afecta a ese actor vive junto a su estado, aunque necesite consultar otros actores para tomarla.
@@ -282,7 +284,7 @@ Si un comportamiento necesita respetar el orden del frame, se identifica primero
 
 ### Materiales y doble salto
 
-El tileset compartido `room-tools/materials.tsx` asigna SOLID, PLATFORM y REBOUND a los códigos de celda `s`, `p` y `r`. El compilador sigue aceptando el nombre histórico `floor` como SOLID. El runtime de actores usa `RoomMaterial` tanto para celdas como para cajas de actores. Las cajas empiezan en DEFAULT y las burbujas usan REBOUND. La física resuelve los cruces por arriba y comunica a los actores el resultado del contacto.
+El tileset compartido `room-tools/materials.tsx` asigna SOLID, PLATFORM y REBOUND a los códigos de celda `s`, `p` y `r`. El compilador sigue aceptando el nombre histórico `floor` como SOLID. El runtime de actores usa `RoomMaterial` tanto para celdas como para cajas de actores. Las cajas empiezan en DEFAULT y las burbujas usan REBOUND. La física resuelve el rebote sobre cajas de actores y comunica el resultado del contacto. El motor de Nyam consulta las tiles REBOUND para el doble salto del [GDD](GAME_DESIGN.md#p7--combate-recursos-y-supervivencia).
 
 `RoomInstance` cachea los laterales expuestos de superficies con espacio jugable encima. Al mutar el terreno actualiza la celda, sus vecinos laterales y el inferior. Al pulsar salto se consultan únicamente las celdas que toca el cuerpo lógico. Nyam usa 28×28 para terreno y conserva su sprite de atlas y su hitbox de contactos con inset.
 

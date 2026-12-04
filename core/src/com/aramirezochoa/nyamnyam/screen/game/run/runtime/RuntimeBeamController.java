@@ -25,7 +25,6 @@ public final class RuntimeBeamController implements ActorController<RuntimeActor
     private RuntimeProjectileComponent projectile;
     private float pendingTime;
     private boolean pending;
-    private boolean blocked;
     private boolean exploding;
     private float explosionTime;
 
@@ -74,7 +73,7 @@ public final class RuntimeBeamController implements ActorController<RuntimeActor
             projectile.advance((float) Math.hypot(dx, dy), deltaTime);
             if (!portals.isInTransit(actor) && hitCreature()) return;
             if (travelVelocity.isZero() || projectile.getTravelledDistance() >= maxDistance())
-                startTransform(false);
+                startTransform();
             return;
         }
 
@@ -93,7 +92,7 @@ public final class RuntimeBeamController implements ActorController<RuntimeActor
                 if (stepY > 0) edgeY += bounds.height - 1;
             }
             if (!terrain.canTravel(edgeX, edgeY, edgeWidth, edgeHeight, stepX, stepY)) {
-                startTransform(true);
+                startTransform();
                 return;
             }
             actor.getTransform().position.add(stepX, stepY);
@@ -101,7 +100,7 @@ public final class RuntimeBeamController implements ActorController<RuntimeActor
             projectile.advance((float) Math.hypot(stepX, stepY), deltaTime / steps);
             if (hitCreature()) return;
             if (projectile.getTravelledDistance() >= maxDistance()) {
-                startTransform(false);
+                startTransform();
                 return;
             }
         }
@@ -128,9 +127,8 @@ public final class RuntimeBeamController implements ActorController<RuntimeActor
         return false;
     }
 
-    private void startTransform(boolean blocked) {
+    private void startTransform() {
         pending = true;
-        this.blocked = blocked;
         actor.getMotion().velocity.setZero();
         actor.getCollision().active = false;
         renderer.hide();
@@ -145,9 +143,7 @@ public final class RuntimeBeamController implements ActorController<RuntimeActor
         RuntimeActor bubble = RuntimeBubbleFactory.bubble(fits ? bubblePosition.x : x,
                 fits ? bubblePosition.y : y, RuntimeBubbleContent.EMPTY, atlas, world, terrain, portals);
         bubble.getComponent(RuntimeBubbleMotor.class).getImpulse().set(actor.getMotion().inertia);
-        RuntimeActor source = projectile.getSource();
-        if (!fits || blocked && source != null && world.getActors().contains(source, true)
-                && bubble.getCollision().bounds.overlaps(source.getCollision().bounds)) {
+        if (!fits) {
             bubble.getComponent(RuntimeBubbleComponent.class).requestBurst(bubble);
         }
         world.add(bubble);

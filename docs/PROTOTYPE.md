@@ -21,7 +21,7 @@ Tras editar en Tiled, ejecutar `make compile-room` y empezar desde el menú o co
 Validación manual pendiente:
 
 - Intentar coronar la plataforma a cinco tiles desde ambos lados con una segunda pulsación de K. Activar F10 para localizar los cantos de SOLID y comprobar que el lateral de PLATFORM no concede el salto.
-- Pintar REBOUND en un hueco. Probar un salto al atravesarlo, otro intento junto al borde durante el mismo vuelo y un nuevo intento tras rebotar sobre una burbuja.
+- Pintar REBOUND en un hueco. Mantener salto al caer sobre la tile y comprobar que se atraviesa. Soltar y volver a pulsar al cruzarla para gastar el doble salto, repetir la pulsación antes de aterrizar y comprobar que la carga se recupera después de rebotar sobre una burbuja.
 - Probar disparo y movimiento durante el doble salto, plataformas finas desde abajo y sólidos en pasos estrechos.
 
 ### Incidencias abiertas
@@ -70,7 +70,7 @@ restart
 - Revisar minimapa, ramas, callejones y puertas laterales de ambas alturas. En N/S se conserva el acceso frontal: cruzar horizontalmente el centro del rectángulo. Comprobar llegada despejada y vuelta inmediata por la misma puerta.
 - Limpiar un área y salir dejando la otra pendiente; regresar y comprobar combate resuelto, reconstrucción del pendiente y conservación de drops. No debe repetirse la recompensa de un enemigo reiniciado ni reaparecer comida recogida.
 - Cuando la selección incluya una zona sin portal, comprobar el rodeo exterior. Cuando incluya una zona sin puertas, visitarla por su portal sin bloquear las salidas del área principal. No todas las seeds contienen todos los casos.
-- Usar `killall` para revisar conexiones rápidamente, esperando a terminar el vuelo y desaparición antes de salir. Después probar también combate normal y una sesión HTML/móvil representativa.
+- Usar `killall` para revisar conexiones rápidamente. Comprueba que se resuelve el combate del área activa y aparecen las recompensas que salgan del sorteo. Después probar también combate normal y una sesión HTML/móvil representativa.
 
 ### Evidencia y límites de validación
 
@@ -120,8 +120,8 @@ El usuario validó exploratoriamente la sala JSON con burbujas, interacción, dr
 - Un impacto válido de Nyam captura a un enemigo común; no quedan resistencia, Power ni feedback de desgaste.
 - El proyectil usa el aspecto legacy y sigue siendo un concepto distinto de la burbuja física. Si falla por distancia o terreno, se convierte en burbuja vacía. Ninguna burbuja existente captura enemigos por simple contacto.
 - Mantener ataque dispara según Cadence base, sin gastar recursos. No quedan reserva, regeneración ni HUD de salivación.
-- Para el runtime de actores, comprobar el estallido al rebotar en el borde y al aterrizar sin salto, el contacto lateral sin empuje en ninguna dirección y el efecto dominó entre burbujas solapadas. Probar un grupo cerrado para verificar que cada burbuja estalla una sola vez.
-- Comprobar que una derrota por impacto y una muerte por estallido de miedo evalúan la recompensa de Walker según el [GDD](GAME_DESIGN.md#p7--combate-recursos-y-supervivencia). Probar también el vuelo y la recogida junto a una pared.
+- Para el runtime de actores, probar que el Beam y el contacto lateral dejan pasar, que golpear desde abajo estalla la burbuja y que caer desde arriba estalla con o sin rebote. Probar el efecto dominó en un grupo cerrado para verificar que cada burbuja estalla una sola vez.
+- Acorralar a Walker y comprobar que el tinte azul avisa antes del estallido. Comprobar que una derrota por impacto y una muerte por estallido de miedo evalúan la recompensa según el [GDD](GAME_DESIGN.md#p7--combate-recursos-y-supervivencia). Probar también el vuelo y la recogida junto a una pared.
 - Salir por una puerta con un drop en vuelo y otro aterrizado. Volver y comprobar que retoman su fase. Recogerlos y repetir la reentrada. Comprobar también que un enemigo que reaparece por quedar el área sin resolver no vuelve a sortear su recompensa, incluso si la primera evaluación dio cero.
 - Expirar una captura libera al mismo enemigo ENFADADO, sin drops. Rematarlo resuelve una vez el cautivo y sortea los drops una sola vez.
 - Frutas y verduras vuelan, aterrizan, se recogen y desaparecen siempre, sin curar, recargar, alterar stats ni dar puntos. Dientes, daño, invulnerabilidad y game over funcionan como antes.
@@ -133,7 +133,7 @@ El usuario validó exploratoriamente la sala JSON con burbujas, interacción, dr
 
 Los tiempos de burbuja, física de contacto, vuelo de drops y salud siguen siendo provisionales en [PrototypeBalance.java](../core/src/com/aramirezochoa/nyamnyam/screen/game/run/PrototypeBalance.java). El perfil de drops permanece en [EnemyDropConfig.java](../core/src/com/aramirezochoa/nyamnyam/screen/game/run/EnemyDropConfig.java). No crear balance nuevo para sustituir Power o salivación.
 
-En Desktop, stage 7 recarga la sala conservando la salud; restart la reinicia con la salud inicial; killall resuelve enemigos libres y cautivos; spawn 1–4 produce los dientes de debug. `stats` muestra solo Cadence base. Los IDs 5–9 quedan retirados y reservados. La consola no es una interfaz HTML/móvil. F11 permite comparar el flujo JSON con el TMX legacy mientras ambos existan.
+En Desktop, stage 7 recarga la sala conservando la salud y restart la reinicia con la salud inicial. `killall` derrota a los enemigos del área activa mediante el flujo de recompensa normal. `spawn 1–4` lanza dientes de debug y `spawn list` muestra sus IDs. Usar un diente normal con la salud llena para comprobar que Nyam lo desplaza sin bloquearse. `stats` muestra Cadence base. Los IDs 5–9 quedan reservados. La consola se usa en Desktop. F11 permite comparar el flujo JSON con el TMX legacy mientras ambos existan.
 
 ## Experimento modular anterior — navegación sin combate
 

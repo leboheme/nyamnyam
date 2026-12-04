@@ -2,6 +2,7 @@ package com.aramirezochoa.nyamnyam.screen.game.run;
 
 import com.aramirezochoa.nyamnyam.media.MediaManager;
 import com.aramirezochoa.nyamnyam.screen.game.core.CollisionWorld;
+import com.aramirezochoa.nyamnyam.screen.game.core.entity.avatar.types.DirectionType;
 import com.aramirezochoa.nyamnyam.screen.game.core.entity.meal.MealType;
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.RuntimeActor;
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.RuntimeCreatureComponent;
@@ -90,6 +91,15 @@ final class RuntimeDropRewards {
             if (drop != null) state.drops.add(new RoomState.Drop(actor, drop));
         }
         return state;
+    }
+
+    int spawnPickup(int id, RuntimeActor player) {
+        PickupType tooth = PickupType.fromId(id);
+        if (tooth == null || player == null || health.isDefeated()) return -1;
+        float direction = player.getIntentComponent().getIntent().facing == DirectionType.LEFT ? -1 : 1;
+        launch(player.getTransform(), TOOTH_PICKUP_SIZE, direction * DROP_HORIZONTAL_SPEED,
+                DROP_UPWARD_SPEED, null, tooth, toothRegion(tooth));
+        return id;
     }
 
     void restore(RoomState state) {

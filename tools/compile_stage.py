@@ -54,7 +54,7 @@ def read_content_layouts(map_root, width, height, tile_width, tile_height, sourc
     layouts = []
     map_pixel_height = height * tile_height
     for layer in groups[0].findall("objectgroup"):
-        layout = {"name": layer.get("name", ""), "enemies": [], "meals": []}
+        layout = {"name": layer.get("name", ""), "enemies": []}
         for obj in layer.findall("object"):
             if obj.get("gid") is None:
                 raise ValueError("Content objects must use a tile from a tool tileset in " + str(source_path))
@@ -76,15 +76,6 @@ def read_content_layouts(map_root, width, height, tile_width, tile_height, sourc
                 if facing not in ("LEFT", "RIGHT"):
                     raise ValueError("Invalid facing for enemy " + name + ": " + facing)
                 layout["enemies"].append({"type": name, "x": tile_x, "y": tile_y, "facing": facing})
-            elif tool.get("kind") == "meal":
-                name = tool.get("mealType")
-                if name.startswith("AIR") or name.startswith("CANDY"):
-                    raise ValueError("Air and candy are generated dynamically, not authored in room layouts: " + name)
-                properties = read_properties(obj)
-                meal = {"type": name, "x": tile_x, "y": tile_y}
-                if "expiring" in properties:
-                    meal["expiring"] = properties["expiring"].lower() == "true"
-                layout["meals"].append(meal)
             else:
                 raise ValueError("Unsupported tool tile kind in content layer: " + str(tool.get("kind")))
 

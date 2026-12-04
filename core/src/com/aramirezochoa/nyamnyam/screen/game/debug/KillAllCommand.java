@@ -11,7 +11,7 @@ public final class KillAllCommand implements DebugCommand {
     }
 
     @Override public String name() { return "killall"; }
-    @Override public String description() { return "Defeat all free and captured enemies in the JSON room, with drops"; }
+    @Override public String description() { return "Defeat all enemies in the current area, with drops"; }
 
     @Override public String execute(String[] arguments) {
         if (arguments.length != 0) return "Usage: killall";

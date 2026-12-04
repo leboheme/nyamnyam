@@ -18,6 +18,7 @@ public final class RuntimeDropFactory {
         actor.getTransform().set(x, y, size, size);
         actor.getCollision().layer = CollisionLayer.FREE;
         actor.getCollision().active = landed;
+        actor.getCollision().displaceable = landed;
         actor.getMotion().affectedByGravity = landed;
         actor.getMotion().velocity.set(vx, vy);
         actor.addComponent(new RuntimeDropComponent(foodId, tooth, landed, terrain, health, media));

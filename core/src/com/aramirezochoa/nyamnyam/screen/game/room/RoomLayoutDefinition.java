@@ -4,7 +4,6 @@ package com.aramirezochoa.nyamnyam.screen.game.room;
 public class RoomLayoutDefinition {
     public String name;
     public EnemySpawnConfig[] enemies;
-    public MealSpawnConfig[] meals;
 
     public RoomLayoutDefinition() {
     }

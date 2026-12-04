@@ -10,6 +10,7 @@ public final class RuntimeCollision {
     public RoomMaterial material = RoomMaterial.DEFAULT;
     public CollisionLayer layer = CollisionLayer.NONE;
     public boolean active = true;
+    boolean displaceable;
 
     public RuntimeCollision update(RuntimeTransform transform) {
         bounds.set(transform.position.x, transform.position.y, transform.size.x, transform.size.y);

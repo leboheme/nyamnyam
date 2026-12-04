@@ -1,5 +1,6 @@
 package com.aramirezochoa.nyamnyam.screen.game.run.runtime;
 
+import com.aramirezochoa.nyamnyam.screen.game.core.CollisionLayer;
 import com.aramirezochoa.nyamnyam.screen.game.core.RoomCollisionWorld;
 import com.aramirezochoa.nyamnyam.screen.game.room.RoomInstance;
 import com.aramirezochoa.nyamnyam.screen.game.room.RoomMaterial;
@@ -8,6 +9,7 @@ import com.badlogic.gdx.math.Rectangle;
 import com.badlogic.gdx.utils.Array;
 import com.badlogic.gdx.utils.IdentityMap;
 
+import static com.aramirezochoa.nyamnyam.screen.game.run.PrototypeBalance.FREE_CONTACT_SEPARATION_SPEED;
 import static com.aramirezochoa.nyamnyam.screen.game.run.PrototypeBalance.ROOM_RUNTIME_GRAVITY;
 import static com.aramirezochoa.nyamnyam.screen.game.run.PrototypeBalance.ROOM_PHYSICS_MAX_MOVEMENT_STEP;
 import static com.aramirezochoa.nyamnyam.screen.game.run.PrototypeBalance.ROOM_TERMINAL_FALL_SPEED;
@@ -61,10 +63,10 @@ public final class RuntimePhysicsSystem {
             }
             motion.finishStep(deltaTime);
         }
-        resolveActorContacts(world.getActors());
+        resolveActorContacts(world.getActors(), deltaTime);
     }
 
-    private void resolveActorContacts(Array<RuntimeActor> actors) {
+    private void resolveActorContacts(Array<RuntimeActor> actors, float deltaTime) {
         for (int i = 0; i < actors.size; i++) {
             RuntimeActor actor = actors.get(i);
             if (canContact(actor)) resolveRebound(actor, actors);
@@ -77,15 +79,74 @@ public final class RuntimePhysicsSystem {
                 RuntimeActor second = actors.get(j);
                 if (!canContact(second)) continue;
                 RuntimeContactHandler secondHandler = second.getComponent(RuntimeContactHandler.class);
-                if (firstHandler == null && secondHandler == null) continue;
+                boolean canDisplace = first.getCollision().displaceable || second.getCollision().displaceable;
+                if (firstHandler == null && secondHandler == null && !canDisplace) continue;
                 boolean firstRebounded = second == reboundSupports.get(first);
                 boolean secondRebounded = first == reboundSupports.get(second);
                 if (!firstRebounded && !secondRebounded && !touchDuringStep(first, second)) continue;
                 if (firstHandler != null) firstHandler.onContact(first, second, secondRebounded);
                 if (secondHandler != null) secondHandler.onContact(second, first, firstRebounded);
+                if (canDisplace && canContact(first) && canContact(second))
+                    resolveDisplaceableContact(first, second, deltaTime);
             }
         }
         reboundSupports.clear();
+    }
+
+    private void resolveDisplaceableContact(RuntimeActor first, RuntimeActor second, float deltaTime) {
+        RuntimeCollision a = first.getCollision(), b = second.getCollision();
+        if (!a.bounds.overlaps(b.bounds)) return;
+        if (a.displaceable && b.displaceable) {
+            separateDisplaceableActors(first, second);
+        } else if (a.layer == CollisionLayer.PLAYER && b.displaceable) {
+            pushDisplaceableActor(first, second, deltaTime);
+        } else if (b.layer == CollisionLayer.PLAYER && a.displaceable) {
+            pushDisplaceableActor(second, first, deltaTime);
+        }
+    }
+
+    private void pushDisplaceableActor(RuntimeActor player, RuntimeActor item, float deltaTime) {
+        Rectangle source = player.getCollision().bounds;
+        Rectangle body = item.getCollision().bounds;
+        float offset = body.x + body.width / 2 - (source.x + source.width / 2);
+        float speed = player.getMotion().velocity.x;
+        float direction = Math.abs(offset) > EPSILON ? Math.signum(offset) : speed < 0 ? -1 : 1;
+        float overlap = direction > 0 ? source.x + source.width - body.x : body.x + body.width - source.x;
+        float distance = Math.min(overlap + EPSILON, FREE_CONTACT_SEPARATION_SPEED * deltaTime);
+        int steps = Math.max(1, (int) Math.ceil(distance / ROOM_PHYSICS_MAX_MOVEMENT_STEP));
+        float dx = direction * distance / steps;
+        for (int i = 0; i < steps; i++) {
+            float fraction = movementFraction(item, body, dx, 0);
+            move(item, dx * fraction, 0);
+            if (fraction < 1) break;
+        }
+    }
+
+    private void separateDisplaceableActors(RuntimeActor first, RuntimeActor second) {
+        Rectangle a = first.getCollision().bounds, b = second.getCollision().bounds;
+        boolean left = a.x + a.width / 2 <= b.x + b.width / 2;
+        boolean below = a.y + a.height / 2 <= b.y + b.height / 2;
+        float overlapX = left ? a.x + a.width - b.x : b.x + b.width - a.x;
+        float overlapY = below ? a.y + a.height - b.y : b.y + b.height - a.y;
+        boolean horizontal = overlapX <= overlapY;
+        float dx = horizontal ? (left ? -1 : 1) * (overlapX + EPSILON) : 0;
+        float dy = horizontal ? 0 : (below ? -1 : 1) * (overlapY + EPSILON);
+        if (canOccupy(first, a, dx / 2, dy / 2) && canOccupy(second, b, -dx / 2, -dy / 2)) {
+            move(first, dx / 2, dy / 2);
+            move(second, -dx / 2, -dy / 2);
+        } else if (canOccupy(first, a, dx, dy)) {
+            move(first, dx, dy);
+        } else if (canOccupy(second, b, -dx, -dy)) {
+            move(second, -dx, -dy);
+        }
+        RuntimeMotion firstMotion = first.getMotion(), secondMotion = second.getMotion();
+        if (horizontal) {
+            firstMotion.velocity.x = firstMotion.inertia.x;
+            secondMotion.velocity.x = secondMotion.inertia.x;
+        } else {
+            firstMotion.velocity.y = firstMotion.inertia.y;
+            secondMotion.velocity.y = secondMotion.inertia.y;
+        }
     }
 
     private void resolveRebound(RuntimeActor actor, Array<RuntimeActor> actors) {
@@ -99,25 +160,6 @@ public final class RuntimePhysicsSystem {
         float firstCrossing = Float.POSITIVE_INFINITY;
         float supportTop = 0;
         RuntimeActor support = null;
-        int tile = collisionWorld.getTileSize();
-        RoomInstance room = room();
-        int firstCol = Math.max(1, (int) Math.floor(Math.min(before.x, now.x) / tile));
-        int lastCol = Math.min(room.getWidth(), (int) Math.floor(
-                Math.max(before.x + before.width, now.x + now.width) / tile));
-        int firstRow = Math.max(1, (int) Math.floor(now.y / tile) - 1);
-        int lastRow = Math.min(room.getHeight(), (int) Math.floor(before.y / tile));
-        for (int row = firstRow; row <= lastRow; row++) {
-            for (int col = firstCol; col <= lastCol; col++) {
-                if (materialAt(col, row) != RoomMaterial.REBOUND) continue;
-                tileBounds.set(col * tile, row * tile, tile, tile);
-                float crossing = topCrossing(before, now, tileBounds, tileBounds);
-                float top = tileBounds.y + tileBounds.height;
-                if (crossing < firstCrossing && canOccupy(actor, now, 0, top - now.y)) {
-                    firstCrossing = crossing;
-                    supportTop = top;
-                }
-            }
-        }
         for (int i = 0; i < actors.size; i++) {
             RuntimeActor candidate = actors.get(i);
             if (candidate == actor || candidate.getCollision().material != RoomMaterial.REBOUND
@@ -133,14 +175,14 @@ public final class RuntimePhysicsSystem {
                 supportTop = top;
             }
         }
-        if (firstCrossing == Float.POSITIVE_INFINITY) return;
+        if (support == null) return;
         move(actor, 0, supportTop - now.y);
         rebound.rebound(actor);
-        if (support != null) reboundSupports.put(actor, support);
+        reboundSupports.put(actor, support);
     }
 
-    private float topCrossing(Rectangle before, Rectangle now,
-                              Rectangle supportBefore, Rectangle supportNow) {
+    static float topCrossing(Rectangle before, Rectangle now,
+                             Rectangle supportBefore, Rectangle supportNow) {
         float oldGap = before.y - (supportBefore.y + supportBefore.height);
         float newGap = now.y - (supportNow.y + supportNow.height);
         if (oldGap < -EPSILON || newGap > EPSILON || newGap >= oldGap)

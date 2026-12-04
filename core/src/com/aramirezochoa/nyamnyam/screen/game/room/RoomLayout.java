@@ -6,7 +6,6 @@ import com.badlogic.gdx.utils.Array;
 public class RoomLayout {
     private final String name;
     private final Array<RoomEnemySpawn> enemies = new Array<RoomEnemySpawn>();
-    private final Array<RoomMealSpawn> meals = new Array<RoomMealSpawn>();
 
     public RoomLayout(String name) {
         this.name = name;
@@ -24,11 +23,4 @@ public class RoomLayout {
         return enemies;
     }
 
-    public void addMeal(RoomMealSpawn meal) {
-        meals.add(meal);
-    }
-
-    public Array<RoomMealSpawn> getMeals() {
-        return meals;
-    }
 }

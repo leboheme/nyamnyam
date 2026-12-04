@@ -21,7 +21,7 @@ public final class RuntimeWalkerController implements ActorController<RuntimeAct
             new ActorStateMachine<RuntimeActor, CreatureAction>();
     private RuntimeActor actor;
     private RuntimeIntent intent;
-    private DirectionType facing = DirectionType.RIGHT;
+    private DirectionType facing;
     private final CollisionWorld terrain;
     private final RuntimeWorld world;
     private final RuntimeCombatSystem combat;
@@ -29,10 +29,12 @@ public final class RuntimeWalkerController implements ActorController<RuntimeAct
     private float senseTimer;
     private float fleeRemaining;
 
-    public RuntimeWalkerController(CollisionWorld terrain, RuntimeWorld world, RuntimeCombatSystem combat) {
+    public RuntimeWalkerController(CollisionWorld terrain, RuntimeWorld world, RuntimeCombatSystem combat,
+                                   DirectionType facing) {
         this.terrain = terrain;
         this.world = world;
         this.combat = combat;
+        this.facing = facing;
     }
 
     @Override public void init(RuntimeActor actor) {

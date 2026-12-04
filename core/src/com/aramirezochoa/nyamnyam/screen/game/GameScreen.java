@@ -109,6 +109,8 @@ public class GameScreen extends AbstractScreen {
         debugConsole.registerCommand(new StageCommand(this::loadStage));
         debugConsole.registerCommand(new SeedCommand(this::startRun, this::areaStatus));
         debugConsole.registerCommand(new RestartCommand(this::restartRun));
+        debugConsole.registerCommand(new SpawnCommand(id -> runRuntime == null ? -1 : runRuntime.spawnPickup(id)));
+        debugConsole.registerCommand(new KillAllCommand(() -> runRuntime == null ? -1 : runRuntime.defeatAllEnemies()));
         debugConsole.registerCommand(new StatsCommand(() -> runRuntime));
 
         InputMultiplexer im = new InputMultiplexer();

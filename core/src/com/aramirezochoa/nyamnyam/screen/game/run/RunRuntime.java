@@ -139,6 +139,9 @@ public class RunRuntime {
 
     public int getCurrentAreaIndex() { return areas.indexOf(playerArea(), true); }
 
+    public int spawnPickup(int id) { return playerArea().spawnPickup(id); }
+    public int defeatAllEnemies() { return playerArea().defeatAllEnemies(); }
+
     public void saveRoomState() { for (AreaRuntime runtime : areas) runtime.saveRoomState(); }
     public RoomLink findNavigationTransition() { return playerArea().findNavigationTransition(); }
 

@@ -1,6 +1,5 @@
 package com.aramirezochoa.nyamnyam.screen.game.room;
 
-import com.aramirezochoa.nyamnyam.screen.game.core.entity.meal.MealType;
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.utils.Array;
 import com.badlogic.gdx.utils.Json;
@@ -351,22 +350,7 @@ public class RoomLoader {
                 layout.addEnemy(new RoomEnemySpawn(enemy.type, enemy.x, enemy.y, enemy.facing));
             }
         }
-        if (source.meals != null) {
-            for (MealSpawnConfig meal : source.meals) {
-                if (meal == null || !isStaticMeal(meal.type)
-                        || meal.x < 0 || meal.x >= config.width
-                        || meal.y < 0 || meal.y >= config.height) {
-                    throw new IllegalArgumentException("Invalid meal spawn in " + internalPath);
-                }
-                layout.addMeal(new RoomMealSpawn(meal.type, meal.x, meal.y, meal.expiring));
-            }
-        }
         return layout;
-    }
-
-    private boolean isStaticMeal(MealType type) {
-        return type != null && !type.isAir() && !type.isCandy()
-                && (type.isBoost() || type.isFruit() || type.isVerdure());
     }
 
     public RoomInstance loadIfPresent(String internalPath) {

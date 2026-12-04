@@ -64,6 +64,7 @@ public final class RuntimePlayerFireController implements ActorController<Runtim
         RuntimeActorBehavior.attach(beam, new RuntimeBeamController(world, terrain,
                 portals, atlas, media, right ? 1 : -1, renderer));
         world.add(beam);
+        player.getComponent(RuntimePlayerRenderer.class).showShot();
         media.playSound(MediaManager.SOUND_SHOT);
     }
 }

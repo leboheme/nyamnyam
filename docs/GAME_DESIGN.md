@@ -142,7 +142,7 @@ El formato nominal 20×15 es una alternativa pendiente de concretar, fuera de la
 
 El salto reducido conserva la agilidad horizontal y el control aéreo, pero esquivar no debe permitir abandonar automáticamente el territorio del enemigo. Las capacidades de locomoción base se mantienen conocidas por personaje para diseñar recorridos obligatorios accesibles; las ventajas innatas pueden abrir atajos. Las alturas observadas en una prueba no son una plantilla para todas las áreas.
 
-El suelo sólido bloquea por todas sus caras. La plataforma fina permite pasar desde abajo o de lado y sostiene al caer. Al cruzar por arriba una superficie REBOUND, mantener salto permite rebotar. En las demás direcciones se puede atravesar.
+El suelo sólido bloquea por todas sus caras. La plataforma fina permite pasar desde abajo o de lado y sostiene al caer. La tile REBOUND es atravesable y sirve de apoyo para el doble salto.
 
 Cada salto normal, incluido el rebote sobre una burbuja, habilita un doble salto. Una nueva pulsación aérea de salto lo consume al tocar de lado un extremo expuesto de SOLID o al atravesar REBOUND. El doble salto inicia un nuevo ascenso con menor velocidad vertical que el salto normal y conserva el movimiento horizontal. Ambos apoyos comparten la carga. Una pulsación fuera de ellos conserva la carga, y mantener el botón permite seguir rebotando sobre burbujas.
 
@@ -201,7 +201,7 @@ Las almas del experimento P1 se regían por su propio ciclo. La iteración de ac
 
 Reglas de las burbujas físicas en el runtime de actores:
 
-- Un contacto con un actor distinto de una burbuja hace que estalle, incluso si el actor rebota sobre ella. El rebote se aplica cuando el actor cae desde arriba y activa el salto. En los demás contactos ambos cuerpos conservan su trayectoria hasta que la burbuja estalla, sin empujarse entre sí.
+- La burbuja estalla si el jugador o un enemigo activo la alcanza por arriba o por abajo. Saltar desde abajo también la revienta si las cajas ya se solapaban. Al caer desde arriba con salto activado, el rebote se aplica antes del estallido. Los contactos laterales permiten seguir de largo. El Beam y los pickups pueden atravesarla.
 - Las burbujas pueden solaparse y cada una conserva su temporizador. Un estallido alcanza a las burbujas solapadas que estén conectadas sin una pared por medio. Cada burbuja golpea a sus vecinas tras un intervalo breve, de modo que la cadena se ve como un efecto dominó.
 - Una pared frena a la burbuja. Si se agota su tiempo de vida, desaparece sin iniciar una cadena.
 - El contacto directo con Walker cuenta como impacto de burbuja en el combate provisional del [runtime de actores](JSON_RUNTIME_MIGRATION.md#combate-provisional).

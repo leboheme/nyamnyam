@@ -62,6 +62,7 @@ public final class RuntimeDropComponent implements RuntimeContactHandler {
                     actor.getMotion().clear();
                     actor.getMotion().affectedByGravity = true;
                     actor.getCollision().active = true;
+                    actor.getCollision().displaceable = true;
                     landed = true;
                     return;
                 }
@@ -98,6 +99,8 @@ public final class RuntimeDropComponent implements RuntimeContactHandler {
                 || player.isDefeated() || health.isDefeated()) return;
         if (tooth != null && !applyTooth()) return;
         actor.getLifecycle().requestRemoval();
+        RuntimePlayerRenderer renderer = other.getComponent(RuntimePlayerRenderer.class);
+        if (tooth == null && renderer != null) renderer.showEating();
         media.playSound(MediaManager.SOUND_NYAM_MEAL);
     }
 
