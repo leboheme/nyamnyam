@@ -106,7 +106,8 @@ public class AreaRuntime implements GameplayContext {
         survivalService = new RunSurvivalService(this, health);
         runtimeCombatSystem = new RuntimeCombatSystem(survivalService);
         bubbleAttractionService = new BubbleAttractionService(room);
-        bubbleEmitterService = new RoomBubbleEmitterService(room, runtimeWorld, bubbleTerrain);
+        bubbleEmitterService = new RoomBubbleEmitterService(room, runtimeWorld, bubbleTerrain,
+                textureAtlas);
         if (withPlayer) runtimePlayer = runtimeWorld.add(
                 RuntimePlayerFactory.nyam(spawnX, spawnY, playerInput, room, textureAtlas));
         if (runtimePlayer != null && health.isDefeated()) survivalService.beginDefeat(runtimePlayer);

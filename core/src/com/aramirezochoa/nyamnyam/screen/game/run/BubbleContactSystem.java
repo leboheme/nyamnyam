@@ -27,6 +27,11 @@ public class BubbleContactSystem {
             if (bubble == null || !actor.getLifecycle().isActive()) continue;
             bubble.relaxPressure(BUBBLE_PRESSURE_RELAXATION_PER_SECOND * deltaTime);
             bubble.advance(deltaTime);
+            if (bubble.isBurstFinished()) {
+                world.remove(actor);
+                continue;
+            }
+            if (bubble.isBursting()) continue;
             if (bubble.getElapsedLifetime() >= BUBBLE_COLD_SECONDS
                     + BUBBLE_WARM_SECONDS + BUBBLE_HOT_SECONDS) {
                 bubble.requestBurst();
@@ -240,7 +245,9 @@ public class BubbleContactSystem {
                     candidateBubble.requestBurst();
                 }
             }
-            world.remove(bubble);
+            RuntimeBubbleComponent component = bubble.getComponent(RuntimeBubbleComponent.class);
+            component.beginBurst();
+            bubble.getCollision().active = false;
         }
         bursts.clear();
     }

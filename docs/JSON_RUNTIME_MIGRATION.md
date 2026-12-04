@@ -73,13 +73,13 @@ El runtime de actores debe incorporar, en este orden general:
 1. Beam del jugador;
 2. burbujas físicas y sus contactos;
 3. combate provisional de Walker;
-4. emisores de burbujas de las rooms;
-5. efectos ambientales, incluidos Spikes y Tornado;
-6. drops y pickups;
-7. persistencia y restauración;
+4. emisores de burbujas `EMPTY` de las rooms;
+5. drops y pickups;
+6. persistencia y restauración;
+7. efectos ambientales cuando el GDD defina su comportamiento;
 8. resolución de área y limpieza de adaptadores.
 
-Los emisores crean actores de burbuja o de efecto directamente en `RuntimeWorld`. No usan `EntityFactory`, `Meal`, `Projectile` ni `Bubble` legacy.
+Los emisores actuales crean únicamente burbujas `EMPTY` directamente en `RuntimeWorld`. No usan `EntityFactory`, `Meal`, `Projectile` ni `Bubble` legacy. Las variantes `SPIKES` y `TORNADO` quedan fuera hasta que el GDD defina sus reglas.
 
 ## Estado de la migración
 
@@ -118,7 +118,7 @@ La conexión se hará por incrementos pequeños:
 - Beam que vuela y expira;
 - burbuja vacía y conversión Beam → burbuja;
 - impacto y paralización/derrota de Walker;
-- burbujas ambientales y efectos;
+- burbujas ambientales `EMPTY`;
 - drops en vuelo, aterrizaje y recogida;
 - snapshots de datos y restauración;
 - resolución, debug y retirada del código exclusivo del prototipo.
