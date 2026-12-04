@@ -111,8 +111,6 @@ public class AreaRuntime implements GameplayContext {
                 RuntimePlayerFactory.nyam(spawnX, spawnY, playerInput, room, textureAtlas));
         if (runtimePlayer != null && health.isDefeated()) survivalService.beginDefeat(runtimePlayer);
         loadEnemies();
-        loadMeals(placement.getState() != null);
-        if (placement.getState() != null) placement.getState().restore(this);
         roomCompletionService.update();
     }
 
@@ -124,24 +122,13 @@ public class AreaRuntime implements GameplayContext {
             }
             runtimeCombatSystem.update(runtimeWorld, deltaTime);
             runtimeWorld.cleanup();
-            dropService.update(deltaTime);
-            combatService.update(deltaTime);
-            physicsSystem.update(entityWorld, dropService.getPickups(), deltaTime, false);
             if (runtimePlayer != null) survivalService.updateDefeat(deltaTime);
             return;
         }
-        MainAvatar player = entityWorld.getMainAvatar();
-        boolean jumpRequested = player != null && player.consumeJumpRequest();
-        if (player != null) player.updateRoomInput(room, jumpRequested);
-        float intendedX = player == null ? 0 : player.velocity.x;
-        float intendedY = player == null ? 0 : player.velocity.y;
-        lastIntendedX = intendedX;
         if (runtimePlayer != null) {
             previousPlayerCenterX = runtimePlayer.getCollision().bounds.x
                     + runtimePlayer.getCollision().bounds.width / 2f;
         }
-        bubbleEmitterService.update(deltaTime);
-        entityWorld.update(deltaTime);
         runtimeWorld.update(deltaTime);
         runtimeIntentSystem.apply(runtimeWorld);
         if (runtimePlayer != null) lastIntendedX = runtimePlayer.getIntentComponent().getIntent().horizontal;
@@ -149,20 +136,12 @@ public class AreaRuntime implements GameplayContext {
         runtimeCombatSystem.update(runtimeWorld, deltaTime);
         runtimeWorld.cleanup();
         if (health.isDefeated()) return;
-        dropService.update(deltaTime);
-        physicsSystem.update(entityWorld, dropService.getPickups(), deltaTime, true);
-        bubbleContactSystem.update(entityWorld, deltaTime, jumpRequested, intendedX, intendedY);
-        combatService.update(deltaTime);
         roomCompletionService.update();
     }
 
     void renderEntities(SpriteBatch batch, Matrix4 projection) {
-        entityWorld.render(batch);
         runtimeWorld.render(batch, runtimePhysicsSystem.getPortals());
-        combatService.render(batch);
         runtimeCombatSystem.render(projection);
-        dropService.render(batch);
-        dropService.renderPickups(projection);
     }
 
     boolean hasNavigation() { return navigation != null; }
@@ -198,35 +177,7 @@ public class AreaRuntime implements GameplayContext {
                 continue;
             }
             if (room.isCombatCleared()) continue;
-            Enemy enemy = EntityFactory.enemy(spawn.getType(),
-                    (spawn.getX() + 1) * tileSize, (spawn.getY() + 1) * tileSize,
-                    spawn.getFacing(), this);
-            enemy.setLayoutSpawnIndex(i);
-            addEnemy(enemy);
-        }
-    }
-
-    private void loadMeals(boolean restoring) {
-        if (room == null || room.getLayout() == null) {
-            return;
-        }
-        int tileSize = room.getTileSize();
-        for (int i = 0; i < room.getLayout().getMeals().size; i++) {
-            RoomMealSpawn spawn = room.getLayout().getMeals().get(i);
-            float x = (spawn.getX() + 1) * tileSize;
-            float y = (spawn.getY() + 1) * tileSize;
-            MealType type = spawn.getType();
-            if (restoring && (type.isFruit() || type.isVerdure())) continue;
-            Meal meal;
-            if (type.isBoost()) {
-                meal = EntityFactory.boost(x, y, type, this, spawn.isExpiring());
-            } else if (type.isFruit()) {
-                meal = EntityFactory.fruit(x, y, type, this);
-            } else {
-                meal = EntityFactory.verdure(x, y, type, this);
-            }
-            if (type.isFruit() || type.isVerdure()) dropService.prepareFood(meal);
-            entityWorld.addMeal(meal);
+            // Unsupported creatures are intentionally absent until their actor behavior is redesigned.
         }
     }
 
