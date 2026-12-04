@@ -15,7 +15,15 @@ import static com.aramirezochoa.nyamnyam.screen.game.run.PrototypeBalance.WALKER
 public final class RuntimeCreatureFactory {
     private RuntimeCreatureFactory() { }
 
-    public static RuntimeActor walker(float x, float y, int layoutSpawnIndex, DirectionType facing,
+    public static RuntimeActor create(CreatureType type, float x, float y, int layoutSpawnIndex,
+                                      DirectionType facing, CollisionWorld terrain, RuntimeWorld world,
+                                      RuntimeCombatSystem combat, TextureAtlas atlas) {
+        return switch (type) {
+            case WALKER -> walker(x, y, layoutSpawnIndex, facing, terrain, world, combat, atlas);
+        };
+    }
+
+    private static RuntimeActor walker(float x, float y, int layoutSpawnIndex, DirectionType facing,
                                       CollisionWorld terrain, RuntimeWorld world,
                                       RuntimeCombatSystem combat, TextureAtlas atlas) {
         RuntimeActor actor = new RuntimeActor();

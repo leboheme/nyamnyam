@@ -20,11 +20,6 @@
    </object>
   </objectgroup>
   <objectgroup id="4" name="1">
-   <object id="4" gid="62" x="48" y="128" width="32" height="32">
-    <properties>
-     <property name="facing" value="RIGHT"/>
-    </properties>
-   </object>
    <object id="6" gid="63" x="128" y="176" width="16" height="16">
     <properties>
      <property name="facing" value="RIGHT"/>

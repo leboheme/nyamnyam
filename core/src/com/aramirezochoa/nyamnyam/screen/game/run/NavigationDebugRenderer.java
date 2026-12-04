@@ -1,14 +1,8 @@
 package com.aramirezochoa.nyamnyam.screen.game.run;
 
 import com.aramirezochoa.nyamnyam.screen.game.room.RoomConnector;
-import com.aramirezochoa.nyamnyam.screen.game.core.EntityWorld;
-import com.aramirezochoa.nyamnyam.screen.game.core.entity.avatar.Avatar;
-import com.aramirezochoa.nyamnyam.screen.game.core.entity.avatar.enemy.Enemy;
 import com.aramirezochoa.nyamnyam.screen.game.core.entity.avatar.types.DirectionType;
 import com.aramirezochoa.nyamnyam.screen.game.core.perception.VisionField;
-import com.aramirezochoa.nyamnyam.screen.game.core.perception.VisionTrait;
-import com.aramirezochoa.nyamnyam.screen.game.run.creature.Creature;
-import com.aramirezochoa.nyamnyam.screen.game.run.enemy.ChaserEnemy;
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.RuntimeActor;
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.RuntimeVisionDebugComponent;
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.RuntimeWorld;
@@ -121,38 +115,6 @@ final class NavigationDebugRenderer {
         renderer.end();
     }
 
-    void renderPerception(EntityWorld world, Matrix4 projection) {
-        renderer.setProjectionMatrix(projection);
-        renderer.begin(ShapeRenderer.ShapeType.Line);
-        if (world.getMainAvatar() != null) {
-            renderer.setColor(1f, 0.7f, 0.1f, 1f);
-            Rectangle bounds = world.getMainAvatar().getCollisionBounds();
-            renderer.rect(bounds.x, bounds.y, bounds.width, bounds.height);
-            renderVision(world.getMainAvatar());
-        }
-        for (Enemy enemy : world.getEnemies()) {
-            renderer.setColor(0.3f, 0.6f, 1f, 1f);
-            Rectangle bounds = enemy.getCollisionBounds();
-            renderer.rect(bounds.x, bounds.y, bounds.width, bounds.height);
-            renderVision(enemy);
-            if (enemy instanceof ChaserEnemy) ((ChaserEnemy) enemy).renderMemoryDebug(renderer);
-        }
-        for (Creature creature : world.getCreatures()) {
-            renderer.setColor(0.3f, 0.6f, 1f, 1f);
-            Rectangle bounds = creature.getCollisionBounds();
-            renderer.rect(bounds.x, bounds.y, bounds.width, bounds.height);
-            renderVision(creature);
-        }
-        for (Avatar pet : world.getPets()) {
-            renderVision(pet);
-        }
-        Enemy dark = world.getDark();
-        if (dark != null && !world.getEnemies().contains(dark, true)) {
-            renderVision(dark);
-        }
-        renderer.end();
-    }
-
     void renderRuntimePerception(RuntimeWorld world, Matrix4 projection) {
         renderer.setProjectionMatrix(projection);
         renderer.begin(ShapeRenderer.ShapeType.Line);
@@ -174,21 +136,6 @@ final class NavigationDebugRenderer {
             renderer.line(farX, y - extent, farX, y + extent);
         }
         renderer.end();
-    }
-
-    private void renderVision(Avatar avatar) {
-        VisionTrait trait = avatar.getVisionTrait();
-        if (trait == null || trait.getVisionField() == null) return;
-        Rectangle body = avatar.getCollisionBounds();
-        VisionField field = trait.getVisionField();
-        float x = body.x + body.width / 2;
-        float y = body.y + body.height * trait.getVisionEyeHeightFraction();
-        float farX = x + (trait.getVisionDirection(avatar) == DirectionType.RIGHT ? 1 : -1) * field.range;
-        float extent = field.range * field.slope;
-        renderer.setColor(0.75f, 0.4f, 1f, 0.65f);
-        renderer.line(x, y, farX, y + extent);
-        renderer.line(x, y, farX, y - extent);
-        renderer.line(farX, y - extent, farX, y + extent);
     }
 
     void dispose() { renderer.dispose(); }

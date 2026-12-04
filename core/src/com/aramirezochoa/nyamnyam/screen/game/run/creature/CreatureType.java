@@ -2,7 +2,6 @@ package com.aramirezochoa.nyamnyam.screen.game.run.creature;
 
 import com.aramirezochoa.nyamnyam.Constant;
 import com.aramirezochoa.nyamnyam.screen.game.core.entity.EntityType;
-import com.aramirezochoa.nyamnyam.screen.game.core.entity.avatar.enemy.EnemyType;
 import com.aramirezochoa.nyamnyam.screen.game.run.EnemyDropConfig;
 import com.aramirezochoa.nyamnyam.screen.game.run.RoomRole;
 import com.badlogic.gdx.math.Vector2;
@@ -29,11 +28,6 @@ public enum CreatureType implements EntityType {
     public RoomRole getRoomRole() { return roomRole; }
     public float getWalkSpeed() { return walkSpeed; }
     public EnemyDropConfig.Profile getDropProfile() { return EnemyDropConfig.DEFAULT; }
-
-    /** Bridge while authored JSON layouts still name the former EnemyType. */
-    public static CreatureType fromAuthoredType(EnemyType type) {
-        return type == EnemyType.WALKER ? WALKER : null;
-    }
 
     public CreatureBehavior newBehavior() {
         switch (this) {

@@ -266,7 +266,7 @@ El flujo JSON usa RunRuntime; GameWrapper conserva el flujo TMX para comparació
 
 Las dependencias pendientes del prototipo y el estado de drops y persistencia se registran en la [guía de migración](JSON_RUNTIME_MIGRATION.md#estado-de-la-migración).
 
-Los layouts de contenido declaran enemigos. Fruta, verdura y dientes se generan como drops durante la partida.
+Los layouts de contenido declaran enemigos con los nombres de `CreatureType`. El compilador de mundos y la lectura del JSON rechazan nombres desconocidos. La factoría de actores define la composición de cada especie. Fruta, verdura y dientes se generan como drops durante la partida.
 
 ### Actores y componentes con comportamiento
 

@@ -47,14 +47,11 @@ public class RunRuntime {
             PlacedArea placedArea = placement.getAreas().get(i);
             AreaRuntime runtime = new AreaRuntime(mediaManager, gameStatus, runState.getToothHealth(),
                     placedArea, camera.getViewport(), spawnX, spawnY, i == entryArea, playerInput);
-            runtime.getPortalService().setRenderOffset(0, placedArea.getOffsetY());
             runtime.getRuntimePhysicsSystem().getPortals()
                     .setRenderContext(camera.getViewport(), placedArea.getOffsetY());
             areas.add(runtime);
         }
         if (placement.hasInternalPortalConnection()) {
-            areas.get(0).getPortalService().connectPlayerDestination(areas.get(1).getPortalService());
-            areas.get(1).getPortalService().connectPlayerDestination(areas.get(0).getPortalService());
             areas.get(0).getRuntimePhysicsSystem().getPortals()
                     .connectPlayerDestination(areas.get(1).getRuntimePhysicsSystem().getPortals());
             areas.get(1).getRuntimePhysicsSystem().getPortals()
@@ -102,7 +99,6 @@ public class RunRuntime {
         float speed = player == null ? Constant.AVATAR_WALK_VELOCITY
                 : Math.max(Constant.AVATAR_WALK_VELOCITY, player.getMotion().velocity.len());
         boolean teleported = false;
-        for (AreaRuntime runtime : areas) teleported |= runtime.getPortalService().consumePlayerTeleport();
         for (AreaRuntime runtime : areas) teleported |= runtime.getRuntimePhysicsSystem()
                 .getPortals().consumePlayerTeleport();
         if (teleported) camera.follow(targetX, targetY, worldWidth, worldHeight);

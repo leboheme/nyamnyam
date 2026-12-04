@@ -5,7 +5,10 @@ import argparse
 import json
 import re
 
-from compile_stage import DESIGN_DIR, ROOT, read_room
+from compile_stage import DESIGN_DIR, JAVA_SOURCE, ROOT, enum_values, read_room
+
+
+CREATURE_TYPES = JAVA_SOURCE.parent.parent / "run" / "creature" / "CreatureType.java"
 
 
 def compile_definition(world):
@@ -13,10 +16,17 @@ def compile_definition(world):
                      for source in (DESIGN_DIR / world / size).rglob("*.tmx"))
     if not sources:
         raise ValueError("World has no authored areas: " + world)
+    supported_enemies = enum_values(CREATURE_TYPES, "CreatureType")
     areas = {}
     for source in sources:
         piece = source.relative_to(DESIGN_DIR).with_suffix("").as_posix()
-        areas[source.relative_to(DESIGN_DIR / world).with_suffix("").as_posix()] = read_room(piece)
+        area = read_room(piece)
+        for layout in area.get("layoutDefinitions", []):
+            for enemy in layout["enemies"]:
+                if enemy["type"] not in supported_enemies:
+                    raise ValueError(f"Unsupported enemy {enemy['type']} in {piece}, "
+                                     f"layout {layout['name']!r} at ({enemy['x']}, {enemy['y']})")
+        areas[source.relative_to(DESIGN_DIR / world).with_suffix("").as_posix()] = area
     return {"format": "nyam-world", "version": 1, "theme": "STATIC_TILES", "areas": areas}
 
 

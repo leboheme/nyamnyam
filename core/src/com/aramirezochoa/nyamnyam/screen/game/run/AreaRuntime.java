@@ -19,7 +19,6 @@ import com.aramirezochoa.nyamnyam.screen.game.room.RoomBubbleEmitter;
 import com.aramirezochoa.nyamnyam.screen.game.room.RoomAttractor;
 import com.aramirezochoa.nyamnyam.screen.game.room.RoomInstance;
 import com.aramirezochoa.nyamnyam.screen.game.run.actor.PlayerInput;
-import com.aramirezochoa.nyamnyam.screen.game.run.creature.CreatureType;
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.*;
 import com.aramirezochoa.nyamnyam.screen.game.status.GameStatus;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
@@ -186,16 +185,10 @@ public class AreaRuntime implements GameplayContext {
         int tileSize = room.getTileSize();
         for (int i = 0; i < room.getLayout().getEnemies().size; i++) {
             RoomEnemySpawn spawn = room.getLayout().getEnemies().get(i);
-            CreatureType creatureType = CreatureType.fromAuthoredType(spawn.getType());
-            if (creatureType != null) {
-                if (room.isCombatCleared() && creatureType.getRoomRole() == RoomRole.ENEMY) continue;
-                runtimeWorld.add(RuntimeCreatureFactory.walker(
-                        (spawn.getX() + 1) * tileSize, (spawn.getY() + 1) * tileSize, i, spawn.getFacing(),
-                        collisionWorld, runtimeWorld, runtimeCombatSystem, textureAtlas));
-                continue;
-            }
-            if (room.isCombatCleared()) continue;
-            // Unsupported creatures are intentionally absent until their actor behavior is redesigned.
+            if (room.isCombatCleared() && spawn.getType().getRoomRole() == RoomRole.ENEMY) continue;
+            runtimeWorld.add(RuntimeCreatureFactory.create(spawn.getType(),
+                    (spawn.getX() + 1) * tileSize, (spawn.getY() + 1) * tileSize, i, spawn.getFacing(),
+                    collisionWorld, runtimeWorld, runtimeCombatSystem, textureAtlas));
         }
     }
 
@@ -244,16 +237,6 @@ public class AreaRuntime implements GameplayContext {
 
     boolean claimEnemyReward(CombatResident resident) {
         return placement.claimEnemyReward(resident.getLayoutSpawnIndex());
-    }
-
-    boolean transferPlayerTo(AreaRuntime destination) {
-        if (getMainAvatar() == null || destination.getMainAvatar() != null) return false;
-        MainAvatar player = portalService.completePlayerTransfer();
-        if (player == null) return false;
-        entityWorld.setMainAvatar(null);
-        player.moveToContext(destination);
-        destination.entityWorld.setMainAvatar(player);
-        return true;
     }
 
     boolean transferRuntimePlayerTo(AreaRuntime destination) {

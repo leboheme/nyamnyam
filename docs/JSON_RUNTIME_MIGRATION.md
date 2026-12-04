@@ -107,7 +107,7 @@ Los emisores actuales crean únicamente burbujas `EMPTY` directamente en `Runtim
 - `RunPhysicsSystem` y `RoomPortalService`;
 - `RunCombatService` basado en entidades;
 - `RunDropService` basado en `Meal` y pickups legacy;
-- render, debug y getters que consultan `MainAvatar` o `EntityWorld`.
+- getters de `AreaRuntime` que consultan `MainAvatar` o `EntityWorld`. Cámara, recorte de portales y overlay de percepción ya usan la ruta de actores.
 
 El siguiente corte retira las dependencias del prototipo que hayan perdido sus callers. Los efectos de burbujas especiales siguen fuera del alcance actual.
 
