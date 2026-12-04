@@ -97,16 +97,16 @@ public class AreaRuntime implements GameplayContext {
             return collisionWorld.containsBounds(x, y, width, height);
         }, room);
         bubbleTerrain = new BubbleTerrain(collisionWorld);
+        bubbleContactSystem = new BubbleContactSystem(bubbleTerrain);
         portalService = new RoomPortalService(room, bubbleTerrain, viewport);
         physicsSystem = new RunPhysicsSystem(collisionWorld, portalService);
-        bubbleContactSystem = new BubbleContactSystem(bubbleTerrain);
         combatService = new RunCombatService(this);
         roomCompletionService = new RoomCompletionService(room, runtimeWorld);
         dropService = new RunDropService(this);
         survivalService = new RunSurvivalService(this, health);
         runtimeCombatSystem = new RuntimeCombatSystem(survivalService);
         bubbleAttractionService = new BubbleAttractionService(room);
-        bubbleEmitterService = new RoomBubbleEmitterService(this);
+        bubbleEmitterService = new RoomBubbleEmitterService(room, runtimeWorld, bubbleTerrain);
         if (withPlayer) runtimePlayer = runtimeWorld.add(
                 RuntimePlayerFactory.nyam(spawnX, spawnY, playerInput, room, textureAtlas));
         if (runtimePlayer != null && health.isDefeated()) survivalService.beginDefeat(runtimePlayer);
@@ -129,10 +129,12 @@ public class AreaRuntime implements GameplayContext {
             previousPlayerCenterX = runtimePlayer.getCollision().bounds.x
                     + runtimePlayer.getCollision().bounds.width / 2f;
         }
+        bubbleEmitterService.update(deltaTime);
         runtimeWorld.update(deltaTime);
         runtimeIntentSystem.apply(runtimeWorld);
         if (runtimePlayer != null) lastIntendedX = runtimePlayer.getIntentComponent().getIntent().horizontal;
         runtimePhysicsSystem.update(runtimeWorld, deltaTime);
+        bubbleContactSystem.update(runtimeWorld, runtimePlayer, deltaTime);
         runtimeCombatSystem.update(runtimeWorld, deltaTime);
         runtimeWorld.cleanup();
         if (health.isDefeated()) return;
