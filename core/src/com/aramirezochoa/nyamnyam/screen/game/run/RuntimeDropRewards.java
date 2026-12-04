@@ -5,6 +5,7 @@ import com.aramirezochoa.nyamnyam.screen.game.core.CollisionWorld;
 import com.aramirezochoa.nyamnyam.screen.game.core.entity.meal.MealType;
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.RuntimeActor;
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.RuntimeCreatureComponent;
+import com.aramirezochoa.nyamnyam.screen.game.run.runtime.RuntimeDropComponent;
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.RuntimeDropFactory;
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.RuntimeTransform;
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.RuntimeWorld;
@@ -81,6 +82,29 @@ final class RuntimeDropRewards {
         }
     }
 
+    RoomState snapshot() {
+        RoomState state = new RoomState();
+        for (RuntimeActor actor : world.getActors()) {
+            if (!actor.getLifecycle().isActive()) continue;
+            RuntimeDropComponent drop = actor.getComponent(RuntimeDropComponent.class);
+            if (drop != null) state.drops.add(new RoomState.Drop(actor, drop));
+        }
+        return state;
+    }
+
+    void restore(RoomState state) {
+        if (state == null) return;
+        for (RoomState.Drop drop : state.drops) {
+            PickupType tooth = PickupType.fromId(drop.toothId);
+            TextureRegion image = tooth != null ? toothRegion(tooth) : atlas.findRegion(drop.foodId);
+            RuntimeActor actor = RuntimeDropFactory.create(drop.x, drop.y, drop.size, drop.vx, drop.vy,
+                    drop.foodId, tooth, image, drop.landed, terrain, health, media);
+            actor.getTransform().rotation = drop.rotation;
+            actor.getMotion().inertia.set(drop.inertiaX, drop.inertiaY);
+            world.add(actor);
+        }
+    }
+
     private void launch(RuntimeTransform source, float size, float vx, float vy,
                         String foodId, PickupType tooth, TextureRegion image) {
         float tile = terrain.getTileSize();
@@ -99,7 +123,8 @@ final class RuntimeDropRewards {
                 y = source.position.y + (source.size.y - size) / 2;
             }
         }
-        world.add(RuntimeDropFactory.launch(x, y, size, vx, vy, foodId, tooth, image, terrain, health, media));
+        world.add(RuntimeDropFactory.create(x, y, size, vx, vy, foodId, tooth, image,
+                false, terrain, health, media));
     }
 
     private TextureRegion toothRegion(PickupType tooth) {

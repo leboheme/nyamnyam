@@ -37,14 +37,6 @@ final class DropLaunch implements CollisionBody {
         velocity.set(vx, vy);
     }
 
-    RoomState.Launch snapshot() {
-        return new RoomState.Launch(mealType, pickupType, size, x, y, velocity.x, velocity.y, rotation, motion.getInertiaX(), motion.getInertiaY());
-    }
-
-    void setRotation(float rotation) {
-        this.rotation = rotation;
-    }
-
     boolean update(float delta, CollisionWorld world) {
         motion.beginStep(delta);
         motion.accelerateVertical(velocity, -ROOM_FREE_ENTITY_GRAVITY * delta);

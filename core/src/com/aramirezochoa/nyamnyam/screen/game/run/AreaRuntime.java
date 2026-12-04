@@ -109,6 +109,7 @@ public class AreaRuntime implements GameplayContext {
         }
         if (runtimePlayer != null && health.isDefeated()) survivalService.beginDefeat(runtimePlayer);
         loadEnemies();
+        dropRewards.restore(placement.getState());
         roomCompletionService.update();
     }
 
@@ -257,11 +258,8 @@ public class AreaRuntime implements GameplayContext {
     }
 
     public void saveRoomState() {
-        portalService.finishForSave();
         runtimePhysicsSystem.getPortals().finishForSave();
-        RoomState state = new RoomState();
-        dropService.save(state);
-        placement.setState(state);
+        placement.setState(dropRewards.snapshot());
     }
 
     public RoomLink findNavigationTransition() {

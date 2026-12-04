@@ -96,10 +96,11 @@ Los emisores actuales crean únicamente burbujas `EMPTY` directamente en `Runtim
 - daño básico al jugador desde el combate de actores;
 - Beam, burbujas físicas, emisores `EMPTY` y focos como actores. La atracción y el estallido en cadena se resuelven desde los componentes de cada burbuja.
 - El combate de actores evalúa la recompensa de los actores elegibles al confirmar su derrota. Fruta, verdura y dientes son actores desde el vuelo hasta la recogida.
+- Al cambiar de room se guardan y restauran los drops activos de cada área, tanto los que vuelan como los recogibles.
 
 ### Trabajo pendiente
 
-`AreaRuntime` simula y dibuja a los actores, pero todavía conserva dependencias del prototipo y usa su servicio de drops al guardar. Hay que retirar del camino de rooms:
+`AreaRuntime` simula, dibuja y guarda a los actores. Todavía conserva dependencias del prototipo que hay que retirar del camino de rooms:
 
 - `EntityWorld` y `GameplayContext`;
 - creación legacy de enemigos y comidas;
@@ -108,20 +109,13 @@ Los emisores actuales crean únicamente burbujas `EMPTY` directamente en `Runtim
 - `RunDropService` basado en `Meal` y pickups legacy;
 - render, debug y getters que consultan `MainAvatar` o `EntityWorld`.
 
-El siguiente corte añade snapshots de actores y retira las dependencias del prototipo que dejen de tener callers. Los efectos de burbujas especiales siguen fuera del alcance actual.
+El siguiente corte retira las dependencias del prototipo que hayan perdido sus callers. Los efectos de burbujas especiales siguen fuera del alcance actual.
 
 ## Persistencia
 
-Los snapshots contienen datos, nunca instancias, cuerpos pooled ni recursos de render.
+`PlacedArea` conserva un `RoomState` con los datos de los drops activos. El snapshot registra el identificador de comida o diente, la fase de vuelo o recogida y los valores de transformada y movimiento. Al reentrar, la factoría reconstruye cada drop con los recursos del runtime nuevo.
 
-La persistencia debe conservar:
-
-- residentes relevantes del área;
-- drops ya materializados y aún no recogidos;
-- vuelos que deban restaurarse según el corte vigente;
-- recompensa reclamada por spawn, sin volver a sortearla al reentrar.
-
-La implementación actual de `RoomState` todavía contiene tipos y restauración ligados a `Meal`; se sustituirá junto con drops y pickups.
+El registro de recompensas evaluadas por spawn permanece en `PlacedArea` al sustituir el snapshot. La reentrada aplica las reglas de encuentros del [GDD](GAME_DESIGN.md#p6a--estructura-y-ritmo).
 
 ## Reglas de trabajo
 

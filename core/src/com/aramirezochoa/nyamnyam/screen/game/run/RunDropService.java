@@ -72,46 +72,6 @@ public class RunDropService {
 
     Array<RunPickup> getPickups() { return pickups; }
 
-    void save(RoomState state) {
-        for (DropLaunch launch : launches) state.add(launch.snapshot());
-        for (RunPickup pickup : pickups) state.add(pickup.snapshot());
-        for (Meal meal : persistentFood) {
-            if (meal.isEnabled() && runtime.getEntityWorld().getFood().contains(meal, true)) {
-                state.add(new RoomState.Food((MealType) meal.getType(),
-                        meal.position.x, meal.position.y, meal.velocity.x, meal.velocity.y,
-                        meal.getRenderRotation(), meal.getMotion().getInertiaX(), meal.getMotion().getInertiaY()));
-            }
-        }
-    }
-
-    void restoreLaunch(RoomState.Launch launch) {
-        DropLaunch restored = new DropLaunch(launch.mealType, launch.pickupType,
-                launch.mealType == null ? null : runtime.getTextureAtlas().findRegion(launch.mealType.name()),
-                launch.size, launch.x, launch.y, launch.velocityX, launch.velocityY);
-        restored.setRotation(launch.rotation);
-        restored.getMotion().setInertia(launch.inertiaX, launch.inertiaY);
-        launches.add(restored);
-    }
-
-    void restoreTooth(RoomState.Tooth tooth) {
-        ToothPickup pickup = new ToothPickup(tooth.type, tooth.x, tooth.y);
-        pickup.getVelocity().set(tooth.velocityX, tooth.velocityY);
-        pickup.setCollisionRotation(tooth.rotation);
-        pickup.getMotion().setInertia(tooth.inertiaX, tooth.inertiaY);
-        pickups.add(pickup);
-    }
-
-    void restoreFood(RoomState.Food food) {
-        Meal meal = food.type.isFruit()
-                ? EntityFactory.fruit(food.x, food.y, food.type, runtime)
-                : EntityFactory.verdure(food.x, food.y, food.type, runtime);
-        prepareFood(meal);
-        meal.velocity.set(food.velocityX, food.velocityY);
-        meal.setRenderRotation(food.rotation);
-        meal.getMotion().setInertia(food.inertiaX, food.inertiaY);
-        runtime.addMeal(meal);
-    }
-
     public void update(float deltaTime) {
         for (int i = launches.size - 1; i >= 0; i--) {
             DropLaunch launch = launches.get(i);

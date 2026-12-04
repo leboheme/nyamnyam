@@ -20,10 +20,11 @@ public final class RuntimeDropComponent implements RuntimeContactHandler {
     private final MediaManager media;
     private boolean landed;
 
-    RuntimeDropComponent(String foodId, PickupType tooth, CollisionWorld terrain,
+    RuntimeDropComponent(String foodId, PickupType tooth, boolean landed, CollisionWorld terrain,
                          ToothHealth health, MediaManager media) {
         this.foodId = foodId;
         this.tooth = tooth;
+        this.landed = landed;
         this.terrain = terrain;
         this.health = health;
         this.media = media;
