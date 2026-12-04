@@ -13,26 +13,19 @@ import static com.aramirezochoa.nyamnyam.screen.game.run.PrototypeBalance.*;
 
 /** Nyam's own firing cadence and shot placement. */
 public final class RuntimePlayerFireController implements ActorController<RuntimeActor> {
-    private RuntimeWorld world;
-    private BubbleTerrain terrain;
-    private RuntimePortalSystem portals;
-    private TextureAtlas atlas;
-    private MediaManager media;
+    private final RuntimeWorld world;
+    private final BubbleTerrain terrain;
+    private final TextureAtlas atlas;
+    private final MediaManager media;
     private final Vector2 origin = new Vector2();
     private RuntimeActor player;
     private float cooldown;
 
     public RuntimePlayerFireController(RuntimeWorld world, BubbleTerrain terrain,
-                                       RuntimePortalSystem portals, TextureAtlas atlas,
+                                       TextureAtlas atlas,
                                        MediaManager media) {
-        enterArea(world, terrain, portals, atlas, media);
-    }
-
-    public void enterArea(RuntimeWorld world, BubbleTerrain terrain,
-                          RuntimePortalSystem portals, TextureAtlas atlas, MediaManager media) {
         this.world = world;
         this.terrain = terrain;
-        this.portals = portals;
         this.atlas = atlas;
         this.media = media;
     }
@@ -62,7 +55,7 @@ public final class RuntimePlayerFireController implements ActorController<Runtim
         RuntimeBeamRenderer renderer = new RuntimeBeamRenderer(atlas);
         beam.setRenderer(renderer);
         RuntimeActorBehavior.attach(beam, new RuntimeBeamController(world, terrain,
-                portals, atlas, media, right ? 1 : -1, renderer));
+                atlas, media, right ? 1 : -1, renderer));
         world.add(beam);
         player.getComponent(RuntimePlayerRenderer.class).showShot();
         media.playSound(MediaManager.SOUND_SHOT);

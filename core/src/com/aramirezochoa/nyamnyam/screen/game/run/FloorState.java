@@ -63,17 +63,6 @@ public class FloorState {
         second.link(secondSlot, new RoomLink(firstIndex, firstSlot));
     }
 
-    void connectAreas(int firstRoom, int firstArea, String firstSlot,
-                      int secondRoom, int secondArea, String secondSlot) {
-        PlacedArea first = rooms.get(firstRoom).getAreas().get(firstArea);
-        PlacedArea second = rooms.get(secondRoom).getAreas().get(secondArea);
-        if (firstRoom == secondRoom || first.getLink(firstSlot) != null || second.getLink(secondSlot) != null) {
-            throw new IllegalArgumentException("Room exits require distinct rooms and unused connectors");
-        }
-        first.link(firstSlot, new RoomLink(secondRoom, secondArea, secondSlot));
-        second.link(secondSlot, new RoomLink(firstRoom, firstArea, firstSlot));
-    }
-
     public void setCurrentRoomIndex(int currentRoomIndex) {
         if (currentRoomIndex < 0 || currentRoomIndex >= rooms.size) {
             throw new IndexOutOfBoundsException("No room at index " + currentRoomIndex);

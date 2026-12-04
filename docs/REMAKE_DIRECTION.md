@@ -10,15 +10,9 @@ En el TMX de una room, la capa `room` define el material. El grupo `content` con
 
 ### Portales internos — autoría y runtime
 
-La capa opcional de objetos `portals` contiene líneas de dos puntos, de tipo `portal`, sin rotación y alineadas a la cuadrícula. El nombre expresa orientación de salida y pertenencia a una pareja: `N0`, `S0`, `E1`, `W1`, etc. La letra `N/S/E/W` señala hacia fuera; el número agrupa exactamente dos bocas y no establece orden ni identidad individual. Se permiten nombres repetidos: dos `N0` forman una pareja con igual orientación. Los ceros iniciales no crean una pareja distinta (`N00` pertenece a la pareja `0`). `N/S` requieren segmentos horizontales; `E/W`, verticales. No hay propiedades `pair`, `direction` ni modos de entrada/salida en el TMX. El compilador exige parejas de igual longitud y valida nombres, geometría y orientación; omitir la capa conserva el comportamiento anterior.
+La capa `portals` usa cuadrados de **2×2 tiles** de tipo `portal`, alineados a la cuadrícula. El nombre lleva el lado de salida `N/S/E/W` seguido del número de pareja. Debe haber exactamente dos bocas de cada pareja. El compilador exporta `pair`, `x`, `y`, `length`, `direction` y `square: true`, con coordenadas en píxeles desde la esquina inferior izquierda del interior.
 
-El compilador traduce el nombre a los campos tipados del JSON: `portals` contiene `pair`, `x`, `y`, `length`, `direction` (`UP/DOWN/LEFT/RIGHT`). Las posiciones son píxeles del interior con origen inferior izquierdo; `RoomLoader` añade el margen implícito y conecta las bocas en `RoomInstance`. No se incorporan imágenes ni referencias de Tiled al runtime.
-
-`RuntimePortalSystem` valida la entrada y el espacio en destino antes de aceptar el tránsito. Mientras el actor cruza, solo su parte visible colisiona con el terreno y su dibujo se recorta en la boca. Al cruzar el centro, la velocidad normal de entrada se proyecta en la normal de salida y la física reinicia los límites del barrido en destino.
-
-Un cruce interno entre áreas se completa después de actualizar ambas. `AreaRuntime` transfiere el mismo actor y la señal del portal actualiza la cámara. Al guardar, un actor que siga entrando vuelve al lado accesible de su boca. Las reglas jugables están en [P6.D](GAME_DESIGN.md#p6d--portales-dentro-de-una-sala).
-
-El laboratorio `everything.tmx` contiene dos parejas de prueba: `N0` en una plataforma interior con `S0` en el borde superior, y `N1` en el borde inferior con `E1` en el lateral izquierdo. El overlay naranja/azul y sus flechas son provisionales.
+El tránsito de [P6.D](GAME_DESIGN.md#p6d--portales-dentro-de-una-sala) dura 0,18 s. Al salir se reinicia el barrido del cuerpo para que un salto de posición no genere contactos en el recorrido. La salida cancela la velocidad previa. El sistema comprueba el espacio de salida antes de empezar y al terminar. Si la salida se bloquea, Nyam reaparece donde entró. El overlay coloreado de las bocas es provisional.
 
 ### Movimiento propio e inercia compartida
 
@@ -26,45 +20,27 @@ El laboratorio `everything.tmx` contiene dos parejas de prueba: `N0` en una plat
 
 ### Catálogos de mundo y compilación
 
-Los TMX de diseño siguen separados en `art_files/stages/rooms/world_01/1x1/` (áreas pequeñas) y `1x2/` (grandes). Los nombres identifican los formatos de área definidos en [P6.C](GAME_DESIGN.md#p6c--mapa-modular-y-salas-artesanales).
+Los TMX de diseño de `world_01` están en `art_files/stages/rooms/world_01/1x1/` y `1x2/`, según [P6.C](GAME_DESIGN.md#p6c--mapa-modular-y-salas-artesanales). Cada pieza describe una room completa. La capa `connectors` usa líneas laterales de 0×3 tiles y cuadrados frontales de 2×2 tiles. Las dos alturas de una room `1×2` tienen slots laterales numerados por orden ascendente. Cada puerta debe quedar en el borde de su módulo y su paso debe estar despejado.
 
-`make compile-room` recompila todos los mundos de las carpetas `world_*`, sin argumentos, y reemplaza sus paquetes JSON en `assets/data/worlds/`. Descubre los TMX de `1x1/` y `1x2/` y sus subcarpetas, ordena las rutas y valida todos los mundos en memoria antes de escribir; si una pieza falla, no reemplaza ningún paquete. Las imágenes/tilesets son solo previews de autoría. Para compilar solo un mundo se conserva `make compile-world WORLD=world_01 FORCE=1`; sin `FORCE` ese target rechaza sobrescrituras. El script `tools/compile_stage.py` sigue disponible para laboratorios individuales fuera de los mundos.
+`make compile-room` valida todos los mundos de las carpetas `world_*` antes de reemplazar sus paquetes en `assets/data/worlds/`. `make compile-world WORLD=world_01 FORCE=1` recompila un solo mundo. El paquete `nyam-world` (versión 2) incluye el tema y el objeto `rooms` con geometría, conectores, portales y layouts completos por ruta de pieza. `tools/compile_stage.py` permite compilar laboratorios independientes.
 
-El archivo declara `format: "nyam-world"`, `version: 1`, `theme: "STATIC_TILES"` y `areas`: un objeto cuyas claves son nombres locales como `1x1/shelves` y cuyos valores contienen la definición completa de cada área (materiales, geometría, conectores, portales, focos, emisores y todos los layouts). No referencia JSON externos, no necesita índice ni carpetas compiladas por pieza. Las parejas, posiciones y layouts se eligen al generar la partida, no se fijan en el paquete. Las dimensiones determinan el formato pequeño/grande.
+### Generación reproducible
 
-`WorldLoader` carga y valida el paquete con LibGDX Json. `RoomGenerator` recorre sus claves en orden estable y usa `RoomLoader` para crear instancias independientes desde las definiciones en memoria, tanto para inspección como para cada colocación. Valida dimensiones, escala, portales y llegadas; aplica el theme sin retener la configuración en el estado vivo. Cada `PlacedArea` guarda el nombre local de su pieza y la instancia con el layout elegido.
+El generador valida dimensiones y llegadas de puertas. Una seed elige una room base inicial, emplazamientos disponibles y un layout por colocación. El perfil actual busca de cinco a siete rooms, una bifurcación, un callejón sin salida, conexiones en ambos ejes y al menos una room alta. Cada pieza reserva toda su huella. Dos puertas compatibles conectan cuando sus módulos son vecinos y los lados se oponen. El enlace bidireccional guarda room y slot. Los vecinos compatibles pueden cerrar bucles y los accesos sin enlace quedan cerrados.
 
-### Generación de rooms con seed
-
-`RunFactory.createGeneratedFloor()` usa `RoomGenerator`. La unidad de colocación sigue [P6.C](GAME_DESIGN.md#p6c--mapa-modular-y-salas-artesanales). El perfil provisional crea 5–7 rooms y permite hasta 64 intentos completos. Estos límites, la forma de elegir el inicio y la preferencia de ramificación son parámetros de la prueba, no reglas universales del mundo.
-
-El generador carga las piezas del pool, valida sus dimensiones/portales y comprueba llegadas de puertas para el cuerpo base. El inicio se elige entre áreas grandes con accesos en al menos tres lados para favorecer ramas; sigue siendo un límite provisional del perfil de prueba. A partir de ahí se sortean posiciones y formatos disponibles. Si hay emplazamientos para ambos formatos, se elige grande o dividida con el mismo peso. Una grande se sortea entre las que ofrecen el lado de acceso requerido. Las salas divididas usan el pool de áreas pequeñas de [P6.C](GAME_DESIGN.md#p6c--mapa-modular-y-salas-artesanales).
-
-Cada pareja se intenta hasta 32 veces por selección de room, sin enumerar el producto cartesiano de todo el pool. Debe ofrecer al menos una puerta exterior en el lado requerido y, si ambas tienen boca, longitudes compatibles. Una sola boca queda inactiva, según el contrato existente. La validación global rechaza las combinaciones que dejen un área aislada, por ejemplo una zona sin puertas emparejada con otra sin boca. Estas restricciones no acoplan nombres de piezas ni fijan orientaciones de portal por posición.
-
-Al colocar una room, se enlazan las puertas libres compatibles con todos sus vecinos ya colocados. Se prefieren los slots inferiores/superiores equivalentes; después se emparejan los restantes, pudiendo enlazar alturas diferentes. La compatibilidad no exige igualdad de píxeles, altura o índice; usa el lado cardinal (`RoomConnector.Side`) y los accesos normalizados del formato. El enlace guarda explícitamente room, área y slot de destino y es bidireccional. Las puertas que no encuentran pareja quedan cerradas. Puede haber bucles.
-
-El candidato completo debe tener una rama hacia al menos tres rooms distintas, un callejón sin salida, conexiones en ambos ejes y mezcla de formatos si el catálogo ofrece rooms divididas. Dos puertas al mismo vecino cuentan como un único vecino para esa condición. `FloorConnectivityValidator` exige después que todas las áreas sean alcanzables desde la room inicial, área 0: ni dos mitades aisladas se fusionan por compartir casilla ni una zona opcional sin puertas queda descartada si se llega por portal. Si falla, se reintenta dentro del límite y se informa de la seed y la última causa al agotarlo.
-
-Una única instancia de `java.util.Random` gobierna cantidad, posiciones, áreas y layouts. `RoomLoader.loadRandom()` elige independientemente una alternativa nombrada de cada pieza; no hay números de layout fijados en Java ni relación entre las poblaciones de las dos mitades. Los nombres deben ser únicos. La elección se conserva en `RoomInstance` al volver a entrar, junto con el registro de recompensas por spawn de esa colocación. Los distintos usos de una pieza pueden tener poblaciones diferentes y nunca comparten la instancia mutable.
-
-Con el mismo pool, contenido, versión del algoritmo y seed se reproducen áreas, posiciones, layouts y enlaces. No modifica el sorteo actual de drops ni promete una simulación de combate idéntica entre ejecuciones.
-
-La validación no hace pathfinding ni demuestra que todos los saltos o combates sean resolubles. Las plantillas siguen requiriendo revisión jugable. Toda la generación sucede antes de cambiar el runtime; una seed o catálogo rechazado no cambia el modo de navegación que ya estaba activo.
+Se valida la conectividad del recorrido completo. La misma seed, catálogo y versión del algoritmo reproducen el recorrido y su población inicial. Cada colocación tiene su propia instancia mutable. La validación no comprueba que sea posible completar a pie todos los encuentros o saltos.
 
 ### Navegación y persistencia del recorrido
 
-Empezar o continuar desde el menú inicia una partida nueva en `world_01` con una seed aleatoria. `seed <n>` utiliza el mismo inicio con una seed explícita; `seed` consulta mundo, seed, room, área actual, ruta de pieza y layout. El comando ya no acepta otro mundo. `restart` reconstruye el mismo recorrido con salud y estados de una run nueva.
+Empezar o continuar desde el menú abre una partida generada en `world_01`. `seed <n>` carga una seed explícita y `seed` muestra mundo, room, pieza y layout. `restart` reconstruye el recorrido con el estado inicial.
 
-`FloorState` conserva la seed y las colocaciones. Solo la room visitada tiene runtime, con todas sus áreas vivas. Las transiciones por puerta guardan los residentes de todas ellas y crean las simulaciones de la room de destino; Nyam llega al área y acceso indicados por el enlace. El estado de salud vive en `RunState`; el material mutable y la resolución viven en el área. La reconstrucción aplica las [reglas de reentrada](GAME_DESIGN.md#p6a--estructura-y-ritmo).
+Solo la room visitada tiene simulación activa. Al cruzar una puerta se guarda su estado y se reconstruye la room de destino por el slot enlazado. La salud pertenece a la run. La reentrada aplica las [reglas de P6.A](GAME_DESIGN.md#p6a--estructura-y-ritmo).
 
-Las puertas consultan exclusivamente el combate de su área: rojo mientras está pendiente, verde al resolver y gris sin enlace. La navegación consulta la resolución de [P7.A](GAME_DESIGN.md#p7a--ciclo-básico-de-combate). La contención lateral permite introducir medio cuerpo antes de cruzar por el centro. Norte/sur conservan el paso frontal del rectángulo 2×3. La llegada y reentrada siguen el [contrato de puertas](#llegada-fuera-de-las-puertas-y-reentrada-inmediata), sin bloquear input ni desarmar temporalmente la entrada.
-
-El minimapa se muestra en las partidas generadas, ocupando provisionalmente el espacio del botón de pausa. El color distingue áreas según la [representación del mapa](GAME_DESIGN.md#p6c--mapa-modular-y-salas-artesanales). Las marcas distinguen los accesos laterales por altura; el encabezado muestra seed y room actual. Sigue siendo una vista completa de debug sin niebla de exploración. El procedimiento y los resultados de verificación viven en [PROTOTYPE.md](PROTOTYPE.md#objetivo-actual--movilidad-y-terreno).
+En el overlay de navegación, las puertas aparecen rojas mientras el combate está pendiente, verdes al resolverse y grises si carecen de enlace. El minimapa dibuja la huella completa de cada room como una sola pieza. La numeración y los marcadores de acceso son de debug.
 
 ### Llegada fuera de las puertas y reentrada inmediata
 
-`RoomNavigation` detecta el cruce al pasar el centro del cuerpo por la puerta. `RoomEntryResolver` coloca todo el cuerpo al lado interior de la boca lateral; la condición de cruce por el centro basta para evitar retornos automáticos. En puertas frontales N/S, la llegada queda a un lado del rectángulo completo, preferentemente con apoyo, y con el cuerpo despejado de terreno. Se conserva la posibilidad de llegada aérea que ya existía para esos accesos si no hay apoyo lateral. El apoyo superior de gallery se ha ensanchado para admitir esa llegada sin caída.
+`RoomNavigation` detecta el cruce lateral al pasar el centro del cuerpo por la puerta. `RoomEntryResolver` coloca todo el cuerpo al lado interior de la boca lateral; la condición de cruce por el centro basta para evitar retornos automáticos. En puertas frontales N/S, la llegada queda a un lado del rectángulo completo, preferentemente con apoyo, y con el cuerpo despejado de terreno. Se conserva la posibilidad de llegada aérea que ya existía para esos accesos si no hay apoyo lateral. El apoyo superior de gallery se ha ensanchado para admitir esa llegada sin caída.
 
 Los layouts de contenido declaran enemigos con los nombres de `CreatureType`. El compilador de mundos y la lectura del JSON rechazan nombres desconocidos. La factoría de actores define la composición de cada especie.
 

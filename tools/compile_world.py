@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Compile a world's authored TMX areas into one self-contained JSON asset."""
+"""Compile a world's authored TMX rooms into one self-contained JSON asset."""
 
 import argparse
 import json
@@ -15,19 +15,22 @@ def compile_definition(world):
     sources = sorted(source for size in ("1x1", "1x2")
                      for source in (DESIGN_DIR / world / size).rglob("*.tmx"))
     if not sources:
-        raise ValueError("World has no authored areas: " + world)
+        raise ValueError("World has no authored rooms: " + world)
     supported_enemies = enum_values(CREATURE_TYPES, "CreatureType")
-    areas = {}
+    rooms = {}
     for source in sources:
         piece = source.relative_to(DESIGN_DIR).with_suffix("").as_posix()
-        area = read_room(piece)
-        for layout in area.get("layoutDefinitions", []):
+        room = read_room(piece)
+        size = source.relative_to(DESIGN_DIR / world).parts[0]
+        if (room["width"], room["height"], room["tileSize"]) != (26, 11 if size == "1x1" else 22, 16):
+            raise ValueError(f"Unexpected dimensions for {piece}")
+        for layout in room.get("layoutDefinitions", []):
             for enemy in layout["enemies"]:
                 if enemy["type"] not in supported_enemies:
                     raise ValueError(f"Unsupported enemy {enemy['type']} in {piece}, "
                                      f"layout {layout['name']!r} at ({enemy['x']}, {enemy['y']})")
-        areas[source.relative_to(DESIGN_DIR / world).with_suffix("").as_posix()] = area
-    return {"format": "nyam-world", "version": 1, "theme": "STATIC_TILES", "areas": areas}
+        rooms[source.relative_to(DESIGN_DIR / world).with_suffix("").as_posix()] = room
+    return {"format": "nyam-world", "version": 2, "theme": "STATIC_TILES", "rooms": rooms}
 
 
 def main():
@@ -53,7 +56,7 @@ def main():
     for world, target, result in compiled:
         target.parent.mkdir(parents=True, exist_ok=True)
         target.write_text(json.dumps(result, separators=(",", ":")) + "\n", encoding="utf-8")
-        print("Compiled world " + world + " (" + str(len(result["areas"])) + " areas) to " + str(target.relative_to(ROOT)))
+        print("Compiled world " + world + " (" + str(len(result["rooms"])) + " rooms) to " + str(target.relative_to(ROOT)))
 
 
 if __name__ == "__main__":

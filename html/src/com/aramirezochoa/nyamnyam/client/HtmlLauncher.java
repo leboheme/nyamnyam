@@ -1,6 +1,7 @@
 package com.aramirezochoa.nyamnyam.client;
 
 import com.aramirezochoa.nyamnyam.ActivityEngine;
+import com.aramirezochoa.nyamnyam.Constant;
 import com.aramirezochoa.nyamnyam.CoreGame;
 import com.aramirezochoa.nyamnyam.activity.ActivityTransaction;
 import com.github.xpenatan.gdx.teavm.backends.web.WebApplication;
@@ -15,8 +16,8 @@ public final class HtmlLauncher implements ActivityEngine {
         installUncaughtErrorLogger();
         migrateLegacyPreferences();
         WebApplicationConfiguration configuration = new WebApplicationConfiguration("canvas");
-        configuration.width = 360;
-        configuration.height = 640;
+        configuration.width = (int) Constant.SCREEN_WIDTH;
+        configuration.height = (int) Constant.SCREEN_HEIGHT;
         configuration.usePhysicalPixels = true;
         configuration.storagePrefix = "nyamnyam";
         new WebApplication(

@@ -1,6 +1,6 @@
 package com.aramirezochoa.nyamnyam.screen.game.room;
 
-/** One oriented segment of an intra-room portal pair. */
+/** One oriented mouth of an intra-room portal pair. */
 public final class RoomPortal {
     public enum Direction {
         UP(0, 1), DOWN(0, -1), LEFT(-1, 0), RIGHT(1, 0);
@@ -30,7 +30,4 @@ public final class RoomPortal {
     public float getY() { return y; }
     public float getLength() { return length; }
     public Direction getDirection() { return direction; }
-    public boolean isVertical() { return direction.x != 0; }
-    public int getEntryX() { return -direction.x; }
-    public int getEntryY() { return -direction.y; }
 }

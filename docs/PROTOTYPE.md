@@ -4,7 +4,7 @@ El diseño jugable vive en [GAME_DESIGN.md](GAME_DESIGN.md) y el contrato técni
 
 ## Alcance del revamp
 
-La validación cubre [movilidad](GAME_DESIGN.md#movimiento-y-terreno--prueba-provisional), [combate](GAME_DESIGN.md#p7a--ciclo-básico-de-combate) y [recorridos con seed](REMAKE_DIRECTION.md#generación-de-rooms-con-seed). Para preparar una sala, seguir el [contrato de compilación](REMAKE_DIRECTION.md#catálogos-de-mundo-y-compilación).
+La validación cubre [movilidad](GAME_DESIGN.md#movimiento-y-terreno--prueba-provisional), [combate](GAME_DESIGN.md#p7a--ciclo-básico-de-combate) y [recorridos con seed](REMAKE_DIRECTION.md#generación-reproducible). Para preparar una sala, seguir el [contrato de compilación](REMAKE_DIRECTION.md#catálogos-de-mundo-y-compilación).
 
 ## Objetivo actual — movilidad y terreno
 
@@ -29,15 +29,15 @@ restart
 
 - Recorrer distintas semillas y anotar la salida de `seed`. Comparar dos partidas con la misma seed y comprobar el estado inicial tras `restart`.
 - Revisar minimapa, ramas, callejones y puertas laterales de ambas alturas. Incluir los accesos N/S. Comprobar llegada despejada y vuelta inmediata por la misma puerta.
-- Limpiar un área y salir dejando la otra pendiente; regresar y comprobar combate resuelto, reconstrucción del pendiente y conservación de drops. No debe repetirse la recompensa de un enemigo reiniciado ni reaparecer comida recogida.
-- Cuando la selección incluya una zona sin portal, comprobar el rodeo exterior. Cuando incluya una zona sin puertas, visitarla por su portal sin bloquear las salidas del área principal. No todas las seeds contienen todos los casos.
-- Usar `killall` para revisar conexiones rápidamente. Comprueba que se resuelve el combate del área activa y aparecen las recompensas que salgan del sorteo. Después probar también combate normal y una sesión HTML/móvil representativa.
+- Limpiar una room, salir y volver. Comprobar que conserva el combate resuelto y los drops pendientes, y que la comida recogida no reaparece.
+- En la room alta, probar el recorrido por plataformas y el atajo de portal en ambos sentidos. Comprobar que la cámara conserva la escala, que mantener W no repite la entrada y que otros actores siguen su movimiento habitual.
+- Usar `killall` para revisar conexiones rápidamente. Comprueba que se resuelve el combate de la room actual y aparecen las recompensas que salgan del sorteo. Después probar también combate normal y una sesión HTML/móvil representativa.
 
 ## Combate, burbujas y derrota
 
 - Comprobar la animación de disparo y la conversión de Beam en burbuja vacía.
 - Probar paso lateral, impacto vertical y rebote sobre burbujas. Comprobar que varias burbujas solapadas estallan en cadena y que una pared interrumpe la propagación.
-- Parar a Walker con Beam o una burbuja y derrotarlo con el siguiente impacto válido. Revisar la animación previa a su estallido, el daño y la apertura de las puertas del área.
+- Parar a Walker con Beam o una burbuja y derrotarlo con el siguiente impacto válido. Revisar la animación previa a su estallido, el daño y la apertura de las puertas de la room.
 - Recoger drops tras un combate y revisar los dientes con `spawn list` y `spawn <id>`. Comprobar que un diente que Nyam no pueda recoger sigue desplazándose sin bloquearlo.
 - Agotar la salud y comprobar la animación de derrota, la pausa y el retorno al menú.
 
@@ -45,4 +45,4 @@ restart
 
 Pasaron el build completo y la generación JavaScript de TeaVM. El usuario jugó tras retirar el runtime de la campaña legacy y no observó regresiones. Falta repetir la validación en navegador y móvil.
 
-Sigue pendiente reproducir la dificultad para entrar por debajo en un portal interior. Probar ambos sentidos con una seed y pieza identificadas.
+Queda validar en juego la entrada y salida de los portales cuadrados con una seed y pieza identificadas.

@@ -11,7 +11,7 @@ public class DesktopLauncher implements ActivityEngine {
 		Lwjgl3ApplicationConfiguration config = new Lwjgl3ApplicationConfiguration();
 		config.setForegroundFPS(60);
 		config.setTitle("Nyam Nyam!");
-		config.setWindowedMode(360, 640);
+		config.setWindowedMode((int) Constant.SCREEN_WIDTH, (int) Constant.SCREEN_HEIGHT);
 		new Lwjgl3Application(new CoreGame(new DesktopLauncher()), config);
 	}
 

@@ -2,127 +2,52 @@ package com.aramirezochoa.nyamnyam.screen.game.run;
 
 import com.aramirezochoa.nyamnyam.screen.game.room.RoomConnector;
 
+import java.util.ArrayDeque;
+import java.util.HashSet;
 import java.util.Map;
+import java.util.Set;
 
-/** Validates authored connections and area reachability once, before creating live systems. */
+/** Validates reciprocal door links and reachability before a floor enters gameplay. */
 public final class FloorConnectivityValidator {
     private FloorConnectivityValidator() { }
 
-    public static void validate(FloorState floor, int entryRoom, int entryArea) {
-        if (floor == null || entryRoom < 0 || entryRoom >= floor.getRooms().size
-                || entryArea < 0 || entryArea >= floor.getRooms().get(entryRoom).getAreas().size) {
-            throw new IllegalArgumentException("Connectivity validation requires an existing entry area");
-        }
-
-        int roomCount = floor.getRooms().size;
-        int[] offsets = new int[roomCount + 1];
-        for (int r = 0; r < roomCount; r++) {
-            PlacedRoom room = floor.getRooms().get(r);
-            if (room.getAreas().size < 1 || room.getAreas().size > 2) {
-                throw new IllegalStateException("Room[" + r + "] must contain one or two areas");
-            }
-            offsets[r + 1] = offsets[r] + room.getAreas().size;
-            if (room.getAreas().size == 2
-                    && room.getAreas().get(0).getRoom().getPortals().size == 1
-                    && room.getAreas().get(1).getRoom().getPortals().size == 1
-                    && !room.hasInternalPortalConnection()) {
-                throw new IllegalStateException("Incompatible internal portal mouths: " + describe(floor, r, 0)
-                        + " and " + describe(floor, r, 1));
-            }
-            for (int a = 0; a < room.getAreas().size; a++) {
-                validateDoors(floor, r, a);
-            }
-        }
-
-        // Temporary traversal data only: no second graph is retained alongside the floor.
-        int areaCount = offsets[roomCount];
-        int[] nodeRooms = new int[areaCount];
-        int[] nodeAreas = new int[areaCount];
-        for (int r = 0; r < roomCount; r++) {
-            for (int a = 0; a < floor.getRooms().get(r).getAreas().size; a++) {
-                nodeRooms[offsets[r] + a] = r;
-                nodeAreas[offsets[r] + a] = a;
-            }
-        }
-        boolean[] reached = new boolean[areaCount];
-        int[] queue = new int[areaCount];
-        int head = 0, tail = 0;
-        int start = offsets[entryRoom] + entryArea;
-        queue[tail++] = start;
-        reached[start] = true;
-        while (head < tail) {
-            int node = queue[head++];
-            int r = nodeRooms[node], a = nodeAreas[node];
-            PlacedRoom room = floor.getRooms().get(r);
-            for (RoomLink link : room.getAreas().get(a).getLinks().values()) {
-                int destination = offsets[link.getRoomIndex()] + link.getAreaIndex();
-                if (!reached[destination]) {
-                    reached[destination] = true;
-                    queue[tail++] = destination;
-                }
-            }
-            if (room.hasInternalPortalConnection()) {
-                int other = offsets[r] + (a == 0 ? 1 : 0);
-                if (!reached[other]) {
-                    reached[other] = true;
-                    queue[tail++] = other;
+    public static void validate(FloorState floor) {
+        if (floor.getRooms().isEmpty()) throw new IllegalStateException("Floor has no rooms");
+        for (PlacedRoom room : floor.getRooms()) {
+            for (Map.Entry<String, RoomLink> entry : room.getLinks().entrySet()) {
+                RoomConnector source = connector(room, entry.getKey());
+                RoomLink link = entry.getValue();
+                PlacedRoom target = floor.getRooms().get(link.getRoomIndex());
+                RoomConnector destination = connector(target, link.getSlot());
+                RoomLink reverse = target.getLink(link.getSlot());
+                if (room == target || source.getSide().opposite() != destination.getSide()
+                        || !target.occupies(room.getModuleX() + source.getModuleX() + source.getSide().x,
+                                room.getModuleY() + source.getModuleY() + source.getSide().y)
+                        || reverse == null || floor.getRooms().get(reverse.getRoomIndex()) != room
+                        || !entry.getKey().equals(reverse.getSlot())) {
+                    throw new IllegalStateException("Invalid door link: " + room.getTemplatePath() + " " + entry.getKey());
                 }
             }
         }
 
-        StringBuilder unreachable = new StringBuilder();
-        for (int node = 0; node < areaCount; node++) {
-            if (reached[node]) continue;
-            if (unreachable.length() > 0) unreachable.append(", ");
-            unreachable.append(describe(floor, nodeRooms[node], nodeAreas[node]));
+        Set<Integer> reached = new HashSet<Integer>();
+        ArrayDeque<Integer> pending = new ArrayDeque<Integer>();
+        reached.add(0);
+        pending.add(0);
+        while (!pending.isEmpty()) {
+            for (RoomLink link : floor.getRooms().get(pending.remove()).getLinks().values()) {
+                if (reached.add(link.getRoomIndex())) pending.add(link.getRoomIndex());
+            }
         }
-        if (unreachable.length() > 0) {
-            throw new IllegalStateException("Unreachable areas from " + describe(floor, entryRoom, entryArea)
-                    + ": " + unreachable);
-        }
-    }
-
-    private static void validateDoors(FloorState floor, int roomIndex, int areaIndex) {
-        PlacedArea area = floor.getRooms().get(roomIndex).getAreas().get(areaIndex);
-        for (Map.Entry<String, RoomLink> entry : area.getLinks().entrySet()) {
-            String slot = entry.getKey();
-            RoomLink link = entry.getValue();
-            String source = describe(floor, roomIndex, areaIndex) + " door '" + slot + "'";
-            RoomConnector entrance = connector(area, slot);
-            if (entrance == null) throw new IllegalStateException("Linked door does not exist: " + source);
-            if (link == null || link.getRoomIndex() < 0 || link.getRoomIndex() >= floor.getRooms().size) {
-                throw new IllegalStateException("Invalid destination room for " + source);
-            }
-            PlacedRoom destination = floor.getRooms().get(link.getRoomIndex());
-            if (link.getRoomIndex() == roomIndex || link.getAreaIndex() < 0
-                    || link.getAreaIndex() >= destination.getAreas().size) {
-                throw new IllegalStateException("Invalid destination area for " + source);
-            }
-            PlacedArea target = destination.getAreas().get(link.getAreaIndex());
-            RoomConnector exit = connector(target, link.getSlot());
-            if (exit == null) throw new IllegalStateException("Destination door does not exist for " + source);
-            if (entrance.getSide().opposite() != exit.getSide()) {
-                throw new IllegalStateException("Linked doors must face opposite sides: " + source);
-            }
-            RoomLink reverse = target.getLink(link.getSlot());
-            if (reverse == null || reverse.getRoomIndex() != roomIndex || reverse.getAreaIndex() != areaIndex
-                    || !slot.equals(reverse.getSlot())) {
-                throw new IllegalStateException("Missing reciprocal door link for " + source);
-            }
+        if (reached.size() != floor.getRooms().size) {
+            throw new IllegalStateException("Floor contains unreachable rooms");
         }
     }
 
-    private static RoomConnector connector(PlacedArea area, String slot) {
-        for (RoomConnector connector : area.getRoom().getConnectors()) {
-            if (connector.getSlot().equals(slot)) return connector;
+    private static RoomConnector connector(PlacedRoom room, String slot) {
+        for (RoomConnector door : room.getRoom().getConnectors()) {
+            if (door.getSlot().equals(slot)) return door;
         }
-        return null;
-    }
-
-    private static String describe(FloorState floor, int roomIndex, int areaIndex) {
-        PlacedRoom room = floor.getRooms().get(roomIndex);
-        String composition = room.getTemplatePath() == null ? "generated" : room.getTemplatePath();
-        return "room[" + roomIndex + "] '" + composition + "' area[" + areaIndex + "] '"
-                + room.getAreas().get(areaIndex).getPiecePath() + "'";
+        throw new IllegalStateException("Unknown door: " + room.getTemplatePath() + " " + slot);
     }
 }

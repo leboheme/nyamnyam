@@ -14,13 +14,11 @@ import static com.aramirezochoa.nyamnyam.screen.game.run.PrototypeBalance.*;
 public final class RuntimeBeamController implements ActorController<RuntimeActor> {
     private final RuntimeWorld world;
     private final BubbleTerrain terrain;
-    private final RuntimePortalSystem portals;
     private final TextureAtlas atlas;
     private final MediaManager media;
     private final int direction;
     private final RuntimeBeamRenderer renderer;
     private final Vector2 bubblePosition = new Vector2();
-    private final Vector2 travelVelocity = new Vector2();
     private RuntimeActor actor;
     private RuntimeProjectileComponent projectile;
     private float pendingTime;
@@ -29,11 +27,10 @@ public final class RuntimeBeamController implements ActorController<RuntimeActor
     private float explosionTime;
 
     public RuntimeBeamController(RuntimeWorld world, BubbleTerrain terrain,
-                                 RuntimePortalSystem portals, TextureAtlas atlas,
+                                 TextureAtlas atlas,
                                  MediaManager media, int direction, RuntimeBeamRenderer renderer) {
         this.world = world;
         this.terrain = terrain;
-        this.portals = portals;
         this.atlas = atlas;
         this.media = media;
         this.direction = direction;
@@ -43,7 +40,6 @@ public final class RuntimeBeamController implements ActorController<RuntimeActor
     @Override public void init(RuntimeActor actor) {
         this.actor = actor;
         projectile = actor.getComponent(RuntimeProjectileComponent.class);
-        travelVelocity.set(direction * Constant.BEAM_VELOCITY, 0);
         if (!terrain.canOccupy(actor.getTransform().position.x, actor.getTransform().position.y,
                 actor.getTransform().size.x, actor.getTransform().size.y)) explode();
     }
@@ -61,43 +57,20 @@ public final class RuntimeBeamController implements ActorController<RuntimeActor
             return;
         }
 
-        float dx = travelVelocity.x * deltaTime;
-        float dy = travelVelocity.y * deltaTime;
-        // The portal needs the entering velocity to rotate it on exit. The Beam owns
-        // its displacement; zeroing shared velocity avoids a second physics move.
-        actor.getMotion().velocity.set(travelVelocity);
-        boolean movedByPortal = portals.tryMove(actor, dx, dy);
-        if (movedByPortal) travelVelocity.set(actor.getMotion().velocity);
-        actor.getMotion().velocity.setZero();
-        if (movedByPortal) {
-            projectile.advance((float) Math.hypot(dx, dy), deltaTime);
-            if (!portals.isInTransit(actor) && hitCreature()) return;
-            if (travelVelocity.isZero() || projectile.getTravelledDistance() >= maxDistance())
-                startTransform();
-            return;
-        }
-
-        int steps = Math.max(1, (int) Math.ceil(Math.max(Math.abs(dx), Math.abs(dy)) / 4f));
-        float stepX = dx / steps, stepY = dy / steps;
+        float dx = direction * Constant.BEAM_VELOCITY * deltaTime;
+        int steps = Math.max(1, (int) Math.ceil(Math.abs(dx) / 4f));
+        float stepX = dx / steps;
         for (int i = 0; i < steps; i++) {
             if (hitCreature()) return;
             Rectangle bounds = actor.getCollision().bounds;
-            float edgeX = bounds.x, edgeY = bounds.y;
-            float edgeWidth = bounds.width, edgeHeight = bounds.height;
-            if (Math.abs(stepX) >= Math.abs(stepY)) {
-                edgeWidth = 1;
-                if (stepX > 0) edgeX += bounds.width - 1;
-            } else {
-                edgeHeight = 1;
-                if (stepY > 0) edgeY += bounds.height - 1;
-            }
-            if (!terrain.canTravel(edgeX, edgeY, edgeWidth, edgeHeight, stepX, stepY)) {
+            float edgeX = stepX > 0 ? bounds.x + bounds.width - 1 : bounds.x;
+            if (!terrain.canTravel(edgeX, bounds.y, 1, bounds.height, stepX, 0)) {
                 startTransform();
                 return;
             }
-            actor.getTransform().position.add(stepX, stepY);
+            actor.getTransform().position.add(stepX, 0);
             actor.syncCollisionBounds();
-            projectile.advance((float) Math.hypot(stepX, stepY), deltaTime / steps);
+            projectile.advance(Math.abs(stepX), deltaTime / steps);
             if (hitCreature()) return;
             if (projectile.getTravelledDistance() >= maxDistance()) {
                 startTransform();
@@ -111,12 +84,10 @@ public final class RuntimeBeamController implements ActorController<RuntimeActor
     }
 
     private boolean hitCreature() {
-        if (portals.isInTransit(actor)) return false;
         Rectangle beam = actor.getCollision().bounds;
         for (RuntimeActor target : world.getActors()) {
             RuntimeCombatComponent combat = target.getComponent(RuntimeCombatComponent.class);
             if (combat != null && target.getLifecycle().isActive() && target.getCollision().active
-                    && !portals.isInTransit(target)
                     && beam.overlaps(target.getCollision().bounds)
                     && combat.receiveBubbleHit(actor)) {
                 media.playSound(MediaManager.SOUND_HIT_PROJECTILE);
@@ -141,7 +112,7 @@ public final class RuntimeBeamController implements ActorController<RuntimeActor
         boolean fits = terrain.findFreePosition(x, y, width, height,
                 BUBBLE_SPAWN_ADJUSTMENT, BUBBLE_SPAWN_ADJUSTMENT, bubblePosition);
         RuntimeActor bubble = RuntimeBubbleFactory.bubble(fits ? bubblePosition.x : x,
-                fits ? bubblePosition.y : y, RuntimeBubbleContent.EMPTY, atlas, world, terrain, portals);
+                fits ? bubblePosition.y : y, RuntimeBubbleContent.EMPTY, atlas, world, terrain);
         bubble.getComponent(RuntimeBubbleMotor.class).getImpulse().set(actor.getMotion().inertia);
         if (!fits) {
             bubble.getComponent(RuntimeBubbleComponent.class).requestBurst(bubble);

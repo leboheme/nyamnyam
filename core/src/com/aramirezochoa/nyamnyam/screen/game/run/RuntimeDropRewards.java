@@ -26,7 +26,7 @@ import static com.aramirezochoa.nyamnyam.screen.game.run.PrototypeBalance.*;
 
 /** Evaluates one reward per eligible spawn and registers the resulting actors. */
 final class RuntimeDropRewards {
-    private final PlacedArea placement;
+    private final PlacedRoom placement;
     private final RuntimeWorld world;
     private final CollisionWorld terrain;
     private final BubbleTerrain clearance;
@@ -39,7 +39,7 @@ final class RuntimeDropRewards {
     private final EnumMap<PickupType, TextureRegion> toothRegions = new EnumMap<>(PickupType.class);
     private final Vector2 spawn = new Vector2();
 
-    RuntimeDropRewards(PlacedArea placement, RuntimeWorld world, CollisionWorld terrain,
+    RuntimeDropRewards(PlacedRoom placement, RuntimeWorld world, CollisionWorld terrain,
                        BubbleTerrain clearance, ToothHealth health, MediaManager media, TextureAtlas atlas) {
         this.placement = placement;
         this.world = world;

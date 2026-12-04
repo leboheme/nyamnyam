@@ -240,6 +240,8 @@ public final class DebugConsole extends InputAdapter {
         batch.dispose();
     }
 
+    public boolean isOpen() { return active; }
+
     public boolean consumeMenuInput() {
         boolean suppress = suppressMenuInput;
         suppressMenuInput = false;

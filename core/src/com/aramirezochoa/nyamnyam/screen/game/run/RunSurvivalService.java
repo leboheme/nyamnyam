@@ -8,11 +8,11 @@ import static com.aramirezochoa.nyamnyam.screen.game.run.PrototypeBalance.*;
 
 /** Tracks player damage and defeat for the current run. */
 public class RunSurvivalService {
-    private final AreaRuntime runtime;
+    private final RoomRuntime runtime;
     private final ToothHealth health;
     private float defeatElapsed;
 
-    public RunSurvivalService(AreaRuntime runtime, ToothHealth health) {
+    public RunSurvivalService(RoomRuntime runtime, ToothHealth health) {
         this.runtime = runtime;
         this.health = health;
     }

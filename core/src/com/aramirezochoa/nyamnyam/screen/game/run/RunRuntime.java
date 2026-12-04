@@ -6,7 +6,6 @@ import com.aramirezochoa.nyamnyam.screen.game.run.actor.PlayerInput;
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.RuntimeActor;
 import com.aramirezochoa.nyamnyam.screen.game.room.RoomInstance;
 import com.badlogic.gdx.math.Matrix4;
-import com.badlogic.gdx.utils.Array;
 import com.aramirezochoa.nyamnyam.screen.game.room.RoomRenderer;
 import com.aramirezochoa.nyamnyam.screen.game.status.GameStatus;
 import com.badlogic.gdx.Gdx;
@@ -15,11 +14,9 @@ import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 
 /** Coordinates input and presentation for the visible room; gameplay belongs to its area. */
 public class RunRuntime {
-    private final RunState runState;
-    private final Array<AreaRuntime> areas = new Array<AreaRuntime>();
     private final PlacedRoom placement;
-    private final Matrix4 areaProjection = new Matrix4();
-    private final GameplayCamera camera = new GameplayCamera();
+    private final RoomRuntime roomRuntime;
+    private final GameplayCamera camera;
     private final RoomRenderer roomRenderer;
     private final SpriteBatch entityBatch = new SpriteBatch();
     private final NavigationDebugRenderer navigationDebugRenderer = new NavigationDebugRenderer();
@@ -29,31 +26,14 @@ public class RunRuntime {
 
     public RunRuntime(MediaManager mediaManager, RunState runState, GameStatus gameStatus,
                       float spawnX, float spawnY) {
-        this(mediaManager, runState, gameStatus, spawnX, spawnY, 0);
-    }
-
-    public RunRuntime(MediaManager mediaManager, RunState runState, GameStatus gameStatus,
-                      float spawnX, float spawnY, int entryArea) {
-        this.runState = runState;
         placement = runState.getCurrentFloor().getCurrentPlacement();
+        camera = new GameplayCamera(Constant.GAMEPLAY_VIEWPORT_WIDTH, Constant.GAMEPLAY_VIEWPORT_HEIGHT);
         roomRenderer = new RoomRenderer(mediaManager.get("data/stages/tiles.png"));
-        for (int i = 0; i < placement.getAreas().size; i++) {
-            PlacedArea placedArea = placement.getAreas().get(i);
-            AreaRuntime runtime = new AreaRuntime(mediaManager, gameStatus, runState.getToothHealth(),
-                    placedArea, spawnX, spawnY, i == entryArea, playerInput);
-            runtime.getRuntimePhysicsSystem().getPortals()
-                    .setRenderContext(camera.getViewport(), placedArea.getOffsetY());
-            areas.add(runtime);
-        }
-        if (placement.hasInternalPortalConnection()) {
-            areas.get(0).getRuntimePhysicsSystem().getPortals()
-                    .connectPlayerDestination(areas.get(1).getRuntimePhysicsSystem().getPortals());
-            areas.get(1).getRuntimePhysicsSystem().getPortals()
-                    .connectPlayerDestination(areas.get(0).getRuntimePhysicsSystem().getPortals());
-        }
+        roomRuntime = new RoomRuntime(mediaManager, gameStatus, runState.getToothHealth(),
+                placement, spawnX, spawnY, playerInput);
     }
 
-    public void update(float deltaTime) {
+    public void update(float deltaTime, boolean interact) {
         if (Gdx.input.isKeyJustPressed(Input.Keys.F10)) perceptionDebug = !perceptionDebug;
         PlayerInput input = playerInput;
         input.left = touchInput.left || Gdx.input.isKeyPressed(Input.Keys.A)
@@ -62,12 +42,9 @@ public class RunRuntime {
                 || Gdx.input.isKeyPressed(Input.Keys.RIGHT);
         input.jump = touchInput.jump || Gdx.input.isKeyPressed(Input.Keys.K);
         input.action = touchInput.action || Gdx.input.isKeyPressed(Input.Keys.J);
-        AreaRuntime source = playerArea();
-        for (AreaRuntime runtime : areas) runtime.update(deltaTime);
-        if (areas.size == 2) {
-            AreaRuntime destination = areas.get(0) == source ? areas.get(1) : areas.get(0);
-            source.transferRuntimePlayerTo(destination);
-        }
+        if (interact) roomRuntime.interact();
+        if (!roomRuntime.getRuntimePlayer().getCollision().active) input.clear();
+        roomRuntime.update(deltaTime);
         touchInput.clear();
     }
 
@@ -79,64 +56,40 @@ public class RunRuntime {
     public void render(float deltaTime) {
         RoomInstance room = placement.getRoom();
         float worldWidth = (room.getWidth() + 2) * room.getTileSize();
-        float worldHeight = 0;
-        for (PlacedArea placedArea : placement.getAreas()) {
-            worldHeight = Math.max(worldHeight, placedArea.getOffsetY()
-                    + (placedArea.getRoom().getHeight() + 2) * room.getTileSize());
+        float worldHeight = (room.getHeight() + 2) * room.getTileSize();
+        RuntimeActor player = roomRuntime.getRuntimePlayer();
+        float targetX = player.getTransform().position.x + player.getTransform().size.x / 2;
+        float targetY = player.getTransform().position.y + player.getTransform().size.y / 2;
+        float speed = Math.max(Constant.AVATAR_WALK_VELOCITY, player.getMotion().velocity.len());
+        if (roomRuntime.getRuntimePhysicsSystem().getPortals().consumePlayerTeleport()) {
+            camera.follow(targetX, targetY, worldWidth, worldHeight);
+        } else {
+            camera.follow(targetX, targetY, worldWidth, worldHeight, speed, deltaTime);
         }
-        RuntimeActor player = playerArea().getRuntimePlayer();
-        float targetX = player == null ? worldWidth / 2
-                : player.getTransform().position.x + player.getTransform().size.x / 2;
-        float targetY = player == null ? worldHeight / 2
-                : player.getTransform().position.y + player.getTransform().size.y / 2;
-        if (player != null) targetY += placement.getAreas().get(areas.indexOf(playerArea(), true)).getOffsetY();
-        float speed = player == null ? Constant.AVATAR_WALK_VELOCITY
-                : Math.max(Constant.AVATAR_WALK_VELOCITY, player.getMotion().velocity.len());
-        boolean teleported = false;
-        for (AreaRuntime runtime : areas) teleported |= runtime.getRuntimePhysicsSystem()
-                .getPortals().consumePlayerTeleport();
-        if (teleported) camera.follow(targetX, targetY, worldWidth, worldHeight);
-        else camera.follow(targetX, targetY, worldWidth, worldHeight, speed, deltaTime);
         camera.apply();
-        for (int i = 0; i < areas.size; i++) {
-            AreaRuntime runtime = areas.get(i);
-            PlacedArea placedArea = placement.getAreas().get(i);
-            areaProjection.set(camera.getCamera().combined).translate(0, placedArea.getOffsetY(), 0);
-            roomRenderer.render(placedArea.getRoom(), areaProjection);
-            if (placedArea.getRoom().getWidth() == 18
-                    && (placedArea.getRoom().getHeight() == 11 || placedArea.getRoom().getHeight() == 23)) {
-                roomRenderer.renderBoundary(placedArea.getRoom(), areaProjection);
-            }
-            if (runtime.hasNavigation()) navigationDebugRenderer.render(placedArea, areaProjection);
-            navigationDebugRenderer.renderPortals(placedArea.getRoom(), areaProjection);
-            entityBatch.setProjectionMatrix(areaProjection);
-            runtime.renderEntities(entityBatch, areaProjection);
-            if (perceptionDebug) {
-                navigationDebugRenderer.renderRuntimePerception(runtime.getRuntimeWorld(), areaProjection);
-                navigationDebugRenderer.renderLedges(placedArea.getRoom(), areaProjection);
-            }
+        Matrix4 projection = camera.getCamera().combined;
+        roomRenderer.render(room, projection);
+        roomRenderer.renderBoundary(room, projection);
+        if (roomRuntime.hasNavigation()) navigationDebugRenderer.render(placement, projection);
+        navigationDebugRenderer.renderPortals(room, projection);
+        entityBatch.setProjectionMatrix(projection);
+        roomRuntime.renderEntities(entityBatch, projection);
+        if (perceptionDebug) {
+            navigationDebugRenderer.renderRuntimePerception(roomRuntime.getRuntimeWorld(), projection);
+            navigationDebugRenderer.renderLedges(room, projection);
         }
     }
 
     public void resize(int width, int height) { camera.resize(width, height); }
 
-    private AreaRuntime playerArea() {
-        for (AreaRuntime runtime : areas) if (runtime.getRuntimePlayer() != null) return runtime;
-        return areas.first();
-    }
-
-    public String getCurrentLayoutName() { return playerArea().getCurrentRoom().getLayout().getName(); }
-
-    public int getCurrentAreaIndex() { return areas.indexOf(playerArea(), true); }
-
-    public int spawnPickup(int id) { return playerArea().spawnPickup(id); }
-    public int defeatAllEnemies() { return playerArea().defeatAllEnemies(); }
-
-    public void saveRoomState() { for (AreaRuntime runtime : areas) runtime.saveRoomState(); }
-    public RoomLink findNavigationTransition() { return playerArea().findNavigationTransition(); }
+    public String getCurrentLayoutName() { return placement.getRoom().getLayout().getName(); }
+    public int spawnPickup(int id) { return roomRuntime.spawnPickup(id); }
+    public int defeatAllEnemies() { return roomRuntime.defeatAllEnemies(); }
+    public void saveRoomState() { roomRuntime.saveRoomState(); }
+    public RoomLink findNavigationTransition() { return roomRuntime.findNavigationTransition(); }
 
     public void dispose() {
-        for (AreaRuntime runtime : areas) runtime.dispose();
+        roomRuntime.dispose();
         roomRenderer.dispose();
         navigationDebugRenderer.dispose();
         entityBatch.dispose();

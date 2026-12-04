@@ -5,9 +5,9 @@ import com.aramirezochoa.nyamnyam.screen.game.room.RoomConnector;
 
 /** Open lateral doors admit half the player while other bodies stay inside the room. */
 final class NavigationCollisionWorld extends RoomCollisionWorld {
-    private final PlacedArea placement;
+    private final PlacedRoom placement;
 
-    NavigationCollisionWorld(PlacedArea placement) {
+    NavigationCollisionWorld(PlacedRoom placement) {
         super(placement.getRoom());
         this.placement = placement;
     }

@@ -17,19 +17,17 @@ public final class RuntimeBubbleComponent implements RuntimeContactHandler {
     private RuntimeBubbleContent content;
     private final RuntimeWorld world;
     private final BubbleTerrain terrain;
-    private final RuntimePortalSystem portals;
     private float elapsedLifetime;
     private boolean burstRequested;
     private boolean bursting;
     private float burstElapsed;
 
     RuntimeBubbleComponent(RuntimeBubbleContent content, RuntimeWorld world,
-                           BubbleTerrain terrain, RuntimePortalSystem portals) {
+                           BubbleTerrain terrain) {
         if (content == null) throw new IllegalArgumentException("Bubble content is required");
         this.content = content;
         this.world = world;
         this.terrain = terrain;
-        this.portals = portals;
     }
 
     @Override public void update(float deltaTime, RuntimeActor actor) {
@@ -105,8 +103,7 @@ public final class RuntimeBubbleComponent implements RuntimeContactHandler {
         Array<RuntimeActor> actors = world.getActors();
         for (int i = 0; i < actors.size; i++) {
             RuntimeActor target = actors.get(i);
-            if (!target.getLifecycle().isActive() || !target.getCollision().active
-                    || portals.isInTransit(target)) continue;
+            if (!target.getLifecycle().isActive() || !target.getCollision().active) continue;
             RuntimeBubbleComponent bubble = target.getComponent(RuntimeBubbleComponent.class);
             Rectangle bounds = target.getCollision().bounds;
             if (bubble != null && blast.overlaps(bounds)

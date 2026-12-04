@@ -1,6 +1,5 @@
 package com.aramirezochoa.nyamnyam.screen.game.run;
 
-import com.aramirezochoa.nyamnyam.Constant;
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.graphics.OrthographicCamera;
 import com.badlogic.gdx.math.MathUtils;
@@ -15,12 +14,10 @@ public class GameplayCamera {
     private final FitViewport viewport;
     private boolean positioned;
 
-    public GameplayCamera() {
-        camera = new OrthographicCamera(Constant.GAMEPLAY_VIEWPORT_WIDTH, Constant.GAMEPLAY_VIEWPORT_HEIGHT);
-        viewport = new FitViewport(Constant.GAMEPLAY_VIEWPORT_WIDTH, Constant.GAMEPLAY_VIEWPORT_HEIGHT, camera);
+    public GameplayCamera(float width, float height) {
+        camera = new OrthographicCamera(width, height);
+        viewport = new FitViewport(width, height, camera);
         viewport.update(Gdx.graphics.getWidth(), Gdx.graphics.getHeight(), true);
-        camera.setToOrtho(false, Constant.GAMEPLAY_VIEWPORT_WIDTH, Constant.GAMEPLAY_VIEWPORT_HEIGHT);
-        camera.update();
     }
 
     /** Legacy callers retain their immediate camera positioning. */

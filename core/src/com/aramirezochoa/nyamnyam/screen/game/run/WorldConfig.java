@@ -8,7 +8,7 @@ import java.util.HashMap;
 public class WorldConfig {
     public String format;
     public int version;
-    public HashMap<String, RoomConfig> areas;
+    public HashMap<String, RoomConfig> rooms;
     public RoomAppearance theme;
 
     public WorldConfig() {

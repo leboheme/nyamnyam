@@ -14,11 +14,11 @@ import com.badlogic.gdx.graphics.g2d.TextureAtlas;
 import com.badlogic.gdx.math.Matrix4;
 
 /** Owns the actor simulation for one area of the visible room. */
-final class AreaRuntime {
+final class RoomRuntime {
 
     private final ToothHealth health;
     private final RoomInstance room;
-    private final PlacedArea placement;
+    private final PlacedRoom placement;
     private final GameStatus gameStatus;
     private final MediaManager mediaManager;
     private final TextureAtlas textureAtlas;
@@ -28,18 +28,17 @@ final class AreaRuntime {
     private final RunSurvivalService survivalService;
     private final RoomNavigation navigation;
     private final RuntimeWorld runtimeWorld = new RuntimeWorld();
-    private RuntimeActor runtimePlayer;
+    private final RuntimeActor runtimePlayer;
     private final RuntimePhysicsSystem runtimePhysicsSystem;
     private final RuntimeIntentSystem runtimeIntentSystem = new RuntimeIntentSystem();
     private final RuntimeCombatSystem runtimeCombatSystem;
     private final RuntimeDropRewards dropRewards;
-    private RuntimePlayerFireController runtimePlayerFireController;
     private float lastIntendedX;
-    private float previousPlayerCenterX;
+    private RoomLink requestedFrontTransition;
 
-    AreaRuntime(MediaManager mediaManager, GameStatus gameStatus, ToothHealth health,
-                PlacedArea placement,
-                float spawnX, float spawnY, boolean withPlayer, PlayerInput playerInput) {
+    RoomRuntime(MediaManager mediaManager, GameStatus gameStatus, ToothHealth health,
+                PlacedRoom placement,
+                float spawnX, float spawnY, PlayerInput playerInput) {
         this.health = health;
         this.room = placement.getRoom();
         this.placement = placement;
@@ -62,23 +61,19 @@ final class AreaRuntime {
         survivalService = new RunSurvivalService(this, health);
         dropRewards = new RuntimeDropRewards(placement, runtimeWorld, collisionWorld, bubbleTerrain, health,
                 mediaManager, textureAtlas);
+        runtimePlayer = RuntimePlayerFactory.nyam(spawnX, spawnY, playerInput, textureAtlas, mediaManager);
         runtimeCombatSystem = new RuntimeCombatSystem(survivalService,
                 defeated -> dropRewards.onDefeat(defeated, runtimePlayer));
         for (RoomAttractor focus : room.getAttractors()) {
             RuntimeBubbleFocus.addTo(runtimeWorld, focus);
         }
         for (RoomBubbleEmitter emitter : room.getBubbleEmitters()) {
-            RuntimeBubbleEmitter.addTo(runtimeWorld, emitter, bubbleTerrain,
-                    runtimePhysicsSystem.getPortals(), textureAtlas);
+            RuntimeBubbleEmitter.addTo(runtimeWorld, emitter, bubbleTerrain, textureAtlas);
         }
-        if (withPlayer) {
-            runtimePlayer = RuntimePlayerFactory.nyam(spawnX, spawnY, playerInput, textureAtlas, mediaManager);
-            runtimePlayerFireController = new RuntimePlayerFireController(runtimeWorld,
-                    bubbleTerrain, runtimePhysicsSystem.getPortals(), textureAtlas, mediaManager);
-            RuntimeActorBehavior.attach(runtimePlayer, runtimePlayerFireController);
-            runtimeWorld.add(runtimePlayer);
-        }
-        if (runtimePlayer != null && health.isDefeated()) survivalService.beginDefeat(runtimePlayer);
+        RuntimeActorBehavior.attach(runtimePlayer, new RuntimePlayerFireController(runtimeWorld,
+                bubbleTerrain, textureAtlas, mediaManager));
+        runtimeWorld.add(runtimePlayer);
+        if (health.isDefeated()) survivalService.beginDefeat(runtimePlayer);
         loadEnemies();
         dropRewards.restore(placement.getState());
         roomCompletionService.update();
@@ -90,22 +85,16 @@ final class AreaRuntime {
 
     private void simulate(float deltaTime) {
         if (health.isDefeated()) {
-            if (runtimePlayer != null) {
-                RuntimePlayerRenderer renderer = runtimePlayer.getComponent(RuntimePlayerRenderer.class);
-                if (renderer != null) renderer.update(deltaTime, runtimePlayer);
-            }
+            RuntimePlayerRenderer renderer = runtimePlayer.getComponent(RuntimePlayerRenderer.class);
+            if (renderer != null) renderer.update(deltaTime, runtimePlayer);
             runtimeCombatSystem.update(runtimeWorld, deltaTime);
             runtimeWorld.cleanup();
-            if (runtimePlayer != null) survivalService.updateDefeat(deltaTime);
+            survivalService.updateDefeat(deltaTime);
             return;
-        }
-        if (runtimePlayer != null) {
-            previousPlayerCenterX = runtimePlayer.getCollision().bounds.x
-                    + runtimePlayer.getCollision().bounds.width / 2f;
         }
         runtimeWorld.update(deltaTime);
         runtimeIntentSystem.apply(runtimeWorld);
-        if (runtimePlayer != null) lastIntendedX = runtimePlayer.getIntentComponent().getIntent().horizontal;
+        lastIntendedX = runtimePlayer.getIntentComponent().getIntent().horizontal;
         runtimePhysicsSystem.update(deltaTime);
         runtimeCombatSystem.update(runtimeWorld, deltaTime);
         runtimeWorld.cleanup();
@@ -161,29 +150,25 @@ final class AreaRuntime {
     MediaManager getMediaManager() { return mediaManager; }
     GameStatus getGameStatus() { return gameStatus; }
 
-    boolean transferRuntimePlayerTo(AreaRuntime destination) {
-        if (runtimePlayer == null || destination.runtimePlayer != null) return false;
-        RuntimeActor player = runtimePhysicsSystem.getPortals().completePlayerTransfer();
-        if (player == null) return false;
-        runtimeWorld.transferTo(player, destination.runtimeWorld);
-        runtimePlayer = null;
-        destination.runtimePlayer = player;
-        destination.runtimePlayerFireController = runtimePlayerFireController;
-        runtimePlayerFireController = null;
-        destination.runtimePlayerFireController.enterArea(destination.runtimeWorld,
-                destination.bubbleTerrain, destination.runtimePhysicsSystem.getPortals(),
-                destination.textureAtlas, destination.mediaManager);
-        return true;
-    }
-
     public void saveRoomState() {
         runtimePhysicsSystem.getPortals().finishForSave();
         placement.setState(dropRewards.snapshot());
     }
 
+    void interact() {
+        if (health.isDefeated() || !runtimePlayer.getCollision().active) return;
+        if (runtimePhysicsSystem.getPortals().tryInteract(runtimePlayer)) return;
+        if (navigation != null) {
+            requestedFrontTransition = navigation.findFrontTransition(runtimePlayer.getCollision().bounds);
+        }
+    }
+
     public RoomLink findNavigationTransition() {
-        return navigation == null || runtimePlayer == null || health.isDefeated()
-                ? null : navigation.findTransition(runtimePlayer.getCollision().bounds,
-                        previousPlayerCenterX, lastIntendedX);
+        RoomLink front = requestedFrontTransition;
+        requestedFrontTransition = null;
+        if (navigation == null || health.isDefeated()
+                || runtimePhysicsSystem.getPortals().isInTransit(runtimePlayer)) return null;
+        return front != null ? front
+                : navigation.findLateralTransition(runtimePlayer.getCollision().bounds, lastIntendedX);
     }
 }

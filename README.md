@@ -2,7 +2,7 @@
 
 Nyam Nyam is a LibGDX game with desktop and browser targets. `desktop` is the
 development launcher. `html` builds a TeaVM runtime and a small Vite shell for
-browser testing and distribution. The web canvas keeps a horizontal 640 × 360
+browser testing and distribution. The web canvas keeps a horizontal 800 × 480
 aspect ratio and scales to fit its container.
 
 See the [legacy campaign reference](docs/LEGACY_GAME_DESIGN.md) and the [revamp runtime and authoring contract](docs/REMAKE_DIRECTION.md).

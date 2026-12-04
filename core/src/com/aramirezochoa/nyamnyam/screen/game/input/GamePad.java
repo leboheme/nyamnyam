@@ -52,11 +52,11 @@ public class GamePad extends InputAdapter implements GameScreen.GameScreenCompon
     }
 
     public void layoutControls() {
-        float offset = viewport.getWorldWidth() - Constant.SCREEN_WIDTH;
+        float width = viewport.getWorldWidth();
         leftButton.layout(8, 8, 80, 80, Constant.GAME_BUTTON_PAD_WIDTH, Constant.GAME_BUTTON_PAD_HEIGHT);
         rightButton.layout(96, 8, 80, 80, Constant.GAME_BUTTON_PAD_WIDTH, Constant.GAME_BUTTON_PAD_HEIGHT);
-        actionButton.layout(176 + offset, 8, 80, 80, Constant.GAME_BUTTON_PAD_WIDTH, Constant.GAME_BUTTON_PAD_HEIGHT);
-        jumpButton.layout(264 + offset, 8, 80, 80, Constant.GAME_BUTTON_PAD_WIDTH, Constant.GAME_BUTTON_PAD_HEIGHT);
+        actionButton.layout(width - 184, 8, 80, 80, Constant.GAME_BUTTON_PAD_WIDTH, Constant.GAME_BUTTON_PAD_HEIGHT);
+        jumpButton.layout(width - 96, 8, 80, 80, Constant.GAME_BUTTON_PAD_WIDTH, Constant.GAME_BUTTON_PAD_HEIGHT);
     }
 
     public interface PlayerActions {

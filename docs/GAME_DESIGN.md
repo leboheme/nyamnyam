@@ -42,7 +42,7 @@ Los mundos representan diferentes barrios y ecosistemas subterráneos del antigu
 
 Las rooms corresponden a antiguos recintos e instalaciones. Los enemigos son habitantes salvajes o civilizados; los bosses, grandes criaturas o habitantes singulares. Comerciantes locales, espacios olvidados y recorridos alternativos encajan en este mundo. La expresión visual del antiguo parque se concretará en el diseño artístico.
 
-La organización del mundo temático, las rooms y sus áreas se define en P6. Las transiciones pueden usar puertas, persianas, ascensores u otros pasos, sin fijar una presentación única. Los portales podrían ser tecnología heredada del parque, pero esa justificación sigue siendo candidata.
+La organización del mundo temático y sus rooms se define en P6. Las transiciones pueden usar puertas, persianas, ascensores u otros pasos, sin fijar una presentación única. Los portales podrían ser tecnología heredada del parque, pero esa justificación sigue siendo candidata.
 
 **Posibilidad narrativa:** rutas entre mundos que determinen historias y desenlaces distintos, independientemente de la build. Cada recorrido podría revelar fragmentos del pasado, incluso interpretaciones aparentemente contradictorias. No se fija todavía árbol de rutas, revelaciones ni finales.
 
@@ -95,11 +95,9 @@ Posibilidades futuras relacionadas: [IDEAS.md](IDEAS.md).
 
 Hipótesis NO comprometida: 3 mundos
 
-Run = recorrido del protagonista; mundo = barrio o ecosistema del parque; room o sala = unidad de pantalla y casilla del mapa; área = recinto independiente de simulación y combate dentro de una room. El conjunto conectado de rooms se denomina aquí recorrido conectado, sin fijar un nuevo nombre de producto ni la cantidad de recorridos por mundo. Este vocabulario sustituye al uso anterior de «área» para el conjunto procedural de salas.
+Una run es el recorrido del protagonista por un mundo. Una room es un recinto continuo de simulación y combate. Solo se simula la room visitada y las puertas exteriores se habilitan cuando se resuelve su combate.
 
-La room estándar contiene una o dos áreas, definidas en P6.C. Ambas áreas se simulan simultáneamente, con física e IA propias y contención independiente. Solo se carga la room visitada, no el recorrido completo. Cada área resuelve su combate y habilita sus propias puertas; el combate de la otra no lo bloquea.
-
-Al abandonar la room completa, las áreas sin resolver reinician su encuentro para la próxima visita; cambiar de mitad no las reinicia. Las áreas resueltas conservan su estado. Los drops pendientes, incluidos sus vuelos, se conservan. Cada enemigo de un encuentro tiene una oportunidad de recompensa: se registra su evaluación incluso si no produjo drop, y reiniciarlo no permite volver a sortearla ni entregarla. Recoger el drop tampoco borra ese registro.
+Al salir y volver a entrar, un encuentro pendiente se reinicia. Una room resuelta conserva su estado. Los drops pendientes, incluidos los que siguen en vuelo, se conservan. Se registra la evaluación de recompensa de cada enemigo aunque no produzca un drop, y reiniciar el encuentro no permite repetir el sorteo.
 
 Se busca una geografía legible en el minimapa, con callejones sin salida y regresos comprensibles.
 
@@ -121,26 +119,13 @@ Final principal y desenlaces alternativos se trabajarán al desarrollar historia
 
 ### P6.C · Mapa modular y salas artesanales
 
-**Dirección acordada:** cada room del nuevo recorrido ocupa una casilla, manteniendo el encuadre y la escala actuales. El generador no selecciona huellas multimódulo. Los archivos y soporte anteriores quedan como referencia fuera de esta ruta; esto no impide reconsiderar formatos en el futuro.
+La room base `1×1` tiene **26×11 tiles de interior** y ocupa una casilla del minimapa. La variante vertical `1×2` tiene **26×22** y ocupa dos casillas contiguas. Ambas conservan la misma escala de juego. La cámara encuadra la room base completa y sigue a Nyam cuando la room supera ese encuadre. Las rooms más anchas quedan abiertas para futuras pruebas.
 
-Cada room estándar muestra 20×25 tiles y contiene uno de estos formatos:
-
-- Dos áreas pequeñas con interiores de 18×11, bordes exteriores de un tile y un separador horizontal de un tile: 1 + 11 + 1 + 11 + 1 = 25 filas. La anchura es 1 + 18 + 1 = 20.
-- Un área grande con interior de 18×23, para desafíos verticales.
-
-Los límites y el separador se representan con el theme del mundo, como los bordes exteriores. No son plataformas `floor` pintadas por el diseñador: cada recinto tiene sus propios límites físicos. Toda la acción permanece visible. El minimapa muestra una casilla por room y una línea discontinua interior cuando contiene dos áreas.
-
-Cada área se diseña de forma artesanal e independiente, con geometría, alternativas de población, focos y elementos ambientales propios. Las áreas pequeñas no tienen pareja ni posición fija: cualquiera puede ocupar arriba o abajo y combinarse con otra, incluida otra instancia de sí misma. La población se elige por área, independientemente de su compañera. Preparar al menos dos poblaciones compatibles por pieza; no todas las especies deben funcionar en todas las geometrías. La variedad procede de combinar piezas y layouts compatibles, no de generar plataformas aleatorias. La apariencia decorativa puede variar sin modificar colisión, visibilidad ni movilidad.
-
-Los encuentros favorecen recorridos horizontales y criaturas locales o territoriales; el protagonista puede aprovechar mayor movilidad. Walker es la especie disponible para probar los encuentros. Cada encuentro debe poder resolverse desde sus accesos habilitados con las capacidades básicas del protagonista.
-
-Cada área tiene sus propias puertas y puede carecer de puertas exteriores, por ejemplo para un encuentro opcional accesible desde la otra mitad. Una room admite hasta dos accesos por lateral: uno por cada área pequeña, o dos alturas distintas de la misma área grande. El área grande puede ofrecer además un acceso norte y otro sur. Los enlaces identifican explícitamente el área y la puerta de destino; no exigen coincidencia de altura ni de índice. Una puerta superior puede llegar a una inferior de la vecina, tanto en composiciones divididas como en áreas grandes. El recorrido debe mantener alcanzables todas las áreas previstas, también las opcionales, sin fusionar dos mitades por compartir casilla. Los accesos norte/sur de composiciones divididas siguen pendientes. El contrato de autoría y la generación reproducible están en [REMAKE_DIRECTION.md](REMAKE_DIRECTION.md#catálogos-de-mundo-y-compilación).
-
-El formato nominal 20×15 es una alternativa pendiente de concretar, fuera de la primera prueba. Combinar áreas y elegir sus poblaciones con seed no implica generar su geometría. Se descartan combinaciones que dejen áreas inaccesibles o incumplan el contrato de conexión; no se mantiene una tabla de parejas por especie de sala. Las variantes decorativas quedan para futuras iteraciones.
+El generador coloca rooms diseñadas a mano y elige sus poblaciones con una seed. Una room alta puede tener accesos laterales a distintas alturas. Se enlazan las puertas exteriores compatibles de las casillas vecinas. Cada encuentro debe poder resolverse desde sus accesos habilitados con las capacidades básicas del protagonista. La geometría, los enemigos disponibles y los atajos pertenecen a cada pieza. El [contrato de autoría y generación](REMAKE_DIRECTION.md#catálogos-de-mundo-y-compilación) describe la implementación.
 
 ### Movimiento y terreno — prueba provisional
 
-El salto reducido conserva la agilidad horizontal y el control aéreo, pero esquivar no debe permitir abandonar automáticamente el territorio del enemigo. Las capacidades de locomoción base se mantienen conocidas por personaje para diseñar recorridos obligatorios accesibles; las ventajas innatas pueden abrir atajos. Las alturas observadas en una prueba no son una plantilla para todas las áreas.
+El salto reducido conserva la agilidad horizontal y el control aéreo, pero esquivar no debe permitir abandonar automáticamente el territorio del enemigo. Las capacidades de locomoción base se mantienen conocidas por personaje para diseñar recorridos obligatorios accesibles; las ventajas innatas pueden abrir atajos. Las alturas observadas en una prueba no son una plantilla para todas las rooms.
 
 El suelo sólido bloquea por todas sus caras. La plataforma fina permite pasar desde abajo o de lado y sostiene al caer. La tile REBOUND es atravesable y sirve de apoyo para el doble salto.
 
@@ -158,19 +143,15 @@ La referencia de alcance ofensivo es 2 tiles. Nyam tiene una bonificación innat
 
 ### P6.D · Portales dentro de una sala
 
-**Conexiones de las rooms compuestas:** cada área pequeña declara cero o una boca. Solo cuando ambas mitades tienen una se forma la pareja y se representa la conexión; no se activa una boca huérfana. Por ahora únicamente Nyam cruza entre áreas. Un área grande declara cero o dos bocas que forman una pareja interna con el comportamiento actual. No se restringen globalmente los portales existentes a Nyam. Si más adelante se permite el cruce de enemigos entre áreas, la intención provisional es que bloqueen el combate de su área actual; se revisará al incorporar esa capacidad.
+Una room puede incluir una pareja de portales bidireccionales como atajo interno, disponible durante el combate. Por ahora solo Nyam puede usarla. Al pulsar `W` con más de la mitad de su caja de colisión solapada con la boca, Nyam entra en un tránsito breve y reaparece entero por el lado indicado de la boca de destino. Durante la pausa se suspenden su movimiento y sus contactos. La salida requiere espacio libre y la cámara se coloca en el destino. Otra entrada requiere una pulsación nueva.
 
-**Acordado para la primera prueba:** una room puede contener parejas de bocas ortogonales bidireccionales, independientes de las puertas entre rooms y disponibles durante el combate. Cada boca señala hacia fuera; se entra en sentido contrario. La geometría de cada pareja se define en el [contrato de portales](REMAKE_DIRECTION.md#portales-internos--autoría-y-runtime). Podrían representarse como tubos más adelante; no se fija ese arte ahora.
+Las puertas frontales comparten el gesto y el umbral de solape, y comunican rooms. Las puertas laterales se cruzan caminando. La forma y orientación de las bocas se definen en el [contrato de autoría](REMAKE_DIRECTION.md#portales-internos--autoría-y-runtime).
 
-Cualquier entidad que quepa puede entrar. Una sola instancia y representación se introduce parcialmente en la boca, con física y control normales y posibilidad de retroceder. Cuando el centro del cuerpo cruza el plano del portal según su eje perpendicular, se traslada instantáneamente y aparece entero fuera de la boca de destino. No hay fase de salida protegida ni movimiento forzado: gravedad, control, IA y temporizadores continúan normalmente. Los contactos con otras entidades se suspenden solo durante la entrada parcial.
+**Física compartida del prototipo:** la velocidad efectiva de cada cuerpo combina movimiento propio e inercia. El control del jugador, la IA y el guiado modifican el movimiento propio; los impulsos externos afectan a la inercia. Esta no se amortigua por el mero paso del tiempo en el aire ni por pulsar en contra: ese control solo contrarresta el movimiento total. Un contacto con terreno bloquea la componente normal y el roce disipa la tangencial; las paredes implícitas del recinto y los marcos son superficies físicas. Los contactos entre entidades no aplican ese roce. Si un contacto detiene o invierte el movimiento en un eje, debe resolver también su inercia normal: al rebotar sobre una burbuja se cancela la caída previa antes de iniciar el salto, conservando la inercia horizontal.
 
-Se conserva la posición proporcional sobre el segmento. Solo la componente de velocidad perpendicular a la boca de entrada se reorienta hacia la salida; la componente paralela se descarta. Una boca horizontal transfiere la velocidad vertical y una vertical transfiere la horizontal. La gravedad mantiene su dirección habitual fuera del tránsito. La salida debe admitir el cuerpo completo sin incrustarlo en terreno. La cámara se recoloca directamente al pasar el protagonista al destino; conserva el suavizado de pequeñas correcciones durante el movimiento normal.
+La gravedad contrarresta primero la inercia vertical ascendente; una vez consumida, acelera la caída propia.
 
-**Física compartida del prototipo:** la velocidad efectiva de cada cuerpo combina movimiento propio e inercia. El control del jugador, la IA y el guiado modifican el movimiento propio; los impulsos externos afectan a la inercia. Esta no se amortigua por el mero paso del tiempo en el aire ni por pulsar en contra: ese control solo contrarresta el movimiento total. Un contacto con terreno bloquea la componente normal y el roce disipa la tangencial; las paredes implícitas del recinto y los marcos son superficies físicas. Los contactos entre entidades no aplican ese roce. Si un contacto detiene o invierte el movimiento en un eje, debe resolver también su inercia normal: al rebotar sobre una burbuja se cancela la caída previa antes de iniciar el salto, conservando la inercia horizontal. El portal convierte únicamente la componente perpendicular de la velocidad efectiva en inercia de salida, sin duplicarla ni añadir una bonificación por cruce.
-
-La gravedad contrarresta primero la inercia vertical ascendente; una vez consumida, acelera la caída propia. Así, salir hacia arriba no permite quedar suspendido al alcanzar el límite de caída.
-
-La caída propia mantiene una velocidad terminal común del mundo, independiente de la inercia externa. Una caída a 200 px/s puede convertirse en 200 px/s de inercia lateral al atravesar una pareja girada; el movimiento propio se suma aparte. Los límites normales no deben borrar el componente de inercia. Las futuras fuerzas ambientales podrán usar el mismo componente, sin definir todavía corrientes ni sus reglas.
+La caída propia mantiene una velocidad terminal común del mundo, independiente de la inercia externa. Los límites normales no deben borrar el componente de inercia. Las futuras fuerzas ambientales podrán usar el mismo componente, sin definir todavía corrientes ni sus reglas.
 
 ## P7 · Combate, recursos y supervivencia
 
@@ -268,7 +249,7 @@ Posibilidades futuras relacionadas: [IDEAS.md](IDEAS.md).
 
 Presentación de recompensas acordada para el prototipo: al rematar, el cuerpo del enemigo sale en parábola, gira y puede rebotar en los límites laterales de la sala, atravesando su geometría interior. Es un efecto visual breve que se desvanece, sin IA, colisiones de combate ni espera para resolver al enemigo.
 
-Los drops sorteados salen simultáneamente, cada uno con su propia parábola y giro, más exagerados que el cuerpo. Rebotan en los límites exteriores, atraviesan la geometría interior al subir y aterrizan sobre la primera superficie cruzada al caer. Durante el vuelo inicial no se recogen, no chocan con entidades ni atraviesan portales, igual que los cuerpos rematados. Al aterrizar se convierten en comida o pickups físicos: desde entonces pueden recogerse también en el aire y atravesar portales conforme a la física normal. Si no hay recompensa, solo sale el cuerpo: no se transforma más tarde en comida.
+Los drops sorteados salen simultáneamente, cada uno con su propia parábola y giro, más exagerados que el cuerpo. Rebotan en los límites exteriores, atraviesan la geometría interior al subir y aterrizan sobre la primera superficie cruzada al caer. Durante el vuelo inicial no se recogen, no chocan con entidades, igual que los cuerpos rematados. Al aterrizar se convierten en comida o pickups físicos: desde entonces pueden recogerse también en el aire. Si no hay recompensa, solo sale el cuerpo: no se transforma más tarde en comida.
 
 La recompensa de un actor con rol de enemigo se evalúa al confirmar su muerte, cualquiera que sea la causa. Los perfiles de drops pueden variar por tipo de enemigo, con un perfil común de respaldo. El efecto de la familia recogida es independiente del enemigo de procedencia. Dificultad, Luck y otros criterios futuros no tienen reglas implementadas todavía; disponer de perfiles no autoriza a inventarlas.
 
@@ -338,7 +319,7 @@ El Chaser solo actualiza la posición conocida cuando ve al protagonista. Si que
 
 ### Límites de esta iteración
 
-Este bestiario no incorpora tiradores. Los saltadores todavía no buscan plataformas superiores ni cruzan huecos intencionadamente. Los portales pueden afectarles físicamente, pero no los utilizan para planificar una ruta. No hay navegación global ni simulación de acciones futuras.
+Este bestiario no incorpora tiradores. Los saltadores todavía no buscan plataformas superiores ni cruzan huecos intencionadamente. No hay navegación global ni simulación de acciones futuras.
 
 Los comportamientos implementados y la autoría se describen en [REMAKE_DIRECTION.md](REMAKE_DIRECTION.md#ia-de-enemigos--primeros-caminantes). El alcance de las pruebas y qué se ha validado viven en [PROTOTYPE.md](PROTOTYPE.md#alcance-del-revamp).
 

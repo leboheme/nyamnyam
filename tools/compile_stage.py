@@ -96,7 +96,8 @@ def read_footprint(map_root, source_path):
     value = read_properties(map_root).get("footprint")
     if value is None:
         area_piece = (int(map_root.get("width", "0")), int(map_root.get("height", "0"))) in ((18, 11), (18, 23))
-        if ((map_root.find("objectgroup[@name='connectors']") is not None and not area_piece)
+        if ((map_root.find("objectgroup[@name='connectors']") is not None and not area_piece
+             and int(map_root.get("width", "0")) != 26)
                 or map_root.find("objectgroup[@name='exclusions']") is not None):
             raise ValueError("Connectors and exclusions require a footprint in " + str(source_path))
         return None  # Pre-modular rooms, including room 7.
@@ -183,7 +184,14 @@ def read_connectors(map_root, footprint, width, height, tile_size, rows, playabl
         raise ValueError("Room TMX may contain only one connectors layer")
     if not groups:
         return []
+    standalone_room = footprint is None
+    if standalone_room:
+        footprint = [{"x": 0, "y": module} for module in range(height // 11)]
     slots = connector_slots(footprint)
+    def door_module(col, row):
+        if standalone_room:
+            return 0, (height - 1 - row) // 11
+        return module_at(col, row, height)
     if area_piece and height == 23:
         slots.update({"W1": (0, 0), "E1": (0, 0)})
     doors = {}
@@ -214,41 +222,44 @@ def read_connectors(map_root, footprint, width, height, tile_size, rows, playabl
             doors[name] = tuple(float(obj.get(key, "0")) for key in ("x", "y", "width", "height"))
     result = []
     used_intervals = []
-    occupied = {(cell["x"], cell["y"]) for cell in footprint}
+    occupied = {(cell["x"], cell["y"]) for cell in (footprint or [])}
     def outside_module(col, row):
-        return col < 0 or row < 0 or col >= width or row >= height or module_at(col, row, height) not in occupied
+        return (col < 0 or row < 0 or col >= width or row >= height
+                or door_module(col, row) not in occupied)
 
     for name, (x, y, door_w, door_h) in doors.items():
         if name not in slots:
             raise ValueError("Invalid or internal connector slot: " + name)
         side = name[0]
         values = (x, y, door_w, door_h)
-        if (door_w, door_h) != ((0, 3 * tile_size) if side in "WE" else (2 * tile_size, 3 * tile_size)) \
+        expected = (0, 3) if side in "WE" else (2, 2 if standalone_room else 3)
+        if (door_w, door_h) != tuple(size * tile_size for size in expected) \
                 or any(abs(v / tile_size - round(v / tile_size)) > 0.001 for v in values):
-            raise ValueError("Door must be grid-aligned and 0x3 or 2x3 tiles: " + name)
+            raise ValueError("Door dimensions must match its format and align to the grid: " + name)
         if x < 0 or y < 0 or x + door_w > width * tile_size or y + door_h > height * tile_size:
             raise ValueError("Connector outside room: " + name)
         col, row = round(x / tile_size), round(y / tile_size)
+        rows_high = round(door_h / tile_size)
         if side == "W":
             boundary = x
-            inside = [(col, cy) for cy in range(row, row + 3)]
-            outside = [(col - 1, cy) for cy in range(row, row + 3)]
+            inside = [(col, cy) for cy in range(row, row + rows_high)]
+            outside = [(col - 1, cy) for cy in range(row, row + rows_high)]
         elif side == "E":
             boundary = x
-            inside = [(col - 1, cy) for cy in range(row, row + 3)]
-            outside = [(col, cy) for cy in range(row, row + 3)]
+            inside = [(col - 1, cy) for cy in range(row, row + rows_high)]
+            outside = [(col, cy) for cy in range(row, row + rows_high)]
         elif side == "N":
             boundary = y
-            inside = [(cx, cy) for cy in range(row, row + 3) for cx in range(col, col + 2)]
+            inside = [(cx, cy) for cy in range(row, row + rows_high) for cx in range(col, col + 2)]
             outside = [(cx, row - 1) for cx in range(col, col + 2)]
         else:
             boundary = y + door_h
-            inside = [(cx, cy) for cy in range(row, row + 3) for cx in range(col, col + 2)]
-            outside = [(cx, row + 3) for cx in range(col, col + 2)]
+            inside = [(cx, cy) for cy in range(row, row + rows_high) for cx in range(col, col + 2)]
+            outside = [(cx, row + rows_high) for cx in range(col, col + 2)]
         module = slots[name]
         if not inside or not all(0 <= cx < width and 0 <= cy < height
-                                 and module_at(cx, cy, height) == module
-                                 and playable_cells[cy][cx] == "1" and rows[cy][cx] == "."
+                                 and door_module(cx, cy) == module
+                                 and (standalone_room or playable_cells[cy][cx] == "1") and rows[cy][cx] == "."
                                  for cx, cy in inside):
             raise ValueError("Door passage is outside its module or blocked: " + name)
         if not all(outside_module(cx, cy) for cx, cy in outside):
@@ -278,51 +289,31 @@ def read_portals(map_root, width, height, tile_size):
         raise ValueError("Room TMX may contain only one portals layer")
     result = []
     pairs = {}
+    size = 2 * tile_size
     for obj in groups[0].findall("object") if groups else []:
         name = obj.get("name", "")
-        line = obj.find("polyline")
-        if (obj.get("type", obj.get("class")) != "portal" or line is None
-                or obj.get("gid") is not None or float(obj.get("rotation", "0")) != 0):
-            raise ValueError("Portal must be an unrotated orthogonal two-point line: " + name)
-        points = [tuple(float(v) for v in point.split(",")) for point in line.get("points", "").split()]
-        if len(points) != 2 or any(len(point) != 2 for point in points):
-            raise ValueError("Portal requires two points: " + name)
-        x0, y0 = points[0]
-        x1, y1 = points[1]
-        if (x0 == x1) == (y0 == y1):
-            raise ValueError("Portal segment must be horizontal or vertical: " + name)
+        if (obj.get("type", obj.get("class")) != "portal"
+                or obj.get("gid") is not None or float(obj.get("rotation", "0")) != 0
+                or any(obj.find(shape) is not None for shape in ("polyline", "ellipse", "point", "polygon"))
+                or any(float(obj.get(key, "0")) != size for key in ("width", "height"))):
+            raise ValueError("Portal must be an unrotated 2x2-tile square: " + name)
         label = re.fullmatch(r"([NSEW])([0-9]+)", name)
         if label is None:
             raise ValueError("Portal name must be N/S/E/W followed by a pair number: " + name)
         side, pair_number = label.groups()
         pair = pair_number.lstrip("0") or "0"
         direction = {"N": "UP", "S": "DOWN", "E": "RIGHT", "W": "LEFT"}[side]
-        vertical = x0 == x1
-        if vertical != (side in ("E", "W")):
-            raise ValueError("Portal N/S must be horizontal and E/W vertical: " + name)
-        x = float(obj.get("x", "0")) + min(x0, x1)
-        y = height * tile_size - float(obj.get("y", "0")) - max(y0, y1)
-        length = abs(y1 - y0) if vertical else abs(x1 - x0)
-        if (any(not math.isfinite(v) or abs(v / tile_size - round(v / tile_size)) > 0.001
-                for v in (x, y, length)) or x < 0 or y < 0
-                or x + (0 if vertical else length) > width * tile_size
-                or y + (length if vertical else 0) > height * tile_size):
+        x = float(obj.get("x", "0"))
+        y = height * tile_size - float(obj.get("y", "0")) - size
+        if (any(not math.isfinite(v) or abs(v / tile_size - round(v / tile_size)) > 0.001 for v in (x, y))
+                or x < 0 or y < 0 or x + size > width * tile_size or y + size > height * tile_size):
             raise ValueError("Portal must fit and align to the room grid: " + name)
-        # Tiled may store fractional object origins and relative points whose sums lie on
-        # the grid within the tolerance above. Export canonical grid coordinates so
-        # decimal round-off cannot make equally sized mouths compare differently.
-        x, y, length = (round(value / tile_size) * tile_size for value in (x, y, length))
-        portal = {"pair": pair, "x": x, "y": y, "length": length, "direction": direction}
-        result.append(portal)
-        pairs.setdefault(pair, []).append(portal)
-    # Small pieces expose one unpaired mouth; composition supplies its destination.
-    if (width, height) == (18, 11):
-        if len(result) > 1:
-            raise ValueError("Small area permits at most one portal mouth")
-        return result
-    for name, pair in pairs.items():
-        if len(pair) != 2 or pair[0]["length"] != pair[1]["length"]:
-            raise ValueError("Portal pair requires two equal segments: " + name)
+        x, y = (round(value / tile_size) * tile_size for value in (x, y))
+        result.append({"pair": pair, "x": x, "y": y, "length": size, "direction": direction, "square": True})
+        pairs[pair] = pairs.get(pair, 0) + 1
+    for pair, count in pairs.items():
+        if count != 2:
+            raise ValueError("Portal pair requires exactly two mouths: " + pair)
     return result
 
 
@@ -490,6 +481,8 @@ def read_room(room_id):
     playable_cells = read_playable_cells(root, footprint, width, height, tile_width, rows) if footprint is not None else None
     connectors = read_connectors(root, footprint, width, height, tile_width, rows, playable_cells) if footprint is not None else None
 
+    if footprint is None and width == 26:
+        connectors = read_connectors(root, None, width, height, tile_width, rows, None)
     if footprint is None and (width, height) in ((18, 11), (18, 23)):
         connectors = read_connectors(root, [{"x": 0, "y": 0}], width, height, tile_width,
                                      rows, ["1" * width] * height, area_piece=True)

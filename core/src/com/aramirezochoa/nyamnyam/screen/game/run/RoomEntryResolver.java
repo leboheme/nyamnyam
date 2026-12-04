@@ -26,8 +26,7 @@ public final class RoomEntryResolver {
                 }
             }
         } else {
-            // Front doors trigger on a horizontal crossing. Emerge beside the entire
-            // rectangle, rather than inside it and waiting for an entry lock to clear.
+            // Leave room to approach the doorway again after arriving.
             float[] sides = {left - width - EDGE_INSET, left + connector.getWidth() + EDGE_INSET};
             for (float x : sides) {
                 if (clear(world, x, bottom, width, height) && supported(world, x, bottom, width)) {

@@ -17,8 +17,8 @@ body {
 
 #game-shell {
     position: relative;
-    width: min(100vw, 56.25dvh);
-    height: min(100dvh, 177.7778vw);
+    width: min(100vw, calc(100dvh * 5 / 3));
+    height: min(100dvh, 60vw);
     overflow: hidden;
     background: #000;
     touch-action: none;

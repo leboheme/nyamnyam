@@ -63,6 +63,7 @@ public final class RuntimePhysicsSystem {
             motion.finishStep(deltaTime);
         }
         resolveActorContacts(world.getActors(), deltaTime);
+        portals.updateInteractions(deltaTime);
     }
 
     private void resolveActorContacts(Array<RuntimeActor> actors, float deltaTime) {
@@ -195,8 +196,7 @@ public final class RuntimePhysicsSystem {
     }
 
     private boolean canContact(RuntimeActor actor) {
-        return actor.getLifecycle().isActive() && actor.getCollision().active
-                && !portals.isInTransit(actor);
+        return actor.getLifecycle().isActive() && actor.getCollision().active;
     }
 
     private boolean touchDuringStep(RuntimeActor first, RuntimeActor second) {
@@ -214,7 +214,6 @@ public final class RuntimePhysicsSystem {
 
     private void moveHorizontal(RuntimeActor actor, float dx) {
         if (dx == 0) return;
-        if (portals.tryMove(actor, dx, 0)) return;
         Rectangle bounds = actor.getCollision().bounds;
         float allowed = movementFraction(actor, bounds, dx, 0);
         move(actor, dx * allowed, 0);
@@ -226,7 +225,6 @@ public final class RuntimePhysicsSystem {
 
     private void moveVertical(RuntimeActor actor, float dy) {
         if (dy == 0) return;
-        if (portals.tryMove(actor, 0, dy)) return;
         Rectangle bounds = actor.getCollision().bounds;
         if (dy < 0) {
             float floor = findCrossedFloor(actor, bounds, dy);

@@ -9,7 +9,7 @@ import com.aramirezochoa.nyamnyam.screen.AbstractScreen;
 import com.aramirezochoa.nyamnyam.screen.ScreenManager;
 import com.aramirezochoa.nyamnyam.screen.ScreenType;
 import com.aramirezochoa.nyamnyam.screen.game.debug.DebugConsole;
-import com.aramirezochoa.nyamnyam.screen.game.debug.AreaMapDebugRenderer;
+import com.aramirezochoa.nyamnyam.screen.game.debug.RoomMapDebugRenderer;
 import com.aramirezochoa.nyamnyam.screen.game.debug.SeedCommand;
 import com.aramirezochoa.nyamnyam.screen.game.debug.KillAllCommand;
 import com.aramirezochoa.nyamnyam.screen.game.debug.SpawnCommand;
@@ -31,6 +31,7 @@ import com.aramirezochoa.nyamnyam.screen.game.status.GameStatus;
 import com.aramirezochoa.nyamnyam.screen.menu.MenuAction;
 import com.aramirezochoa.nyamnyam.store.StoreManager;
 import com.badlogic.gdx.Gdx;
+import com.badlogic.gdx.Input;
 import com.badlogic.gdx.InputMultiplexer;
 import com.badlogic.gdx.graphics.GL20;
 import com.badlogic.gdx.math.Vector2;
@@ -45,7 +46,7 @@ public class GameScreen extends AbstractScreen {
     private GameUserInterface gameUserInterface;
     private GamePad gamePad;
     private DebugConsole debugConsole;
-    private AreaMapDebugRenderer areaMapDebugRenderer;
+    private RoomMapDebugRenderer roomMapDebugRenderer;
     private ExtendViewport hudViewport;
     private RunState runState;
     private GameStatus gameStatus;
@@ -81,8 +82,8 @@ public class GameScreen extends AbstractScreen {
         }, hudViewport);
         gamePad.layoutControls();
         debugConsole = new DebugConsole(getMediaManager(), hudViewport);
-        areaMapDebugRenderer = new AreaMapDebugRenderer(getMediaManager(), hudViewport);
-        debugConsole.registerCommand(new SeedCommand(this::startRun, this::areaStatus));
+        roomMapDebugRenderer = new RoomMapDebugRenderer(getMediaManager(), hudViewport);
+        debugConsole.registerCommand(new SeedCommand(this::startGeneratedRun, this::roomStatus));
         debugConsole.registerCommand(new RestartCommand(this::restartRun));
         debugConsole.registerCommand(new SpawnCommand(id -> runRuntime == null ? -1 : runRuntime.spawnPickup(id)));
         debugConsole.registerCommand(new KillAllCommand(() -> runRuntime == null ? -1 : runRuntime.defeatAllEnemies()));
@@ -96,18 +97,21 @@ public class GameScreen extends AbstractScreen {
 
         StoreManager.INSTANCE.checkExtraItems();
 
-        startRun(MathUtils.random.nextLong());
+        startGeneratedRun(MathUtils.random.nextLong());
     }
 
     private void restartRun() {
-        startRun(runState.getCurrentFloor().getSeed());
+        startGeneratedRun(runState.getCurrentFloor().getSeed());
     }
 
-    private void startRun(long seed) {
-        FloorState floor = runFactory.createGeneratedFloor(seed);
+    private void startGeneratedRun(long seed) {
+        startRun(runFactory.createGeneratedFloor(seed));
+    }
+
+    private void startRun(FloorState floor) {
         Vector2 spawn = RoomEntryResolver.initial(floor.getCurrentRoom(),
                 Constant.AVATAR_DIMENSION.x, Constant.AVATAR_DIMENSION.y);
-        if (runRuntime != null) runRuntime.dispose();
+        disposeRunRuntime();
         runState = new RunState();
         runState.addFloor(floor);
         gameUserInterface.setToothHealth(runState.getToothHealth());
@@ -115,13 +119,11 @@ public class GameScreen extends AbstractScreen {
         gameStatus.setGameState(GameState.IN_GAME);
     }
 
-    private String areaStatus() {
+    private String roomStatus() {
         FloorState floor = runState.getCurrentFloor();
         return "World world_01, seed " + floor.getSeed() + ", room "
                 + (floor.getCurrentRoomIndex() + 1) + "/" + floor.getRooms().size
-                + ", area " + (runRuntime.getCurrentAreaIndex() + 1) + "/"
-                + floor.getCurrentPlacement().getAreas().size
-                + " (" + floor.getCurrentPlacement().getAreas().get(runRuntime.getCurrentAreaIndex()).getPiecePath()
+                + " (" + floor.getCurrentPlacement().getTemplatePath()
                 + ", layout " + runRuntime.getCurrentLayoutName() + ")";
     }
 
@@ -130,7 +132,7 @@ public class GameScreen extends AbstractScreen {
         if (link == null) return;
         FloorState floor = runState.getCurrentFloor();
         PlacedRoom destination = floor.getRooms().get(link.getRoomIndex());
-        RoomInstance room = destination.getAreas().get(link.getAreaIndex()).getRoom();
+        RoomInstance room = destination.getRoom();
         RoomConnector entrance = null;
         for (RoomConnector connector : room.getConnectors()) {
             if (connector.getSlot().equals(link.getSlot())) {
@@ -142,10 +144,10 @@ public class GameScreen extends AbstractScreen {
         Vector2 spawn = RoomEntryResolver.atConnector(room, entrance,
                 Constant.AVATAR_DIMENSION.x, Constant.AVATAR_DIMENSION.y);
         runRuntime.saveRoomState();
-        runRuntime.dispose();
+        disposeRunRuntime();
         floor.setCurrentRoomIndex(link.getRoomIndex());
         runRuntime = new RunRuntime(getMediaManager(), runState, gameStatus,
-                spawn.x, spawn.y, link.getAreaIndex());
+                spawn.x, spawn.y);
     }
 
     @Override
@@ -157,7 +159,8 @@ public class GameScreen extends AbstractScreen {
 
         if (!gameStatus.isPaused()) {
             gamePad.update(delta);
-            runRuntime.update(delta);
+            boolean interact = !debugConsole.isOpen() && Gdx.input.isKeyJustPressed(Input.Keys.W);
+            runRuntime.update(delta, interact);
             changeRoomIfRequested();
         }
         gameUserInterface.update(delta);
@@ -171,7 +174,7 @@ public class GameScreen extends AbstractScreen {
         if (!gameStatus.isPaused()) {
             gamePad.render(delta);
         }
-        areaMapDebugRenderer.render(runState.getCurrentFloor());
+        roomMapDebugRenderer.render(runState.getCurrentFloor());
         debugConsole.render();
 
         if (!debugConsole.consumeMenuInput()) {
@@ -218,14 +221,20 @@ public class GameScreen extends AbstractScreen {
         if (gamePad != null) gamePad.layoutControls();
     }
 
+    private void disposeRunRuntime() {
+        RunRuntime previous = runRuntime;
+        runRuntime = null;
+        if (previous != null) previous.dispose();
+    }
+
     @Override
     public void dispose() {
-        if (runRuntime != null) runRuntime.dispose();
+        disposeRunRuntime();
         gameStatus.removeListener(gameUserInterface);
         gameUserInterface.dispose();
         gamePad.dispose();
         debugConsole.dispose();
-        areaMapDebugRenderer.dispose();
+        roomMapDebugRenderer.dispose();
         super.dispose();
     }
 

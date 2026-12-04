@@ -132,8 +132,9 @@ public class RoomLoader {
                     || !Float.isFinite(portal.x) || !Float.isFinite(portal.y)
                     || !Float.isFinite(portal.length) || portal.length <= 0
                     || portal.x < 0 || portal.y < 0
-                    || portal.x + (portal.direction.x == 0 ? portal.length : 0) > config.width * config.tileSize
-                    || portal.y + (portal.direction.x != 0 ? portal.length : 0) > config.height * config.tileSize
+                    || !portal.square || portal.length != 2 * config.tileSize
+                    || portal.x + portal.length > config.width * config.tileSize
+                    || portal.y + portal.length > config.height * config.tileSize
                     || portal.x % config.tileSize != 0 || portal.y % config.tileSize != 0
                     || portal.length % config.tileSize != 0) {
                 throw new IllegalArgumentException("Invalid room portal: " + path);
@@ -147,13 +148,9 @@ public class RoomLoader {
             }
             pair.add(endpoint);
         }
-        if (config.width == 18 && config.height == 11) {
-            if (result.size > 1) throw new IllegalArgumentException("Small area permits at most one portal mouth: " + path);
-            return result; // An unpaired mouth remains inactive until composition connects it.
-        }
         for (Array<RoomPortal> pair : pairs.values()) {
             if (pair.size != 2 || pair.first().getLength() != pair.peek().getLength()) {
-                throw new IllegalArgumentException("Portal pair requires two equal segments: " + path);
+                throw new IllegalArgumentException("Portal pair requires two matching mouths: " + path);
             }
             pair.first().connect(pair.peek());
             pair.peek().connect(pair.first());
@@ -205,10 +202,12 @@ public class RoomLoader {
     private Array<RoomModule> loadFootprint(RoomConfig config, String path) {
         Array<RoomModule> result = new Array<RoomModule>();
         if (config.footprint == null) {
-            if ((config.connectors != null && !(config.width == 18 && (config.height == 11 || config.height == 23))) || config.playableCells != null) {
+            if ((config.connectors != null && !((config.width == 18 && (config.height == 11 || config.height == 23))
+                    || config.width == 26)) || config.playableCells != null) {
                 throw new IllegalArgumentException("Connectors and playable area require a footprint: " + path);
             }
-            result.add(new RoomModule(0, 0)); // Existing rooms predate modular authoring.
+            int modules = config.width == 26 ? config.height / 11 : 1;
+            for (int y = 0; y < modules; y++) result.add(new RoomModule(0, y));
             return result;
         }
         Set<String> cells = new HashSet<String>();
@@ -293,7 +292,8 @@ public class RoomLoader {
             float limitX = config.width * config.tileSize;
             float limitY = config.height * config.tileSize;
             float expectedWidth = (side == 'W' || side == 'E' ? 0 : 2) * config.tileSize;
-            float expectedHeight = 3 * config.tileSize;
+            float expectedHeight = (config.width == 26 && (side == 'N' || side == 'S') ? 2 : 3)
+                    * config.tileSize;
             if (!Float.isFinite(connector.x) || !Float.isFinite(connector.y)
                     || !Float.isFinite(connector.width) || !Float.isFinite(connector.height)
                     || connector.width != expectedWidth || connector.height != expectedHeight

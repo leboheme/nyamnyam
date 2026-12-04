@@ -5,7 +5,6 @@ import com.aramirezochoa.nyamnyam.screen.game.room.RoomConnector;
 import com.aramirezochoa.nyamnyam.screen.game.room.RoomModule;
 import com.aramirezochoa.nyamnyam.screen.game.run.FloorState;
 import com.aramirezochoa.nyamnyam.screen.game.run.PlacedRoom;
-import com.aramirezochoa.nyamnyam.screen.game.run.PlacedArea;
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.GL20;
@@ -15,8 +14,8 @@ import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
 import com.badlogic.gdx.utils.viewport.Viewport;
 
-/** Temporary HUD map of the area's logical modules and chosen connections. */
-public final class AreaMapDebugRenderer {
+/** Temporary HUD map of the rooms’ logical modules and chosen connections. */
+public final class RoomMapDebugRenderer {
     private static final float[][] ROOM_COLORS = {
             {0.20f, 0.43f, 0.66f}, {0.49f, 0.27f, 0.58f}, {0.15f, 0.53f, 0.48f},
             {0.61f, 0.36f, 0.22f}, {0.37f, 0.42f, 0.65f}, {0.53f, 0.30f, 0.40f},
@@ -29,7 +28,7 @@ public final class AreaMapDebugRenderer {
     private final SpriteBatch batch = new SpriteBatch();
     private final GlyphLayout label = new GlyphLayout();
 
-    public AreaMapDebugRenderer(MediaManager mediaManager, Viewport viewport) {
+    public RoomMapDebugRenderer(MediaManager mediaManager, Viewport viewport) {
         this.viewport = viewport;
         font = mediaManager.get("data/game/font-14.fnt");
     }
@@ -73,17 +72,10 @@ public final class AreaMapDebugRenderer {
             for (RoomModule module : room.getRoom().getFootprint()) {
                 float x = mapX + (room.getModuleX() + module.getX() - minX) * cell;
                 float y = mapY + (room.getModuleY() + module.getY() - minY) * cell;
-                for (int areaIndex = 0; areaIndex < room.getAreas().size; areaIndex++) {
-                    if (current) {
-                        if (areaIndex == 0) shapes.setColor(0.85f, 0.67f, 0.16f, 1f);
-                        else shapes.setColor(0.95f, 0.40f, 0.16f, 1f);
-                    } else {
-                        float[] color = ROOM_COLORS[(index + areaIndex) % ROOM_COLORS.length];
-                        shapes.setColor(color[0], color[1], color[2], 1f);
-                    }
-                    float areaHeight = cell / room.getAreas().size;
-                    shapes.rect(x, y + areaIndex * areaHeight, cell, areaHeight);
-                }
+                float[] color = ROOM_COLORS[index % ROOM_COLORS.length];
+                if (current) shapes.setColor(0.85f, 0.67f, 0.16f, 1f);
+                else shapes.setColor(color[0], color[1], color[2], 1f);
+                shapes.rect(x, y, cell, cell);
             }
         }
         shapes.end();
@@ -103,47 +95,20 @@ public final class AreaMapDebugRenderer {
                 if (ownerAt(floor, moduleX, moduleY + 1) != index) shapes.line(x, y + cell, x + cell, y + cell);
             }
         }
-        // A divided screen still occupies one map cell.
-        for (PlacedRoom room : floor.getRooms()) {
-            if (room.getAreas().size != 2) continue;
-            float x = mapX + (room.getModuleX() - minX) * cell;
-            float y = mapY + (room.getModuleY() - minY + 0.5f) * cell;
-            for (float offset = 1; offset < cell - 1; offset += 4) {
-                shapes.line(x + offset, y, x + Math.min(cell - 1, offset + 2), y);
-            }
-        }
         shapes.end();
 
         shapes.begin(ShapeRenderer.ShapeType.Filled);
         for (PlacedRoom room : floor.getRooms()) {
-            for (int areaIndex = 0; areaIndex < room.getAreas().size; areaIndex++) {
-                PlacedArea area = room.getAreas().get(areaIndex);
-                for (RoomConnector connector : area.getRoom().getConnectors()) {
-                    boolean linked = area.getLink(connector.getSlot()) != null;
-                    shapes.setColor(linked ? 0.30f : 0.58f, linked ? 1f : 0.58f,
-                            linked ? 0.40f : 0.58f, 1f);
-                    float x = mapX + (room.getModuleX() + connector.getModuleX() - minX) * cell;
-                    float y = mapY + (room.getModuleY() + connector.getModuleY() - minY) * cell;
-                    float marker = Math.max(2f, cell / 4f);
-                    if (room.getAreas().size == 2) y += (areaIndex == 0 ? -0.25f : 0.25f) * cell;
-                    char side = connector.getSlot().charAt(0);
-                    if (room.getAreas().size == 1 && (side == 'W' || side == 'E')) {
-                        for (int slotIndex = 0; slotIndex < area.getRoom().getConnectors().size; slotIndex++) {
-                            RoomConnector other = area.getRoom().getConnectors().get(slotIndex);
-                            if (other.getSlot().equals(side + "1")) {
-                                y += (connector.getSlot().charAt(1) == '0' ? -0.25f : 0.25f) * cell;
-                                break;
-                            }
-                        }
-                    }
-                    if (side == 'W' || side == 'E') {
-                        float edge = x + (side == 'E' ? cell : 0);
-                        shapes.rect(edge - marker / 2f, y + (cell - marker) / 2f, marker, marker);
-                    } else {
-                        float edge = y + (side == 'N' ? cell : 0);
-                        shapes.rect(x + (cell - marker) / 2f, edge - marker / 2f, marker, marker);
-                    }
-                }
+            for (RoomConnector door : room.getRoom().getConnectors()) {
+                boolean linked = room.getLink(door.getSlot()) != null;
+                shapes.setColor(linked ? 0.30f : 0.58f, linked ? 1f : 0.58f,
+                        linked ? 0.40f : 0.58f, 1f);
+                float x = mapX + (room.getModuleX() + door.getModuleX() - minX) * cell;
+                float y = mapY + (room.getModuleY() + door.getModuleY() - minY) * cell;
+                float marker = Math.max(2f, cell / 4f);
+                x += (0.5f + door.getSide().x * 0.5f) * cell;
+                y += (0.5f + door.getSide().y * 0.5f) * cell;
+                shapes.rect(x - marker / 2f, y - marker / 2f, marker, marker);
             }
         }
         shapes.end();
@@ -163,11 +128,10 @@ public final class AreaMapDebugRenderer {
         for (int index = 0; index < floor.getRooms().size; index++) {
             PlacedRoom room = floor.getRooms().get(index);
             label.setText(font, String.valueOf(index + 1));
-            for (RoomModule module : room.getRoom().getFootprint()) {
-                float x = mapX + (room.getModuleX() + module.getX() - minX) * cell;
-                float y = mapY + (room.getModuleY() + module.getY() - minY) * cell;
-                font.draw(batch, label, x + (cell - label.width) / 2f, y + (cell + label.height) / 2f);
-            }
+            float x = mapX + (room.getModuleX() - minX) * cell;
+            float y = mapY + (room.getModuleY() - minY) * cell;
+            font.draw(batch, label, x + (cell - label.width) / 2f,
+                    y + (room.getRoom().getFootprint().size * cell + label.height) / 2f);
         }
         batch.end();
         font.getData().setScale(previousScaleX, previousScaleY);
@@ -177,10 +141,7 @@ public final class AreaMapDebugRenderer {
     private int ownerAt(FloorState floor, int x, int y) {
         for (int index = 0; index < floor.getRooms().size; index++) {
             PlacedRoom room = floor.getRooms().get(index);
-            for (int moduleIndex = 0; moduleIndex < room.getRoom().getFootprint().size; moduleIndex++) {
-                RoomModule module = room.getRoom().getFootprint().get(moduleIndex);
-                if (room.getModuleX() + module.getX() == x && room.getModuleY() + module.getY() == y) return index;
-            }
+            if (room.occupies(x, y)) return index;
         }
         return -1;
     }

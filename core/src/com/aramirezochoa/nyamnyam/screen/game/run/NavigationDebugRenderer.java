@@ -18,7 +18,7 @@ import com.badlogic.gdx.math.Matrix4;
 final class NavigationDebugRenderer {
     private final ShapeRenderer renderer = new ShapeRenderer();
 
-    void render(PlacedArea placement, Matrix4 projection) {
+    void render(PlacedRoom placement, Matrix4 projection) {
         RoomInstance room = placement.getRoom();
         int tile = room.getTileSize();
         renderer.setProjectionMatrix(projection);
@@ -44,25 +44,19 @@ final class NavigationDebugRenderer {
             float x = door.getX() + tile;
             float y = door.getY() + tile;
             if (door.getWidth() == 0) renderer.line(x, y, x, y + door.getHeight());
-            else {
-                renderer.rect(x, y, door.getWidth(), door.getHeight());
-                renderer.line(x + door.getWidth() / 2f, y,
-                        x + door.getWidth() / 2f, y + door.getHeight());
-            }
+            else renderer.rect(x, y, door.getWidth(), door.getHeight());
         }
         renderer.end();
-        if (room.getWidth() == 18 && (room.getHeight() == 11 || room.getHeight() == 23)) {
-            renderer.begin(ShapeRenderer.ShapeType.Filled);
-            for (RoomConnector door : room.getConnectors()) {
-                if (placement.getLink(door.getSlot()) != null && room.isCombatCleared()) continue;
-                char side = door.getSlot().charAt(0);
-                if (side != 'W' && side != 'E') continue;
-                if (placement.getLink(door.getSlot()) == null) renderer.setColor(0.4f, 0.4f, 0.4f, 1);
-                else renderer.setColor(0.8f, 0.15f, 0.12f, 1);
-                renderer.rect(door.getX() + (side == 'E' ? tile : 0), door.getY() + tile, tile, door.getHeight());
-            }
-            renderer.end();
+        renderer.begin(ShapeRenderer.ShapeType.Filled);
+        for (RoomConnector door : room.getConnectors()) {
+            if (placement.getLink(door.getSlot()) != null && room.isCombatCleared()) continue;
+            char side = door.getSlot().charAt(0);
+            if (side != 'W' && side != 'E') continue;
+            if (placement.getLink(door.getSlot()) == null) renderer.setColor(0.4f, 0.4f, 0.4f, 1);
+            else renderer.setColor(0.8f, 0.15f, 0.12f, 1);
+            renderer.rect(door.getX() + (side == 'E' ? tile : 0), door.getY() + tile, tile, door.getHeight());
         }
+        renderer.end();
     }
 
     void renderPortals(RoomInstance room, Matrix4 projection) {
@@ -86,10 +80,9 @@ final class NavigationDebugRenderer {
             if (room.getPortals().indexOf(portal, true) % 2 == 0) renderer.setColor(1f, 0.55f, 0.15f, 1f);
             else renderer.setColor(0.2f, 0.85f, 1f, 1f);
             float x = portal.getX(), y = portal.getY();
-            renderer.line(x, y, x + (portal.isVertical() ? 0 : portal.getLength()),
-                    y + (portal.isVertical() ? portal.getLength() : 0));
-            float cx = x + (portal.isVertical() ? 0 : portal.getLength() / 2);
-            float cy = y + (portal.isVertical() ? portal.getLength() / 2 : 0);
+            float size = portal.getLength();
+            renderer.rect(x, y, size, size);
+            float cx = x + size / 2f, cy = y + size / 2f;
             int dx = portal.getDirection().x, dy = portal.getDirection().y;
             renderer.line(cx - dx * 5, cy - dy * 5, cx + dx * 5, cy + dy * 5);
             renderer.line(cx + dx * 5, cy + dy * 5, cx + dy * 3, cy - dx * 3);

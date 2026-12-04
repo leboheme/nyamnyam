@@ -14,12 +14,6 @@ public final class RuntimeWorld {
         return actor;
     }
 
-    /** Move an existing actor between areas without resetting its identity or components. */
-    public void transferTo(RuntimeActor actor, RuntimeWorld destination) {
-        if (!actors.removeValue(actor, true)) throw new IllegalArgumentException("Actor is not in this world");
-        destination.actors.add(actor);
-    }
-
     public Array<RuntimeActor> getActors() { return actors; }
 
     public boolean hasUnresolvedCombat() {
@@ -44,7 +38,10 @@ public final class RuntimeWorld {
     public void render(SpriteBatch batch, RuntimePortalSystem portals) {
         if (actors.size == 0) return;
         batch.begin();
-        for (int i = 0; i < actors.size; i++) portals.renderActor(actors.get(i), batch);
+        for (int i = 0; i < actors.size; i++) {
+            RuntimeActor actor = actors.get(i);
+            if (!portals.isInTransit(actor)) actor.render(batch);
+        }
         batch.end();
     }
 
