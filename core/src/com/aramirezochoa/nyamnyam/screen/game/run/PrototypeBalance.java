@@ -40,6 +40,7 @@ public final class PrototypeBalance {
     public static final float WALKER_FATAL_PROXIMITY_SECONDS = 0.15f;
     public static final float WALKER_BURST_DELAY_MIN_SECONDS = 0.5f;
     public static final float WALKER_BURST_DELAY_MAX_SECONDS = 0.75f;
+    public static final float WALKER_SCARE_JUMP_SPEED = 112f;
     public static final float WALKER_BURST_VISUAL_SECONDS = 0.25f;
     public static final float TURNER_SENSE_INTERVAL_SECONDS = 0.1f;
     public static final float TURNER_VISION_RANGE_TILES = 5f;
@@ -64,6 +65,9 @@ public final class PrototypeBalance {
     public static final float NYAM_BITE_ACTIVE_SECONDS = 0.12f;
     public static final float NYAM_BITE_MIN_OVERLAP = 0.25f;
 
+    public static final float TURNER_DISTURBED_RETREAT_TILES = 2f;
+    public static final float TURNER_DISTURBED_SPEED_FACTOR = 1.6f;
+    public static final float TURNER_DISTURBED_LOOK_SECONDS = 0.35f;
     public static final float TURNER_BITE_WARNING_SECONDS = 0.3f;
     public static final float TURNER_BITE_RECOVERY_SECONDS = 0.4f;
     public static final float TURNER_BITE_JUMP_SPEED = 138f;

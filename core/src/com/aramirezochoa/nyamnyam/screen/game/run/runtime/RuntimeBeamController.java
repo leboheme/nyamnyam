@@ -45,7 +45,7 @@ public final class RuntimeBeamController implements ActorController<RuntimeActor
         contact = actor.addComponent(new RuntimeAttackComponent());
         contact.activate(RuntimeAttackBox.body(), direction < 0 ? DirectionType.LEFT : DirectionType.RIGHT,
                 target -> target != projectile.getSource() && target.getCollision().layer == CollisionLayer.ENEMY,
-                1, this::applyWear);
+                1, this::applyImpact);
         if (!terrain.canOccupy(actor.getTransform().position.x, actor.getTransform().position.y,
                 actor.getTransform().size.x, actor.getTransform().size.y)) explode();
     }
@@ -97,11 +97,13 @@ public final class RuntimeBeamController implements ActorController<RuntimeActor
         return true;
     }
 
-    private boolean applyWear(RuntimeActor beam, RuntimeActor target) {
-        RuntimeCombatComponent health = target.getComponent(RuntimeCombatComponent.class);
+    private boolean applyImpact(RuntimeActor beam, RuntimeActor target) {
+        RuntimeActor shooter = projectile.getSource();
+        RuntimeActor source = shooter == null ? beam : shooter;
+        if (!RuntimeExecutionContext.currentCombat().disturb(source, target)) return false;
         RuntimeWearComponent wear = target.getComponent(RuntimeWearComponent.class);
-        return health != null && health.isActive() && (health.hasInfiniteHealth() || health.getHealthHalves() > 0)
-                && wear != null && wear.apply(BEAM_WEAR_POWER);
+        if (wear != null) wear.apply(BEAM_WEAR_POWER);
+        return true;
     }
 
     private void startTransform() {

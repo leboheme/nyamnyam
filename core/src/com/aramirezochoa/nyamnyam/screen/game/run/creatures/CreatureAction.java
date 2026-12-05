@@ -9,6 +9,7 @@ public enum CreatureAction {
     FLEE,
     FATAL_PROXIMITY,
     BURST_DELAY,
+    SCARE_JUMP,
     PATROL,
     TURN_PAUSE,
     FOLLOW,

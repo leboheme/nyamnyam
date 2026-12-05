@@ -43,17 +43,29 @@ public final class RuntimeCombatSystem {
         return hit(attacker, target, damageHalves, false);
     }
 
+    /** Records a disturbance without applying damage or requesting a state transition. */
+    public boolean disturb(RuntimeActor source, RuntimeActor target) {
+        if (!canReceiveImpact(source, target)) return false;
+        RuntimeCombatComponent combat = target.getComponent(RuntimeCombatComponent.class);
+        return combat != null && combat.receiveDisturbance(source);
+    }
+
     private boolean hit(RuntimeActor attacker, RuntimeActor target, int damageHalves, boolean lethalToCreatures) {
-        if (damageHalves <= 0) return false;
-        if (attacker == target || !attacker.getLifecycle().isActive() || !target.getLifecycle().isActive()
-                || !target.getCollision().active) return false;
-        RuntimeHurtboxes hurtboxes = target.getComponent(RuntimeHurtboxes.class);
-        if (hurtboxes == null || !hurtboxes.isEnabled(target)) return false;
-        if (target.getComponent(RuntimePlayerComponent.class) != null) return survival.hit(target, damageHalves);
+        if (damageHalves < 0 || !canReceiveImpact(attacker, target)) return false;
+        if (target.getComponent(RuntimePlayerComponent.class) != null) {
+            return damageHalves > 0 && survival.hit(target, damageHalves);
+        }
         RuntimeCombatComponent combat = target.getComponent(RuntimeCombatComponent.class);
         if (combat == null) return false;
         int damage = lethalToCreatures ? Math.max(damageHalves, combat.getHealthHalves()) : damageHalves;
         return combat.receiveDamage(attacker, damage);
+    }
+
+    private boolean canReceiveImpact(RuntimeActor source, RuntimeActor target) {
+        if (source == target || !source.getLifecycle().isActive() || !target.getLifecycle().isActive()
+                || !target.getCollision().active) return false;
+        RuntimeHurtboxes hurtboxes = target.getComponent(RuntimeHurtboxes.class);
+        return hurtboxes != null && hurtboxes.isEnabled(target);
     }
 
     /** Hits every vulnerable actor reached by the burst once. */

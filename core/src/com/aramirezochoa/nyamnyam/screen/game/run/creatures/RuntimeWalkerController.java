@@ -31,6 +31,8 @@ public final class RuntimeWalkerController implements ActorController<RuntimeAct
     private final Array<RuntimeActor> visible = new Array<RuntimeActor>(8);
     private float senseTimer;
     private float fleeRemaining;
+    private final WalkerObserveState observe = new WalkerObserveState(this::flipFacing);
+    private final WalkerScareJumpState scare = new WalkerScareJumpState(observe, direction -> facing = direction);
 
     public RuntimeWalkerController(CollisionWorld terrain, RuntimeWorld world, DirectionType facing) {
         this.terrain = terrain;
@@ -45,11 +47,17 @@ public final class RuntimeWalkerController implements ActorController<RuntimeAct
         intent = component.getIntent();
         states = CreatureStateMachineFactory.create(actor, CreatureAction.OBSERVE, null,
                 this::registerStates, this);
+        CreatureStateMachineFactory.onDisturbed(actor, states, CreatureAction.SCARE_JUMP,
+                action -> switch (action) {
+                    case ADVANCE, REST, RETREAT -> true;
+                    case OBSERVE -> !observe.isAfterScare();
+                    default -> false;
+                }, scare::faceSource);
     }
 
     @Override public void update(float deltaTime) {
         RuntimeVisionDebugComponent vision = actor.getComponent(RuntimeVisionDebugComponent.class);
-        if (fleeRemaining <= 0 && !states.is(CreatureAction.FATAL_PROXIMITY)
+        if (!observe.isAfterScare() && !states.is(CreatureAction.SCARE_JUMP) && fleeRemaining <= 0 && !states.is(CreatureAction.FATAL_PROXIMITY)
                 && !states.is(CreatureAction.BURST_DELAY)
                 && (senseTimer -= deltaTime) <= 0 && vision != null) {
             senseTimer = WALKER_SENSE_INTERVAL_SECONDS;
@@ -107,6 +115,8 @@ public final class RuntimeWalkerController implements ActorController<RuntimeAct
         if (vision != null) vision.setDirection(states.is(CreatureAction.RETREAT) ? facing.flip() : facing);
     }
 
+    private void flipFacing() { facing = facing.flip(); }
+
     public CreatureAction getAction() {
         CreatureAction action = states.currentKey();
         return action == null ? CreatureAction.REST : action;
@@ -114,7 +124,7 @@ public final class RuntimeWalkerController implements ActorController<RuntimeAct
 
     private void registerStates(ActorStateMachine<RuntimeActor, CreatureAction> states) {
         states.register(CreatureAction.ADVANCE, new MovementState<>(CreatureAction.ADVANCE, 1, 0.6f, 1.4f));
-        states.register(CreatureAction.OBSERVE, new MovementState<>(CreatureAction.OBSERVE, 0, 0.8f, 1.8f));
+        states.register(CreatureAction.OBSERVE, observe);
         states.register(CreatureAction.RETREAT, new MovementState<>(CreatureAction.RETREAT, -1, 0.3f, 0.8f));
         states.register(CreatureAction.REST, new MovementState<>(CreatureAction.REST, 0, 0.4f, 1.2f));
         states.register(CreatureAction.FLEE, new MovementState<>(CreatureAction.FLEE, 0));
@@ -122,6 +132,8 @@ public final class RuntimeWalkerController implements ActorController<RuntimeAct
                 terrain, world, () -> facing, visible, this::playerWithinBurstRadius,
                 () -> states.transitionTo(CreatureAction.OBSERVE, actor)));
         states.register(CreatureAction.BURST_DELAY, new WalkerBurstDelayState(terrain.getTileSize()));
+        states.register(CreatureAction.SCARE_JUMP, scare);
+        states.onEnd(CreatureAction.SCARE_JUMP, CreatureAction.OBSERVE);
         states.onEnd(CreatureAction.FATAL_PROXIMITY, CreatureAction.BURST_DELAY);
         states.onEnd(CreatureAction.ADVANCE, CreatureAction.OBSERVE);
         states.onEnd(CreatureAction.RETREAT, CreatureAction.OBSERVE);

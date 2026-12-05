@@ -1,6 +1,8 @@
 package com.aramirezochoa.nyamnyam.screen.game.run.runtime;
 
-/** Tracks a creature's health in half-teeth and its most recent accepted hit. */
+import java.util.function.Consumer;
+
+/** Tracks creature health and the sources of accepted hits and disturbances. */
 public final class RuntimeCombatComponent implements RuntimeComponent {
     private final int maxHealthHalves;
     private final boolean infiniteHealth;
@@ -8,6 +10,8 @@ public final class RuntimeCombatComponent implements RuntimeComponent {
     private boolean active = true;
     private boolean defeatRequested;
     private RuntimeActor lastAttacker;
+    private RuntimeActor lastDisturber;
+    private Consumer<RuntimeActor> onDisturbed;
     private Runnable onHurt;
     private Runnable onDefeat;
     private float secondsSinceDamage = Float.POSITIVE_INFINITY;
@@ -32,6 +36,7 @@ public final class RuntimeCombatComponent implements RuntimeComponent {
     public int getMaxHealthHalves() { return maxHealthHalves; }
     public int getHealthHalves() { return healthHalves; }
     public RuntimeActor getLastAttacker() { return lastAttacker; }
+    public RuntimeActor getLastDisturber() { return lastDisturber; }
     public float getSecondsSinceDamage() { return secondsSinceDamage; }
 
     /** Binds the creature's transitions for accepted nonlethal damage and defeat. */
@@ -44,8 +49,18 @@ public final class RuntimeCombatComponent implements RuntimeComponent {
         secondsSinceDamage += deltaTime;
     }
 
+    /** Sets the creature behavior consulted when another actor disturbs it. */
+    public void onDisturbed(Consumer<RuntimeActor> reaction) { onDisturbed = reaction; }
+
+    boolean receiveDisturbance(RuntimeActor source) {
+        if (!active || defeatRequested) return false;
+        lastDisturber = source;
+        if (onDisturbed != null) onDisturbed.accept(source);
+        return true;
+    }
+
     boolean receiveDamage(RuntimeActor attacker, int damageHalves) {
-        if (!active || defeatRequested || damageHalves <= 0) return false;
+        if (!active || defeatRequested || damageHalves < 0) return false;
         lastAttacker = attacker;
         secondsSinceDamage = 0;
         if (!infiniteHealth) {
@@ -75,6 +90,8 @@ public final class RuntimeCombatComponent implements RuntimeComponent {
     @Override public void dispose() {
         active = false;
         lastAttacker = null;
+        lastDisturber = null;
+        onDisturbed = null;
         onHurt = null;
         onDefeat = null;
         defeatRequested = false;

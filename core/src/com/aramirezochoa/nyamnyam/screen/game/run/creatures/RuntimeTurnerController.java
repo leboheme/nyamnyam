@@ -37,9 +37,12 @@ final class RuntimeTurnerController implements ActorController<RuntimeActor> {
     private RuntimeActor biteTarget;
     private RuntimeAttackComponent attack;
     private float shakeElapsed;
+    private final TurnerWatchState watch = new TurnerWatchState();
+    private final TurnerRetreatState retreat;
 
     RuntimeTurnerController(CollisionWorld terrain, RuntimeWorld world, DirectionType facing) {
         this.terrain = terrain;
+        retreat = new TurnerRetreatState(terrain, watch);
         this.world = world;
         this.facing = facing;
     }
@@ -49,6 +52,8 @@ final class RuntimeTurnerController implements ActorController<RuntimeActor> {
         attack = actor.getComponent(RuntimeAttackComponent.class);
         states = CreatureStateMachineFactory.create(actor, CreatureAction.TURN_PAUSE, CreatureAction.OBSERVE,
                 this::registerStates, this);
+        CreatureStateMachineFactory.onDisturbed(actor, states, CreatureAction.RETREAT,
+                this::canReactToDisturbance, this::prepareDisturbanceRetreat);
     }
 
     private void registerStates(ActorStateMachine<RuntimeActor, CreatureAction> states) {
@@ -59,13 +64,15 @@ final class RuntimeTurnerController implements ActorController<RuntimeActor> {
         states.register(CreatureAction.TURN_PAUSE, new MovementState<>(CreatureAction.TURN_PAUSE, 0,
                 TURNER_OBSTACLE_PAUSE_SECONDS, TURNER_OBSTACLE_PAUSE_SECONDS));
         states.register(CreatureAction.FOLLOW, new MovementState<>(CreatureAction.FOLLOW, 1));
-        states.register(CreatureAction.WATCH, new MovementState<>(CreatureAction.WATCH, 0));
-        states.register(CreatureAction.RETREAT, new MovementState<>(CreatureAction.RETREAT, -1));
+        states.register(CreatureAction.WATCH, watch);
+        states.register(CreatureAction.RETREAT, retreat);
         states.register(CreatureAction.BITE_WARNING, new MovementState<>(CreatureAction.BITE_WARNING, 0,
                 TURNER_BITE_WARNING_SECONDS, TURNER_BITE_WARNING_SECONDS));
         states.register(CreatureAction.BITE_JUMP, new MovementState<>(CreatureAction.BITE_JUMP, 1));
         states.register(CreatureAction.BITE_RECOVERY, new MovementState<>(CreatureAction.BITE_RECOVERY, 0,
                 TURNER_BITE_RECOVERY_SECONDS, TURNER_BITE_RECOVERY_SECONDS));
+        states.onEnd(CreatureAction.RETREAT, CreatureAction.WATCH);
+        states.onEnd(CreatureAction.WATCH, CreatureAction.OBSERVE);
         states.onEnd(CreatureAction.BITE_WARNING, CreatureAction.BITE_JUMP);
         states.onEnd(CreatureAction.BITE_RECOVERY, CreatureAction.OBSERVE);
         states.onEnd(CreatureAction.PATROL, CreatureAction.OBSERVE);
@@ -83,6 +90,12 @@ final class RuntimeTurnerController implements ActorController<RuntimeActor> {
     @Override public void update(float deltaTime) {
         RuntimeIntent intent = actor.getIntentComponent().getIntent();
         intent.horizontal = 0;
+        if (retreat.isRunningFromDisturbance() || watch.isLookingBack()) {
+            states.update(actor, deltaTime);
+            facing = intent.facing;
+            actor.getComponent(RuntimeVisionDebugComponent.class).setDirection(facing);
+            return;
+        }
         if (states.is(CreatureAction.BITE_JUMP)) {
             updateBiteJump(intent);
             return;
@@ -162,6 +175,21 @@ final class RuntimeTurnerController implements ActorController<RuntimeActor> {
         }
         intent.facing = targetSide == null ? facing : targetSide;
         vision.setDirection(intent.facing);
+    }
+
+    private boolean canReactToDisturbance(CreatureAction action) {
+        return switch (action) {
+            case PATROL, OBSERVE, TURN_PAUSE, FOLLOW -> true;
+            case WATCH, RETREAT -> !retreat.isRunningFromDisturbance() && !watch.isLookingBack();
+            default -> false;
+        };
+    }
+
+    private void prepareDisturbanceRetreat(RuntimeActor source) {
+        targetSide = null;
+        visibleTarget = null;
+        senseRemaining = 0;
+        retreat.runFrom(source);
     }
 
     private boolean isGroundMovementBlocked(Rectangle body, DirectionType direction, float step) {

@@ -8,6 +8,7 @@ import com.aramirezochoa.nyamnyam.screen.game.run.runtime.RuntimeComponent;
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.RuntimeWearComponent;
 
 import java.util.function.Consumer;
+import java.util.function.Predicate;
 
 import static com.aramirezochoa.nyamnyam.screen.game.run.PrototypeBalance.CREATURE_HURT_SECONDS;
 
@@ -45,5 +46,15 @@ final class CreatureStateMachineFactory {
             }
         });
         return states;
+    }
+
+    /** Routes a disturbance to a configured state when the creature can react. */
+    static void onDisturbed(RuntimeActor actor, ActorStateMachine<RuntimeActor, CreatureAction> states,
+                            CreatureAction destination, Predicate<CreatureAction> canReact,
+                            Consumer<RuntimeActor> prepare) {
+        actor.getComponent(RuntimeCombatComponent.class).onDisturbed(source -> {
+            if (!actor.getMotion().grounded || !canReact.test(states.currentKey())) return;
+            if (states.is(destination) || states.transitionTo(destination, actor)) prepare.accept(source);
+        });
     }
 }
