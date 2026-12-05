@@ -100,10 +100,7 @@ public final class RuntimeBeamController implements ActorController<RuntimeActor
     private boolean applyImpact(RuntimeActor beam, RuntimeActor target) {
         RuntimeActor shooter = projectile.getSource();
         RuntimeActor source = shooter == null ? beam : shooter;
-        if (!RuntimeExecutionContext.currentCombat().disturb(source, target)) return false;
-        RuntimeWearComponent wear = target.getComponent(RuntimeWearComponent.class);
-        if (wear != null) wear.apply(BEAM_WEAR_POWER);
-        return true;
+        return RuntimeExecutionContext.currentCombat().disturb(source, target);
     }
 
     private void startTransform() {

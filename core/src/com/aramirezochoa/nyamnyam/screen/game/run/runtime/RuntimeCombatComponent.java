@@ -1,6 +1,8 @@
 package com.aramirezochoa.nyamnyam.screen.game.run.runtime;
 
+import java.util.function.BooleanSupplier;
 import java.util.function.Consumer;
+import java.util.function.DoublePredicate;
 
 /** Tracks creature health and the sources of accepted hits and disturbances. */
 public final class RuntimeCombatComponent implements RuntimeComponent {
@@ -12,6 +14,8 @@ public final class RuntimeCombatComponent implements RuntimeComponent {
     private RuntimeActor lastAttacker;
     private RuntimeActor lastDisturber;
     private Consumer<RuntimeActor> onDisturbed;
+    private DoublePredicate onStun;
+    private BooleanSupplier stunned;
     private Runnable onHurt;
     private Runnable onDefeat;
     private float secondsSinceDamage = Float.POSITIVE_INFINITY;
@@ -59,6 +63,18 @@ public final class RuntimeCombatComponent implements RuntimeComponent {
         return true;
     }
 
+    /** Binds the FSM transition and state query for explicit stun effects. */
+    public void setStunReaction(DoublePredicate onStun, BooleanSupplier stunned) {
+        this.onStun = onStun;
+        this.stunned = stunned;
+    }
+
+    public boolean isStunned() { return stunned != null && stunned.getAsBoolean(); }
+
+    boolean receiveStun(float seconds) {
+        return active && !defeatRequested && onStun != null && onStun.test(seconds);
+    }
+
     boolean receiveDamage(RuntimeActor attacker, int damageHalves) {
         if (!active || defeatRequested || damageHalves < 0) return false;
         lastAttacker = attacker;
@@ -92,6 +108,8 @@ public final class RuntimeCombatComponent implements RuntimeComponent {
         lastAttacker = null;
         lastDisturber = null;
         onDisturbed = null;
+        onStun = null;
+        stunned = null;
         onHurt = null;
         onDefeat = null;
         defeatRequested = false;

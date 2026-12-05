@@ -8,7 +8,6 @@ import com.aramirezochoa.nyamnyam.screen.game.run.runtime.RuntimeActor;
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.RuntimeCombatComponent;
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.RuntimeVisionDebugComponent;
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.RuntimeWorld;
-import com.aramirezochoa.nyamnyam.screen.game.run.runtime.RuntimeWearComponent;
 import com.badlogic.gdx.math.Rectangle;
 import com.aramirezochoa.nyamnyam.screen.game.room.RoomBubbleEmitter;
 import com.aramirezochoa.nyamnyam.screen.game.room.RoomInstance;
@@ -167,10 +166,7 @@ final class NavigationDebugRenderer {
             RuntimeCombatComponent health = actor.getComponent(RuntimeCombatComponent.class);
             if (health == null) continue;
             int halves = health.getHealthHalves();
-            String teeth = health.hasInfiniteHealth() ? "INF" : Integer.toString(halves / 2 + halves % 2);
-            RuntimeWearComponent wear = actor.getComponent(RuntimeWearComponent.class);
-            String stun = wear == null ? "-" : Integer.toString(wear.getRemaining());
-            String label = stun + " | " + teeth;
+            String label = health.hasInfiniteHealth() ? "INF" : Integer.toString(halves / 2 + halves % 2);
             Rectangle body = actor.getCollision().bounds;
             font.draw(batch, label, body.x, body.y + body.height + font.getLineHeight(), body.width,
                     Align.center, false);

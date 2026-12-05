@@ -57,8 +57,7 @@ public final class PrototypeBalance {
 
     public static final int NYAM_BITE_DAMAGE_HALVES = 2;
     public static final float DUMMY_PATROL_SPEED = 32f;
-    public static final int BEAM_WEAR_POWER = 1;
-    public static final float STANDARD_STUN_SECONDS = 0.6f;
+    public static final float DEBUG_STUN_SECONDS = 2f;
     public static final float CREATURE_HURT_SECONDS = 0.18f;
     public static final float CREATURE_DAMAGE_BLINK_SECONDS = 0.06f;
 

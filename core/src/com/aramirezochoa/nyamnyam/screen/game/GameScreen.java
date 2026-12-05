@@ -12,6 +12,7 @@ import com.aramirezochoa.nyamnyam.screen.game.debug.DebugConsole;
 import com.aramirezochoa.nyamnyam.screen.game.debug.RoomMapDebugRenderer;
 import com.aramirezochoa.nyamnyam.screen.game.debug.SeedCommand;
 import com.aramirezochoa.nyamnyam.screen.game.debug.KillAllCommand;
+import com.aramirezochoa.nyamnyam.screen.game.debug.StunAllCommand;
 import com.aramirezochoa.nyamnyam.screen.game.debug.SpawnCommand;
 import com.aramirezochoa.nyamnyam.screen.game.debug.RestartCommand;
 import com.aramirezochoa.nyamnyam.screen.game.debug.StatsCommand;
@@ -86,6 +87,7 @@ public class GameScreen extends AbstractScreen {
         debugConsole.registerCommand(new SeedCommand(this::startGeneratedRun, this::roomStatus));
         debugConsole.registerCommand(new RestartCommand(this::restartRun));
         debugConsole.registerCommand(new SpawnCommand(id -> runRuntime == null ? -1 : runRuntime.spawnPickup(id)));
+        debugConsole.registerCommand(new StunAllCommand(() -> runRuntime == null ? -1 : runRuntime.stunAllCreatures()));
         debugConsole.registerCommand(new KillAllCommand(() -> runRuntime == null ? -1 : runRuntime.defeatAllEnemies()));
         debugConsole.registerCommand(new StatsCommand(() -> runRuntime));
 

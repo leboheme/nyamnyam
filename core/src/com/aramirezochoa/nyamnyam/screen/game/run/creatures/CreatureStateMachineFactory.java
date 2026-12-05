@@ -5,7 +5,6 @@ import com.aramirezochoa.nyamnyam.screen.game.run.actor.ActorStateMachine;
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.RuntimeActor;
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.RuntimeCombatComponent;
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.RuntimeComponent;
-import com.aramirezochoa.nyamnyam.screen.game.run.runtime.RuntimeWearComponent;
 
 import java.util.function.Consumer;
 import java.util.function.Predicate;
@@ -26,17 +25,17 @@ final class CreatureStateMachineFactory {
         states.register(CreatureAction.DEFEATED, new CreatureReactionState(CreatureAction.DEFEATED, 0));
         CreatureAction recover = afterHurt == null ? initial : afterHurt;
         states.onEnd(CreatureAction.HURT, recover);
-        RuntimeWearComponent wear = actor.getComponent(RuntimeWearComponent.class);
-        if (wear != null) {
-            states.register(CreatureAction.STUNNED,
-                    new CreatureReactionState(CreatureAction.STUNNED, wear.getStunSeconds()));
-            states.onEnd(CreatureAction.STUNNED, recover);
-            states.onExit(CreatureAction.STUNNED, owner -> wear.reset());
-            wear.onStun(() -> states.transitionTo(CreatureAction.STUNNED, actor));
-        }
+        CreatureReactionState stunned = new CreatureReactionState(CreatureAction.STUNNED, 0);
+        states.register(CreatureAction.STUNNED, stunned);
+        states.onEnd(CreatureAction.STUNNED, recover);
         states.start(initial, actor);
 
         RuntimeCombatComponent health = actor.getComponent(RuntimeCombatComponent.class);
+        health.setStunReaction(seconds -> {
+            if (!states.transitionTo(CreatureAction.STUNNED, actor)) return false;
+            stunned.setRemaining((float) seconds);
+            return true;
+        }, () -> states.is(CreatureAction.STUNNED));
         health.setReactions(() -> states.restart(CreatureAction.HURT, actor),
                 () -> states.transitionTo(CreatureAction.DEFEATED, actor));
         actor.addComponent(new RuntimeComponent() {

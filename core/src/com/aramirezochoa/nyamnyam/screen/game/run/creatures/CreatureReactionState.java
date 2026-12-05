@@ -22,6 +22,8 @@ final class CreatureReactionState implements ActorBehaviorState<RuntimeActor, Cr
         remaining = duration;
     }
 
+    void setRemaining(float seconds) { remaining = seconds; }
+
     @Override public ActorStateSignal update(float deltaTime) {
         if (action == CreatureAction.DEFEATED) return ActorStateSignal.NONE;
         remaining -= deltaTime;

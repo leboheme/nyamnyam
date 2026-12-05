@@ -159,7 +159,7 @@ La caída propia mantiene una velocidad terminal común del mundo, independiente
 
 ### P7.A · Ciclo básico de combate
 
-Beam se convierte en burbuja vacía al alcanzar su límite de distancia o topar con terreno. Al impactar una zona vulnerable, Beam estalla y aplica un punto de desgaste a las criaturas que admiten ese efecto. Walker y Turner se aturden al segundo impacto durante 0,6 s. El desgaste parcial se conserva y el contador se repone al terminar el aturdimiento. Un golpe con daño interrumpe el aturdimiento con un sobresalto o derrota. Las burbujas físicas sirven para rebotar y encadenar estallidos y no infligen daño. El contacto pasivo con ambos no daña a Nyam. El estallido anunciado de Walker y el mordisco de Turner sí pueden dañarlo. El mordisco corto de Nyam quita un diente. Walker tiene un diente y Turner dos. El muñeco de prácticas tiene vida infinita y parpadea al recibir daño.
+Beam se convierte en burbuja vacía al alcanzar su límite de distancia o topar con terreno. Al impactar una zona vulnerable, Beam estalla y molesta a la criatura. Walker y Turner reaccionan según su comportamiento. El aturdimiento se aplica mediante efectos explícitos y termina al expirar su duración o al recibir un golpe que provoque sobresalto o derrota. Las burbujas físicas sirven para rebotar y encadenar estallidos y no infligen daño. El contacto pasivo con ambos no daña a Nyam. El estallido anunciado de Walker y el mordisco de Turner sí pueden dañarlo. El mordisco corto de Nyam quita un diente. Walker tiene un diente y Turner dos. El muñeco de prácticas tiene vida infinita y parpadea al recibir daño.
 
 La autoría de emisores y el alcance de las variantes están en [REMAKE_DIRECTION.md](REMAKE_DIRECTION.md#emisores-de-burbujas).
 

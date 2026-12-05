@@ -64,7 +64,7 @@ Al convertirse en burbuja, el BEAM conserva el centro como origen de referencia.
 
 ### Combate y ciclo de vida
 
-El [ciclo básico de combate](GAME_DESIGN.md#p7a--ciclo-básico-de-combate) fija las reglas jugables. Los ataques comprueban las zonas activas de `RuntimeHurtboxes`. Nyam, Walker y Turner empiezan con una zona del tamaño de su caja corporal. La protección temporal de Nyam deshabilita su zona durante la invulnerabilidad. `RuntimeCombatSystem` entrega impactos en medios dientes. La vida de las criaturas pertenece a su instancia de combate y la de Nyam conserva sus contenedores y tipos de diente. El sistema confirma la derrota y solicita la retirada en `RuntimeWorld`. `disturb(source, target)` registra el origen de una molestia sin tocar la vida ni pedir un cambio de estado. Beam registra al tirador y, durante esta iteración, también aplica su desgaste actual. Un golpe de cero daño mediante `hit` puede provocar el sobresalto de una criatura. El desgaste usa la misma detección de impactos. Su contador y duración pertenecen a un componente opcional que la factoría de FSM enlaza con `STUNNED`. La recompensa se evalúa antes de retirar al actor.
+El [ciclo básico de combate](GAME_DESIGN.md#p7a--ciclo-básico-de-combate) fija las reglas jugables. Los ataques comprueban las zonas activas de `RuntimeHurtboxes`. Nyam, Walker y Turner empiezan con una zona del tamaño de su caja corporal. La protección temporal de Nyam deshabilita su zona durante la invulnerabilidad. `RuntimeCombatSystem` entrega impactos en medios dientes. La vida de las criaturas pertenece a su instancia de combate y la de Nyam conserva sus contenedores y tipos de diente. El sistema confirma la derrota y solicita la retirada en `RuntimeWorld`. `disturb(source, target)` registra el origen de una molestia sin tocar la vida ni pedir un cambio de estado. Beam registra al tirador con esa operación. Un golpe de cero daño mediante `hit` puede provocar el sobresalto de una criatura. `stun(source, target, seconds)` pide una transición directa a `STUNNED` con una duración positiva. Devuelve si se aceptó la transición. Un objetivo aturdido conserva su temporizador si se le vuelve a aplicar el efecto. La recompensa se evalúa antes de retirar al actor.
 
 ### Física de sala y vuelos de drops
 
@@ -92,7 +92,7 @@ El [ciclo básico de combate](GAME_DESIGN.md#p7a--ciclo-básico-de-combate) fija
 | Cancelar carga de salto | ↑ o ↓ mientras se mantiene W |
 | Overlay de terreno, percepción y cajas de actores | F10 |
 
-Las acciones de juego mantenidas se procesan por separado de las acciones puntuales del menú. `GamePad` envía las cuatro acciones táctiles de movimiento, ataque y salto a `RunRuntime`. En Desktop, `DebugConsole` ofrece `seed`, `restart`, `killall`, `spawn` y `stats`. `spawn list` muestra los IDs disponibles y `stats` consulta la Cadence base. Las pruebas están en [PROTOTYPE.md](PROTOTYPE.md).
+Las acciones de juego mantenidas se procesan por separado de las acciones puntuales del menú. `GamePad` envía las cuatro acciones táctiles de movimiento, ataque y salto a `RunRuntime`. En Desktop, `DebugConsole` ofrece `seed`, `restart`, `killall`, `stunall`, `spawn` y `stats`. `stunall` usa a Nyam como origen para aturdir durante dos segundos a las criaturas vulnerables de la sala actual. `spawn list` muestra los IDs disponibles y `stats` consulta la Cadence base. Las pruebas están en [PROTOTYPE.md](PROTOTYPE.md).
 
 ### Emisores de burbujas
 
