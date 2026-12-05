@@ -30,16 +30,13 @@ public final class RuntimeWalkerController implements ActorController<RuntimeAct
     private DirectionType facing;
     private final CollisionWorld terrain;
     private final RuntimeWorld world;
-    private final RuntimeCombatSystem combat;
     private final Array<RuntimeActor> visible = new Array<RuntimeActor>(8);
     private float senseTimer;
     private float fleeRemaining;
 
-    public RuntimeWalkerController(CollisionWorld terrain, RuntimeWorld world, RuntimeCombatSystem combat,
-                                   DirectionType facing) {
+    public RuntimeWalkerController(CollisionWorld terrain, RuntimeWorld world, DirectionType facing) {
         this.terrain = terrain;
         this.world = world;
-        this.combat = combat;
         this.facing = facing;
     }
 
@@ -130,7 +127,7 @@ public final class RuntimeWalkerController implements ActorController<RuntimeAct
         states.register(CreatureAction.FATAL_PROXIMITY, new WalkerFatalProximityState(
                 terrain, world, () -> facing, visible, this::playerWithinBurstRadius,
                 () -> states.transitionTo(CreatureAction.OBSERVE, actor)));
-        states.register(CreatureAction.BURST_DELAY, new WalkerBurstDelayState(combat, world, terrain.getTileSize()));
+        states.register(CreatureAction.BURST_DELAY, new WalkerBurstDelayState(terrain.getTileSize()));
         states.onEnd(CreatureAction.FATAL_PROXIMITY, CreatureAction.BURST_DELAY);
         states.onEnd(CreatureAction.ADVANCE, CreatureAction.OBSERVE);
         states.onEnd(CreatureAction.RETREAT, CreatureAction.OBSERVE);

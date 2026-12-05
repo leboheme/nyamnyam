@@ -8,7 +8,8 @@ import com.aramirezochoa.nyamnyam.screen.game.run.actor.DirectionType;
 import com.aramirezochoa.nyamnyam.screen.game.run.actor.VisionQueries;
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.RuntimeActor;
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.RuntimeCombatComponent;
-import com.aramirezochoa.nyamnyam.screen.game.run.runtime.RuntimeCombatSystem;
+import com.aramirezochoa.nyamnyam.screen.game.run.runtime.RuntimeAttackBox;
+import com.aramirezochoa.nyamnyam.screen.game.run.runtime.RuntimeAttackComponent;
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.RuntimeIntent;
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.RuntimeMotion;
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.RuntimePlayerComponent;
@@ -26,7 +27,7 @@ final class RuntimeTurnerController implements ActorController<RuntimeActor> {
 
     private final CollisionWorld terrain;
     private final RuntimeWorld world;
-    private final RuntimeCombatSystem combat;
+    private final RuntimeAttackBox biteBox = RuntimeAttackBox.body();
     private final Array<RuntimeActor> visible = new Array<>(8);
     private final ActorStateMachine<RuntimeActor, Action> states = new ActorStateMachine<>();
     private RuntimeActor actor;
@@ -36,19 +37,18 @@ final class RuntimeTurnerController implements ActorController<RuntimeActor> {
     private float senseRemaining;
     private RuntimeActor visibleTarget;
     private RuntimeActor biteTarget;
-    private boolean biteAttempted;
+    private RuntimeAttackComponent attack;
     private float shakeElapsed;
 
-    RuntimeTurnerController(CollisionWorld terrain, RuntimeWorld world, RuntimeCombatSystem combat,
-                            DirectionType facing) {
+    RuntimeTurnerController(CollisionWorld terrain, RuntimeWorld world, DirectionType facing) {
         this.terrain = terrain;
         this.world = world;
-        this.combat = combat;
         this.facing = facing;
     }
 
     @Override public void init(RuntimeActor actor) {
         this.actor = actor;
+        attack = actor.getComponent(RuntimeAttackComponent.class);
         states.register(Action.PATROL, new MovementState<>(Action.PATROL, 1,
                 TURNER_WALK_MIN_SECONDS, TURNER_WALK_MAX_SECONDS));
         states.register(Action.OBSERVE, new MovementState<>(Action.OBSERVE, 0,
@@ -78,6 +78,7 @@ final class RuntimeTurnerController implements ActorController<RuntimeActor> {
             targetSide = null;
             visibleTarget = null;
             biteTarget = null;
+            attack.close();
             if (states.is(Action.BITE_WARNING) || states.is(Action.BITE_JUMP)) {
                 states.transitionTo(Action.BITE_RECOVERY, actor);
             }
@@ -118,6 +119,7 @@ final class RuntimeTurnerController implements ActorController<RuntimeActor> {
             shakeElapsed += deltaTime;
             states.update(actor, deltaTime);
             if (states.is(Action.BITE_JUMP)) {
+                attack.activate(biteBox, facing, candidate -> candidate == biteTarget, 1);
                 RuntimeMotion motion = actor.getMotion();
                 motion.velocity.y = TURNER_BITE_JUMP_SPEED;
                 motion.inertia.y = 0;
@@ -152,7 +154,6 @@ final class RuntimeTurnerController implements ActorController<RuntimeActor> {
                 } else if (states.is(Action.RETREAT)) {
                     facing = targetSide;
                     biteTarget = visibleTarget;
-                    biteAttempted = false;
                     shakeElapsed = 0;
                     states.transitionTo(Action.BITE_WARNING, actor);
                 }
@@ -175,12 +176,9 @@ final class RuntimeTurnerController implements ActorController<RuntimeActor> {
     }
 
     private void updateBiteJump(RuntimeIntent intent) {
-        if (!biteAttempted && biteTarget != null && biteTarget.getCollision().active
-                && actor.getCollision().bounds.overlaps(biteTarget.getCollision().bounds)) {
-            biteAttempted = true;
-            combat.hit(actor, biteTarget);
-        }
+        attack.evaluate(actor);
         if (actor.getMotion().grounded) {
+            attack.close();
             biteTarget = null;
             visibleTarget = null;
             targetSide = null;

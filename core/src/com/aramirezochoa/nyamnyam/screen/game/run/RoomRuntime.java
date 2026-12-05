@@ -34,6 +34,7 @@ final class RoomRuntime {
     private final RuntimePhysicsSystem runtimePhysicsSystem;
     private final RuntimeIntentSystem runtimeIntentSystem = new RuntimeIntentSystem();
     private final RuntimeCombatSystem runtimeCombatSystem;
+    private final RuntimeExecutionContext executionContext;
     private final RuntimeDropRewards dropRewards;
     private float lastIntendedX;
     private RoomLink requestedFrontTransition;
@@ -66,6 +67,7 @@ final class RoomRuntime {
         runtimePlayer = RuntimePlayerFactory.nyam(spawnX, spawnY, playerInput, textureAtlas, mediaManager);
         runtimeCombatSystem = new RuntimeCombatSystem(survivalService,
                 defeated -> dropRewards.onDefeat(defeated, runtimePlayer));
+        executionContext = new RuntimeExecutionContext(room, runtimeWorld, runtimeCombatSystem);
         for (RoomAttractor focus : room.getAttractors()) {
             RuntimeBubbleFocus.addTo(runtimeWorld, focus);
         }
@@ -74,6 +76,8 @@ final class RoomRuntime {
         }
         RuntimeActorBehavior.attach(runtimePlayer, new RuntimePlayerFireController(runtimeWorld,
                 bubbleTerrain, textureAtlas, mediaManager));
+        runtimePlayer.addComponent(new RuntimeAttackComponent());
+        runtimePlayer.addComponent(new RuntimePlayerBite(playerInput, mediaManager));
         runtimeWorld.add(runtimePlayer);
         if (health.isDefeated()) survivalService.beginDefeat(runtimePlayer);
         loadEnemies();
@@ -82,7 +86,7 @@ final class RoomRuntime {
     }
 
     public void update(float deltaTime) {
-        RuntimeExecutionContext.runInRoom(room, () -> simulate(deltaTime));
+        executionContext.runInRoom(() -> simulate(deltaTime));
     }
 
     private void simulate(float deltaTime) {
@@ -144,7 +148,7 @@ final class RoomRuntime {
             if (room.isCombatCleared() && spawn.getType().getRoomRole() == RoomRole.ENEMY) continue;
             runtimeWorld.add(RuntimeCreatureFactory.create(spawn.getType(),
                     (spawn.getX() + 1) * tileSize, (spawn.getY() + 1) * tileSize, i, spawn.getFacing(),
-                    collisionWorld, runtimeWorld, runtimeCombatSystem, textureAtlas));
+                    collisionWorld, runtimeWorld, textureAtlas));
         }
     }
 

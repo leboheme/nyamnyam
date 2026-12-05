@@ -37,6 +37,8 @@ restart
 
 Cada run de `world_01` empieza en `intro`, una sala despejada con un muñeco inmóvil e indestructible. La salida se puede usar desde el inicio. F10 muestra su caja corporal y sus dos zonas vulnerables de prueba.
 
+En la sala de prácticas, pulsar la tecla de mordisco del [contrato de controles](REMAKE_DIRECTION.md#controles-y-consola). Con F10, comprobar que el cuadrante rojo activa un solo impacto al solapar lo suficiente una zona rosa. Repetir de pie y en el aire y comprobar que el mordisco conserva el movimiento de Nyam. El muñeco es el único objetivo con zonas vulnerables en esta prueba.
+
 ## Combate, burbujas y derrota
 
 - Comprobar la animación de disparo y la conversión de Beam en burbuja vacía.

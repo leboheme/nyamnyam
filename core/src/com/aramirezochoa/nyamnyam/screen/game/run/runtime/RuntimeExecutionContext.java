@@ -2,24 +2,36 @@ package com.aramirezochoa.nyamnyam.screen.game.run.runtime;
 
 import com.aramirezochoa.nyamnyam.screen.game.room.RoomInstance;
 
-/** The room being simulated on the game thread. */
+/** Room-local simulation services scoped to the game thread. */
 public final class RuntimeExecutionContext {
-    private static RoomInstance currentRoom;
+    private static RuntimeExecutionContext current;
 
-    private RuntimeExecutionContext() { }
+    private final RoomInstance room;
+    private final RuntimeWorld world;
+    private final RuntimeCombatSystem combat;
 
-    public static RoomInstance currentRoom() {
-        if (currentRoom == null) throw new IllegalStateException("No room is being simulated");
-        return currentRoom;
+    public RuntimeExecutionContext(RoomInstance room, RuntimeWorld world, RuntimeCombatSystem combat) {
+        this.room = room;
+        this.world = world;
+        this.combat = combat;
     }
 
-    public static void runInRoom(RoomInstance room, Runnable simulation) {
-        RoomInstance previous = currentRoom;
-        currentRoom = room;
+    public static RoomInstance currentRoom() { return requireCurrent().room; }
+    public static RuntimeWorld currentWorld() { return requireCurrent().world; }
+    public static RuntimeCombatSystem currentCombat() { return requireCurrent().combat; }
+
+    public void runInRoom(Runnable simulation) {
+        RuntimeExecutionContext previous = current;
+        current = this;
         try {
             simulation.run();
         } finally {
-            currentRoom = previous;
+            current = previous;
         }
+    }
+
+    private static RuntimeExecutionContext requireCurrent() {
+        if (current == null) throw new IllegalStateException("No room is being simulated");
+        return current;
     }
 }

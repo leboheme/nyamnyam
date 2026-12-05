@@ -6,8 +6,9 @@ public final class PlayerInput {
     public boolean right;
     public boolean jump;
     public boolean action;
+    public boolean bitePressed;
 
     public void clear() {
-        left = right = jump = action = false;
+        left = right = jump = action = bitePressed = false;
     }
 }

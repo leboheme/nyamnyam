@@ -4,24 +4,19 @@ import com.aramirezochoa.nyamnyam.screen.game.run.actor.ActorBehaviorState;
 import com.aramirezochoa.nyamnyam.screen.game.run.actor.ActorStateSignal;
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.RuntimeActor;
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.RuntimeCombatComponent;
-import com.aramirezochoa.nyamnyam.screen.game.run.runtime.RuntimeCombatSystem;
-import com.aramirezochoa.nyamnyam.screen.game.run.runtime.RuntimeWorld;
+import com.aramirezochoa.nyamnyam.screen.game.run.runtime.RuntimeExecutionContext;
 import com.badlogic.gdx.math.MathUtils;
 
 import static com.aramirezochoa.nyamnyam.screen.game.run.PrototypeBalance.*;
 
 /** Runs Walker's warning delay, then emits a single burst and defeats Walker. */
 final class WalkerBurstDelayState implements ActorBehaviorState<RuntimeActor, CreatureAction> {
-    private final RuntimeCombatSystem combat;
-    private final RuntimeWorld world;
     private final float burstRadius;
     private RuntimeActor actor;
     private float remaining;
     private boolean fired;
 
-    WalkerBurstDelayState(RuntimeCombatSystem combat, RuntimeWorld world, float tileSize) {
-        this.combat = combat;
-        this.world = world;
+    WalkerBurstDelayState(float tileSize) {
         burstRadius = WALKER_BURST_RADIUS_TILES * tileSize;
     }
 
@@ -35,7 +30,7 @@ final class WalkerBurstDelayState implements ActorBehaviorState<RuntimeActor, Cr
         remaining -= deltaTime;
         if (remaining <= 0 && !fired) {
             fired = true;
-            combat.burst(world, actor, burstRadius);
+            RuntimeExecutionContext.currentCombat().burst(RuntimeExecutionContext.currentWorld(), actor, burstRadius);
             actor.getComponent(RuntimeCombatComponent.class).receiveHit(actor);
         }
         return ActorStateSignal.NONE;

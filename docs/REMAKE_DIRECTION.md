@@ -85,6 +85,7 @@ El [ciclo básico de combate](GAME_DESIGN.md#p7a--ciclo-básico-de-combate) fija
 | --- | --- |
 | Moverse | A/D o ←/→ |
 | Disparar | J |
+| Mordisco corto (C) | SPACE |
 | Saltar y rebotar | K |
 | Overlay de terreno, percepción y cajas de actores | F10 |
 

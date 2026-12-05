@@ -8,8 +8,15 @@ Las reglas jugables viven en [GAME_DESIGN.md](GAME_DESIGN.md). La autoría, el c
 
 - Un actor tiene identidad, transformada y ciclo de vida propios. Puede participar en la escena aunque sea invisible.
 - Un componente puede guardar estado, tomar decisiones y reaccionar a contactos o impactos. El callback recibe al actor dueño. Las capacidades reutilizables se comparten por composición cuando aparece un segundo uso.
-- Cuando un componente necesita consultar la sala durante la simulación, usa el contexto de ejecución activo. La room abre ese contexto y lo restaura al salir, incluso si hay una excepción. La sala consultada corresponde a la room que se está simulando en ese momento.
 - Cada clase declara su responsabilidad en un Javadoc breve junto a su definición. La guía recoge las fronteras entre piezas y los criterios para diseñarlas.
+
+## Contexto de ejecución
+
+`RoomRuntime` abre `RuntimeExecutionContext` durante la simulación de su sala y restaura el contexto anterior en `finally`. Los accesos tipados a la sala activa, su mundo de actores y su servicio de combate fallan fuera de ese tramo.
+
+Cuando una capacidad necesita uno de esos servicios durante la simulación, lo consulta en el punto de uso. Por ejemplo, un ataque consulta el mundo para buscar objetivos y el servicio de combate para entregar los impactos. La room conserva la propiedad de las instancias y los constructores reciben los datos de configuración propios de cada capacidad.
+
+La construcción y el render ocurren fuera del contexto. Por ejemplo, el overlay de depuración lee la caja activa del componente de ataque. Para incorporar otro servicio al contexto, comprueba que pertenezca a la sala activa y se necesite durante la simulación.
 
 ## Cuándo crear un sistema
 

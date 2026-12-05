@@ -6,8 +6,8 @@ import com.aramirezochoa.nyamnyam.screen.game.run.actor.VisionField;
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.CollisionLayer;
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.RuntimeActor;
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.RuntimeActorBehavior;
+import com.aramirezochoa.nyamnyam.screen.game.run.runtime.RuntimeAttackComponent;
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.RuntimeCombatComponent;
-import com.aramirezochoa.nyamnyam.screen.game.run.runtime.RuntimeCombatSystem;
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.RuntimeHurtboxes;
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.RuntimeIntentComponent;
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.RuntimeSpriteRenderer;
@@ -23,8 +23,7 @@ public final class RuntimeCreatureFactory {
     private RuntimeCreatureFactory() { }
 
     public static RuntimeActor create(CreatureType type, float x, float y, int layoutSpawnIndex,
-                                      DirectionType facing, CollisionWorld terrain, RuntimeWorld world,
-                                      RuntimeCombatSystem combat, TextureAtlas atlas) {
+                                      DirectionType facing, CollisionWorld terrain, RuntimeWorld world, TextureAtlas atlas) {
         RuntimeActor actor = new RuntimeActor();
         actor.getTransform().set(x, y, type.getDimension().x, type.getDimension().y);
         actor.getCollision().layer = CollisionLayer.ENEMY;
@@ -51,14 +50,15 @@ public final class RuntimeCreatureFactory {
             case WALKER -> {
                 addVision(actor, terrain, facing, WALKER_VISION_RANGE_TILES,
                         WALKER_VISION_HALF_ANGLE_DEGREES, WALKER_VISIBLE_SAMPLES);
-                RuntimeWalkerController controller = new RuntimeWalkerController(terrain, world, combat, facing);
+                RuntimeWalkerController controller = new RuntimeWalkerController(terrain, world, facing);
                 RuntimeActorBehavior.attach(actor, controller);
                 if (atlas != null) actor.setRenderer(new RuntimeWalkerRenderer(atlas.findRegion("WALKER_STAND"), controller));
             }
             case TURNER -> {
+                actor.addComponent(new RuntimeAttackComponent());
                 addVision(actor, terrain, facing, TURNER_VISION_RANGE_TILES,
                         TURNER_VISION_HALF_ANGLE_DEGREES, TURNER_VISIBLE_SAMPLES);
-                RuntimeTurnerController controller = new RuntimeTurnerController(terrain, world, combat, facing);
+                RuntimeTurnerController controller = new RuntimeTurnerController(terrain, world, facing);
                 RuntimeActorBehavior.attach(actor, controller);
                 if (atlas != null) actor.setRenderer(new RuntimeTurnerRenderer(atlas.findRegion("TURNER_STAND"), controller));
             }

@@ -12,6 +12,7 @@ import com.aramirezochoa.nyamnyam.screen.game.room.RoomInstance;
 import com.aramirezochoa.nyamnyam.screen.game.room.RoomLedge;
 import com.aramirezochoa.nyamnyam.screen.game.room.RoomPortal;
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.RuntimeHurtboxes;
+import com.aramirezochoa.nyamnyam.screen.game.run.runtime.RuntimeAttackComponent;
 import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
 import com.badlogic.gdx.math.Matrix4;
 
@@ -131,6 +132,11 @@ final class NavigationDebugRenderer {
                     hurtboxes.copyWorldBounds(actor, i, combatBounds);
                     renderer.rect(combatBounds.x, combatBounds.y, combatBounds.width, combatBounds.height);
                 }
+            }
+            RuntimeAttackComponent attack = actor.getComponent(RuntimeAttackComponent.class);
+            if (attack != null && attack.copyActiveBounds(actor, combatBounds)) {
+                renderer.setColor(1f, 0.25f, 0.15f, 1f);
+                renderer.rect(combatBounds.x, combatBounds.y, combatBounds.width, combatBounds.height);
             }
             RuntimeVisionDebugComponent vision = actor.getComponent(RuntimeVisionDebugComponent.class);
             if (vision == null) continue;

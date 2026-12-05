@@ -44,6 +44,7 @@ public class RunRuntime {
                 || Gdx.input.isKeyPressed(Input.Keys.RIGHT);
         input.jump = touchInput.jump || Gdx.input.isKeyPressed(Input.Keys.K);
         input.action = touchInput.action || Gdx.input.isKeyPressed(Input.Keys.J);
+        input.bitePressed = Gdx.input.isKeyJustPressed(Input.Keys.SPACE);
         if (interact) roomRuntime.interact();
         if (!roomRuntime.getRuntimePlayer().getCollision().active) input.clear();
         roomRuntime.update(deltaTime);
