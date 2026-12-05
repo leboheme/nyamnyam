@@ -33,6 +33,10 @@ restart
 - En la room alta, probar el recorrido por plataformas y el atajo de portal en ambos sentidos. Comprobar que la cámara conserva la escala, que mantener W no repite la entrada y que otros actores siguen su movimiento habitual.
 - Usar `killall` para revisar conexiones rápidamente. Comprueba que se resuelve el combate de la room actual y aparecen las recompensas que salgan del sorteo. Después probar también combate normal y una sesión HTML/móvil representativa.
 
+## Sala de prácticas
+
+Cada run de `world_01` empieza en `intro`, una sala despejada con un muñeco inmóvil e indestructible. La salida se puede usar desde el inicio. F10 muestra su caja corporal y sus dos zonas vulnerables de prueba.
+
 ## Combate, burbujas y derrota
 
 - Comprobar la animación de disparo y la conversión de Beam en burbuja vacía.

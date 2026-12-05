@@ -24,7 +24,7 @@ public class RunRuntime {
     private final NavigationDebugRenderer navigationDebugRenderer = new NavigationDebugRenderer();
     private final PlayerInput playerInput = new PlayerInput();
     private final PlayerInput touchInput = new PlayerInput();
-    private boolean perceptionDebug;
+    private boolean actorDebug;
 
     public RunRuntime(MediaManager mediaManager, RunState runState, GameStatus gameStatus,
                       float spawnX, float spawnY) {
@@ -36,7 +36,7 @@ public class RunRuntime {
     }
 
     public void update(float deltaTime, boolean interact) {
-        if (Gdx.input.isKeyJustPressed(Input.Keys.F10)) perceptionDebug = !perceptionDebug;
+        if (Gdx.input.isKeyJustPressed(Input.Keys.F10)) actorDebug = !actorDebug;
         PlayerInput input = playerInput;
         input.left = touchInput.left || Gdx.input.isKeyPressed(Input.Keys.A)
                 || Gdx.input.isKeyPressed(Input.Keys.LEFT);
@@ -80,8 +80,8 @@ public class RunRuntime {
         navigationDebugRenderer.renderPortals(room, projection);
         entityBatch.setProjectionMatrix(projection);
         roomRuntime.renderEntities(entityBatch, projection);
-        if (perceptionDebug) {
-            navigationDebugRenderer.renderRuntimePerception(roomRuntime.getRuntimeWorld(), projection);
+        if (actorDebug) {
+            navigationDebugRenderer.renderRuntimeActors(roomRuntime.getRuntimeWorld(), projection);
             navigationDebugRenderer.renderLedges(room, projection);
         }
     }

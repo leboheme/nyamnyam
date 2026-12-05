@@ -13,4 +13,5 @@
  <tile id="61"><properties><property name="kind" value="enemy"/><property name="enemyType" value="HOPPER"/></properties></tile>
  <tile id="60"><properties><property name="kind" value="enemy"/><property name="enemyType" value="BIG_WALKER"/></properties></tile>
  <tile id="59"><properties><property name="kind" value="enemy"/><property name="enemyType" value="CHASER"/></properties></tile>
+ <tile id="58"><properties><property name="kind" value="enemy"/><property name="enemyType" value="DUMMY"/></properties></tile>
 </tileset>

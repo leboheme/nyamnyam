@@ -11,12 +11,14 @@ import com.aramirezochoa.nyamnyam.screen.game.room.RoomBubbleEmitter;
 import com.aramirezochoa.nyamnyam.screen.game.room.RoomInstance;
 import com.aramirezochoa.nyamnyam.screen.game.room.RoomLedge;
 import com.aramirezochoa.nyamnyam.screen.game.room.RoomPortal;
+import com.aramirezochoa.nyamnyam.screen.game.run.runtime.RuntimeHurtboxes;
 import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
 import com.badlogic.gdx.math.Matrix4;
 
 /** Temporary world overlay for reviewing room boundaries and available portals. */
 final class NavigationDebugRenderer {
     private final ShapeRenderer renderer = new ShapeRenderer();
+    private final Rectangle combatBounds = new Rectangle();
 
     void render(PlacedRoom placement, Matrix4 projection) {
         RoomInstance room = placement.getRoom();
@@ -108,16 +110,30 @@ final class NavigationDebugRenderer {
         renderer.end();
     }
 
-    void renderRuntimePerception(RuntimeWorld world, Matrix4 projection) {
+    void renderRuntimeActors(RuntimeWorld world, Matrix4 projection) {
         renderer.setProjectionMatrix(projection);
         renderer.begin(ShapeRenderer.ShapeType.Line);
         for (RuntimeActor actor : world.getActors()) {
-            if (!actor.getLifecycle().isActive()) continue;
-            RuntimeVisionDebugComponent vision = actor.getComponent(RuntimeVisionDebugComponent.class);
-            if (vision == null || !actor.getCollision().active) continue;
+            if (!actor.getLifecycle().isActive() || !actor.getCollision().active) continue;
             Rectangle body = actor.getCollision().bounds;
-            renderer.setColor(0.3f, 0.6f, 1f, 1f);
-            renderer.rect(body.x, body.y, body.width, body.height);
+            if (body.width > 0 && body.height > 0) {
+                switch (actor.getCollision().layer) {
+                    case PLAYER -> renderer.setColor(0.35f, 1f, 0.4f, 1f);
+                    case ENEMY -> renderer.setColor(0.3f, 0.6f, 1f, 1f);
+                    default -> renderer.setColor(0.95f, 0.85f, 0.35f, 1f);
+                }
+                renderer.rect(body.x, body.y, body.width, body.height);
+            }
+            RuntimeHurtboxes hurtboxes = actor.getComponent(RuntimeHurtboxes.class);
+            if (hurtboxes != null) {
+                renderer.setColor(1f, 0.45f, 0.85f, 1f);
+                for (int i = 0; i < hurtboxes.size(); i++) {
+                    hurtboxes.copyWorldBounds(actor, i, combatBounds);
+                    renderer.rect(combatBounds.x, combatBounds.y, combatBounds.width, combatBounds.height);
+                }
+            }
+            RuntimeVisionDebugComponent vision = actor.getComponent(RuntimeVisionDebugComponent.class);
+            if (vision == null) continue;
             float x = body.x + body.width / 2;
             float y = body.y + body.height * vision.getEyeHeightFraction();
             VisionField field = vision.getField();

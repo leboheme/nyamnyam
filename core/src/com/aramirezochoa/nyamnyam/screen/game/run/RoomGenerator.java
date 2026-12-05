@@ -16,6 +16,7 @@ import java.util.Set;
 
 /** Grows a seeded floor by fitting authored rooms to available doors on the map grid. */
 final class RoomGenerator {
+    private static final String INTRO_PATH = "1x1/intro";
     private static final int MIN_ROOMS = 5;
     private static final int MAX_ROOMS = 7;
     private static final int MAX_ATTEMPTS = 64;
@@ -24,10 +25,12 @@ final class RoomGenerator {
     private final WorldConfig world;
     private final List<PlacedRoom> catalog = new ArrayList<PlacedRoom>();
     private final List<PlacedRoom> roots = new ArrayList<PlacedRoom>();
+    private final boolean hasIntro;
 
     RoomGenerator(RoomLoader loader, WorldConfig world) {
         this.loader = loader;
         this.world = world;
+        hasIntro = world.rooms.containsKey(INTRO_PATH);
         List<String> paths = new ArrayList<String>(world.rooms.keySet());
         Collections.sort(paths);
         for (String path : paths) {
@@ -44,10 +47,14 @@ final class RoomGenerator {
                 }
             }
             PlacedRoom template = new PlacedRoom(path, preview, 0, 0);
+            if (INTRO_PATH.equals(path)) {
+                if (preview.getHeight() != 11) throw new IllegalArgumentException("Intro must be a 1x1 room");
+                continue;
+            }
             catalog.add(template);
-            if (preview.getHeight() == 11) roots.add(template);
+            if (!hasIntro && preview.getHeight() == 11) roots.add(template);
         }
-        if (roots.isEmpty()) throw new IllegalArgumentException("World needs a 1x1 starting room");
+        if (!hasIntro && roots.isEmpty()) throw new IllegalArgumentException("World needs a 1x1 starting room");
     }
 
     FloorState generate(long seed) {
@@ -55,8 +62,8 @@ final class RoomGenerator {
         int roomCount = MIN_ROOMS + random.nextInt(MAX_ROOMS - MIN_ROOMS + 1);
         for (int attempt = 0; attempt < MAX_ATTEMPTS; attempt++) {
             FloorState floor = new FloorState(seed);
-            PlacedRoom root = roots.get(random.nextInt(roots.size()));
-            floor.addPlacement(createRoom(root.getTemplatePath(), 0, 0, random));
+            String rootPath = hasIntro ? INTRO_PATH : roots.get(random.nextInt(roots.size())).getTemplatePath();
+            floor.addPlacement(createRoom(rootPath, 0, 0, random));
             while (floor.getRooms().size < roomCount) {
                 List<Placement> choices = candidates(floor);
                 if (choices.isEmpty()) break;

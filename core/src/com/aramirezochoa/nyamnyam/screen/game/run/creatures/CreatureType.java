@@ -8,7 +8,8 @@ import com.badlogic.gdx.math.Vector2;
 /** Immutable species attributes shared by creature actors. */
 public enum CreatureType {
     WALKER(16, 16, CreatureSize.SMALL, RoomRole.ENEMY, Constant.ENEMY_WALK_VELOCITY),
-    TURNER(16, 16, CreatureSize.SMALL, RoomRole.ENEMY, Constant.ENEMY_WALK_VELOCITY);
+    TURNER(16, 16, CreatureSize.SMALL, RoomRole.ENEMY, Constant.ENEMY_WALK_VELOCITY),
+    DUMMY(Constant.TILE_SIZE, 3 * Constant.TILE_SIZE, CreatureSize.MEDIUM, RoomRole.PREY, 0);
 
     private final int width, height;
     private final CreatureSize size;

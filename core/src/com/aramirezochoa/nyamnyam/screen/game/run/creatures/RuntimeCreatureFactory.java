@@ -8,10 +8,13 @@ import com.aramirezochoa.nyamnyam.screen.game.run.runtime.RuntimeActor;
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.RuntimeActorBehavior;
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.RuntimeCombatComponent;
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.RuntimeCombatSystem;
+import com.aramirezochoa.nyamnyam.screen.game.run.runtime.RuntimeHurtboxes;
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.RuntimeIntentComponent;
+import com.aramirezochoa.nyamnyam.screen.game.run.runtime.RuntimeSpriteRenderer;
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.RuntimeVisionDebugComponent;
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.RuntimeWorld;
 import com.badlogic.gdx.graphics.g2d.TextureAtlas;
+import com.badlogic.gdx.math.Rectangle;
 
 import static com.aramirezochoa.nyamnyam.screen.game.run.PrototypeBalance.*;
 
@@ -30,6 +33,21 @@ public final class RuntimeCreatureFactory {
         actor.addComponent(new RuntimeIntentComponent());
         actor.addComponent(new RuntimeCombatComponent());
         switch (type) {
+            case DUMMY -> {
+                float tile = terrain.getTileSize();
+                actor.addComponent(new RuntimeHurtboxes(new Rectangle(0, tile / 4, tile, tile),
+                        new Rectangle(0, 7 * tile / 4, tile, tile)));
+                actor.getComponent(RuntimeCombatComponent.class).setActive(false);
+                if (atlas != null) {
+                    RuntimeSpriteRenderer sprite = new RuntimeSpriteRenderer(atlas.findRegion("WALKER_STAND"));
+                    actor.setRenderer((dummy, batch) -> {
+                        float previousColor = batch.getPackedColor();
+                        batch.setColor(0.9f, 0.6f, 0.35f, 1f);
+                        sprite.render(dummy, batch);
+                        batch.setPackedColor(previousColor);
+                    });
+                }
+            }
             case WALKER -> {
                 addVision(actor, terrain, facing, WALKER_VISION_RANGE_TILES,
                         WALKER_VISION_HALF_ANGLE_DEGREES, WALKER_VISIBLE_SAMPLES);

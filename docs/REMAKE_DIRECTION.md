@@ -26,7 +26,7 @@ Los TMX de diseño de `world_01` están en `art_files/stages/rooms/world_01/1x1/
 
 ### Generación reproducible
 
-El generador valida dimensiones y llegadas de puertas. Una seed elige una room base inicial, emplazamientos disponibles y un layout por colocación. El perfil actual busca de cinco a siete rooms, una bifurcación, un callejón sin salida, conexiones en ambos ejes y al menos una room alta. Cada pieza reserva toda su huella. Dos puertas compatibles conectan cuando sus módulos son vecinos y los lados se oponen. El enlace bidireccional guarda room y slot. Los vecinos compatibles pueden cerrar bucles y los accesos sin enlace quedan cerrados.
+El generador valida dimensiones y llegadas de puertas. Una seed elige una room base inicial, emplazamientos disponibles y un layout por colocación. El perfil actual busca de cinco a siete rooms, una bifurcación, un callejón sin salida, conexiones en ambos ejes y al menos una room alta. Cada pieza reserva toda su huella. Dos puertas compatibles conectan cuando sus módulos son vecinos y los lados se oponen. El enlace bidireccional guarda room y slot. Los vecinos compatibles pueden cerrar bucles y los accesos sin enlace quedan cerrados. Si el catálogo incluye `1x1/intro`, esa pieza se usa como inicio fijo y se excluye de las colocaciones posteriores.
 
 Se valida la conectividad del recorrido completo. La misma seed, catálogo y versión del algoritmo reproducen el recorrido y su población inicial. Cada colocación tiene su propia instancia mutable. La validación no comprueba que sea posible completar a pie todos los encuentros o saltos.
 
@@ -86,7 +86,7 @@ El [ciclo básico de combate](GAME_DESIGN.md#p7a--ciclo-básico-de-combate) fija
 | Moverse | A/D o ←/→ |
 | Disparar | J |
 | Saltar y rebotar | K |
-| Overlay de navegación y percepción | F10 |
+| Overlay de terreno, percepción y cajas de actores | F10 |
 
 Las acciones de juego mantenidas se procesan por separado de las acciones puntuales del menú. `GamePad` envía las cuatro acciones táctiles de movimiento, ataque y salto a `RunRuntime`. En Desktop, `DebugConsole` ofrece `seed`, `restart`, `killall`, `spawn` y `stats`. `spawn list` muestra los IDs disponibles y `stats` consulta la Cadence base. Las pruebas están en [PROTOTYPE.md](PROTOTYPE.md).
 
