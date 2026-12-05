@@ -7,7 +7,6 @@ import com.aramirezochoa.nyamnyam.screen.game.run.actor.ActorStateMachine;
 import com.aramirezochoa.nyamnyam.screen.game.run.actor.DirectionType;
 import com.aramirezochoa.nyamnyam.screen.game.run.actor.VisionQueries;
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.RuntimeActor;
-import com.aramirezochoa.nyamnyam.screen.game.run.runtime.RuntimeCombatSystem;
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.RuntimeAttackBox;
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.RuntimeAttackComponent;
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.RuntimeIntent;
@@ -109,7 +108,7 @@ final class RuntimeTurnerController implements ActorController<RuntimeActor> {
             states.update(actor, deltaTime);
             if (states.is(Action.BITE_JUMP)) {
                 attack.activate(biteBox, facing, candidate -> candidate == biteTarget, 1,
-                        RuntimeCombatSystem.Impact.DAMAGE);
+                        BASIC_ENEMY_DAMAGE_HALVES);
                 RuntimeMotion motion = actor.getMotion();
                 motion.velocity.y = TURNER_BITE_JUMP_SPEED;
                 motion.inertia.y = 0;

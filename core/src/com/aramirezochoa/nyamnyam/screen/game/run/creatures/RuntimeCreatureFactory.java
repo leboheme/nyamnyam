@@ -30,16 +30,20 @@ public final class RuntimeCreatureFactory {
         actor.getMotion().affectedByGravity = true;
         actor.addComponent(new RuntimeCreatureComponent(type, layoutSpawnIndex));
         actor.addComponent(new RuntimeIntentComponent());
-        actor.addComponent(new RuntimeCombatComponent());
+        RuntimeCombatComponent health = actor.addComponent(type == CreatureType.DUMMY
+                ? RuntimeCombatComponent.infiniteHealth() : new RuntimeCombatComponent(type.getHealthHalves()));
         switch (type) {
             case DUMMY -> {
                 float tile = terrain.getTileSize();
                 actor.addComponent(new RuntimeHurtboxes(new Rectangle(0, tile / 4, tile, tile),
                         new Rectangle(0, 7 * tile / 4, tile, tile)));
-                actor.getComponent(RuntimeCombatComponent.class).setActive(false);
+                actor.addComponent(new RuntimeDummyPatrol(terrain, facing));
                 if (atlas != null) {
                     RuntimeSpriteRenderer sprite = new RuntimeSpriteRenderer(atlas.findRegion("WALKER_STAND"));
                     actor.setRenderer((dummy, batch) -> {
+                        float elapsed = health.getSecondsSinceDamage();
+                        if (elapsed < DUMMY_DAMAGE_FLASH_SECONDS
+                                && ((int) (elapsed / DUMMY_DAMAGE_BLINK_SECONDS) & 1) == 0) return;
                         float previousColor = batch.getPackedColor();
                         batch.setColor(0.9f, 0.6f, 0.35f, 1f);
                         sprite.render(dummy, batch);

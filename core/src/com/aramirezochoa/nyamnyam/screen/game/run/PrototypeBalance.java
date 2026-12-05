@@ -54,6 +54,11 @@ public final class PrototypeBalance {
     public static final float TURNER_PAUSE_MAX_SECONDS = 0.9f;
     public static final float TURNER_OBSTACLE_PAUSE_SECONDS = 0.15f;
 
+    public static final int NYAM_BITE_DAMAGE_HALVES = 2;
+    public static final float DUMMY_PATROL_SPEED = 32f;
+    public static final float DUMMY_DAMAGE_FLASH_SECONDS = 0.3f;
+    public static final float DUMMY_DAMAGE_BLINK_SECONDS = 0.06f;
+
     public static final float NYAM_BITE_ACTIVE_SECONDS = 0.12f;
     public static final float NYAM_BITE_MIN_OVERLAP = 0.25f;
 

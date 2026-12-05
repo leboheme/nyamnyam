@@ -157,7 +157,7 @@ La caída propia mantiene una velocidad terminal común del mundo, independiente
 
 ### P7.A · Ciclo básico de combate
 
-Beam se convierte en burbuja vacía al alcanzar su límite de distancia o topar con terreno. Si Beam choca con una criatura, el proyectil estalla y la criatura sigue su comportamiento. Las burbujas físicas sirven para rebotar y encadenar estallidos y no infligen daño. El contacto pasivo con ambos no daña a Nyam. El estallido anunciado de Walker y el mordisco de Turner sí pueden dañarlo. El daño ordinario entre criaturas aún no les quita vida.
+Beam se convierte en burbuja vacía al alcanzar su límite de distancia o topar con terreno. Si Beam choca con una criatura, el proyectil estalla y la criatura sigue su comportamiento. Las burbujas físicas sirven para rebotar y encadenar estallidos y no infligen daño. El contacto pasivo con ambos no daña a Nyam. El estallido anunciado de Walker y el mordisco de Turner sí pueden dañarlo. El mordisco corto de Nyam quita un diente. Walker tiene un diente y Turner dos. El muñeco de prácticas tiene vida infinita y parpadea al recibir daño.
 
 La autoría de emisores y el alcance de las variantes están en [REMAKE_DIRECTION.md](REMAKE_DIRECTION.md#emisores-de-burbujas).
 

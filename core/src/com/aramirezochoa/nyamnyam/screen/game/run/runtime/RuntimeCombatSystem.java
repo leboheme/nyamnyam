@@ -8,14 +8,11 @@ import com.badlogic.gdx.math.Rectangle;
 import com.badlogic.gdx.utils.Array;
 import java.util.function.Consumer;
 
+import static com.aramirezochoa.nyamnyam.screen.game.run.PrototypeBalance.BASIC_ENEMY_DAMAGE_HALVES;
 import static com.aramirezochoa.nyamnyam.screen.game.run.PrototypeBalance.WALKER_BURST_VISUAL_SECONDS;
 
 /** Resolves attacks between actors belonging to one area. */
 public final class RuntimeCombatSystem {
-    public enum Impact {
-        DAMAGE, DEFEAT
-    }
-
     private static final class Burst {
         float x, y, radius, elapsed;
         Burst(float x, float y, float radius) {
@@ -42,18 +39,21 @@ public final class RuntimeCombatSystem {
     }
 
     /** Delivers an impact to an actor with active vulnerable zones. */
-    public boolean hit(RuntimeActor attacker, RuntimeActor target, Impact impact) {
+    public boolean hit(RuntimeActor attacker, RuntimeActor target, int damageHalves) {
+        return hit(attacker, target, damageHalves, false);
+    }
+
+    private boolean hit(RuntimeActor attacker, RuntimeActor target, int damageHalves, boolean lethalToCreatures) {
+        if (damageHalves <= 0) return false;
         if (attacker == target || !attacker.getLifecycle().isActive() || !target.getLifecycle().isActive()
                 || !target.getCollision().active) return false;
         RuntimeHurtboxes hurtboxes = target.getComponent(RuntimeHurtboxes.class);
         if (hurtboxes == null || !hurtboxes.isEnabled(target)) return false;
-        if (target.getComponent(RuntimePlayerComponent.class) != null) return survival.hit(target);
+        if (target.getComponent(RuntimePlayerComponent.class) != null) return survival.hit(target, damageHalves);
         RuntimeCombatComponent combat = target.getComponent(RuntimeCombatComponent.class);
         if (combat == null) return false;
-        return switch (impact) {
-            case DAMAGE -> combat.receiveDamage(attacker);
-            case DEFEAT -> combat.requestDefeat(attacker);
-        };
+        int damage = lethalToCreatures ? Math.max(damageHalves, combat.getHealthHalves()) : damageHalves;
+        return combat.receiveDamage(attacker, damage);
     }
 
     /** Hits every vulnerable actor reached by the burst once. */
@@ -67,7 +67,7 @@ public final class RuntimeCombatSystem {
             for (int i = 0; i < hurtboxes.size(); i++) {
                 hurtboxes.copyWorldBounds(target, i, burstZone);
                 if (reaches(x, y, radius, burstZone)) {
-                    hit(source, target, Impact.DEFEAT);
+                    hit(source, target, BASIC_ENEMY_DAMAGE_HALVES, true);
                     break;
                 }
             }

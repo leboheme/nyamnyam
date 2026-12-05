@@ -64,7 +64,7 @@ Al convertirse en burbuja, el BEAM conserva el centro como origen de referencia.
 
 ### Combate y ciclo de vida
 
-El [ciclo básico de combate](GAME_DESIGN.md#p7a--ciclo-básico-de-combate) fija las reglas jugables. Los ataques comprueban las zonas activas de `RuntimeHurtboxes`. Nyam, Walker y Turner empiezan con una zona del tamaño de su caja corporal. La protección temporal de Nyam deshabilita su zona durante la invulnerabilidad. `RuntimeCombatSystem` entrega los impactos, confirma la derrota y solicita la retirada en `RuntimeWorld`. La recompensa se evalúa antes de retirar al actor.
+El [ciclo básico de combate](GAME_DESIGN.md#p7a--ciclo-básico-de-combate) fija las reglas jugables. Los ataques comprueban las zonas activas de `RuntimeHurtboxes`. Nyam, Walker y Turner empiezan con una zona del tamaño de su caja corporal. La protección temporal de Nyam deshabilita su zona durante la invulnerabilidad. `RuntimeCombatSystem` entrega impactos en medios dientes. La vida de las criaturas pertenece a su instancia de combate y la de Nyam conserva sus contenedores y tipos de diente. El sistema confirma la derrota y solicita la retirada en `RuntimeWorld`. La recompensa se evalúa antes de retirar al actor.
 
 ### Física de sala y vuelos de drops
 

@@ -11,6 +11,7 @@ import com.aramirezochoa.nyamnyam.screen.game.room.RoomRenderer;
 import com.aramirezochoa.nyamnyam.screen.game.status.GameStatus;
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Input;
+import com.badlogic.gdx.graphics.g2d.BitmapFont;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 
 /** Coordinates input and presentation for the visible room; gameplay belongs to its area. */
@@ -25,9 +26,11 @@ public class RunRuntime {
     private final PlayerInput playerInput = new PlayerInput();
     private final PlayerInput touchInput = new PlayerInput();
     private boolean actorDebug;
+    private final BitmapFont debugHealthFont;
 
     public RunRuntime(MediaManager mediaManager, RunState runState, GameStatus gameStatus,
                       float spawnX, float spawnY) {
+        debugHealthFont = mediaManager.get("data/game/font-14.fnt");
         placement = runState.getCurrentFloor().getCurrentPlacement();
         camera = new GameplayCamera(Constant.GAMEPLAY_VIEWPORT_WIDTH, Constant.GAMEPLAY_VIEWPORT_HEIGHT);
         roomRenderer = new RoomRenderer(mediaManager.get("data/stages/tiles.png"));
@@ -84,6 +87,7 @@ public class RunRuntime {
         if (actorDebug) {
             navigationDebugRenderer.renderRuntimeActors(roomRuntime.getRuntimeWorld(), projection);
             navigationDebugRenderer.renderLedges(room, projection);
+            navigationDebugRenderer.renderCreatureHealth(roomRuntime.getRuntimeWorld(), entityBatch, debugHealthFont);
         }
     }
 

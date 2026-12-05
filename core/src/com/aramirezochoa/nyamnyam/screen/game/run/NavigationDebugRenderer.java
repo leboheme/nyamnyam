@@ -3,7 +3,9 @@ package com.aramirezochoa.nyamnyam.screen.game.run;
 import com.aramirezochoa.nyamnyam.screen.game.room.RoomConnector;
 import com.aramirezochoa.nyamnyam.screen.game.run.actor.DirectionType;
 import com.aramirezochoa.nyamnyam.screen.game.run.actor.VisionField;
+import com.aramirezochoa.nyamnyam.screen.game.run.creatures.RuntimeCreatureComponent;
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.RuntimeActor;
+import com.aramirezochoa.nyamnyam.screen.game.run.runtime.RuntimeCombatComponent;
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.RuntimeVisionDebugComponent;
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.RuntimeWorld;
 import com.badlogic.gdx.math.Rectangle;
@@ -13,8 +15,11 @@ import com.aramirezochoa.nyamnyam.screen.game.room.RoomLedge;
 import com.aramirezochoa.nyamnyam.screen.game.room.RoomPortal;
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.RuntimeHurtboxes;
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.RuntimeAttackComponent;
+import com.badlogic.gdx.graphics.g2d.BitmapFont;
+import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
 import com.badlogic.gdx.math.Matrix4;
+import com.badlogic.gdx.utils.Align;
 
 /** Temporary world overlay for reviewing room boundaries and available portals. */
 final class NavigationDebugRenderer {
@@ -151,6 +156,22 @@ final class NavigationDebugRenderer {
             renderer.line(farX, y - extent, farX, y + extent);
         }
         renderer.end();
+    }
+
+    void renderCreatureHealth(RuntimeWorld world, SpriteBatch batch, BitmapFont font) {
+        batch.begin();
+        for (RuntimeActor actor : world.getActors()) {
+            if (!actor.getLifecycle().isActive() || !actor.getCollision().active
+                    || actor.getComponent(RuntimeCreatureComponent.class) == null) continue;
+            RuntimeCombatComponent health = actor.getComponent(RuntimeCombatComponent.class);
+            if (health == null) continue;
+            int halves = health.getHealthHalves();
+            String label = health.hasInfiniteHealth() ? "INF" : Integer.toString(halves / 2 + halves % 2);
+            Rectangle body = actor.getCollision().bounds;
+            font.draw(batch, label, body.x, body.y + body.height + font.getLineHeight(), body.width,
+                    Align.center, false);
+        }
+        batch.end();
     }
 
     void dispose() { renderer.dispose(); }

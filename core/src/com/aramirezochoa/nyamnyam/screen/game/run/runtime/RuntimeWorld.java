@@ -1,5 +1,7 @@
 package com.aramirezochoa.nyamnyam.screen.game.run.runtime;
 
+import com.aramirezochoa.nyamnyam.screen.game.run.RoomRole;
+import com.aramirezochoa.nyamnyam.screen.game.run.creatures.RuntimeCreatureComponent;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.utils.Array;
 
@@ -19,7 +21,9 @@ public final class RuntimeWorld {
     public boolean hasUnresolvedCombat() {
         for (RuntimeActor actor : actors) {
             RuntimeCombatComponent combat = actor.getComponent(RuntimeCombatComponent.class);
-            if (combat != null && combat.isActive()) return true;
+            RuntimeCreatureComponent creature = actor.getComponent(RuntimeCreatureComponent.class);
+            if (actor.getLifecycle().isActive() && creature != null && creature.getRoomRole() == RoomRole.ENEMY
+                    && combat != null && combat.isActive()) return true;
         }
         return false;
     }

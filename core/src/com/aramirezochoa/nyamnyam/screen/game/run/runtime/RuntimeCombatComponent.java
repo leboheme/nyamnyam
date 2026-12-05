@@ -1,26 +1,56 @@
 package com.aramirezochoa.nyamnyam.screen.game.run.runtime;
 
-/** Combat participation for a runtime actor. */
+/** Tracks a creature's health in half-teeth and its most recent accepted hit. */
 public final class RuntimeCombatComponent implements RuntimeComponent {
+    private final int maxHealthHalves;
+    private final boolean infiniteHealth;
+    private int healthHalves;
     private boolean active = true;
     private boolean defeatRequested;
     private RuntimeActor lastAttacker;
+    private float secondsSinceDamage = Float.POSITIVE_INFINITY;
+
+    public RuntimeCombatComponent(int maxHealthHalves) {
+        this(maxHealthHalves, false);
+        if (maxHealthHalves <= 0) throw new IllegalArgumentException("Health must be positive");
+    }
+
+    private RuntimeCombatComponent(int maxHealthHalves, boolean infiniteHealth) {
+        this.maxHealthHalves = maxHealthHalves;
+        this.infiniteHealth = infiniteHealth;
+        healthHalves = maxHealthHalves;
+    }
+
+    public static RuntimeCombatComponent infiniteHealth() {
+        return new RuntimeCombatComponent(0, true);
+    }
 
     public boolean isActive() { return active; }
-    public void setActive(boolean active) { this.active = active; }
-    public boolean wasDefeatRequested() { return defeatRequested; }
+    public boolean hasInfiniteHealth() { return infiniteHealth; }
+    public int getMaxHealthHalves() { return maxHealthHalves; }
+    public int getHealthHalves() { return healthHalves; }
     public RuntimeActor getLastAttacker() { return lastAttacker; }
+    public float getSecondsSinceDamage() { return secondsSinceDamage; }
 
-    /** Records ordinary damage while creatures are using provisional health rules. */
-    boolean receiveDamage(RuntimeActor attacker) {
-        if (!active || defeatRequested) return false;
+    @Override public void update(float deltaTime, RuntimeActor actor) {
+        secondsSinceDamage += deltaTime;
+    }
+
+    boolean receiveDamage(RuntimeActor attacker, int damageHalves) {
+        if (!active || defeatRequested || damageHalves <= 0) return false;
         lastAttacker = attacker;
+        secondsSinceDamage = 0;
+        if (!infiniteHealth) {
+            healthHalves = Math.max(0, healthHalves - damageHalves);
+            if (healthHalves == 0) defeatRequested = true;
+        }
         return true;
     }
 
     public boolean requestDefeat(RuntimeActor attacker) {
-        if (!active || defeatRequested) return false;
+        if (!active || defeatRequested || infiniteHealth) return false;
         lastAttacker = attacker;
+        healthHalves = 0;
         defeatRequested = true;
         return true;
     }
@@ -28,6 +58,7 @@ public final class RuntimeCombatComponent implements RuntimeComponent {
     public boolean consumeDefeatRequest() {
         if (!defeatRequested) return false;
         defeatRequested = false;
+        active = false;
         return true;
     }
 

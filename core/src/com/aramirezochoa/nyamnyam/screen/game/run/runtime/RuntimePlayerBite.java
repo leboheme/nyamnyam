@@ -6,13 +6,14 @@ import com.badlogic.gdx.math.Rectangle;
 
 import static com.aramirezochoa.nyamnyam.screen.game.run.PrototypeBalance.NYAM_BITE_ACTIVE_SECONDS;
 import static com.aramirezochoa.nyamnyam.screen.game.run.PrototypeBalance.NYAM_BITE_MIN_OVERLAP;
+import static com.aramirezochoa.nyamnyam.screen.game.run.PrototypeBalance.NYAM_BITE_DAMAGE_HALVES;
 
 /** Controls the input, duration and feedback of Nyam's short bite. */
 public final class RuntimePlayerBite implements RuntimeComponent {
     private final PlayerInput input;
     private final MediaManager media;
     private final RuntimeAttackBox box = RuntimeAttackBox.againstHurtboxes(
-            new Rectangle(0.5f, 0.5f, 0.5f, 0.5f), NYAM_BITE_MIN_OVERLAP);
+            new Rectangle(0.5f, 0f, 0.5f, 1f), NYAM_BITE_MIN_OVERLAP);
     private float remaining;
 
     public RuntimePlayerBite(PlayerInput input, MediaManager media) {
@@ -30,7 +31,7 @@ public final class RuntimePlayerBite implements RuntimeComponent {
 
         boolean active = remaining > 0;
         if (!active && input.bitePressed) {
-            attack.activate(box, actor.getIntentComponent().getIntent().facing, target -> true, 1, RuntimeCombatSystem.Impact.DAMAGE);
+            attack.activate(box, actor.getIntentComponent().getIntent().facing, target -> true, 1, NYAM_BITE_DAMAGE_HALVES);
             remaining = NYAM_BITE_ACTIVE_SECONDS;
             RuntimePlayerRenderer renderer = actor.getComponent(RuntimePlayerRenderer.class);
             if (renderer != null) renderer.showEating();

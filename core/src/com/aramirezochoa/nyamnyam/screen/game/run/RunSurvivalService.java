@@ -18,11 +18,11 @@ public class RunSurvivalService {
     }
 
     /** Applies a deliberate attack to the current player, once per protection window. */
-    public boolean hit(RuntimeActor player) {
+    public boolean hit(RuntimeActor player, int damageHalves) {
         if (player == null || !player.getLifecycle().isActive() || health.isDefeated()) return false;
         RuntimePlayerComponent component = player.getComponent(RuntimePlayerComponent.class);
         if (component == null || !component.canReceiveHit()) return false;
-        health.damage(BASIC_ENEMY_DAMAGE_HALVES);
+        health.damage(damageHalves);
         runtime.getMediaManager().playSound(MediaManager.SOUND_NYAM_HIT);
         component.protect(PLAYER_HIT_INVULNERABILITY_SECONDS);
         if (health.isDefeated()) beginDefeat(player);
