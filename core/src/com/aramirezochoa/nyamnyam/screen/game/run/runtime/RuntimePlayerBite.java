@@ -30,7 +30,7 @@ public final class RuntimePlayerBite implements RuntimeComponent {
 
         boolean active = remaining > 0;
         if (!active && input.bitePressed) {
-            attack.activate(box, actor.getIntentComponent().getIntent().facing, target -> true, 1);
+            attack.activate(box, actor.getIntentComponent().getIntent().facing, target -> true, 1, RuntimeCombatSystem.Impact.DAMAGE);
             remaining = NYAM_BITE_ACTIVE_SECONDS;
             RuntimePlayerRenderer renderer = actor.getComponent(RuntimePlayerRenderer.class);
             if (renderer != null) renderer.showEating();

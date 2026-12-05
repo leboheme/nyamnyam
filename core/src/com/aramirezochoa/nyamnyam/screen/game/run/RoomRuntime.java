@@ -127,7 +127,7 @@ final class RoomRuntime {
             RuntimeCreatureComponent creature = actor.getComponent(RuntimeCreatureComponent.class);
             RuntimeCombatComponent combat = actor.getComponent(RuntimeCombatComponent.class);
             if (creature != null && creature.getRoomRole() == RoomRole.ENEMY
-                    && combat != null && combat.receiveHit(null)) defeated++;
+                    && combat != null && combat.requestDefeat(null)) defeated++;
         }
         return defeated;
     }

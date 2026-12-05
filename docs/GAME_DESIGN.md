@@ -157,7 +157,7 @@ La caída propia mantiene una velocidad terminal común del mundo, independiente
 
 ### P7.A · Ciclo básico de combate
 
-Beam se convierte en burbuja vacía al alcanzar su límite de distancia o topar con terreno. Un impacto de Beam o el contacto con una burbuja física paralizan a Walker. Otro impacto válido mientras está paralizado lo derrota. Turner usa el mismo ciclo de parálisis y derrota. El contacto pasivo con ambos no daña a Nyam. El estallido anunciado de Walker y el mordisco de Turner sí pueden dañarlo. El daño ordinario entre criaturas aún no les quita vida.
+Beam se convierte en burbuja vacía al alcanzar su límite de distancia o topar con terreno. Si Beam choca con una criatura, el proyectil estalla y la criatura sigue su comportamiento. Las burbujas físicas sirven para rebotar y encadenar estallidos y no infligen daño. El contacto pasivo con ambos no daña a Nyam. El estallido anunciado de Walker y el mordisco de Turner sí pueden dañarlo. El daño ordinario entre criaturas aún no les quita vida.
 
 La autoría de emisores y el alcance de las variantes están en [REMAKE_DIRECTION.md](REMAKE_DIRECTION.md#emisores-de-burbujas).
 
@@ -225,7 +225,7 @@ Los personajes comparten la física de burbujas, pero pueden tener ataques y for
 
 | Personaje | Ataque y generación | Rasgo propio |
 | --- | --- | --- |
-| Nyam | Beam, descrito en [P7.A](#p7a--ciclo-básico-de-combate). | Puede paralizar y derrotar enemigos según [P7.A](#p7a--ciclo-básico-de-combate). |
+| Nyam | Beam, descrito en [P7.A](#p7a--ciclo-básico-de-combate). | Mordisco corto disponible en la prueba de combate. |
 | Gluty | Lengüetazo. | Posible remate a distancia con lengua; reglas exactas pendientes. |
 | Tfly | Aleteo. | Posible empuje o remate de burbujas contra superficies; reglas exactas pendientes. |
 
@@ -303,7 +303,7 @@ El primer bestiario se construye a partir de comportamientos sencillos. La varie
 | **Hopper** | Caminante que intenta superar muros bajos. Se detiene para preparar el salto, conserva el rumbo en el aire y se recupera al aterrizar. Si descarta el obstáculo, gira; si choca durante el intento, gira al aterrizar. Puede caer por los bordes. |
 | **Chaser** | Patrulla y utiliza la visión para localizar al protagonista. Persigue horizontalmente su última posición observada e intenta saltar muros con una respuesta más inmediata que Hopper. Un muro que no considera saltable lo detiene durante la persecución. Si pierde la pista, investiga mirando a ambos lados antes de volver a patrullar; detectar de nuevo al objetivo interrumpe la búsqueda. |
 
-Walker y Turner están disponibles en el revamp. Las demás filas recogen propuestas de diseño. El estallido de Walker alcanza una vez a cada cuerpo dentro de un radio de 1,5 tiles, medido desde el centro de Walker hasta el punto más cercano del cuerpo. Nyam recibe el daño normal del juego; las demás criaturas reciben el aviso de ataque y podrán reaccionar cuando se implemente su conducta. El estallido no crea una bomba física persistente y, por ahora, no comprueba si hay terreno entre Walker y el objetivo. La muerte por susto sigue el cierre normal del área. Las pequeñas variaciones de duración se eligen al empezar cada fase, no cada frame. Las pausas afectan al movimiento propio; no suspenden gravedad, inercia ni colisiones. Los tiempos y velocidades siguen siendo ajustes de prototipo, no balance definitivo.
+Walker y Turner están disponibles en el revamp. Las demás filas recogen propuestas de diseño. El estallido de Walker alcanza una vez a cada objetivo con una zona vulnerable dentro de un radio de 1,5 tiles, medido desde el centro de Walker hasta el punto más cercano de esa zona. Nyam recibe el daño normal del juego. El estallido derrota a las demás criaturas alcanzadas que admiten daño letal. El estallido no crea una bomba física persistente y, por ahora, no comprueba si hay terreno entre Walker y el objetivo. La muerte por susto sigue el cierre normal del área. Las pequeñas variaciones de duración se eligen al empezar cada fase, no cada frame. Las pausas afectan al movimiento propio; no suspenden gravedad, inercia ni colisiones. Los tiempos y velocidades siguen siendo ajustes de prototipo, no balance definitivo.
 
 El papel de una criatura en la sala es independiente de su conducta: `roomRole = ENEMY` hace que su presencia bloquee la apertura de puertas; `PREY` no la bloquea. Walker es `ENEMY` en esta primera prueba aunque huya de Nyam. Ser presa comestible o actuar agresivamente no se deduce de `roomRole`.
 

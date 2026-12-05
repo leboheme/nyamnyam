@@ -12,6 +12,10 @@ import static com.aramirezochoa.nyamnyam.screen.game.run.PrototypeBalance.WALKER
 
 /** Resolves attacks between actors belonging to one area. */
 public final class RuntimeCombatSystem {
+    public enum Impact {
+        DAMAGE, DEFEAT
+    }
+
     private static final class Burst {
         float x, y, radius, elapsed;
         Burst(float x, float y, float radius) {
@@ -21,6 +25,7 @@ public final class RuntimeCombatSystem {
 
     private final RunSurvivalService survival;
     private final Consumer<RuntimeActor> rewardDefeat;
+    private final Rectangle burstZone = new Rectangle();
     private final Array<Burst> bursts = new Array<Burst>();
     private final ShapeRenderer renderer = new ShapeRenderer();
 
@@ -36,27 +41,35 @@ public final class RuntimeCombatSystem {
         return dx * dx + dy * dy <= radius * radius;
     }
 
-    /** Applies ordinary damage to one target confirmed by the attacker's behavior. */
-    public boolean hit(RuntimeActor attacker, RuntimeActor target) {
+    /** Delivers an impact to an actor with active vulnerable zones. */
+    public boolean hit(RuntimeActor attacker, RuntimeActor target, Impact impact) {
         if (attacker == target || !attacker.getLifecycle().isActive() || !target.getLifecycle().isActive()
                 || !target.getCollision().active) return false;
+        RuntimeHurtboxes hurtboxes = target.getComponent(RuntimeHurtboxes.class);
+        if (hurtboxes == null || !hurtboxes.isEnabled(target)) return false;
         if (target.getComponent(RuntimePlayerComponent.class) != null) return survival.hit(target);
         RuntimeCombatComponent combat = target.getComponent(RuntimeCombatComponent.class);
-        return combat != null && combat.receiveDamage(attacker);
+        if (combat == null) return false;
+        return switch (impact) {
+            case DAMAGE -> combat.receiveDamage(attacker);
+            case DEFEAT -> combat.requestDefeat(attacker);
+        };
     }
 
-    /** Every active actor in the blast receives one hit, except its source. */
+    /** Hits every vulnerable actor reached by the burst once. */
     public void burst(RuntimeWorld world, RuntimeActor source, float radius) {
         Rectangle body = source.getCollision().bounds;
         float x = body.x + body.width / 2, y = body.y + body.height / 2;
         bursts.add(new Burst(x, y, radius));
         for (RuntimeActor target : world.getActors()) {
-            if (target == source || !target.getLifecycle().isActive() || !target.getCollision().active
-                    || !reaches(x, y, radius, target.getCollision().bounds)) continue;
-            if (target.getComponent(RuntimePlayerComponent.class) != null) survival.hit(target);
-            else {
-                RuntimeCombatComponent combat = target.getComponent(RuntimeCombatComponent.class);
-                if (combat != null) combat.receiveHit(source);
+            RuntimeHurtboxes hurtboxes = target.getComponent(RuntimeHurtboxes.class);
+            if (hurtboxes == null || !hurtboxes.isEnabled(target)) continue;
+            for (int i = 0; i < hurtboxes.size(); i++) {
+                hurtboxes.copyWorldBounds(target, i, burstZone);
+                if (reaches(x, y, radius, burstZone)) {
+                    hit(source, target, Impact.DEFEAT);
+                    break;
+                }
             }
         }
     }

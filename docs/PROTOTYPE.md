@@ -41,10 +41,10 @@ En la sala de prácticas, pulsar la tecla de mordisco del [contrato de controles
 
 ## Combate, burbujas y derrota
 
-- Comprobar la animación de disparo y la conversión de Beam en burbuja vacía.
+- Comprobar la animación de disparo y la conversión de Beam en burbuja vacía. Con F10, comprobar que el área vulnerable de Nyam se atenúa durante la invulnerabilidad y vuelve a activarse después.
 - Probar paso lateral, impacto vertical y rebote sobre burbujas. Comprobar que varias burbujas solapadas estallan en cadena y que una pared interrumpe la propagación.
 - Probar Turner en Shelves. Dejar que patrulle sin intervenir, acercarse dentro de su campo visual a la misma altura y comparar su reacción con Walker. Acorrálarlo contra una pared y junto a un borde y probar el tembleque, el mordisco durante el salto y la salida al otro lado. Esquivar el salto, interrumpir el aviso con Beam y comprobar que derrotarlo abre las salidas.
-- Parar a Walker con Beam o una burbuja y derrotarlo con el siguiente impacto válido. Revisar la animación previa a su estallido, el daño y la apertura de las puertas de la room.
+- Disparar Beam contra Walker y Turner y comprobar que el proyectil estalla al contacto y ambos siguen activos. Comprobar el estallido de las burbujas al contacto vertical, el daño del estallido de Walker y la apertura de las puertas con `killall` si quedan enemigos.
 - Recoger drops tras un combate y revisar los dientes con `spawn list` y `spawn <id>`. Comprobar que un diente que Nyam no pueda recoger sigue desplazándose sin bloquearlo.
 - Agotar la salud y comprobar la animación de derrota, la pausa y el retorno al menú.
 

@@ -6,22 +6,20 @@ import com.badlogic.gdx.math.Rectangle;
 /** An attack rectangle expressed as fractions of the source's physical bounds. */
 public final class RuntimeAttackBox {
     private final Rectangle relative;
-    private final boolean useHurtboxes;
     private final float minOverlap;
     private final Rectangle targetBounds = new Rectangle();
 
-    private RuntimeAttackBox(Rectangle relative, boolean useHurtboxes, float minOverlap) {
+    private RuntimeAttackBox(Rectangle relative, float minOverlap) {
         this.relative = new Rectangle(relative);
-        this.useHurtboxes = useHurtboxes;
         this.minOverlap = minOverlap;
     }
 
     public static RuntimeAttackBox body() {
-        return new RuntimeAttackBox(new Rectangle(0, 0, 1, 1), false, 0);
+        return new RuntimeAttackBox(new Rectangle(0, 0, 1, 1), 0);
     }
 
     public static RuntimeAttackBox againstHurtboxes(Rectangle relative, float minOverlap) {
-        return new RuntimeAttackBox(relative, true, minOverlap);
+        return new RuntimeAttackBox(relative, minOverlap);
     }
 
     void copyWorldBounds(RuntimeActor source, DirectionType direction, Rectangle output) {
@@ -32,10 +30,8 @@ public final class RuntimeAttackBox {
     }
 
     boolean reaches(Rectangle attack, RuntimeActor target) {
-        if (!useHurtboxes) return attack.overlaps(target.getCollision().bounds);
-
         RuntimeHurtboxes hurtboxes = target.getComponent(RuntimeHurtboxes.class);
-        if (hurtboxes == null) return false;
+        if (hurtboxes == null || !hurtboxes.isEnabled(target)) return false;
         for (int i = 0; i < hurtboxes.size(); i++) {
             hurtboxes.copyWorldBounds(target, i, targetBounds);
             float width = Math.min(attack.x + attack.width, targetBounds.x + targetBounds.width)

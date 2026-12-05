@@ -127,7 +127,7 @@ final class NavigationDebugRenderer {
             }
             RuntimeHurtboxes hurtboxes = actor.getComponent(RuntimeHurtboxes.class);
             if (hurtboxes != null) {
-                renderer.setColor(1f, 0.45f, 0.85f, 1f);
+                renderer.setColor(1f, 0.45f, 0.85f, hurtboxes.isEnabled(actor) ? 1f : 0.3f);
                 for (int i = 0; i < hurtboxes.size(); i++) {
                     hurtboxes.copyWorldBounds(actor, i, combatBounds);
                     renderer.rect(combatBounds.x, combatBounds.y, combatBounds.width, combatBounds.height);

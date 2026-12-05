@@ -65,15 +65,12 @@ public final class RuntimeBubbleComponent implements RuntimeContactHandler {
 
     @Override public void onContact(RuntimeActor actor, RuntimeActor other, boolean otherRebounded) {
         if (burstRequested || bursting) return;
-        RuntimeCombatComponent combat = other.getComponent(RuntimeCombatComponent.class);
         boolean player = other.getComponent(RuntimePlayerComponent.class) != null;
         if (!player) {
             RuntimeCreatureComponent creature = other.getComponent(RuntimeCreatureComponent.class);
-            if (creature == null || creature.getRoomRole() != RoomRole.ENEMY
-                    || combat == null || !combat.isActive() || combat.wasDefeatRequested()) return;
+            if (creature == null || creature.getRoomRole() != RoomRole.ENEMY) return;
         }
         if (!otherRebounded && !isVerticalImpact(actor, other)) return;
-        if (combat != null) combat.receiveBubbleHit(actor);
         requestBurst(actor);
     }
 

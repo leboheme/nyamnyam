@@ -15,14 +15,16 @@ public final class RuntimeAttackComponent implements RuntimeComponent {
     private DirectionType direction;
     private Predicate<RuntimeActor> filter;
     private int maxContacts;
+    private RuntimeCombatSystem.Impact impact;
 
     public void activate(RuntimeAttackBox box, DirectionType direction, Predicate<RuntimeActor> filter,
-                         int maxContacts) {
+                         int maxContacts, RuntimeCombatSystem.Impact impact) {
         contacted.clear();
         this.box = box;
         this.direction = direction;
         this.filter = filter;
         this.maxContacts = maxContacts;
+        this.impact = impact;
     }
 
     /** Resolves new contacts and returns the number of impacts accepted in this evaluation. */
@@ -37,7 +39,7 @@ public final class RuntimeAttackComponent implements RuntimeComponent {
             if (target == source || !target.getLifecycle().isActive() || !target.getCollision().active
                     || contacted.contains(target) || !filter.test(target) || !box.reaches(worldBounds, target)) continue;
             contacted.add(target);
-            if (combat.hit(source, target)) accepted++;
+            if (combat.hit(source, target, impact)) accepted++;
         }
         return accepted;
     }

@@ -31,7 +31,7 @@ final class WalkerBurstDelayState implements ActorBehaviorState<RuntimeActor, Cr
         if (remaining <= 0 && !fired) {
             fired = true;
             RuntimeExecutionContext.currentCombat().burst(RuntimeExecutionContext.currentWorld(), actor, burstRadius);
-            actor.getComponent(RuntimeCombatComponent.class).receiveHit(actor);
+            actor.getComponent(RuntimeCombatComponent.class).requestDefeat(actor);
         }
         return ActorStateSignal.NONE;
     }

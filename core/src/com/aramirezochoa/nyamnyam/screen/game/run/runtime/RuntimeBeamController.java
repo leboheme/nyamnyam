@@ -61,7 +61,7 @@ public final class RuntimeBeamController implements ActorController<RuntimeActor
         int steps = Math.max(1, (int) Math.ceil(Math.abs(dx) / 4f));
         float stepX = dx / steps;
         for (int i = 0; i < steps; i++) {
-            if (hitCreature()) return;
+            if (contactCreature()) return;
             Rectangle bounds = actor.getCollision().bounds;
             float edgeX = stepX > 0 ? bounds.x + bounds.width - 1 : bounds.x;
             if (!terrain.canTravel(edgeX, bounds.y, 1, bounds.height, stepX, 0)) {
@@ -71,7 +71,7 @@ public final class RuntimeBeamController implements ActorController<RuntimeActor
             actor.getTransform().position.add(stepX, 0);
             actor.syncCollisionBounds();
             projectile.advance(Math.abs(stepX), deltaTime / steps);
-            if (hitCreature()) return;
+            if (contactCreature()) return;
             if (projectile.getTravelledDistance() >= maxDistance()) {
                 startTransform();
                 return;
@@ -83,17 +83,15 @@ public final class RuntimeBeamController implements ActorController<RuntimeActor
         return (BASE_ATTACK_RANGE_TILES + NYAM_ATTACK_RANGE_BONUS_TILES) * Constant.TILE_SIZE;
     }
 
-    private boolean hitCreature() {
+    private boolean contactCreature() {
         Rectangle beam = actor.getCollision().bounds;
         for (RuntimeActor target : world.getActors()) {
-            RuntimeCombatComponent combat = target.getComponent(RuntimeCombatComponent.class);
-            if (combat != null && target.getLifecycle().isActive() && target.getCollision().active
-                    && beam.overlaps(target.getCollision().bounds)
-                    && combat.receiveBubbleHit(actor)) {
-                media.playSound(MediaManager.SOUND_HIT_PROJECTILE);
-                explode();
-                return true;
-            }
+            if (target == projectile.getSource() || target.getCollision().layer != CollisionLayer.ENEMY
+                    || !target.getLifecycle().isActive() || !target.getCollision().active
+                    || !beam.overlaps(target.getCollision().bounds)) continue;
+            media.playSound(MediaManager.SOUND_HIT_PROJECTILE);
+            explode();
+            return true;
         }
         return false;
     }
