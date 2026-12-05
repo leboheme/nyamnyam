@@ -6,6 +6,7 @@ import com.aramirezochoa.nyamnyam.screen.game.room.TerrainQueries;
 import com.badlogic.gdx.math.Rectangle;
 
 import static com.aramirezochoa.nyamnyam.screen.game.run.PrototypeBalance.DOUBLE_JUMP_FACTOR;
+import static com.aramirezochoa.nyamnyam.screen.game.run.PrototypeBalance.NYAM_CROUCH_WALK_FACTOR;
 import static com.aramirezochoa.nyamnyam.screen.game.run.PrototypeBalance.NYAM_LOGICAL_HEIGHT;
 
 /** Owns Nyam’s posture, ground jump and one new-press air jump near room supports. */
@@ -34,7 +35,8 @@ public final class RuntimePlayerMotor implements RuntimeRebound {
         RuntimeMotion motion = actor.getMotion();
         RuntimeTransform transform = actor.getTransform();
         updatePosture(actor, intent);
-        motion.setMovementX(intent.horizontal * Constant.AVATAR_WALK_VELOCITY);
+        float walkSpeed = Constant.AVATAR_WALK_VELOCITY * (crouched ? NYAM_CROUCH_WALK_FACTOR : 1f);
+        motion.setMovementX(intent.horizontal * walkSpeed);
         if (crouched) {
             jumpHeld = intent.jump;
             return;

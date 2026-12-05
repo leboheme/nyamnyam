@@ -4,6 +4,8 @@ Fuente de verdad de posibilidades futuras **sin compromiso de implementación**.
 
 ## Personajes y combate
 
+- Cuando exista percepción por sonido, los desplazamientos en [postura de sigilo](GAME_DESIGN.md#movimiento-y-terreno--prueba-provisional) serán silenciosos para las criaturas.
+
 - Personaje que muerde, engulle enemigos aturdidos y los escupe; también podría existir como mutación específica. Escupitajos potentes o perforantes quedan asociados a esa exploración.
 - Saliva en el suelo como arma o cebo. Ver el [ataque básico vigente](GAME_DESIGN.md#p7b--ataque-libre-y-comida-común).
 - Reacciones específicas al recuperar el alma: enemigos más furiosos y resistentes, débiles, asustados que huyen del jugador o sin cambios de comportamiento. Son alternativas futuras, no estados nuevos obligatorios.

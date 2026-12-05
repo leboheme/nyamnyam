@@ -135,6 +135,7 @@ public final class PrototypeBalance {
     // Nyam's logical body; atlas frames keep their original render size.
     public static final float NYAM_LOGICAL_WIDTH = 28f;
     public static final float NYAM_LOGICAL_HEIGHT = 28f;
+    public static final float NYAM_CROUCH_WALK_FACTOR = 0.5f;
     public static final float BASE_ATTACK_RANGE_TILES = 2f;
     // TODO: Apply character and item range bonuses through the same run stat calculation.
     public static final float NYAM_ATTACK_RANGE_BONUS_TILES = 2f;

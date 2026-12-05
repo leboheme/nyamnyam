@@ -127,7 +127,7 @@ El generador coloca rooms diseñadas a mano y elige sus poblaciones con una seed
 
 El salto reducido conserva la agilidad horizontal y el control aéreo, pero esquivar no debe permitir abandonar automáticamente el territorio del enemigo. Las capacidades de locomoción base se mantienen conocidas por personaje para diseñar recorridos obligatorios accesibles; las ventajas innatas pueden abrir atajos. Las alturas observadas en una prueba no son una plantilla para todas las rooms.
 
-Mantener abajo con apoyo agacha a Nyam y reduce su altura a la mitad con los pies fijos. Puede avanzar por huecos bajos. Si suelta abajo, pierde el apoyo o intenta saltar, se incorpora cuando hay espacio suficiente. Saltar requiere volver a estar de pie.
+Mantener abajo con apoyo activa la postura de sigilo de Nyam. Reduce su altura a la mitad con los pies fijos y le permite avanzar por huecos bajos al 50 % de su velocidad normal de marcha. Si suelta abajo, pierde el apoyo o intenta saltar, se incorpora cuando hay espacio suficiente. Saltar requiere volver a estar de pie.
 
 El suelo sólido bloquea por todas sus caras. La plataforma fina permite pasar desde abajo o de lado y sostiene al caer. La tile REBOUND es atravesable y sirve de apoyo para el doble salto.
 
