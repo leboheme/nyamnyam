@@ -4,6 +4,7 @@ import com.aramirezochoa.nyamnyam.Constant;
 import com.aramirezochoa.nyamnyam.media.MediaManager;
 import com.aramirezochoa.nyamnyam.screen.game.run.BubbleTerrain;
 import com.aramirezochoa.nyamnyam.screen.game.run.actor.ActorController;
+import com.aramirezochoa.nyamnyam.screen.game.run.actor.DirectionType;
 import com.badlogic.gdx.graphics.g2d.TextureAtlas;
 import com.badlogic.gdx.math.Rectangle;
 import com.badlogic.gdx.math.Vector2;
@@ -21,6 +22,7 @@ public final class RuntimeBeamController implements ActorController<RuntimeActor
     private final Vector2 bubblePosition = new Vector2();
     private RuntimeActor actor;
     private RuntimeProjectileComponent projectile;
+    private RuntimeAttackComponent contact;
     private float pendingTime;
     private boolean pending;
     private boolean exploding;
@@ -40,6 +42,10 @@ public final class RuntimeBeamController implements ActorController<RuntimeActor
     @Override public void init(RuntimeActor actor) {
         this.actor = actor;
         projectile = actor.getComponent(RuntimeProjectileComponent.class);
+        contact = actor.addComponent(new RuntimeAttackComponent());
+        contact.activate(RuntimeAttackBox.body(), direction < 0 ? DirectionType.LEFT : DirectionType.RIGHT,
+                target -> target != projectile.getSource() && target.getCollision().layer == CollisionLayer.ENEMY,
+                1, this::applyWear);
         if (!terrain.canOccupy(actor.getTransform().position.x, actor.getTransform().position.y,
                 actor.getTransform().size.x, actor.getTransform().size.y)) explode();
     }
@@ -84,20 +90,23 @@ public final class RuntimeBeamController implements ActorController<RuntimeActor
     }
 
     private boolean contactCreature() {
-        Rectangle beam = actor.getCollision().bounds;
-        for (RuntimeActor target : world.getActors()) {
-            if (target == projectile.getSource() || target.getCollision().layer != CollisionLayer.ENEMY
-                    || !target.getLifecycle().isActive() || !target.getCollision().active
-                    || !beam.overlaps(target.getCollision().bounds)) continue;
-            media.playSound(MediaManager.SOUND_HIT_PROJECTILE);
-            explode();
-            return true;
-        }
-        return false;
+        contact.evaluate(actor);
+        if (contact.contactCount() == 0) return false;
+        media.playSound(MediaManager.SOUND_HIT_PROJECTILE);
+        explode();
+        return true;
+    }
+
+    private boolean applyWear(RuntimeActor beam, RuntimeActor target) {
+        RuntimeCombatComponent health = target.getComponent(RuntimeCombatComponent.class);
+        RuntimeWearComponent wear = target.getComponent(RuntimeWearComponent.class);
+        return health != null && health.isActive() && (health.hasInfiniteHealth() || health.getHealthHalves() > 0)
+                && wear != null && wear.apply(BEAM_WEAR_POWER);
     }
 
     private void startTransform() {
         pending = true;
+        contact.close();
         actor.getMotion().velocity.setZero();
         actor.getCollision().active = false;
         renderer.hide();
@@ -121,6 +130,7 @@ public final class RuntimeBeamController implements ActorController<RuntimeActor
 
     private void explode() {
         exploding = true;
+        contact.close();
         actor.getMotion().velocity.setZero();
         actor.getCollision().active = false;
         renderer.explode();

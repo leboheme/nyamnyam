@@ -13,6 +13,7 @@ import com.aramirezochoa.nyamnyam.screen.game.run.runtime.RuntimeSpriteRenderer;
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.RuntimeRenderer;
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.RuntimeVisionDebugComponent;
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.RuntimeWorld;
+import com.aramirezochoa.nyamnyam.screen.game.run.runtime.RuntimeWearComponent;
 import com.badlogic.gdx.graphics.g2d.TextureAtlas;
 import com.badlogic.gdx.math.Rectangle;
 
@@ -32,6 +33,9 @@ public final class RuntimeCreatureFactory {
         actor.addComponent(new RuntimeIntentComponent());
         RuntimeCombatComponent health = actor.addComponent(type == CreatureType.DUMMY
                 ? RuntimeCombatComponent.infiniteHealth() : new RuntimeCombatComponent(type.getHealthHalves()));
+        if (type.getStunThreshold() > 0) {
+            actor.addComponent(new RuntimeWearComponent(type.getStunThreshold(), type.getStunSeconds()));
+        }
         switch (type) {
             case DUMMY -> {
                 float tile = terrain.getTileSize();
@@ -74,7 +78,15 @@ public final class RuntimeCreatureFactory {
         actor.setRenderer((owner, batch) -> {
             float elapsed = health.getSecondsSinceDamage();
             if (elapsed < CREATURE_HURT_SECONDS && ((int) (elapsed / CREATURE_DAMAGE_BLINK_SECONDS) & 1) == 0) return;
+            RuntimeWearComponent wear = owner.getComponent(RuntimeWearComponent.class);
+            if (wear == null || wear.getRemaining() > 0) {
+                renderer.render(owner, batch);
+                return;
+            }
+            float previousColor = batch.getPackedColor();
+            batch.setColor(0.55f, 0.9f, 1f, 1f);
             renderer.render(owner, batch);
+            batch.setPackedColor(previousColor);
         });
     }
 

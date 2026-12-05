@@ -5,6 +5,7 @@ import com.aramirezochoa.nyamnyam.screen.game.run.actor.ActorStateMachine;
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.RuntimeActor;
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.RuntimeCombatComponent;
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.RuntimeComponent;
+import com.aramirezochoa.nyamnyam.screen.game.run.runtime.RuntimeWearComponent;
 
 import java.util.function.Consumer;
 
@@ -22,7 +23,16 @@ final class CreatureStateMachineFactory {
         configure.accept(states);
         states.register(CreatureAction.HURT, new CreatureReactionState(CreatureAction.HURT, CREATURE_HURT_SECONDS));
         states.register(CreatureAction.DEFEATED, new CreatureReactionState(CreatureAction.DEFEATED, 0));
-        states.onEnd(CreatureAction.HURT, afterHurt == null ? initial : afterHurt);
+        CreatureAction recover = afterHurt == null ? initial : afterHurt;
+        states.onEnd(CreatureAction.HURT, recover);
+        RuntimeWearComponent wear = actor.getComponent(RuntimeWearComponent.class);
+        if (wear != null) {
+            states.register(CreatureAction.STUNNED,
+                    new CreatureReactionState(CreatureAction.STUNNED, wear.getStunSeconds()));
+            states.onEnd(CreatureAction.STUNNED, recover);
+            states.onExit(CreatureAction.STUNNED, owner -> wear.reset());
+            wear.onStun(() -> states.transitionTo(CreatureAction.STUNNED, actor));
+        }
         states.start(initial, actor);
 
         RuntimeCombatComponent health = actor.getComponent(RuntimeCombatComponent.class);
@@ -30,7 +40,7 @@ final class CreatureStateMachineFactory {
                 () -> states.transitionTo(CreatureAction.DEFEATED, actor));
         actor.addComponent(new RuntimeComponent() {
             @Override public void update(float deltaTime, RuntimeActor owner) {
-                if (states.is(CreatureAction.HURT)) states.update(owner, deltaTime);
+                if (states.is(CreatureAction.HURT) || states.is(CreatureAction.STUNNED)) states.update(owner, deltaTime);
                 else if (!states.is(CreatureAction.DEFEATED)) controller.update(deltaTime);
             }
         });
