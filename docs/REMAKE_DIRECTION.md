@@ -83,11 +83,13 @@ El [ciclo básico de combate](GAME_DESIGN.md#p7a--ciclo-básico-de-combate) fija
 
 | Acción | Teclado |
 | --- | --- |
-| Moverse | A/D o ←/→ |
-| Agacharse | S (mantener) |
-| Disparar | J |
-| Mordisco corto (C) | L |
-| Saltar y rebotar | K |
+| Moverse | ← / → |
+| Agacharse | ↓ (mantener) |
+| Interactuar con puertas frontales y portales | ↑ |
+| Disparar (A) | Q |
+| Saltar y rebotar (B) | W |
+| Mordisco corto (C) | E |
+| Cancelar carga de salto | ↑ o ↓ mientras se mantiene W |
 | Overlay de terreno, percepción y cajas de actores | F10 |
 
 Las acciones de juego mantenidas se procesan por separado de las acciones puntuales del menú. `GamePad` envía las cuatro acciones táctiles de movimiento, ataque y salto a `RunRuntime`. En Desktop, `DebugConsole` ofrece `seed`, `restart`, `killall`, `spawn` y `stats`. `spawn list` muestra los IDs disponibles y `stats` consulta la Cadence base. Las pruebas están en [PROTOTYPE.md](PROTOTYPE.md).

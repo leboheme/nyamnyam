@@ -7,6 +7,7 @@ public final class RuntimeIntent {
     public float horizontal;
     public boolean jump;
     public boolean crouch;
+    public boolean cancelChargePressed;
     public boolean action;
     public DirectionType facing;
 
@@ -14,6 +15,7 @@ public final class RuntimeIntent {
         horizontal = 0;
         jump = false;
         crouch = false;
+        cancelChargePressed = false;
         action = false;
     }
 }

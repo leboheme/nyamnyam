@@ -159,7 +159,7 @@ public class GameScreen extends AbstractScreen {
 
         if (!gameStatus.isPaused()) {
             gamePad.update(delta);
-            boolean interact = !debugConsole.isOpen() && Gdx.input.isKeyJustPressed(Input.Keys.W);
+            boolean interact = !debugConsole.isOpen() && Gdx.input.isKeyJustPressed(Input.Keys.UP);
             runRuntime.update(delta, interact);
             changeRoomIfRequested();
         }

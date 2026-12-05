@@ -127,7 +127,7 @@ El generador coloca rooms diseñadas a mano y elige sus poblaciones con una seed
 
 El salto reducido conserva la agilidad horizontal y el control aéreo, pero esquivar no debe permitir abandonar automáticamente el territorio del enemigo. Las capacidades de locomoción base se mantienen conocidas por personaje para diseñar recorridos obligatorios accesibles; las ventajas innatas pueden abrir atajos. Las alturas observadas en una prueba no son una plantilla para todas las rooms.
 
-Mantener abajo con apoyo activa la postura de sigilo de Nyam. Reduce su altura a la mitad con los pies fijos y le permite avanzar por huecos bajos al 50 % de su velocidad normal de marcha. Si suelta abajo, pierde el apoyo o intenta saltar, se incorpora cuando hay espacio suficiente. Saltar requiere volver a estar de pie.
+Mantener abajo con apoyo activa la postura de sigilo de Nyam. Reduce su altura a la mitad con los pies fijos y le permite avanzar por huecos bajos al 50 % de su velocidad normal de marcha. Si suelta abajo o pierde el apoyo, se incorpora cuando hay espacio suficiente. Desde sigilo, mantener salto carga una embestida. Durante la carga, Nyam tiembla, se desplaza a la mitad de la velocidad de sigilo y conserva la orientación inicial. Al soltar, se incorpora si cabe y se abalanza en esa dirección. Una pulsación nueva de arriba o abajo mientras se mantiene salto cancela la carga. Si se mantiene abajo, Nyam sigue agachado. El impulso vertical es el 50 % del salto normal. La velocidad horizontal pasa del 100 % al 125 % de la marcha normal durante los primeros 0,6 s de carga. Puede morder durante el salto con la acción habitual.
 
 El suelo sólido bloquea por todas sus caras. La plataforma fina permite pasar desde abajo o de lado y sostiene al caer. La tile REBOUND es atravesable y sirve de apoyo para el doble salto.
 
@@ -145,7 +145,7 @@ La referencia de alcance ofensivo es 2 tiles. Nyam tiene una bonificación innat
 
 ### P6.D · Portales dentro de una sala
 
-Una room puede incluir una pareja de portales bidireccionales como atajo interno, disponible durante el combate. Por ahora solo Nyam puede usarla. Al pulsar `W` con más de la mitad de su caja de colisión solapada con la boca, Nyam entra en un tránsito breve y reaparece con el cuerpo centrado en la boca de destino. Durante la pausa se suspenden su movimiento y sus contactos. La salida requiere espacio libre y la cámara se coloca en el destino. Otra entrada requiere una pulsación nueva.
+Una room puede incluir una pareja de portales bidireccionales como atajo interno, disponible durante el combate. Por ahora solo Nyam puede usarla. Al [interactuar](REMAKE_DIRECTION.md#controles-y-consola) con más de la mitad de su caja de colisión solapada con la boca, Nyam entra en un tránsito breve y reaparece con el cuerpo centrado en la boca de destino. Durante la pausa se suspenden su movimiento y sus contactos. La salida requiere espacio libre y la cámara se coloca en el destino. Otra entrada requiere una pulsación nueva.
 
 Las puertas frontales comparten el gesto y el umbral de solape, y comunican rooms. Las puertas laterales se cruzan caminando. La forma y orientación de las bocas se definen en el [contrato de autoría](REMAKE_DIRECTION.md#portales-internos--autoría-y-runtime).
 

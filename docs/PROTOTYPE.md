@@ -10,7 +10,7 @@ La validación cubre [movilidad](GAME_DESIGN.md#movimiento-y-terreno--prueba-pro
 
 Usar los [controles del revamp](REMAKE_DIRECTION.md#controles-y-consola).
 
-- Intentar coronar la plataforma a cinco tiles desde ambos lados con una segunda pulsación de K. Activar F10 para localizar los cantos de SOLID y comprobar que el lateral de PLATFORM no concede el salto.
+- Intentar coronar la plataforma a cinco tiles desde ambos lados con una segunda pulsación de salto. Activar F10 para localizar los cantos de SOLID y comprobar que el lateral de PLATFORM no concede el salto.
 - Pintar REBOUND en un hueco. Mantener salto al caer sobre la tile y comprobar que se atraviesa. Soltar y volver a pulsar al cruzarla para gastar el doble salto, repetir la pulsación antes de aterrizar y comprobar que la carga se recupera después de rebotar sobre una burbuja.
 - Probar disparo y movimiento durante el doble salto, plataformas finas desde abajo y sólidos en pasos estrechos.
 
@@ -30,7 +30,7 @@ restart
 - Recorrer distintas semillas y anotar la salida de `seed`. Comparar dos partidas con la misma seed y comprobar el estado inicial tras `restart`.
 - Revisar minimapa, ramas, callejones y puertas laterales de ambas alturas. Incluir los accesos N/S. Comprobar llegada despejada y vuelta inmediata por la misma puerta.
 - Limpiar una room, salir y volver. Comprobar que conserva el combate resuelto y los drops pendientes, y que la comida recogida no reaparece.
-- En la room alta, probar el recorrido por plataformas y el atajo de portal en ambos sentidos. Comprobar que la cámara conserva la escala, que mantener W no repite la entrada y que otros actores siguen su movimiento habitual.
+- En la room alta, probar el recorrido por plataformas y el atajo de portal en ambos sentidos. Comprobar que la cámara conserva la escala, que mantener la tecla de interacción no repite la entrada y que otros actores siguen su movimiento habitual.
 - Usar `killall` para revisar conexiones rápidamente. Comprueba que se resuelve el combate de la room actual y aparecen las recompensas que salgan del sorteo. Después probar también combate normal y una sesión HTML/móvil representativa.
 
 ## Sala de prácticas
@@ -39,7 +39,7 @@ Cada run de `world_01` empieza en `intro`, una sala despejada con un muñeco que
 
 En la sala de prácticas, pulsar la tecla de mordisco del [contrato de controles](REMAKE_DIRECTION.md#controles-y-consola). Con F10, comprobar que la mitad delantera roja activa un solo impacto al solapar lo suficiente una zona rosa. Repetir de pie y en el aire y comprobar que el mordisco conserva el movimiento de Nyam. Comprobar que, al acertar, el muñeco parpadea, hace una pausa breve y retoma la patrulla.
 
-En un paso bajo, usar F10 para comprobar que la caja física, la zona vulnerable y el mordisco siguen la postura. Soltar agacharse e intentar saltar bajo el techo. Nyam se incorpora al salir. Pulsar agacharse durante un salto y comprobar que la postura se activa al aterrizar si sigue pulsado.
+En un paso bajo, usar F10 para comprobar que la caja física, la zona vulnerable y el mordisco siguen la postura. Soltar agacharse e intentar saltar bajo el techo. Nyam se incorpora al salir. Pulsar agacharse durante un salto y comprobar que la postura se activa al aterrizar si sigue pulsado. Desde sigilo, probar una carga breve y otra completa soltando salto, en ambos sentidos. Durante la carga, moverse hacia atrás y comprobar que la embestida conserva la orientación inicial. Comprobar el tembleque y la marcha más lenta durante la carga. Cancelar con arriba y con una pulsación nueva de abajo antes de soltar salto. Combinar la embestida con el mordisco en el aire.
 
 ## Combate, burbujas y derrota
 

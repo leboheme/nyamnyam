@@ -136,6 +136,10 @@ public final class PrototypeBalance {
     public static final float NYAM_LOGICAL_WIDTH = 28f;
     public static final float NYAM_LOGICAL_HEIGHT = 28f;
     public static final float NYAM_CROUCH_WALK_FACTOR = 0.5f;
+    public static final float NYAM_CHARGE_WALK_FACTOR = 0.5f;
+    public static final float NYAM_CROUCH_JUMP_FACTOR = 0.5f;
+    public static final float NYAM_CROUCH_JUMP_CHARGE_SECONDS = 0.6f;
+    public static final float NYAM_CROUCH_JUMP_MAX_TRAVEL_BONUS = 0.25f;
     public static final float BASE_ATTACK_RANGE_TILES = 2f;
     // TODO: Apply character and item range bonuses through the same run stat calculation.
     public static final float NYAM_ATTACK_RANGE_BONUS_TILES = 2f;

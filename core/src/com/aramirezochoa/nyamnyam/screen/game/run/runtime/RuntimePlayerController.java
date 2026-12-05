@@ -1,6 +1,5 @@
 package com.aramirezochoa.nyamnyam.screen.game.run.runtime;
 
-import com.aramirezochoa.nyamnyam.screen.game.run.actor.DirectionType;
 import com.aramirezochoa.nyamnyam.screen.game.run.actor.ActorController;
 import com.aramirezochoa.nyamnyam.screen.game.run.actor.PlayerInput;
 
@@ -8,7 +7,6 @@ import com.aramirezochoa.nyamnyam.screen.game.run.actor.PlayerInput;
 public final class RuntimePlayerController implements ActorController<RuntimeActor> {
     private final PlayerInput input;
     private RuntimeIntent intent;
-    private DirectionType facing = DirectionType.RIGHT;
 
     public RuntimePlayerController(PlayerInput input) { this.input = input; }
 
@@ -20,8 +18,7 @@ public final class RuntimePlayerController implements ActorController<RuntimeAct
         intent.horizontal = (input.right ? 1 : 0) - (input.left ? 1 : 0);
         intent.jump = input.jump;
         intent.crouch = input.crouch;
+        intent.cancelChargePressed = input.cancelChargePressed;
         intent.action = input.action;
-        if (intent.horizontal != 0) facing = intent.horizontal > 0 ? DirectionType.RIGHT : DirectionType.LEFT;
-        intent.facing = facing;
     }
 }

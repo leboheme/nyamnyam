@@ -6,10 +6,11 @@ public final class PlayerInput {
     public boolean right;
     public boolean jump;
     public boolean crouch;
+    public boolean cancelChargePressed;
     public boolean action;
     public boolean bitePressed;
 
     public void clear() {
-        left = right = jump = crouch = action = bitePressed = false;
+        left = right = jump = crouch = cancelChargePressed = action = bitePressed = false;
     }
 }

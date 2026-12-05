@@ -161,8 +161,9 @@ final class RoomRuntime {
         placement.setState(dropRewards.snapshot());
     }
 
-    void interact() {
-        if (health.isDefeated() || !runtimePlayer.getCollision().active) return;
+    void interact(boolean jumpHeld) {
+        if (health.isDefeated() || !runtimePlayer.getCollision().active
+                || (jumpHeld && runtimePlayer.getComponent(RuntimePlayerMotor.class).isChargingLunge())) return;
         if (runtimePhysicsSystem.getPortals().tryInteract(runtimePlayer)) return;
         if (navigation != null) {
             requestedFrontTransition = navigation.findFrontTransition(runtimePlayer.getCollision().bounds);
