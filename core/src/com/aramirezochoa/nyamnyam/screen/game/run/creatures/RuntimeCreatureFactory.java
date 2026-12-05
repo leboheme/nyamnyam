@@ -56,6 +56,16 @@ public final class RuntimeCreatureFactory {
                 controller.init(actor);
                 if (atlas != null) setDamageRenderer(actor, health, new RuntimeWalkerRenderer(atlas.findRegion("WALKER_STAND"), controller));
             }
+            case BIG_WALKER -> {
+                actor.addComponent(RuntimeHurtboxes.body());
+                actor.addComponent(new RuntimeAttackComponent());
+                RuntimeBigWalkerController controller = new RuntimeBigWalkerController(facing);
+                controller.init(actor);
+                if (atlas != null) {
+                    setDamageRenderer(actor, health, new RuntimeBigWalkerRenderer(
+                            atlas.findRegion("BIG_WALKER_STAND"), controller));
+                }
+            }
             case TURNER -> {
                 actor.addComponent(RuntimeHurtboxes.body());
                 actor.addComponent(new RuntimeAttackComponent());

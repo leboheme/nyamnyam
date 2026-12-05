@@ -79,6 +79,11 @@ public final class PrototypeBalance {
     public static final float BIG_WALKER_REST_MIN_SECONDS = 0.5f;
     public static final float BIG_WALKER_REST_MAX_SECONDS = 0.9f;
     public static final float BIG_WALKER_TURN_PAUSE_SECONDS = 0.3f;
+    public static final float BIG_WALKER_STAMPEDE_SECONDS = 0.85f;
+    public static final float BIG_WALKER_STAMPEDE_SPEED_FACTOR = 3f;
+    public static final float BIG_WALKER_RECOVERY_SECONDS = 0.4f;
+    public static final float BIG_WALKER_SHAKE_PERIOD_SECONDS = 0.1f;
+    public static final float BIG_WALKER_SHAKE_AMPLITUDE = 2f;
     public static final float HOPPER_JUMP_PREPARE_SECONDS = 0.18f;
     public static final float HOPPER_LANDING_RECOVER_SECONDS = 0.15f;
 

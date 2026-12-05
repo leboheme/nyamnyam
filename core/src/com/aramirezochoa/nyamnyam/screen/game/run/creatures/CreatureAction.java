@@ -17,6 +17,8 @@ public enum CreatureAction {
     BITE_WARNING,
     BITE_JUMP,
     BITE_RECOVERY,
+    STAMPEDE,
+    STAMPEDE_RECOVERY,
     STUNNED,
     HURT,
     DEFEATED
