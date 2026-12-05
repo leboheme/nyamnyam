@@ -45,6 +45,7 @@ public class RunRuntime {
                 || Gdx.input.isKeyPressed(Input.Keys.LEFT);
         input.right = touchInput.right || Gdx.input.isKeyPressed(Input.Keys.D)
                 || Gdx.input.isKeyPressed(Input.Keys.RIGHT);
+        input.crouch = Gdx.input.isKeyPressed(Input.Keys.S);
         input.jump = touchInput.jump || Gdx.input.isKeyPressed(Input.Keys.K);
         input.action = touchInput.action || Gdx.input.isKeyPressed(Input.Keys.J);
         input.bitePressed = Gdx.input.isKeyJustPressed(Input.Keys.L);

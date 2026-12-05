@@ -67,7 +67,7 @@ final class RoomRuntime {
         runtimePlayer = RuntimePlayerFactory.nyam(spawnX, spawnY, playerInput, textureAtlas, mediaManager);
         runtimeCombatSystem = new RuntimeCombatSystem(survivalService,
                 defeated -> dropRewards.onDefeat(defeated, runtimePlayer));
-        executionContext = new RuntimeExecutionContext(room, runtimeWorld, runtimeCombatSystem);
+        executionContext = new RuntimeExecutionContext(room, collisionWorld, runtimeWorld, runtimeCombatSystem);
         for (RoomAttractor focus : room.getAttractors()) {
             RuntimeBubbleFocus.addTo(runtimeWorld, focus);
         }

@@ -84,6 +84,7 @@ El [ciclo básico de combate](GAME_DESIGN.md#p7a--ciclo-básico-de-combate) fija
 | Acción | Teclado |
 | --- | --- |
 | Moverse | A/D o ←/→ |
+| Agacharse | S (mantener) |
 | Disparar | J |
 | Mordisco corto (C) | L |
 | Saltar y rebotar | K |

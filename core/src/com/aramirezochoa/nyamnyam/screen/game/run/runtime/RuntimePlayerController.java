@@ -19,6 +19,7 @@ public final class RuntimePlayerController implements ActorController<RuntimeAct
     @Override public void update(float deltaTime) {
         intent.horizontal = (input.right ? 1 : 0) - (input.left ? 1 : 0);
         intent.jump = input.jump;
+        intent.crouch = input.crouch;
         intent.action = input.action;
         if (intent.horizontal != 0) facing = intent.horizontal > 0 ? DirectionType.RIGHT : DirectionType.LEFT;
         intent.facing = facing;

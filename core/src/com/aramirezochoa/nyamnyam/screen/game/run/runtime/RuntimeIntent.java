@@ -6,12 +6,14 @@ import com.aramirezochoa.nyamnyam.screen.game.run.actor.DirectionType;
 public final class RuntimeIntent {
     public float horizontal;
     public boolean jump;
+    public boolean crouch;
     public boolean action;
     public DirectionType facing;
 
     public void clear() {
         horizontal = 0;
         jump = false;
+        crouch = false;
         action = false;
     }
 }

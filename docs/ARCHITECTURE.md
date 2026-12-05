@@ -12,7 +12,7 @@ Las reglas jugables viven en [GAME_DESIGN.md](GAME_DESIGN.md). La autoría, el c
 
 ## Contexto de ejecución
 
-`RoomRuntime` abre `RuntimeExecutionContext` durante la simulación de su sala y restaura el contexto anterior en `finally`. Los accesos tipados a la sala activa, su mundo de actores y su servicio de combate fallan fuera de ese tramo.
+`RoomRuntime` abre `RuntimeExecutionContext` durante la simulación de su sala y restaura el contexto anterior en `finally`. Los accesos tipados a la sala activa, su geometría de colisión, su mundo de actores y su servicio de combate fallan fuera de ese tramo.
 
 Cuando una capacidad necesita uno de esos servicios durante la simulación, lo consulta en el punto de uso. Por ejemplo, un ataque consulta el mundo para buscar objetivos y el servicio de combate para entregar los impactos. La room conserva la propiedad de las instancias y los constructores reciben los datos de configuración propios de cada capacidad.
 

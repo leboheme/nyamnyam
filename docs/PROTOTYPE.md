@@ -39,6 +39,8 @@ Cada run de `world_01` empieza en `intro`, una sala despejada con un muñeco que
 
 En la sala de prácticas, pulsar la tecla de mordisco del [contrato de controles](REMAKE_DIRECTION.md#controles-y-consola). Con F10, comprobar que la mitad delantera roja activa un solo impacto al solapar lo suficiente una zona rosa. Repetir de pie y en el aire y comprobar que el mordisco conserva el movimiento de Nyam. Comprobar que, al acertar, el muñeco parpadea, hace una pausa breve y retoma la patrulla.
 
+En un paso bajo, usar F10 para comprobar que la caja física, la zona vulnerable y el mordisco siguen la postura. Soltar agacharse e intentar saltar bajo el techo. Nyam se incorpora al salir. Pulsar agacharse durante un salto y comprobar que la postura se activa al aterrizar si sigue pulsado.
+
 ## Combate, burbujas y derrota
 
 - Comprobar la animación de disparo y la conversión de Beam en burbuja vacía. Con F10, comprobar que el área vulnerable de Nyam se atenúa durante la invulnerabilidad y vuelve a activarse después.

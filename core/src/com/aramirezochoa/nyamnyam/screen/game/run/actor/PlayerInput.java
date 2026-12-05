@@ -5,10 +5,11 @@ public final class PlayerInput {
     public boolean left;
     public boolean right;
     public boolean jump;
+    public boolean crouch;
     public boolean action;
     public boolean bitePressed;
 
     public void clear() {
-        left = right = jump = action = bitePressed = false;
+        left = right = jump = crouch = action = bitePressed = false;
     }
 }

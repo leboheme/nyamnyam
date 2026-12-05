@@ -53,7 +53,7 @@ public final class RuntimeCreatureFactory {
                 }
             }
             case WALKER -> {
-                actor.addComponent(RuntimeHurtboxes.body(actor));
+                actor.addComponent(RuntimeHurtboxes.body());
                 addVision(actor, terrain, facing, WALKER_VISION_RANGE_TILES,
                         WALKER_VISION_HALF_ANGLE_DEGREES, WALKER_VISIBLE_SAMPLES);
                 RuntimeWalkerController controller = new RuntimeWalkerController(terrain, world, facing);
@@ -61,7 +61,7 @@ public final class RuntimeCreatureFactory {
                 if (atlas != null) setDamageRenderer(actor, health, new RuntimeWalkerRenderer(atlas.findRegion("WALKER_STAND"), controller));
             }
             case TURNER -> {
-                actor.addComponent(RuntimeHurtboxes.body(actor));
+                actor.addComponent(RuntimeHurtboxes.body());
                 actor.addComponent(new RuntimeAttackComponent());
                 addVision(actor, terrain, facing, TURNER_VISION_RANGE_TILES,
                         TURNER_VISION_HALF_ANGLE_DEGREES, TURNER_VISIBLE_SAMPLES);

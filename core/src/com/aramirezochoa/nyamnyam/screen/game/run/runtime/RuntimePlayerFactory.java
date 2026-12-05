@@ -17,8 +17,7 @@ public final class RuntimePlayerFactory {
         actor.getCollision().layer = CollisionLayer.PLAYER;
         actor.getMotion().affectedByGravity = true;
         actor.addComponent(new RuntimePlayerComponent());
-        actor.addComponent(new RuntimeHurtboxes(owner -> owner.getComponent(RuntimePlayerComponent.class)
-                .canReceiveHit(), RuntimeHurtboxes.bodyZone(actor)));
+        actor.addComponent(RuntimeHurtboxes.body(owner -> owner.getComponent(RuntimePlayerComponent.class).canReceiveHit()));
         actor.addComponent(new RuntimeIntentComponent());
         RuntimeActorBehavior.attach(actor, new RuntimePlayerController(input));
         actor.addComponent(new RuntimePlayerMotor(media));

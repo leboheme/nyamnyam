@@ -71,8 +71,9 @@ public final class RuntimePlayerRenderer implements RuntimeRenderer, RuntimeComp
                 ? frameNumber % frames.size : Math.min(frames.size - 1, frameNumber);
         TextureRegion frame = frames.get(index);
         RuntimeTransform transform = actor.getTransform();
+        float heightScale = actor.getComponent(RuntimePlayerMotor.class).isCrouched() ? 0.5f : 1f;
         batch.draw(frame, transform.position.x - (frame.getRegionWidth() - transform.size.x) / 2,
-                transform.position.y, frame.getRegionWidth(), frame.getRegionHeight());
+                transform.position.y, frame.getRegionWidth(), frame.getRegionHeight() * heightScale);
     }
 
     private int animationFor(RuntimeMotion motion) {
