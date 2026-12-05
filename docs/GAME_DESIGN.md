@@ -157,7 +157,7 @@ La caída propia mantiene una velocidad terminal común del mundo, independiente
 
 ### P7.A · Ciclo básico de combate
 
-Beam se convierte en burbuja vacía al alcanzar su límite de distancia o topar con terreno. Un impacto de Beam o el contacto con una burbuja física paralizan a Walker. Otro impacto válido mientras está paralizado lo derrota. Turner usa el mismo ciclo de parálisis y derrota. El contacto pasivo con ambos no daña a Nyam. Su estallido anunciado sí puede causarle daño.
+Beam se convierte en burbuja vacía al alcanzar su límite de distancia o topar con terreno. Un impacto de Beam o el contacto con una burbuja física paralizan a Walker. Otro impacto válido mientras está paralizado lo derrota. Turner usa el mismo ciclo de parálisis y derrota. El contacto pasivo con ambos no daña a Nyam. El estallido anunciado de Walker y el mordisco de Turner sí pueden dañarlo. El daño ordinario entre criaturas aún no les quita vida.
 
 La autoría de emisores y el alcance de las variantes están en [REMAKE_DIRECTION.md](REMAKE_DIRECTION.md#emisores-de-burbujas).
 
@@ -298,7 +298,7 @@ El primer bestiario se construye a partir de comportamientos sencillos. La varie
 | Enemigo | Comportamiento y personalidad |
 | --- | --- |
 | **Walker** | Pequeño, nervioso y cobarde. Avanza, observa un segundo hacia un lado, gira para observar otro segundo y después elige al azar entre retroceder, avanzar o descansar; puede retroceder sin dejar de mirar al frente y evita caerse. Puede advertir criaturas mayores antes de reaccionar; cuando una se acerca, se gira y corre una distancia corta en sentido contrario. Al completar la huida se gira para comprobar dónde quedó la amenaza antes de retomar su ritmo. Si queda acorralado y soporta demasiado tiempo una amenaza muy próxima, queda condenado; tras una breve demora estalla de miedo y muere. |
-| **Turner** | Pequeño, nervioso y curioso. Alterna caminatas y pausas, gira ante paredes y evita perder apoyo. Si ve a una criatura mayor a su altura, puede seguirla despacio y retroceder cuando se acerca demasiado. Nyam cuenta como criatura mayor para esta prueba. El mordisco defensivo y la escapatoria al quedar acorralado quedan pendientes. |
+| **Turner** | Pequeño, nervioso y curioso. Alterna caminatas y pausas, gira ante paredes y evita perder apoyo. Si ve a una criatura mayor a su altura, puede seguirla despacio y retroceder cuando se acerca demasiado. Nyam cuenta como criatura mayor para esta prueba. Si una pared o un borde le corta la retirada, tiembla y se abalanza en un salto corto hacia la amenaza. Puede morder una vez durante el cruce e intenta aterrizar al otro lado para escapar. |
 | **BigWalker** | Caminante más grande y lento, de apariencia pesada: mantiene marchas largas, hace descansos más prolongados y una pausa al girar. Cae por los bordes y no persigue al protagonista. |
 | **Hopper** | Caminante que intenta superar muros bajos. Se detiene para preparar el salto, conserva el rumbo en el aire y se recupera al aterrizar. Si descarta el obstáculo, gira; si choca durante el intento, gira al aterrizar. Puede caer por los bordes. |
 | **Chaser** | Patrulla y utiliza la visión para localizar al protagonista. Persigue horizontalmente su última posición observada e intenta saltar muros con una respuesta más inmediata que Hopper. Un muro que no considera saltable lo detiene durante la persecución. Si pierde la pista, investiga mirando a ambos lados antes de volver a patrullar; detectar de nuevo al objetivo interrumpe la búsqueda. |

@@ -54,6 +54,13 @@ public final class PrototypeBalance {
     public static final float TURNER_PAUSE_MAX_SECONDS = 0.9f;
     public static final float TURNER_OBSTACLE_PAUSE_SECONDS = 0.15f;
 
+    public static final float TURNER_BITE_WARNING_SECONDS = 0.3f;
+    public static final float TURNER_BITE_RECOVERY_SECONDS = 0.4f;
+    public static final float TURNER_BITE_JUMP_SPEED = 138f;
+    public static final float TURNER_BITE_TRAVEL_FACTOR = 2.3f;
+    public static final float TURNER_SHAKE_PERIOD_SECONDS = 0.08f;
+    public static final float TURNER_SHAKE_AMPLITUDE = 1f;
+
     public static final float BIG_WALKER_MOVE_MIN_SECONDS = 2f;
     public static final float BIG_WALKER_MOVE_MAX_SECONDS = 4f;
     public static final float BIG_WALKER_REST_MIN_SECONDS = 0.5f;

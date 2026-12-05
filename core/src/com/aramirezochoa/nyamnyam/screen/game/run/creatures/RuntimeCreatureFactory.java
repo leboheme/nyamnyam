@@ -9,7 +9,6 @@ import com.aramirezochoa.nyamnyam.screen.game.run.runtime.RuntimeActorBehavior;
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.RuntimeCombatComponent;
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.RuntimeCombatSystem;
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.RuntimeIntentComponent;
-import com.aramirezochoa.nyamnyam.screen.game.run.runtime.RuntimeSpriteRenderer;
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.RuntimeVisionDebugComponent;
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.RuntimeWorld;
 import com.badlogic.gdx.graphics.g2d.TextureAtlas;
@@ -41,8 +40,9 @@ public final class RuntimeCreatureFactory {
             case TURNER -> {
                 addVision(actor, terrain, facing, TURNER_VISION_RANGE_TILES,
                         TURNER_VISION_HALF_ANGLE_DEGREES, TURNER_VISIBLE_SAMPLES);
-                RuntimeActorBehavior.attach(actor, new RuntimeTurnerController(terrain, world, facing));
-                if (atlas != null) actor.setRenderer(new RuntimeSpriteRenderer(atlas.findRegion("TURNER_STAND")));
+                RuntimeTurnerController controller = new RuntimeTurnerController(terrain, world, combat, facing);
+                RuntimeActorBehavior.attach(actor, controller);
+                if (atlas != null) actor.setRenderer(new RuntimeTurnerRenderer(atlas.findRegion("TURNER_STAND"), controller));
             }
         }
         actor.syncCollisionBounds();

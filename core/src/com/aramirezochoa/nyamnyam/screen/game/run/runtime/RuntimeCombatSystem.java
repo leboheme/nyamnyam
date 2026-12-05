@@ -36,6 +36,15 @@ public final class RuntimeCombatSystem {
         return dx * dx + dy * dy <= radius * radius;
     }
 
+    /** Applies ordinary damage to one target confirmed by the attacker's behavior. */
+    public boolean hit(RuntimeActor attacker, RuntimeActor target) {
+        if (attacker == target || !attacker.getLifecycle().isActive() || !target.getLifecycle().isActive()
+                || !target.getCollision().active) return false;
+        if (target.getComponent(RuntimePlayerComponent.class) != null) return survival.hit(target);
+        RuntimeCombatComponent combat = target.getComponent(RuntimeCombatComponent.class);
+        return combat != null && combat.receiveDamage(attacker);
+    }
+
     /** Every active actor in the blast receives one hit, except its source. */
     public void burst(RuntimeWorld world, RuntimeActor source, float radius) {
         Rectangle body = source.getCollision().bounds;

@@ -13,6 +13,13 @@ public final class RuntimeCombatComponent implements RuntimeComponent {
     public boolean wasDefeatRequested() { return defeatRequested; }
     public RuntimeActor getLastAttacker() { return lastAttacker; }
 
+    /** Records ordinary damage while creatures are using provisional health rules. */
+    boolean receiveDamage(RuntimeActor attacker) {
+        if (!active || defeatRequested) return false;
+        lastAttacker = attacker;
+        return true;
+    }
+
     public boolean receiveHit(RuntimeActor attacker) {
         if (!active || defeatRequested) return false;
         lastAttacker = attacker;
