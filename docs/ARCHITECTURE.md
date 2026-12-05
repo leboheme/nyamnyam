@@ -30,6 +30,8 @@ Nyam y las burbujas ilustran esa frontera. La física resuelve el contacto y el 
 
 Los enemigos toman sus decisiones en sus controladores y las expresan como intenciones que ejecuta la simulación común. Una máquina de estados permite organizar comportamientos con fases y transiciones. Por ejemplo, Walker alterna entre avanzar, observar y huir. Cada enemigo define sus propias decisiones y puede reutilizar la máquina de estados si su comportamiento la necesita.
 
+La factoría de FSM de criaturas instala los estados de sobresalto y derrota. El daño no letal interrumpe la acción en curso y entra en `HURT`. Cada criatura puede indicar adónde transita al terminar el sobresalto. El destino por defecto es su estado inicial. Los estados de ataque liberan su activación al salir. El daño letal y la derrota explícita entran en `DEFEATED`, y el flujo común de combate confirma la recompensa y la retirada.
+
 Las [consultas de visión](REMAKE_DIRECTION.md#visión-de-actores) son una API que cualquier controlador o motor de actor puede usar para observar su room. La consulta devuelve una observación puntual. El actor elige cuándo consultar, qué resultados le importan, qué recuerda y cómo reacciona. Walker puede usarla para decidir si huye. Otro actor puede usar la misma consulta para seguir a un aliado.
 
 Una consulta compartida sirve cuando varios comportamientos necesitan la misma información. Un componente conserva el estado y toma las decisiones de su actor. Un sistema coordina los casos que requieren una resolución común entre actores.

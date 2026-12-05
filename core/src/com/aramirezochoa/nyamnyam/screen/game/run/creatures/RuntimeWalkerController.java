@@ -22,8 +22,7 @@ import static com.aramirezochoa.nyamnyam.screen.game.run.PrototypeBalance.*;
 
 /** Walker decisions composed over shared runtime motion and read-only terrain queries. */
 public final class RuntimeWalkerController implements ActorController<RuntimeActor> {
-    private final ActorStateMachine<RuntimeActor, CreatureAction> states =
-            new ActorStateMachine<RuntimeActor, CreatureAction>();
+    private ActorStateMachine<RuntimeActor, CreatureAction> states;
     private RuntimeActor actor;
     private RuntimeIntent intent;
     private DirectionType facing;
@@ -44,7 +43,8 @@ public final class RuntimeWalkerController implements ActorController<RuntimeAct
         RuntimeIntentComponent component = actor.getIntentComponent();
         if (component == null) component = actor.addComponent(new RuntimeIntentComponent());
         intent = component.getIntent();
-        registerStates();
+        states = CreatureStateMachineFactory.create(actor, CreatureAction.OBSERVE, null,
+                this::registerStates, this);
     }
 
     @Override public void update(float deltaTime) {
@@ -112,7 +112,7 @@ public final class RuntimeWalkerController implements ActorController<RuntimeAct
         return action == null ? CreatureAction.REST : action;
     }
 
-    private void registerStates() {
+    private void registerStates(ActorStateMachine<RuntimeActor, CreatureAction> states) {
         states.register(CreatureAction.ADVANCE, new MovementState<>(CreatureAction.ADVANCE, 1, 0.6f, 1.4f));
         states.register(CreatureAction.OBSERVE, new MovementState<>(CreatureAction.OBSERVE, 0, 0.8f, 1.8f));
         states.register(CreatureAction.RETREAT, new MovementState<>(CreatureAction.RETREAT, -1, 0.3f, 0.8f));
@@ -127,7 +127,7 @@ public final class RuntimeWalkerController implements ActorController<RuntimeAct
         states.onEnd(CreatureAction.RETREAT, CreatureAction.OBSERVE);
         states.onEnd(CreatureAction.OBSERVE, CreatureAction.REST);
         states.onEnd(CreatureAction.REST, CreatureAction.ADVANCE);
-        states.start(CreatureAction.OBSERVE, actor);
+        states.onExit(CreatureAction.FLEE, owner -> fleeRemaining = 0);
     }
 
     private boolean patrolDirectionBlocked(float deltaTime) {

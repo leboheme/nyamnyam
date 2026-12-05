@@ -5,12 +5,12 @@ import com.aramirezochoa.nyamnyam.screen.game.run.actor.DirectionType;
 import com.aramirezochoa.nyamnyam.screen.game.run.actor.VisionField;
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.CollisionLayer;
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.RuntimeActor;
-import com.aramirezochoa.nyamnyam.screen.game.run.runtime.RuntimeActorBehavior;
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.RuntimeAttackComponent;
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.RuntimeCombatComponent;
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.RuntimeHurtboxes;
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.RuntimeIntentComponent;
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.RuntimeSpriteRenderer;
+import com.aramirezochoa.nyamnyam.screen.game.run.runtime.RuntimeRenderer;
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.RuntimeVisionDebugComponent;
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.RuntimeWorld;
 import com.badlogic.gdx.graphics.g2d.TextureAtlas;
@@ -37,13 +37,10 @@ public final class RuntimeCreatureFactory {
                 float tile = terrain.getTileSize();
                 actor.addComponent(new RuntimeHurtboxes(new Rectangle(0, tile / 4, tile, tile),
                         new Rectangle(0, 7 * tile / 4, tile, tile)));
-                actor.addComponent(new RuntimeDummyPatrol(terrain, facing));
+                new RuntimeDummyPatrol(terrain, facing).init(actor);
                 if (atlas != null) {
                     RuntimeSpriteRenderer sprite = new RuntimeSpriteRenderer(atlas.findRegion("WALKER_STAND"));
-                    actor.setRenderer((dummy, batch) -> {
-                        float elapsed = health.getSecondsSinceDamage();
-                        if (elapsed < DUMMY_DAMAGE_FLASH_SECONDS
-                                && ((int) (elapsed / DUMMY_DAMAGE_BLINK_SECONDS) & 1) == 0) return;
+                    setDamageRenderer(actor, health, (dummy, batch) -> {
                         float previousColor = batch.getPackedColor();
                         batch.setColor(0.9f, 0.6f, 0.35f, 1f);
                         sprite.render(dummy, batch);
@@ -56,8 +53,8 @@ public final class RuntimeCreatureFactory {
                 addVision(actor, terrain, facing, WALKER_VISION_RANGE_TILES,
                         WALKER_VISION_HALF_ANGLE_DEGREES, WALKER_VISIBLE_SAMPLES);
                 RuntimeWalkerController controller = new RuntimeWalkerController(terrain, world, facing);
-                RuntimeActorBehavior.attach(actor, controller);
-                if (atlas != null) actor.setRenderer(new RuntimeWalkerRenderer(atlas.findRegion("WALKER_STAND"), controller));
+                controller.init(actor);
+                if (atlas != null) setDamageRenderer(actor, health, new RuntimeWalkerRenderer(atlas.findRegion("WALKER_STAND"), controller));
             }
             case TURNER -> {
                 actor.addComponent(RuntimeHurtboxes.body(actor));
@@ -65,12 +62,20 @@ public final class RuntimeCreatureFactory {
                 addVision(actor, terrain, facing, TURNER_VISION_RANGE_TILES,
                         TURNER_VISION_HALF_ANGLE_DEGREES, TURNER_VISIBLE_SAMPLES);
                 RuntimeTurnerController controller = new RuntimeTurnerController(terrain, world, facing);
-                RuntimeActorBehavior.attach(actor, controller);
-                if (atlas != null) actor.setRenderer(new RuntimeTurnerRenderer(atlas.findRegion("TURNER_STAND"), controller));
+                controller.init(actor);
+                if (atlas != null) setDamageRenderer(actor, health, new RuntimeTurnerRenderer(atlas.findRegion("TURNER_STAND"), controller));
             }
         }
         actor.syncCollisionBounds();
         return actor;
+    }
+
+    private static void setDamageRenderer(RuntimeActor actor, RuntimeCombatComponent health, RuntimeRenderer renderer) {
+        actor.setRenderer((owner, batch) -> {
+            float elapsed = health.getSecondsSinceDamage();
+            if (elapsed < CREATURE_HURT_SECONDS && ((int) (elapsed / CREATURE_DAMAGE_BLINK_SECONDS) & 1) == 0) return;
+            renderer.render(owner, batch);
+        });
     }
 
     private static void addVision(RuntimeActor actor, CollisionWorld terrain, DirectionType facing,

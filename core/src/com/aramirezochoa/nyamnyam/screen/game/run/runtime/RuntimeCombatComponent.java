@@ -8,6 +8,8 @@ public final class RuntimeCombatComponent implements RuntimeComponent {
     private boolean active = true;
     private boolean defeatRequested;
     private RuntimeActor lastAttacker;
+    private Runnable onHurt;
+    private Runnable onDefeat;
     private float secondsSinceDamage = Float.POSITIVE_INFINITY;
 
     public RuntimeCombatComponent(int maxHealthHalves) {
@@ -32,6 +34,12 @@ public final class RuntimeCombatComponent implements RuntimeComponent {
     public RuntimeActor getLastAttacker() { return lastAttacker; }
     public float getSecondsSinceDamage() { return secondsSinceDamage; }
 
+    /** Binds the creature's transitions for accepted nonlethal damage and defeat. */
+    public void setReactions(Runnable onHurt, Runnable onDefeat) {
+        this.onHurt = onHurt;
+        this.onDefeat = onDefeat;
+    }
+
     @Override public void update(float deltaTime, RuntimeActor actor) {
         secondsSinceDamage += deltaTime;
     }
@@ -42,8 +50,9 @@ public final class RuntimeCombatComponent implements RuntimeComponent {
         secondsSinceDamage = 0;
         if (!infiniteHealth) {
             healthHalves = Math.max(0, healthHalves - damageHalves);
-            if (healthHalves == 0) defeatRequested = true;
+            if (healthHalves == 0) return requestDefeat(attacker);
         }
+        if (onHurt != null) onHurt.run();
         return true;
     }
 
@@ -52,6 +61,7 @@ public final class RuntimeCombatComponent implements RuntimeComponent {
         lastAttacker = attacker;
         healthHalves = 0;
         defeatRequested = true;
+        if (onDefeat != null) onDefeat.run();
         return true;
     }
 
@@ -65,6 +75,8 @@ public final class RuntimeCombatComponent implements RuntimeComponent {
     @Override public void dispose() {
         active = false;
         lastAttacker = null;
+        onHurt = null;
+        onDefeat = null;
         defeatRequested = false;
     }
 }

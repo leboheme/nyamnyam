@@ -39,5 +39,5 @@ final class WalkerBurstDelayState implements ActorBehaviorState<RuntimeActor, Cr
     @Override public CreatureAction key() { return CreatureAction.BURST_DELAY; }
     @Override public int movementSign() { return 0; }
     @Override public int priority() { return 100; }
-    @Override public boolean canBeInterruptedBy(int priority) { return false; }
+    @Override public boolean canBeInterruptedBy(int priority) { return priority >= CreatureReactionState.HURT_PRIORITY; }
 }

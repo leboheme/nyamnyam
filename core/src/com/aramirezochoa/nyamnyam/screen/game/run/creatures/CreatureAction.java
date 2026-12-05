@@ -8,5 +8,14 @@ public enum CreatureAction {
     REST,
     FLEE,
     FATAL_PROXIMITY,
-    BURST_DELAY
+    BURST_DELAY,
+    PATROL,
+    TURN_PAUSE,
+    FOLLOW,
+    WATCH,
+    BITE_WARNING,
+    BITE_JUMP,
+    BITE_RECOVERY,
+    HURT,
+    DEFEATED
 }

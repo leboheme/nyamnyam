@@ -37,14 +37,14 @@ restart
 
 Cada run de `world_01` empieza en `intro`, una sala despejada con un muñeco que patrulla de lado a lado. La salida se puede usar desde el inicio. F10 muestra la caja corporal, las zonas vulnerables y la vida sobre cada criatura en dientes enteros, redondeados hacia arriba. El muñeco muestra `INF`.
 
-En la sala de prácticas, pulsar la tecla de mordisco del [contrato de controles](REMAKE_DIRECTION.md#controles-y-consola). Con F10, comprobar que la mitad delantera roja activa un solo impacto al solapar lo suficiente una zona rosa. Repetir de pie y en el aire y comprobar que el mordisco conserva el movimiento de Nyam. Comprobar el parpadeo del muñeco al acertar.
+En la sala de prácticas, pulsar la tecla de mordisco del [contrato de controles](REMAKE_DIRECTION.md#controles-y-consola). Con F10, comprobar que la mitad delantera roja activa un solo impacto al solapar lo suficiente una zona rosa. Repetir de pie y en el aire y comprobar que el mordisco conserva el movimiento de Nyam. Comprobar que, al acertar, el muñeco parpadea, hace una pausa breve y retoma la patrulla.
 
 ## Combate, burbujas y derrota
 
 - Comprobar la animación de disparo y la conversión de Beam en burbuja vacía. Con F10, comprobar que el área vulnerable de Nyam se atenúa durante la invulnerabilidad y vuelve a activarse después.
 - Probar paso lateral, impacto vertical y rebote sobre burbujas. Comprobar que varias burbujas solapadas estallan en cadena y que una pared interrumpe la propagación.
 - Probar Turner en Shelves. Dejar que patrulle sin intervenir, acercarse dentro de su campo visual a la misma altura y comparar su reacción con Walker. Acorrálarlo contra una pared y junto a un borde y probar el tembleque, el mordisco durante el salto y la salida al otro lado. Esquivar el salto, interrumpir el aviso con Beam y comprobar que derrotarlo abre las salidas.
-- Disparar Beam contra Walker y Turner y comprobar que el proyectil estalla al contacto y ambos siguen activos. Comprobar el estallido de las burbujas al contacto vertical, el daño del estallido de Walker y la apertura de las puertas al derrotar a las criaturas. Comprobar que Walker cae con un mordisco de Nyam y Turner con dos.
+- Disparar Beam contra Walker y Turner y comprobar que el proyectil estalla al contacto y ambos siguen activos. Comprobar el estallido de las burbujas al contacto vertical, el daño del estallido de Walker y la apertura de las puertas al derrotar a las criaturas. Comprobar que Walker cae con un mordisco de Nyam y Turner con dos. Si el primer mordisco alcanza a Turner en pleno salto de ataque, comprobar que parpadea, se cierra la caja roja y retoma su conducta tras el sobresalto.
 - Recoger drops tras un combate y revisar los dientes con `spawn list` y `spawn <id>`. Comprobar que un diente que Nyam no pueda recoger sigue desplazándose sin bloquearlo.
 - Agotar la salud y comprobar la animación de derrota, la pausa y el retorno al menú.
 
