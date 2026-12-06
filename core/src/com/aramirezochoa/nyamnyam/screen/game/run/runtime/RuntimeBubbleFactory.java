@@ -9,14 +9,14 @@ import com.badlogic.gdx.graphics.g2d.TextureAtlas;
 public final class RuntimeBubbleFactory {
     private RuntimeBubbleFactory() { }
 
-    public static RuntimeActor bubble(float x, float y, RuntimeBubbleContent content,
+    public static RuntimeActor bubble(float x, float y, RuntimeBubbleType type,
                                       TextureAtlas atlas, RuntimeWorld world, BubbleTerrain terrain) {
         RuntimeActor actor = new RuntimeActor();
         actor.getTransform().set(x, y, Constant.CANDY_DIMENSION.x, Constant.CANDY_DIMENSION.y);
         actor.getCollision().layer = CollisionLayer.FREE;
         actor.getCollision().material = RoomMaterial.REBOUND;
         actor.getMotion().affectedByGravity = true;
-        actor.addComponent(new RuntimeBubbleComponent(content, world, terrain));
+        actor.addComponent(new RuntimeBubbleComponent(type, world, terrain));
         actor.addComponent(new RuntimeBubbleMotor(world));
         if (atlas != null) actor.setRenderer(new RuntimeBubbleRenderer(atlas));
         actor.syncCollisionBounds();

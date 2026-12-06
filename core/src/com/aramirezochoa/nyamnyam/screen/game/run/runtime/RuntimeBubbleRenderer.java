@@ -33,7 +33,7 @@ public final class RuntimeBubbleRenderer implements RuntimeRenderer {
                 : (int) (elapsed / Constant.EXPLODE_TIME) % frames.size;
         TextureRegion frame = frames.get(index);
         RuntimeTransform transform = actor.getTransform();
-        boolean captured = bubble.getContent() == RuntimeBubbleContent.CREATURE;
+        boolean captured = actor.getComponent(RuntimeBubbleCapture.class) != null;
         float width = captured ? transform.size.x : frame.getRegionWidth();
         float height = captured ? transform.size.y : frame.getRegionHeight();
         float x = transform.position.x + (transform.size.x - width) / 2;

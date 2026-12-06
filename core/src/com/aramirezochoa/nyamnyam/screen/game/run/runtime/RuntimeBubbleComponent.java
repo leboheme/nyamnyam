@@ -14,7 +14,7 @@ import static com.aramirezochoa.nyamnyam.screen.game.run.PrototypeBalance.BUBBLE
 
 /** Physical and environmental state for an actor-runtime bubble. */
 public final class RuntimeBubbleComponent implements RuntimeContactHandler {
-    private RuntimeBubbleContent content;
+    private final RuntimeBubbleType type;
     private final RuntimeWorld world;
     private final BubbleTerrain terrain;
     private final Rectangle interactionBefore = new Rectangle();
@@ -24,10 +24,10 @@ public final class RuntimeBubbleComponent implements RuntimeContactHandler {
     private boolean bursting;
     private float burstElapsed;
 
-    RuntimeBubbleComponent(RuntimeBubbleContent content, RuntimeWorld world,
+    RuntimeBubbleComponent(RuntimeBubbleType type, RuntimeWorld world,
                            BubbleTerrain terrain) {
-        if (content == null) throw new IllegalArgumentException("Bubble content is required");
-        this.content = content;
+        if (type == null) throw new IllegalArgumentException("Bubble type is required");
+        this.type = type;
         this.world = world;
         this.terrain = terrain;
     }
@@ -59,11 +59,7 @@ public final class RuntimeBubbleComponent implements RuntimeContactHandler {
         }
     }
 
-    public RuntimeBubbleContent getContent() { return content; }
-    public void setContent(RuntimeBubbleContent content) {
-        if (content == null) throw new IllegalArgumentException("Bubble content is required");
-        this.content = content;
-    }
+    public RuntimeBubbleType getType() { return type; }
     public float getElapsedLifetime() { return elapsedLifetime; }
     public boolean isBursting() { return bursting; }
     public float getBurstElapsed() { return burstElapsed; }

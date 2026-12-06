@@ -116,8 +116,10 @@ entrar en la room. No se emite durante la derrota. No hay límite adicional simu
 persistencia de burbujas entre rooms. El impulso inicial de salida decae; los
 attractors siguen resolviendo su movimiento.
 
-Los emisores del runtime de actores generan burbujas `EMPTY`. `SPIKES` y `TORNADO`
-quedan pendientes de diseño.
+Las bocas `EMPTY` generan burbujas del tipo runtime `NORMAL`. `SPIKES` y `TORNADO`
+quedan pendientes de diseño. El tipo de burbuja y la captura son independientes.
+El componente de captura representa al cautivo y aporta el marcador de burbuja
+ocupada.
 La burbuja detecta el contacto de los actores que componen una caja de interacción
 con burbujas. La caja se expresa en fracciones del cuerpo y se barre entre la
 posición anterior y la actual. El protagonista usa una caja de la misma huella

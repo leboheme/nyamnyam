@@ -39,7 +39,7 @@ final class RuntimeBubbleCapture implements RuntimeComponent {
                     BUBBLE_SPAWN_ADJUSTMENT, BUBBLE_SPAWN_ADJUSTMENT, position)) return;
         }
 
-        RuntimeActor bubble = RuntimeBubbleFactory.bubble(position.x, position.y, RuntimeBubbleContent.CREATURE,
+        RuntimeActor bubble = RuntimeBubbleFactory.bubble(position.x, position.y, RuntimeBubbleType.NORMAL,
                 atlas, world, terrain);
         bubble.getTransform().size.set(width, height);
         bubble.syncCollisionBounds();

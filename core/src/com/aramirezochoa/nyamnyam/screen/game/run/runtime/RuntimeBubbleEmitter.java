@@ -52,7 +52,7 @@ public final class RuntimeBubbleEmitter implements RuntimeComponent {
         RuntimeTransform outlet = actor.getTransform();
         float x = outlet.position.x, y = outlet.position.y;
         if (!terrain.canOccupy(x, y, outlet.size.x, outlet.size.y)) return;
-        RuntimeActor bubble = RuntimeBubbleFactory.bubble(x, y, RuntimeBubbleContent.EMPTY,
+        RuntimeActor bubble = RuntimeBubbleFactory.bubble(x, y, RuntimeBubbleType.NORMAL,
                 atlas, world, terrain);
         float impulseX = dx * BUBBLE_ATTRACTION_SPEED;
         float impulseY = dy * BUBBLE_ATTRACTION_SPEED;
