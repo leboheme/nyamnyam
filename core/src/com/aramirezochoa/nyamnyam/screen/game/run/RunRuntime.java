@@ -6,6 +6,7 @@ import com.aramirezochoa.nyamnyam.screen.game.run.actor.DirectionType;
 import com.aramirezochoa.nyamnyam.screen.game.run.actor.PlayerInput;
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.RuntimeActor;
 import com.aramirezochoa.nyamnyam.screen.game.room.RoomInstance;
+import com.aramirezochoa.nyamnyam.screen.game.room.terrain.RoomPlatformMap.Profile;
 import com.badlogic.gdx.math.Matrix4;
 import com.badlogic.gdx.math.Vector2;
 import com.aramirezochoa.nyamnyam.screen.game.room.RoomRenderer;
@@ -27,6 +28,8 @@ public class RunRuntime {
     private final PlayerInput playerInput = new PlayerInput();
     private final PlayerInput touchInput = new PlayerInput();
     private boolean actorDebug;
+    private final Profile[] platformProfiles = Profile.values();
+    private int platformProfileIndex = -1;
     private final BitmapFont debugResistanceFont;
 
     public RunRuntime(MediaManager mediaManager, RunState runState, GameStatus gameStatus,
@@ -41,6 +44,10 @@ public class RunRuntime {
 
     public void update(float deltaTime, boolean keyboardEnabled) {
         if (Gdx.input.isKeyJustPressed(Input.Keys.F10)) actorDebug = !actorDebug;
+        if (Gdx.input.isKeyJustPressed(Input.Keys.F11)) {
+            platformProfileIndex++;
+            if (platformProfileIndex == platformProfiles.length) platformProfileIndex = -1;
+        }
         PlayerInput input = playerInput;
         input.left = touchInput.left || keyboardEnabled && Gdx.input.isKeyPressed(Input.Keys.A);
         input.right = touchInput.right || keyboardEnabled && Gdx.input.isKeyPressed(Input.Keys.D);
@@ -86,6 +93,10 @@ public class RunRuntime {
         navigationDebugRenderer.renderPortals(room, projection);
         entityBatch.setProjectionMatrix(projection);
         roomRuntime.renderEntities(entityBatch, projection);
+        if (platformProfileIndex >= 0) {
+            navigationDebugRenderer.renderPlatformSpans(roomRuntime.getPlatformMap(),
+                    platformProfiles[platformProfileIndex], projection, entityBatch, debugResistanceFont);
+        }
         if (actorDebug) {
             navigationDebugRenderer.renderRuntimeActors(roomRuntime.getRuntimeWorld(), projection);
             navigationDebugRenderer.renderLedges(room, projection);

@@ -6,6 +6,7 @@ import com.aramirezochoa.nyamnyam.screen.game.room.RoomBubbleEmitter;
 import com.aramirezochoa.nyamnyam.screen.game.room.RoomCollisionWorld;
 import com.aramirezochoa.nyamnyam.screen.game.room.RoomEnemySpawn;
 import com.aramirezochoa.nyamnyam.screen.game.room.RoomInstance;
+import com.aramirezochoa.nyamnyam.screen.game.room.terrain.RoomPlatformMap;
 import com.aramirezochoa.nyamnyam.screen.game.run.actor.PlayerInput;
 import com.aramirezochoa.nyamnyam.screen.game.run.creatures.RuntimeCreatureComponent;
 import com.aramirezochoa.nyamnyam.screen.game.run.creatures.RuntimeCreatureFactory;
@@ -26,6 +27,7 @@ final class RoomRuntime {
     private final TextureAtlas textureAtlas;
     private final RoomCompletionService roomCompletionService;
     private final RoomCollisionWorld collisionWorld;
+    private final RoomPlatformMap platformMap;
     private final BubbleTerrain bubbleTerrain;
     private final RunSurvivalService survivalService;
     private final RoomNavigation navigation;
@@ -51,6 +53,7 @@ final class RoomRuntime {
         textureAtlas = mediaManager.get("data/game/game.atlas");
         collisionWorld = navigation == null ? new RoomCollisionWorld(room)
                 : new NavigationCollisionWorld(placement);
+        platformMap = new RoomPlatformMap(collisionWorld);
         runtimePhysicsSystem = new RuntimePhysicsSystem(collisionWorld, (actor, x, y, width, height) -> {
             if (actor.getComponent(RuntimePlayerComponent.class) != null
                     && collisionWorld instanceof NavigationCollisionWorld) {
@@ -112,6 +115,8 @@ final class RoomRuntime {
         runtimeWorld.render(batch, runtimePhysicsSystem.getPortals());
         runtimeCombatSystem.render(projection);
     }
+
+    RoomPlatformMap getPlatformMap() { return platformMap; }
 
     boolean hasNavigation() { return navigation != null; }
     RuntimeWorld getRuntimeWorld() { return runtimeWorld; }

@@ -13,6 +13,7 @@ import com.aramirezochoa.nyamnyam.screen.game.room.RoomBubbleEmitter;
 import com.aramirezochoa.nyamnyam.screen.game.room.RoomInstance;
 import com.aramirezochoa.nyamnyam.screen.game.room.RoomLedge;
 import com.aramirezochoa.nyamnyam.screen.game.room.RoomPortal;
+import com.aramirezochoa.nyamnyam.screen.game.room.terrain.RoomPlatformMap;
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.RuntimeHurtboxes;
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.RuntimeAttackComponent;
 import com.badlogic.gdx.graphics.g2d.BitmapFont;
@@ -97,6 +98,33 @@ final class NavigationDebugRenderer {
             renderer.line(cx + dx * 5, cy + dy * 5, cx - dy * 3, cy + dx * 3);
         }
         renderer.end();
+    }
+
+    void renderPlatformSpans(RoomPlatformMap map, RoomPlatformMap.Profile profile,
+                             Matrix4 projection, SpriteBatch batch, BitmapFont font) {
+        renderer.setProjectionMatrix(projection);
+        renderer.begin(ShapeRenderer.ShapeType.Line);
+        for (RoomPlatformMap.Span span : map.spans(profile)) {
+            float y = span.footY() + 1;
+            renderer.setColor(0.25f, 0.95f, 1f, 1f);
+            renderer.line(span.left(), y, span.right(), y);
+            renderSpanEnd(span.left(), y, span.leftEnd());
+            renderSpanEnd(span.right(), y, span.rightEnd());
+        }
+        renderer.end();
+
+        batch.begin();
+        for (RoomPlatformMap.Span span : map.spans(profile)) {
+            font.draw(batch, Integer.toString(profile.height), span.left(), span.footY() + font.getLineHeight() + 2,
+                    span.right() - span.left(), Align.center, false);
+        }
+        batch.end();
+    }
+
+    private void renderSpanEnd(float x, float y, RoomPlatformMap.End end) {
+        if (end == RoomPlatformMap.End.WALL) renderer.setColor(1f, 0.35f, 0.3f, 1f);
+        else renderer.setColor(1f, 0.8f, 0.25f, 1f);
+        renderer.line(x, y, x, y + 4);
     }
 
     /** Exposed faces that support an air jump. */
