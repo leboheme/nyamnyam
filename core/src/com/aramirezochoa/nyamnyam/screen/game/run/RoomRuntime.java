@@ -7,6 +7,7 @@ import com.aramirezochoa.nyamnyam.screen.game.room.RoomCollisionWorld;
 import com.aramirezochoa.nyamnyam.screen.game.room.RoomEnemySpawn;
 import com.aramirezochoa.nyamnyam.screen.game.room.RoomInstance;
 import com.aramirezochoa.nyamnyam.screen.game.run.actor.PlayerInput;
+import com.aramirezochoa.nyamnyam.screen.game.run.creatures.CreatureType;
 import com.aramirezochoa.nyamnyam.screen.game.run.creatures.RuntimeCreatureComponent;
 import com.aramirezochoa.nyamnyam.screen.game.run.creatures.RuntimeCreatureFactory;
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.*;
@@ -29,6 +30,7 @@ final class RoomRuntime {
     private final BubbleTerrain bubbleTerrain;
     private final RunSurvivalService survivalService;
     private final RoomNavigation navigation;
+    private final PlatformFlowField platformFlow;
     private final RuntimeWorld runtimeWorld = new RuntimeWorld();
     private final RuntimeActor runtimePlayer;
     private final RuntimePhysicsSystem runtimePhysicsSystem;
@@ -51,6 +53,8 @@ final class RoomRuntime {
         textureAtlas = mediaManager.get("data/game/game.atlas");
         collisionWorld = navigation == null ? new RoomCollisionWorld(room)
                 : new NavigationCollisionWorld(placement);
+        var dummySize = CreatureType.DUMMY.getDimension();
+        platformFlow = new PlatformFlowField(collisionWorld, dummySize.x, dummySize.y);
         runtimePhysicsSystem = new RuntimePhysicsSystem(collisionWorld, (actor, x, y, width, height) -> {
             if (actor.getComponent(RuntimePlayerComponent.class) != null
                     && collisionWorld instanceof NavigationCollisionWorld) {
@@ -102,6 +106,9 @@ final class RoomRuntime {
         runtimeIntentSystem.apply(runtimeWorld);
         lastIntendedX = runtimePlayer.getIntentComponent().getIntent().horizontal;
         runtimePhysicsSystem.update(deltaTime);
+        if (runtimePlayer.getCollision().active && runtimePlayer.getMotion().grounded) {
+            platformFlow.followGroundedTarget(runtimePlayer.getCollision().bounds);
+        }
         runtimeCombatSystem.update(runtimeWorld, deltaTime);
         runtimeWorld.cleanup();
         if (health.isDefeated()) return;
@@ -112,6 +119,8 @@ final class RoomRuntime {
         runtimeWorld.render(batch, runtimePhysicsSystem.getPortals());
         runtimeCombatSystem.render(projection);
     }
+
+    PlatformFlowField getPlatformFlow() { return platformFlow; }
 
     boolean hasNavigation() { return navigation != null; }
     RuntimeWorld getRuntimeWorld() { return runtimeWorld; }

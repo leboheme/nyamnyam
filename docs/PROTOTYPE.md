@@ -41,6 +41,11 @@ En Intro, usar el [contrato de controles](REMAKE_DIRECTION.md#controles-y-consol
 
 En un paso bajo, usar F10 para comprobar que la caja física y la zona vulnerable siguen la postura. Soltar agacharse e intentar saltar bajo el techo. Nyam se incorpora al salir. Pulsar agacharse durante un salto y comprobar que la postura se activa al aterrizar si sigue pulsado.
 
+## Campo de locomoción
+
+- Activar F11 y caminar por un suelo continuo. Comprobar que el cero sigue a Nyam y las flechas de ambos lados apuntan hacia él. Asomarse al borde sin caer y comprobar que el cero sigue en el último apoyo. Saltar y comprobar que el destino se conserva hasta aterrizar.
+- Cambiar de altura o cruzar un hueco. Comprobar que los tramos desconectados muestran un guion y que los espacios donde no cabe el dummy carecen de etiquetas. F10 y F11 se pueden alternar por separado.
+
 ## Combate, burbujas y derrota
 
 - Comprobar la animación de disparo y la conversión de Beam en burbuja vacía. Con F10, comprobar que el área vulnerable de Nyam se atenúa durante la invulnerabilidad y vuelve a activarse después.

@@ -90,6 +90,14 @@ El [ciclo básico de combate](GAME_DESIGN.md#p7a--ciclo-básico-de-combate) fija
 | Disparar a la izquierda | ← |
 | Disparar a la derecha | → |
 | Overlay de terreno, percepción y cajas de actores | F10 |
+| Campo de locomoción por plataformas | F11 |
+
+El campo de F11 usa la caja del dummy y conexiones de marcha entre celdas con
+apoyo a la misma altura. El destino es la posición caminable más próxima que solapa horizontalmente a Nyam
+a la altura de sus pies. Conserva el
+último destino mientras Nyam está en el aire. El `0` señala el destino, cada
+flecha muestra el primer paso y su distancia restante en tiles, y `-` indica
+una celda caminable sin ruta al destino.
 
 La flecha de disparo orienta al protagonista mientras está pulsada, incluso entre disparos. La marcha puede seguir en sentido contrario. Si se mantienen las dos flechas de disparo, se cancelan entre sí. El botón táctil dispara hacia donde mira el protagonista. Las acciones de juego mantenidas se procesan por separado de las acciones puntuales del menú. `GamePad` envía las cuatro acciones táctiles de movimiento, ataque y salto a `RunRuntime`. En Desktop, `DebugConsole` ofrece `seed`, `restart`, `killall`, `stunall`, `spawn` y `stats`. `killall` pide la derrota de las criaturas activas y el estallido normal de las burbujas de la sala. `stunall` usa a Nyam como origen para aturdir durante dos segundos a las criaturas vulnerables de la sala actual. `spawn list` muestra los IDs disponibles y `stats` muestra Desgaste y Cadence. `stats wear <entero positivo>` cambia el Desgaste de la run para los próximos disparos, incluso tras cambiar de sala. Las pruebas están en [PROTOTYPE.md](PROTOTYPE.md).
 

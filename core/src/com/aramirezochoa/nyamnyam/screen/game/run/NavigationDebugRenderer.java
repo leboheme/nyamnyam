@@ -15,6 +15,7 @@ import com.aramirezochoa.nyamnyam.screen.game.room.RoomLedge;
 import com.aramirezochoa.nyamnyam.screen.game.room.RoomPortal;
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.RuntimeHurtboxes;
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.RuntimeAttackComponent;
+import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.g2d.BitmapFont;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
@@ -161,6 +162,32 @@ final class NavigationDebugRenderer {
             renderer.line(farX, y - extent, farX, y + extent);
         }
         renderer.end();
+    }
+
+    void renderPlatformFlow(PlatformFlowField field, SpriteBatch batch, BitmapFont font) {
+        float scaleX = font.getData().scaleX;
+        float scaleY = font.getData().scaleY;
+        int previousColor = Color.rgba8888(font.getColor());
+        int tile = field.tileSize();
+        font.getData().setScale(scaleX * 0.6f, scaleY * 0.6f);
+        batch.begin();
+        for (int row = 0; row < field.rows(); row++) {
+            for (int column = 0; column < field.columns(); column++) {
+                if (!field.isWalkable(column, row)) continue;
+                int distance = field.distanceAt(column, row);
+                int direction = field.directionAt(column, row);
+                String label = distance < 0 ? "-" : direction < 0 ? "<" + distance
+                        : direction > 0 ? distance + ">" : "0";
+                if (distance < 0) font.setColor(0.65f, 0.65f, 0.65f, 1f);
+                else if (distance == 0) font.setColor(0.4f, 1f, 0.45f, 1f);
+                else font.setColor(0.45f, 0.95f, 1f, 1f);
+                font.draw(batch, label, field.anchorX(column), field.feetY(row) + font.getLineHeight(),
+                        tile, Align.center, false);
+            }
+        }
+        batch.end();
+        font.getData().setScale(scaleX, scaleY);
+        Color.rgba8888ToColor(font.getColor(), previousColor);
     }
 
     void renderResistance(RuntimeWorld world, SpriteBatch batch, BitmapFont font) {

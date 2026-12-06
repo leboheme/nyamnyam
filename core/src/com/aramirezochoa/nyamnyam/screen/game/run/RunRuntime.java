@@ -27,6 +27,7 @@ public class RunRuntime {
     private final PlayerInput playerInput = new PlayerInput();
     private final PlayerInput touchInput = new PlayerInput();
     private boolean actorDebug;
+    private boolean platformFlowDebug;
     private final BitmapFont debugResistanceFont;
 
     public RunRuntime(MediaManager mediaManager, RunState runState, GameStatus gameStatus,
@@ -41,6 +42,7 @@ public class RunRuntime {
 
     public void update(float deltaTime, boolean keyboardEnabled) {
         if (Gdx.input.isKeyJustPressed(Input.Keys.F10)) actorDebug = !actorDebug;
+        if (Gdx.input.isKeyJustPressed(Input.Keys.F11)) platformFlowDebug = !platformFlowDebug;
         PlayerInput input = playerInput;
         input.left = touchInput.left || keyboardEnabled && Gdx.input.isKeyPressed(Input.Keys.A);
         input.right = touchInput.right || keyboardEnabled && Gdx.input.isKeyPressed(Input.Keys.D);
@@ -86,6 +88,9 @@ public class RunRuntime {
         navigationDebugRenderer.renderPortals(room, projection);
         entityBatch.setProjectionMatrix(projection);
         roomRuntime.renderEntities(entityBatch, projection);
+        if (platformFlowDebug) {
+            navigationDebugRenderer.renderPlatformFlow(roomRuntime.getPlatformFlow(), entityBatch, debugResistanceFont);
+        }
         if (actorDebug) {
             navigationDebugRenderer.renderRuntimeActors(roomRuntime.getRuntimeWorld(), projection);
             navigationDebugRenderer.renderLedges(room, projection);
