@@ -54,7 +54,7 @@ public final class RuntimeWalkerController implements ActorController<RuntimeAct
                 }
 
                 @Override public void onContact(RuntimeActor owner, RuntimeActor other, boolean otherRebounded) {
-                    if (states.is(CreatureAction.CHARGE) && isPlayer(other)) {
+                    if (states.is(CreatureAction.CHARGE) && owner.getMotion().grounded && isPlayer(other)) {
                         states.transitionTo(CreatureAction.BURST_DELAY, owner);
                     }
                 }
@@ -171,7 +171,7 @@ public final class RuntimeWalkerController implements ActorController<RuntimeAct
         }
     }
 
-    /** Commits to the impact's X and stops at terrain or on arrival. */
+    /** Charges toward the attacker's X until arrival, a wall or loss of footing. */
     private final class Charge extends WalkerState {
         @Override public CreatureAction key() { return CreatureAction.CHARGE; }
 
@@ -185,13 +185,13 @@ public final class RuntimeWalkerController implements ActorController<RuntimeAct
         }
 
         @Override public ActorStateSignal update(float dt) {
+            if (!actor.getMotion().grounded) return ActorStateSignal.COMPLETE;
             if (bite != null) RuntimeExecutionContext.currentCombat().resolveAttack(actor, bite);
-            if (!actor.getMotion().grounded) return ActorStateSignal.NONE;
             float distance = (targetX - centerX(actor)) * sign();
             float normalStep = speed() * dt;
             if (distance <= 0.01f || normalStep <= 0) return ActorStateSignal.COMPLETE;
             float step = Math.min(distance, normalStep * WALKER_RUN_SPEED_FACTOR);
-            if (blocked(AiQueries.createContext(actor), step, true)) return ActorStateSignal.COMPLETE;
+            if (AiQueries.createContext(actor).hasWallAhead(facing, step)) return ActorStateSignal.COMPLETE;
             intent.horizontal = sign() * step / normalStep;
             return ActorStateSignal.NONE;
         }

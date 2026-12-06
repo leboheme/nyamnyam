@@ -56,7 +56,7 @@ public final class RuntimeCreatureFactory {
             case WALKER, WALKER_B, WALKER_X -> {
                 actor.addComponent(RuntimeHurtboxes.body());
                 RuntimeWalkerController controller = new RuntimeWalkerController(type, terrain.getTileSize(), facing);
-                actor.addComponent(new RuntimeWalkerWearReceiver(atlas, controller));
+                actor.addComponent(new RuntimeWalkerWearReceiver(atlas, controller, type != CreatureType.WALKER_X));
                 controller.init(actor);
                 if (atlas != null) setDamageRenderer(actor, combat, anger, new RuntimeWalkerRenderer(atlas.findRegion("WALKER_STAND"), controller, type));
             }
