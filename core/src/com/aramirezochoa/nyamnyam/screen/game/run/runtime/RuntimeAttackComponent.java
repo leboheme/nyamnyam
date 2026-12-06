@@ -2,16 +2,14 @@ package com.aramirezochoa.nyamnyam.screen.game.run.runtime;
 
 import com.aramirezochoa.nyamnyam.screen.game.run.actor.DirectionType;
 import com.badlogic.gdx.math.Rectangle;
-import com.badlogic.gdx.utils.Array;
 import com.badlogic.gdx.utils.ObjectSet;
 
 import java.util.function.Predicate;
 import java.util.function.BiPredicate;
 
-/** Delivers each activation's contacts once per target through the room's combat rules. */
+/** Owns an attack activation, including the targets it has already contacted. */
 public final class RuntimeAttackComponent implements RuntimeComponent {
     private final ObjectSet<RuntimeActor> contacted = new ObjectSet<>();
-    private final Rectangle worldBounds = new Rectangle();
     private RuntimeAttackBox box;
     private DirectionType direction;
     private Predicate<RuntimeActor> filter;
@@ -34,20 +32,15 @@ public final class RuntimeAttackComponent implements RuntimeComponent {
         this.deliver = deliver;
     }
 
-    /** Resolves new contacts and returns the number of effects accepted in this evaluation. */
-    public int evaluate(RuntimeActor source) {
-        if (contacted.size >= maxContacts || !source.getLifecycle().isActive() || !source.getCollision().active
-                || !copyActiveBounds(source, worldBounds)) return 0;
-        Array<RuntimeActor> actors = RuntimeExecutionContext.currentWorld().getActors();
-        int accepted = 0;
-        for (int i = 0; i < actors.size && contacted.size < maxContacts; i++) {
-            RuntimeActor target = actors.get(i);
-            if (target == source || !target.getLifecycle().isActive() || !target.getCollision().active
-                    || contacted.contains(target) || !filter.test(target) || !box.reaches(worldBounds, target)) continue;
-            contacted.add(target);
-            if (deliver.test(source, target)) accepted++;
-        }
-        return accepted;
+    boolean hasContactsRemaining() { return box != null && contacted.size < maxContacts; }
+
+    boolean canContact(RuntimeActor target) { return !contacted.contains(target) && filter.test(target); }
+
+    float minOverlap() { return box.minOverlap(); }
+
+    boolean deliverContact(RuntimeActor source, RuntimeActor target) {
+        contacted.add(target);
+        return deliver.test(source, target);
     }
 
     public int contactCount() { return contacted.size; }

@@ -19,10 +19,13 @@ final class RuntimeBubbleCapture implements RuntimeComponent {
         this.captor = captor;
     }
 
-    static void trap(RuntimeActor target, RuntimeActor captor, RuntimeWorld world, BubbleTerrain terrain,
-                     TextureAtlas atlas, Vector2 position) {
+    static boolean trap(RuntimeActor target, RuntimeActor captor, TextureAtlas atlas) {
         RuntimeCombatComponent combat = target.getComponent(RuntimeCombatComponent.class);
-        if (!combat.isActive() || combat.getLives() == 0) return;
+        if (combat == null || !combat.isActive() || combat.getLives() == 0) return false;
+
+        RuntimeWorld world = RuntimeExecutionContext.currentWorld();
+        BubbleTerrain terrain = new BubbleTerrain(RuntimeExecutionContext.currentTerrain());
+        Vector2 position = new Vector2();
 
         Rectangle body = target.getCollision().bounds;
         float width = Constant.CANDY_DIMENSION.x;
@@ -36,7 +39,7 @@ final class RuntimeBubbleCapture implements RuntimeComponent {
             height = Math.min(height, body.height);
             x = body.x + (body.width - width) / 2f;
             if (!terrain.findFreePosition(x, y, width, height,
-                    BUBBLE_SPAWN_ADJUSTMENT, BUBBLE_SPAWN_ADJUSTMENT, position)) return;
+                    BUBBLE_SPAWN_ADJUSTMENT, BUBBLE_SPAWN_ADJUSTMENT, position)) return false;
         }
 
         RuntimeActor bubble = RuntimeBubbleFactory.bubble(position.x, position.y, RuntimeBubbleType.NORMAL,
@@ -49,6 +52,7 @@ final class RuntimeBubbleCapture implements RuntimeComponent {
         target.getCollision().active = false;
         target.getLifecycle().deactivate();
         world.add(bubble);
+        return true;
     }
 
     void resolve(RuntimeActor bubble, BubbleTerrain terrain, boolean popped) {
@@ -71,7 +75,9 @@ final class RuntimeBubbleCapture implements RuntimeComponent {
         if (popped) combat.loseLife(captor);
         if (combat.getLives() == 0) return;
 
-        captive.getComponent(RuntimeResistanceComponent.class).restoreAfterCapture(popped);
+        RuntimeResistanceComponent resistance = captive.getComponent(RuntimeResistanceComponent.class);
+        if (popped) resistance.restoreFull();
+        else resistance.halveCycle();
         captive.getCollision().active = true;
         captive.getLifecycle().reset();
     }

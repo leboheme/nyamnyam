@@ -5,6 +5,7 @@ import com.aramirezochoa.nyamnyam.media.MediaManager;
 import com.aramirezochoa.nyamnyam.screen.game.run.BubbleTerrain;
 import com.aramirezochoa.nyamnyam.screen.game.run.actor.ActorController;
 import com.aramirezochoa.nyamnyam.screen.game.run.actor.DirectionType;
+import com.aramirezochoa.nyamnyam.screen.game.run.creatures.RuntimeCreatureComponent;
 import com.badlogic.gdx.graphics.g2d.TextureAtlas;
 import com.badlogic.gdx.math.Rectangle;
 import com.badlogic.gdx.math.Vector2;
@@ -44,8 +45,8 @@ public final class RuntimeBeamController implements ActorController<RuntimeActor
         projectile = actor.getComponent(RuntimeProjectileComponent.class);
         contact = actor.addComponent(new RuntimeAttackComponent());
         contact.activate(RuntimeAttackBox.body(), direction < 0 ? DirectionType.LEFT : DirectionType.RIGHT,
-                target -> target != projectile.getSource() && target.getComponent(RuntimeResistanceComponent.class) != null
-                        && target.getComponent(RuntimeCombatComponent.class) != null,
+                target -> target != projectile.getSource()
+                        && target.getComponent(RuntimeCreatureComponent.class) != null,
                 1, this::applyImpact);
         if (!terrain.canOccupy(actor.getTransform().position.x, actor.getTransform().position.y,
                 actor.getTransform().size.x, actor.getTransform().size.y)) explode();
@@ -68,7 +69,7 @@ public final class RuntimeBeamController implements ActorController<RuntimeActor
         int steps = Math.max(1, (int) Math.ceil(Math.abs(dx) / 4f));
         float stepX = dx / steps;
         for (int i = 0; i < steps; i++) {
-            if (contactCreature()) return;
+            if (contactTarget()) return;
             Rectangle bounds = actor.getCollision().bounds;
             float edgeX = stepX > 0 ? bounds.x + bounds.width - 1 : bounds.x;
             if (!terrain.canTravel(edgeX, bounds.y, 1, bounds.height, stepX, 0)) {
@@ -78,7 +79,7 @@ public final class RuntimeBeamController implements ActorController<RuntimeActor
             actor.getTransform().position.add(stepX, 0);
             actor.syncCollisionBounds();
             projectile.advance(Math.abs(stepX), deltaTime / steps);
-            if (contactCreature()) return;
+            if (contactTarget()) return;
             if (projectile.getTravelledDistance() >= maxDistance()) {
                 startTransform();
                 return;
@@ -90,8 +91,8 @@ public final class RuntimeBeamController implements ActorController<RuntimeActor
         return (BASE_ATTACK_RANGE_TILES + NYAM_ATTACK_RANGE_BONUS_TILES) * Constant.TILE_SIZE;
     }
 
-    private boolean contactCreature() {
-        contact.evaluate(actor);
+    private boolean contactTarget() {
+        RuntimeExecutionContext.currentCombat().resolveAttack(actor, contact);
         if (contact.contactCount() == 0) return false;
         media.playSound(MediaManager.SOUND_HIT_PROJECTILE);
         explode();
@@ -99,12 +100,9 @@ public final class RuntimeBeamController implements ActorController<RuntimeActor
     }
 
     private boolean applyImpact(RuntimeActor beam, RuntimeActor target) {
-        RuntimeResistanceComponent resistance = target.getComponent(RuntimeResistanceComponent.class);
-        boolean worn = resistance.wearDown(BEAM_WEAR);
-        if (resistance.getRemaining() == 0) {
-            RuntimeBubbleCapture.trap(target, projectile.getSource(), world, terrain, atlas, bubblePosition);
-        }
-        return worn;
+        RuntimeWearReceiver receiver = target.getComponent(RuntimeWearReceiver.class);
+        RuntimeActor shooter = projectile.getSource();
+        return receiver != null && receiver.receiveWear(target, shooter == null ? beam : shooter, BEAM_WEAR);
     }
 
     private void startTransform() {

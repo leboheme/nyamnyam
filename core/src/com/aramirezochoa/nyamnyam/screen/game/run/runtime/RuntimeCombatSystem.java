@@ -22,6 +22,8 @@ public final class RuntimeCombatSystem {
 
     private final RunSurvivalService survival;
     private final Consumer<RuntimeActor> rewardDefeat;
+    private final Rectangle attackBounds = new Rectangle();
+    private final Rectangle hurtBounds = new Rectangle();
     private final Rectangle burstZone = new Rectangle();
     private final Array<Burst> bursts = new Array<Burst>();
     private final ShapeRenderer renderer = new ShapeRenderer();
@@ -36,6 +38,38 @@ public final class RuntimeCombatSystem {
         float nearestY = MathUtils.clamp(y, body.y, body.y + body.height);
         float dx = x - nearestX, dy = y - nearestY;
         return dx * dx + dy * dy <= radius * radius;
+    }
+
+    /** Resolves this activation at the source's current position and returns effects accepted. */
+    public int resolveAttack(RuntimeActor source, RuntimeAttackComponent attack) {
+        if (!attack.hasContactsRemaining() || !source.getLifecycle().isActive() || !source.getCollision().active
+                || !attack.copyActiveBounds(source, attackBounds)) return 0;
+
+        Array<RuntimeActor> actors = RuntimeExecutionContext.currentWorld().getActors();
+        int accepted = 0;
+        for (int i = 0; i < actors.size && attack.hasContactsRemaining(); i++) {
+            RuntimeActor target = actors.get(i);
+            if (canReceiveImpact(source, target) && attack.canContact(target)
+                    && overlapsHurtbox(target, attack.minOverlap())
+                    && attack.deliverContact(source, target)) {
+                accepted++;
+            }
+        }
+        return accepted;
+    }
+
+    private boolean overlapsHurtbox(RuntimeActor target, float minOverlap) {
+        RuntimeHurtboxes hurtboxes = target.getComponent(RuntimeHurtboxes.class);
+        for (int i = 0; i < hurtboxes.size(); i++) {
+            hurtboxes.copyWorldBounds(target, i, hurtBounds);
+            float width = Math.min(attackBounds.x + attackBounds.width, hurtBounds.x + hurtBounds.width)
+                    - Math.max(attackBounds.x, hurtBounds.x);
+            float height = Math.min(attackBounds.y + attackBounds.height, hurtBounds.y + hurtBounds.height)
+                    - Math.max(attackBounds.y, hurtBounds.y);
+            if (width > 0 && height > 0
+                    && width * height > minOverlap * Math.min(attackBounds.area(), hurtBounds.area())) return true;
+        }
+        return false;
     }
 
     /** Delivers an impact to an actor with active vulnerable zones. */

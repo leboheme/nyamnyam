@@ -1,6 +1,6 @@
 package com.aramirezochoa.nyamnyam.screen.game.run.runtime;
 
-/** Tracks how much wear an actor can take before capture. */
+/** Tracks maximum resistance, the current cycle's starting value and remaining resistance. */
 public final class RuntimeResistanceComponent implements RuntimeComponent {
     private final int maximum;
     private int cycleResistance;
@@ -12,14 +12,16 @@ public final class RuntimeResistanceComponent implements RuntimeComponent {
 
     public int getRemaining() { return remaining; }
 
-    void restoreAfterCapture(boolean popped) {
-        cycleResistance = popped ? maximum : Math.max(1, cycleResistance / 2);
-        remaining = cycleResistance;
+    public int wearDown(int amount) {
+        if (amount > 0) remaining = Math.max(0, remaining - amount);
+        return remaining;
     }
 
-    boolean wearDown(int amount) {
-        int previous = remaining;
-        remaining = Math.max(0, remaining - amount);
-        return remaining < previous;
+    void restoreFull() {
+        cycleResistance = remaining = maximum;
+    }
+
+    void halveCycle() {
+        cycleResistance = remaining = Math.max(1, cycleResistance / 2);
     }
 }

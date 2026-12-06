@@ -6,6 +6,7 @@ import com.aramirezochoa.nyamnyam.screen.game.run.actor.VisionField;
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.CollisionLayer;
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.RuntimeActor;
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.RuntimeAttackComponent;
+import com.aramirezochoa.nyamnyam.screen.game.run.runtime.RuntimeBubbleCaptureReceiver;
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.RuntimeCombatComponent;
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.RuntimeHurtboxes;
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.RuntimeIntentComponent;
@@ -32,6 +33,7 @@ public final class RuntimeCreatureFactory {
         actor.addComponent(new RuntimeCreatureComponent(type, layoutSpawnIndex));
         actor.addComponent(new RuntimeIntentComponent());
         actor.addComponent(new RuntimeResistanceComponent(type.getResistance()));
+        actor.addComponent(new RuntimeBubbleCaptureReceiver(atlas));
         RuntimeCombatComponent health = actor.addComponent(type == CreatureType.DUMMY
                 ? RuntimeCombatComponent.infiniteHealth() : new RuntimeCombatComponent(type.getHealthHalves(), 1));
         switch (type) {

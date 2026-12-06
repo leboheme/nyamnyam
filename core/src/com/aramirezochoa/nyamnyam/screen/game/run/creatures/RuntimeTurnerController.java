@@ -9,6 +9,7 @@ import com.aramirezochoa.nyamnyam.screen.game.run.actor.VisionQueries;
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.RuntimeActor;
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.RuntimeAttackBox;
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.RuntimeAttackComponent;
+import com.aramirezochoa.nyamnyam.screen.game.run.runtime.RuntimeExecutionContext;
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.RuntimeIntent;
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.RuntimeMotion;
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.RuntimePlayerComponent;
@@ -203,7 +204,7 @@ final class RuntimeTurnerController implements ActorController<RuntimeActor> {
     }
 
     private void updateBiteJump(RuntimeIntent intent) {
-        attack.evaluate(actor);
+        RuntimeExecutionContext.currentCombat().resolveAttack(actor, attack);
         if (actor.getMotion().grounded) {
             states.transitionTo(CreatureAction.BITE_RECOVERY, actor);
             return;

@@ -7,7 +7,6 @@ import com.badlogic.gdx.math.Rectangle;
 public final class RuntimeAttackBox {
     private final Rectangle relative;
     private final float minOverlap;
-    private final Rectangle targetBounds = new Rectangle();
 
     private RuntimeAttackBox(Rectangle relative, float minOverlap) {
         this.relative = new Rectangle(relative);
@@ -29,18 +28,5 @@ public final class RuntimeAttackBox {
                 relative.width * body.width, relative.height * body.height);
     }
 
-    boolean reaches(Rectangle attack, RuntimeActor target) {
-        RuntimeHurtboxes hurtboxes = target.getComponent(RuntimeHurtboxes.class);
-        if (hurtboxes == null || !hurtboxes.isEnabled(target)) return false;
-        for (int i = 0; i < hurtboxes.size(); i++) {
-            hurtboxes.copyWorldBounds(target, i, targetBounds);
-            float width = Math.min(attack.x + attack.width, targetBounds.x + targetBounds.width)
-                    - Math.max(attack.x, targetBounds.x);
-            float height = Math.min(attack.y + attack.height, targetBounds.y + targetBounds.height)
-                    - Math.max(attack.y, targetBounds.y);
-            if (width > 0 && height > 0
-                    && width * height > minOverlap * Math.min(attack.area(), targetBounds.area())) return true;
-        }
-        return false;
-    }
+    float minOverlap() { return minOverlap; }
 }

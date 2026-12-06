@@ -6,6 +6,7 @@ import com.aramirezochoa.nyamnyam.screen.game.run.actor.DirectionType;
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.RuntimeActor;
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.RuntimeAttackBox;
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.RuntimeAttackComponent;
+import com.aramirezochoa.nyamnyam.screen.game.run.runtime.RuntimeExecutionContext;
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.RuntimeIntent;
 import com.badlogic.gdx.math.Rectangle;
 
@@ -26,7 +27,7 @@ final class BigWalkerStampedeState implements ActorBehaviorState<RuntimeActor, C
     }
 
     @Override public ActorStateSignal update(float deltaTime) {
-        if (attack != null) attack.evaluate(actor);
+        if (attack != null) RuntimeExecutionContext.currentCombat().resolveAttack(actor, attack);
 
         float step = BIG_WALKER_SPEED * BIG_WALKER_STAMPEDE_SPEED_FACTOR * deltaTime;
         remaining -= deltaTime;
@@ -38,7 +39,7 @@ final class BigWalkerStampedeState implements ActorBehaviorState<RuntimeActor, C
         if (attack == null) {
             attack = actor.getComponent(RuntimeAttackComponent.class);
             attack.activate(box, direction, candidate -> true, Integer.MAX_VALUE, BASIC_ENEMY_DAMAGE_HALVES);
-            attack.evaluate(actor);
+            RuntimeExecutionContext.currentCombat().resolveAttack(actor, attack);
         }
         RuntimeIntent intent = actor.getIntentComponent().getIntent();
         intent.horizontal = direction == DirectionType.RIGHT
