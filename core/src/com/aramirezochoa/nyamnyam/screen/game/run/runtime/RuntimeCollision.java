@@ -10,6 +10,11 @@ public final class RuntimeCollision {
     public CollisionLayer layer = CollisionLayer.NONE;
     public boolean active = true;
     boolean displaceable;
+    boolean terrainOnly;
+
+    public boolean participatesInActorContacts() {
+        return active && !terrainOnly;
+    }
 
     public RuntimeCollision update(RuntimeTransform transform) {
         bounds.set(transform.position.x, transform.position.y, transform.size.x, transform.size.y);

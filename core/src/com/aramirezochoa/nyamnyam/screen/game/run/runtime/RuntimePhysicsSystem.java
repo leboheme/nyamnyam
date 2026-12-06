@@ -197,7 +197,7 @@ public final class RuntimePhysicsSystem {
     }
 
     private boolean canContact(RuntimeActor actor) {
-        return actor.getLifecycle().isActive() && actor.getCollision().active;
+        return actor.getLifecycle().isActive() && actor.getCollision().participatesInActorContacts();
     }
 
     private void reportContact(RuntimeContactHandler handler, RuntimeActor actor, RuntimeActor other,
@@ -280,6 +280,7 @@ public final class RuntimePhysicsSystem {
                 }
             }
         }
+        if (actor.getCollision().terrainOnly) return floor;
         Array<RuntimeActor> actors = world.getActors();
         for (int i = 0; i < actors.size; i++) {
             RuntimeActor candidate = actors.get(i);

@@ -26,7 +26,7 @@ public final class VisionQueries {
         output.clear();
         for (RuntimeActor candidate : world.getActors()) {
             if (candidate == observer || !candidate.getLifecycle().isActive()
-                    || !candidate.getCollision().active) continue;
+                    || !candidate.getCollision().participatesInActorContacts()) continue;
             if (canSee(terrain, eyeX, eyeY, direction, field, candidate.getCollision().bounds)) {
                 output.add(candidate);
             }
