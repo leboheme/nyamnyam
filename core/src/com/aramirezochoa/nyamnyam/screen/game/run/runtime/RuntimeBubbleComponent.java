@@ -3,9 +3,7 @@ package com.aramirezochoa.nyamnyam.screen.game.run.runtime;
 import com.aramirezochoa.nyamnyam.Constant;
 import com.aramirezochoa.nyamnyam.screen.game.room.RoomMaterial;
 import com.aramirezochoa.nyamnyam.screen.game.run.BubbleTerrain;
-import com.aramirezochoa.nyamnyam.screen.game.run.RoomRole;
 import com.aramirezochoa.nyamnyam.screen.game.run.actor.DirectionType;
-import com.aramirezochoa.nyamnyam.screen.game.run.creatures.RuntimeCreatureComponent;
 import com.badlogic.gdx.math.Rectangle;
 import com.badlogic.gdx.utils.Array;
 
@@ -19,6 +17,8 @@ public final class RuntimeBubbleComponent implements RuntimeContactHandler {
     private RuntimeBubbleContent content;
     private final RuntimeWorld world;
     private final BubbleTerrain terrain;
+    private final Rectangle interactionBefore = new Rectangle();
+    private final Rectangle interactionNow = new Rectangle();
     private float elapsedLifetime;
     private boolean burstRequested;
     private boolean bursting;
@@ -64,47 +64,54 @@ public final class RuntimeBubbleComponent implements RuntimeContactHandler {
     public boolean isBursting() { return bursting; }
     public float getBurstElapsed() { return burstElapsed; }
 
+    @Override public boolean copyOtherContactBounds(RuntimeActor other, Rectangle before, Rectangle now) {
+        RuntimeBubbleInteraction interaction = other.getComponent(RuntimeBubbleInteraction.class);
+        if (interaction == null) return false;
+        interaction.copyBounds(other, before, now);
+        return true;
+    }
+
     @Override public void onContact(RuntimeActor actor, RuntimeActor other, boolean otherRebounded) {
         if (burstRequested || bursting || otherRebounded) return;
-        boolean player = other.getComponent(RuntimePlayerComponent.class) != null;
-        if (!player) {
-            RuntimeCreatureComponent creature = other.getComponent(RuntimeCreatureComponent.class);
-            if (creature == null || creature.getRoomRole() != RoomRole.ENEMY) return;
-        }
-        if (isVerticalImpact(actor, other)) {
+        RuntimeBubbleInteraction interaction = other.getComponent(RuntimeBubbleInteraction.class);
+        if (interaction.response() == RuntimeBubbleInteraction.Response.BURST_ON_CONTACT) {
             requestBurst(actor);
-        } else if (player) {
-            handleLateralContact(actor, other);
+            return;
+        }
+        interaction.copyBounds(other, interactionBefore, interactionNow);
+        if (isVerticalImpact(actor, interactionBefore, interactionNow)) {
+            requestBurst(actor);
+        } else {
+            handleLateralContact(actor, other, interactionNow);
         }
     }
 
-    private void handleLateralContact(RuntimeActor bubble, RuntimeActor player) {
+    private void handleLateralContact(RuntimeActor bubble, RuntimeActor source, Rectangle other) {
         Rectangle body = bubble.getCollision().bounds;
-        Rectangle other = player.getCollision().bounds;
         float overlapX = Math.min(body.x + body.width, other.x + other.width) - Math.max(body.x, other.x);
         float overlapY = Math.min(body.y + body.height, other.y + other.height) - Math.max(body.y, other.y);
         float offset = body.x + body.width / 2 - other.x - other.width / 2;
         if (overlapX <= 0 || overlapY < overlapX || offset == 0) return;
 
-        RuntimeIntent intent = player.getIntentComponent().getIntent();
+        RuntimeIntentComponent control = source.getIntentComponent();
+        if (control == null) return;
+        RuntimeIntent intent = control.getIntent();
         DirectionType pushDirection = offset > 0 ? DirectionType.RIGHT : DirectionType.LEFT;
         if (intent.facing == pushDirection.flip()) {
             requestBurst(bubble);
             return;
         }
 
-        float speed = player.getMotion().velocity.x;
+        float speed = source.getMotion().velocity.x;
         if (intent.horizontal * offset > 0 && speed * offset > 0
                 && bubble.getComponent(RuntimeBubbleMotor.class).push(bubble, speed)) {
             requestBurst(bubble);
         }
     }
 
-    private boolean isVerticalImpact(RuntimeActor actor, RuntimeActor other) {
+    private boolean isVerticalImpact(RuntimeActor actor, Rectangle otherBefore, Rectangle otherNow) {
         Rectangle before = actor.getPreviousCollisionBounds();
         Rectangle now = actor.getCollision().bounds;
-        Rectangle otherBefore = other.getPreviousCollisionBounds();
-        Rectangle otherNow = other.getCollision().bounds;
         // A jump can start after a lateral contact has already put both boxes in overlap.
         float rise = otherNow.y - otherBefore.y;
         boolean jumpsFromOverlap = otherBefore.overlaps(before)

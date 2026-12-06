@@ -119,6 +119,13 @@ attractors siguen resolviendo su movimiento.
 
 Los emisores del runtime de actores generan burbujas `EMPTY`. `SPIKES` y `TORNADO`
 quedan pendientes de diseño.
+La burbuja detecta el contacto de los actores que componen una caja de interacción
+con burbujas. La caja se expresa en fracciones del cuerpo y se barre entre la
+posición anterior y la actual. El protagonista usa una caja de la misma huella
+que su cuerpo, con respuesta según el lado de contacto. Un efecto con respuesta
+de estallido directo puede usar su propia caja desde cualquier lado. El rebote
+se resuelve con las cajas físicas y tiene prioridad para ese contacto.
+
 Los contactos y las cadenas siguen las reglas del [GDD](GAME_DESIGN.md#p7a--ciclo-básico-de-combate).
 
 ## IA de enemigos · primeros caminantes

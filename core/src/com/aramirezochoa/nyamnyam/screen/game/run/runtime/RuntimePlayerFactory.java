@@ -3,6 +3,7 @@ package com.aramirezochoa.nyamnyam.screen.game.run.runtime;
 import com.aramirezochoa.nyamnyam.media.MediaManager;
 import com.aramirezochoa.nyamnyam.screen.game.run.actor.PlayerInput;
 import com.badlogic.gdx.graphics.g2d.TextureAtlas;
+import com.badlogic.gdx.math.Rectangle;
 
 import static com.aramirezochoa.nyamnyam.screen.game.run.PrototypeBalance.NYAM_LOGICAL_HEIGHT;
 import static com.aramirezochoa.nyamnyam.screen.game.run.PrototypeBalance.NYAM_LOGICAL_WIDTH;
@@ -19,6 +20,8 @@ public final class RuntimePlayerFactory {
         actor.addComponent(new RuntimePlayerComponent());
         actor.addComponent(RuntimeHurtboxes.body(owner -> owner.getComponent(RuntimePlayerComponent.class).canReceiveHit()));
         actor.addComponent(new RuntimeIntentComponent());
+        actor.addComponent(new RuntimeBubbleInteraction(new Rectangle(0, 0, 1, 1),
+                RuntimeBubbleInteraction.Response.DIRECTIONAL));
         RuntimeActorBehavior.attach(actor, new RuntimePlayerController(input));
         actor.addComponent(new RuntimePlayerMotor(media));
         RuntimePlayerRenderer renderer = actor.addComponent(new RuntimePlayerRenderer(atlas));

@@ -23,6 +23,8 @@ public final class RuntimePhysicsSystem {
     private final Rectangle tileBounds = new Rectangle();
     private final Rectangle nextBounds = new Rectangle();
     private final Rectangle contactBounds = new Rectangle();
+    private final Rectangle otherContactBefore = new Rectangle();
+    private final Rectangle otherContactNow = new Rectangle();
     private final IdentityMap<RuntimeActor, RuntimeActor> reboundSupports = new IdentityMap<>();
 
     public RuntimePhysicsSystem(RoomCollisionWorld collisionWorld, RuntimeContainment containment,
@@ -83,9 +85,8 @@ public final class RuntimePhysicsSystem {
                 if (firstHandler == null && secondHandler == null && !canDisplace) continue;
                 boolean firstRebounded = second == reboundSupports.get(first);
                 boolean secondRebounded = first == reboundSupports.get(second);
-                if (!firstRebounded && !secondRebounded && !touchDuringStep(first, second)) continue;
-                if (firstHandler != null) firstHandler.onContact(first, second, secondRebounded);
-                if (secondHandler != null) secondHandler.onContact(second, first, firstRebounded);
+                reportContact(firstHandler, first, second, secondRebounded);
+                reportContact(secondHandler, second, first, firstRebounded);
                 if (canDisplace && canContact(first) && canContact(second))
                     resolveDisplaceableContact(first, second, deltaTime);
             }
@@ -199,11 +200,18 @@ public final class RuntimePhysicsSystem {
         return actor.getLifecycle().isActive() && actor.getCollision().active;
     }
 
-    private boolean touchDuringStep(RuntimeActor first, RuntimeActor second) {
-        Rectangle firstNow = first.getCollision().bounds;
-        Rectangle firstBefore = first.getPreviousCollisionBounds();
-        Rectangle secondNow = second.getCollision().bounds;
-        Rectangle secondBefore = second.getPreviousCollisionBounds();
+    private void reportContact(RuntimeContactHandler handler, RuntimeActor actor, RuntimeActor other,
+                               boolean otherRebounded) {
+        if (handler == null) return;
+        if (otherRebounded || (handler.copyOtherContactBounds(other, otherContactBefore, otherContactNow)
+                && touchDuringStep(actor.getPreviousCollisionBounds(), actor.getCollision().bounds,
+                        otherContactBefore, otherContactNow))) {
+            handler.onContact(actor, other, otherRebounded);
+        }
+    }
+
+    private boolean touchDuringStep(Rectangle firstBefore, Rectangle firstNow,
+                                    Rectangle secondBefore, Rectangle secondNow) {
         // Sweep the first box's origin in the second box's frame of reference.
         contactBounds.set(-firstNow.width, -firstNow.height,
                 firstNow.width + secondNow.width, firstNow.height + secondNow.height);
