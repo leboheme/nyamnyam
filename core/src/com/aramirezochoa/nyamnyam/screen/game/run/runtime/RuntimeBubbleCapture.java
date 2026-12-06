@@ -21,7 +21,7 @@ final class RuntimeBubbleCapture implements RuntimeComponent {
 
     static boolean trap(RuntimeActor target, RuntimeActor captor, TextureAtlas atlas) {
         RuntimeCombatComponent combat = target.getComponent(RuntimeCombatComponent.class);
-        if (combat == null || !combat.isActive() || combat.getLives() == 0) return false;
+        if (combat != null && !combat.isActive()) return false;
 
         RuntimeWorld world = RuntimeExecutionContext.currentWorld();
         BubbleTerrain terrain = new BubbleTerrain(RuntimeExecutionContext.currentTerrain());
@@ -58,7 +58,7 @@ final class RuntimeBubbleCapture implements RuntimeComponent {
     void resolve(RuntimeActor bubble, BubbleTerrain terrain, boolean popped) {
         if (captive.getLifecycle().isRemovalRequested()) return;
         RuntimeCombatComponent combat = captive.getComponent(RuntimeCombatComponent.class);
-        if (!combat.isActive() || combat.getLives() == 0) return;
+        if (combat != null && !combat.isActive()) return;
 
         // Keep the original position as a fallback if the creature cannot fit beside the bubble.
         Rectangle body = bubble.getCollision().bounds;
@@ -72,8 +72,7 @@ final class RuntimeBubbleCapture implements RuntimeComponent {
         }
         captive.syncCollisionBounds();
         captive.capturePreviousCollisionBounds();
-        if (popped) combat.loseLife(captor);
-        if (combat.getLives() == 0) return;
+        if (popped && combat != null && combat.requestDefeat(captor)) return;
 
         RuntimeResistanceComponent resistance = captive.getComponent(RuntimeResistanceComponent.class);
         if (popped) resistance.restoreFull();

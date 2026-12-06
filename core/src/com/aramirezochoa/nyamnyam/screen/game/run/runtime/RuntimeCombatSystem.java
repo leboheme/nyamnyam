@@ -98,8 +98,8 @@ public final class RuntimeCombatSystem {
         }
         RuntimeCombatComponent combat = target.getComponent(RuntimeCombatComponent.class);
         if (combat == null) return false;
-        int damage = lethalToCreatures ? Math.max(damageHalves, combat.getHealthHalves()) : damageHalves;
-        return combat.receiveDamage(attacker, damage);
+        if (lethalToCreatures && combat.requestDefeat(attacker)) return true;
+        return combat.receiveHit(attacker);
     }
 
     private boolean canReceiveImpact(RuntimeActor source, RuntimeActor target) {
