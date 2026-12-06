@@ -33,10 +33,12 @@ public final class RuntimeBubbleComponent implements RuntimeContactHandler {
     }
 
     @Override public void update(float deltaTime, RuntimeActor actor) {
+        RuntimeBubbleCapture capture = actor.getComponent(RuntimeBubbleCapture.class);
         if (burstRequested) {
             burstRequested = false;
             bursting = true;
             actor.getCollision().active = false;
+            if (capture != null) capture.resolve(actor, terrain, true);
             return;
         }
 
@@ -50,8 +52,10 @@ public final class RuntimeBubbleComponent implements RuntimeContactHandler {
             if (burstElapsed >= Constant.EXPLODE_TIME) actor.getLifecycle().requestRemoval();
         } else {
             elapsedLifetime += elapsed;
-            if (elapsedLifetime >= BUBBLE_COLD_SECONDS + BUBBLE_WARM_SECONDS + BUBBLE_HOT_SECONDS)
+            if (elapsedLifetime >= BUBBLE_COLD_SECONDS + BUBBLE_WARM_SECONDS + BUBBLE_HOT_SECONDS) {
+                if (capture != null) capture.resolve(actor, terrain, false);
                 actor.getLifecycle().requestRemoval();
+            }
         }
     }
 
@@ -122,7 +126,8 @@ public final class RuntimeBubbleComponent implements RuntimeContactHandler {
                 || RuntimePhysicsSystem.topCrossing(before, now, otherBefore, otherNow) < Float.POSITIVE_INFINITY;
     }
 
-    void requestBurst(RuntimeActor actor) {
+    /** Starts the normal burst sequence, including any contents and chain reaction. */
+    public void requestBurst(RuntimeActor actor) {
         if (burstRequested || bursting) return;
         burstRequested = true;
         actor.getCollision().material = RoomMaterial.DEFAULT;

@@ -126,14 +126,16 @@ final class RoomRuntime {
         return stunned;
     }
 
-    int defeatAllEnemies() {
+    int killAll() {
         int defeated = 0;
         for (RuntimeActor actor : runtimeWorld.getActors()) {
             if (!actor.getLifecycle().isActive()) continue;
-            RuntimeCreatureComponent creature = actor.getComponent(RuntimeCreatureComponent.class);
-            RuntimeCombatComponent combat = actor.getComponent(RuntimeCombatComponent.class);
-            if (creature != null && creature.getRoomRole() == RoomRole.ENEMY
-                    && combat != null && combat.requestDefeat(null)) defeated++;
+            if (actor.getComponent(RuntimeCreatureComponent.class) != null) {
+                RuntimeCombatComponent combat = actor.getComponent(RuntimeCombatComponent.class);
+                if (combat != null && combat.requestDefeat(null)) defeated++;
+            }
+            RuntimeBubbleComponent bubble = actor.getComponent(RuntimeBubbleComponent.class);
+            if (bubble != null) bubble.requestBurst(actor);
         }
         return defeated;
     }

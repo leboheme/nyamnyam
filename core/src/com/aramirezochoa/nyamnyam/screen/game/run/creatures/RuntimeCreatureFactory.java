@@ -33,7 +33,7 @@ public final class RuntimeCreatureFactory {
         actor.addComponent(new RuntimeIntentComponent());
         actor.addComponent(new RuntimeResistanceComponent(type.getResistance()));
         RuntimeCombatComponent health = actor.addComponent(type == CreatureType.DUMMY
-                ? RuntimeCombatComponent.infiniteHealth() : new RuntimeCombatComponent(type.getHealthHalves()));
+                ? RuntimeCombatComponent.infiniteHealth() : new RuntimeCombatComponent(type.getHealthHalves(), 1));
         switch (type) {
             case DUMMY -> {
                 float tile = terrain.getTileSize();

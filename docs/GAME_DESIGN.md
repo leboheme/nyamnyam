@@ -159,9 +159,11 @@ La caída propia mantiene una velocidad terminal común del mundo, independiente
 
 ### P7.A · Ciclo básico de combate
 
-Beam se convierte en burbuja vacía al alcanzar su límite de distancia o topar con terreno. Al impactar una zona vulnerable de un actor con resistencia, Beam estalla y reduce esa resistencia en un punto. Walker y Turner empiezan con 2. BigWalker y el muñeco de prácticas empiezan con 4. La resistencia se detiene en cero. En esta prueba, el desgaste conserva la vida y la conducta de la criatura incluso al agotarse. El aturdimiento se aplica mediante efectos explícitos y termina al expirar su duración o al recibir un golpe que provoque sobresalto o derrota. Las burbujas físicas sirven para rebotar y encadenar estallidos y no infligen daño. El contacto pasivo con ambos no daña a Nyam. El estallido anunciado de Walker y el mordisco de Turner sí pueden dañarlo. Walker tiene un diente y Turner dos. El muñeco de prácticas tiene vida infinita y parpadea al recibir daño.
+Beam se convierte en burbuja vacía al alcanzar su límite de distancia o topar con terreno. Al impactar una zona vulnerable de un actor con resistencia, Beam estalla y reduce esa resistencia en un punto. Walker y Turner empiezan con 2. BigWalker y el muñeco de prácticas empiezan con 4. El desgaste conserva la vida y la conducta hasta agotar la resistencia. Entonces el Beam encierra a la criatura en una burbuja donde queda suspendida y sigue contando para el encuentro. El aturdimiento se aplica mediante efectos explícitos y termina al expirar su duración o al recibir un golpe que provoque sobresalto o derrota. Las burbujas físicas sirven para rebotar y encadenar estallidos y no infligen daño. El contacto pasivo con ambos no daña a Nyam. El estallido anunciado de Walker y el mordisco de Turner sí pueden dañarlo. Walker tiene un diente y Turner dos. El muñeco de prácticas tiene vida infinita y parpadea al recibir daño.
 
 La autoría de emisores y el alcance de las variantes están en [REMAKE_DIRECTION.md](REMAKE_DIRECTION.md#emisores-de-burbujas).
+
+Reventar una burbuja ocupada consume una vida de la criatura. Si le quedan vidas, sale con su resistencia completa. Si la burbuja caduca, sale sin perder una vida y con la mitad de la resistencia con la que empezó ese ciclo, redondeada hacia abajo y con un mínimo de uno. Las criaturas de combate actuales tienen una vida. El muñeco de prácticas puede volver a salir después de cada remate.
 
 Reglas de las burbujas físicas:
 

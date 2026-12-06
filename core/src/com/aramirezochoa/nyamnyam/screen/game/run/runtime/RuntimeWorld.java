@@ -22,7 +22,7 @@ public final class RuntimeWorld {
         for (RuntimeActor actor : actors) {
             RuntimeCombatComponent combat = actor.getComponent(RuntimeCombatComponent.class);
             RuntimeCreatureComponent creature = actor.getComponent(RuntimeCreatureComponent.class);
-            if (actor.getLifecycle().isActive() && creature != null && creature.getRoomRole() == RoomRole.ENEMY
+            if (!actor.getLifecycle().isRemovalRequested() && creature != null && creature.getRoomRole() == RoomRole.ENEMY
                     && combat != null && combat.isActive()) return true;
         }
         return false;

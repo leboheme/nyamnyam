@@ -9,6 +9,7 @@ public final class RuntimeCombatComponent implements RuntimeComponent {
     private final int maxHealthHalves;
     private final boolean infiniteHealth;
     private int healthHalves;
+    private int lives;
     private boolean active = true;
     private boolean defeatRequested;
     private RuntimeActor lastAttacker;
@@ -20,25 +21,27 @@ public final class RuntimeCombatComponent implements RuntimeComponent {
     private Runnable onDefeat;
     private float secondsSinceDamage = Float.POSITIVE_INFINITY;
 
-    public RuntimeCombatComponent(int maxHealthHalves) {
-        this(maxHealthHalves, false);
-        if (maxHealthHalves <= 0) throw new IllegalArgumentException("Health must be positive");
+    public RuntimeCombatComponent(int maxHealthHalves, int lives) {
+        this(maxHealthHalves, lives, false);
+        if (maxHealthHalves <= 0 || lives <= 0) throw new IllegalArgumentException("Health and lives must be positive");
     }
 
-    private RuntimeCombatComponent(int maxHealthHalves, boolean infiniteHealth) {
+    private RuntimeCombatComponent(int maxHealthHalves, int lives, boolean infiniteHealth) {
         this.maxHealthHalves = maxHealthHalves;
         this.infiniteHealth = infiniteHealth;
         healthHalves = maxHealthHalves;
+        this.lives = lives;
     }
 
     public static RuntimeCombatComponent infiniteHealth() {
-        return new RuntimeCombatComponent(0, true);
+        return new RuntimeCombatComponent(0, Integer.MAX_VALUE, true);
     }
 
     public boolean isActive() { return active; }
     public boolean hasInfiniteHealth() { return infiniteHealth; }
     public int getMaxHealthHalves() { return maxHealthHalves; }
     public int getHealthHalves() { return healthHalves; }
+    int getLives() { return lives; }
     public RuntimeActor getLastAttacker() { return lastAttacker; }
     public RuntimeActor getLastDisturber() { return lastDisturber; }
     public float getSecondsSinceDamage() { return secondsSinceDamage; }
@@ -81,9 +84,18 @@ public final class RuntimeCombatComponent implements RuntimeComponent {
         secondsSinceDamage = 0;
         if (!infiniteHealth) {
             healthHalves = Math.max(0, healthHalves - damageHalves);
-            if (healthHalves == 0) return requestDefeat(attacker);
+            if (healthHalves == 0) return loseLife(attacker);
         }
         if (onHurt != null) onHurt.run();
+        return true;
+    }
+
+    /** Consumes one life from any source and requests defeat if no lives remain. */
+    boolean loseLife(RuntimeActor source) {
+        if (!active || defeatRequested || infiniteHealth) return false;
+        lastAttacker = source;
+        if (--lives == 0) return requestDefeat(source);
+        healthHalves = maxHealthHalves;
         return true;
     }
 
@@ -91,6 +103,7 @@ public final class RuntimeCombatComponent implements RuntimeComponent {
         if (!active || defeatRequested || infiniteHealth) return false;
         lastAttacker = attacker;
         healthHalves = 0;
+        lives = 0;
         defeatRequested = true;
         if (onDefeat != null) onDefeat.run();
         return true;

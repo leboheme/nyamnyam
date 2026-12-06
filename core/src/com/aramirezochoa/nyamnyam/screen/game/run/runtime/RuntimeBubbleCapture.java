@@ -1,0 +1,78 @@
+package com.aramirezochoa.nyamnyam.screen.game.run.runtime;
+
+import com.aramirezochoa.nyamnyam.Constant;
+import com.aramirezochoa.nyamnyam.screen.game.run.BubbleTerrain;
+import com.badlogic.gdx.graphics.g2d.TextureAtlas;
+import com.badlogic.gdx.math.Rectangle;
+import com.badlogic.gdx.math.Vector2;
+
+import static com.aramirezochoa.nyamnyam.screen.game.run.PrototypeBalance.BUBBLE_ATTRACTION_SPEED;
+import static com.aramirezochoa.nyamnyam.screen.game.run.PrototypeBalance.BUBBLE_SPAWN_ADJUSTMENT;
+
+/** Holds a suspended creature and resolves its release or remate when the bubble ends. */
+final class RuntimeBubbleCapture implements RuntimeComponent {
+    private final RuntimeActor captive;
+    private final RuntimeActor captor;
+
+    private RuntimeBubbleCapture(RuntimeActor captive, RuntimeActor captor) {
+        this.captive = captive;
+        this.captor = captor;
+    }
+
+    static void trap(RuntimeActor target, RuntimeActor captor, RuntimeWorld world, BubbleTerrain terrain,
+                     TextureAtlas atlas, Vector2 position) {
+        RuntimeCombatComponent combat = target.getComponent(RuntimeCombatComponent.class);
+        if (!combat.isActive() || combat.getLives() == 0) return;
+
+        Rectangle body = target.getCollision().bounds;
+        float width = Constant.CANDY_DIMENSION.x;
+        float height = Constant.CANDY_DIMENSION.y;
+        float x = body.x + (body.width - width) / 2f;
+        float y = body.y + Math.max(0, (body.height - height) / 2f);
+        if (!terrain.findFreePosition(x, y, width, height,
+                BUBBLE_SPAWN_ADJUSTMENT, BUBBLE_SPAWN_ADJUSTMENT, position)) {
+            // A creature can fit in a passage that is too narrow for a standard bubble.
+            width = Math.min(width, body.width);
+            height = Math.min(height, body.height);
+            x = body.x + (body.width - width) / 2f;
+            if (!terrain.findFreePosition(x, y, width, height,
+                    BUBBLE_SPAWN_ADJUSTMENT, BUBBLE_SPAWN_ADJUSTMENT, position)) return;
+        }
+
+        RuntimeActor bubble = RuntimeBubbleFactory.bubble(position.x, position.y, RuntimeBubbleContent.CREATURE,
+                atlas, world, terrain);
+        bubble.getTransform().size.set(width, height);
+        bubble.syncCollisionBounds();
+        bubble.addComponent(new RuntimeBubbleCapture(target, captor));
+        bubble.getComponent(RuntimeBubbleMotor.class).getImpulse().y = BUBBLE_ATTRACTION_SPEED;
+        target.getMotion().clear();
+        target.getCollision().active = false;
+        target.getLifecycle().deactivate();
+        world.add(bubble);
+    }
+
+    void resolve(RuntimeActor bubble, BubbleTerrain terrain, boolean popped) {
+        if (captive.getLifecycle().isRemovalRequested()) return;
+        RuntimeCombatComponent combat = captive.getComponent(RuntimeCombatComponent.class);
+        if (!combat.isActive() || combat.getLives() == 0) return;
+
+        // Keep the original position as a fallback if the creature cannot fit beside the bubble.
+        Rectangle body = bubble.getCollision().bounds;
+        RuntimeTransform transform = captive.getTransform();
+        float x = body.x + (body.width - transform.size.x) / 2f;
+        float y = body.y;
+        Vector2 position = new Vector2();
+        if (terrain.findFreePosition(x, y, transform.size.x, transform.size.y,
+                BUBBLE_SPAWN_ADJUSTMENT, BUBBLE_SPAWN_ADJUSTMENT, position)) {
+            transform.position.set(position);
+        }
+        captive.syncCollisionBounds();
+        captive.capturePreviousCollisionBounds();
+        if (popped) combat.loseLife(captor);
+        if (combat.getLives() == 0) return;
+
+        captive.getComponent(RuntimeResistanceComponent.class).restoreAfterCapture(popped);
+        captive.getCollision().active = true;
+        captive.getLifecycle().reset();
+    }
+}

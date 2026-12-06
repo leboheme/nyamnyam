@@ -9,7 +9,7 @@ import com.badlogic.gdx.utils.Array;
 import static com.aramirezochoa.nyamnyam.screen.game.run.PrototypeBalance.BUBBLE_COLD_SECONDS;
 import static com.aramirezochoa.nyamnyam.screen.game.run.PrototypeBalance.BUBBLE_WARM_SECONDS;
 
-/** Presents an actor-runtime empty bubble using the existing air animations. */
+/** Presents an actor-runtime bubble using the existing air animations. */
 public final class RuntimeBubbleRenderer implements RuntimeRenderer {
     private final Array<TextureAtlas.AtlasRegion> cold;
     private final Array<TextureAtlas.AtlasRegion> warm;
@@ -33,10 +33,21 @@ public final class RuntimeBubbleRenderer implements RuntimeRenderer {
                 : (int) (elapsed / Constant.EXPLODE_TIME) % frames.size;
         TextureRegion frame = frames.get(index);
         RuntimeTransform transform = actor.getTransform();
-        float width = frame.getRegionWidth();
-        float height = frame.getRegionHeight();
-        batch.draw(frame, transform.position.x + (transform.size.x - width) / 2,
-                transform.position.y + (transform.size.y - height) / 2, width, height);
+        boolean captured = bubble.getContent() == RuntimeBubbleContent.CREATURE;
+        float width = captured ? transform.size.x : frame.getRegionWidth();
+        float height = captured ? transform.size.y : frame.getRegionHeight();
+        float x = transform.position.x + (transform.size.x - width) / 2;
+        float y = transform.position.y + (transform.size.y - height) / 2;
+        batch.draw(frame, x, y, width, height);
+
+        if (captured && !bubble.isBursting()) {
+            float diameter = Math.min(width, height) * 0.55f;
+            float previousColor = batch.getPackedColor();
+            batch.setColor(1f, 0.75f, 0.35f, 1f);
+            batch.draw(hot.first(), x + (width - diameter) / 2, y + (height - diameter) / 2,
+                    diameter, diameter);
+            batch.setPackedColor(previousColor);
+        }
     }
 
     private Array<TextureAtlas.AtlasRegion> frames(float elapsed) {
