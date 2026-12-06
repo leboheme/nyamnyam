@@ -123,7 +123,7 @@ final class RuntimeTurnerController implements ActorController<RuntimeActor> {
         if (states.is(CreatureAction.BITE_WARNING)) {
             if (visibleTarget != biteTarget || targetSide != facing || targetDistance >= TURNER_RETREAT_TILES
                     || !isGroundMovementBlocked(body, facing.flip(),
-                            CreatureType.TURNER.getWalkSpeed() * deltaTime)) {
+                            actor.getComponent(RuntimeCreatureComponent.class).getWalkSpeed() * deltaTime)) {
                 biteTarget = null;
                 states.transitionTo(CreatureAction.OBSERVE, actor);
                 return;
@@ -159,7 +159,7 @@ final class RuntimeTurnerController implements ActorController<RuntimeActor> {
             DirectionType heading = targetSide == null ? facing : targetSide;
             DirectionType travel = movement > 0 ? heading : heading.flip();
             float speed = states.is(CreatureAction.FOLLOW) ? TURNER_FOLLOW_SPEED_FACTOR : 1f;
-            float step = CreatureType.TURNER.getWalkSpeed() * speed * deltaTime;
+            float step = actor.getComponent(RuntimeCreatureComponent.class).getWalkSpeed() * speed * deltaTime;
             if (isGroundMovementBlocked(body, travel, step)) {
                 if (states.is(CreatureAction.PATROL)) {
                     facing = travel.flip();

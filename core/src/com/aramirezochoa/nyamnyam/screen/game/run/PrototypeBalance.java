@@ -168,6 +168,10 @@ public final class PrototypeBalance {
     public static final float BUBBLE_COLD_SECONDS = 5f;
     public static final float BUBBLE_WARM_SECONDS = 3f;
     public static final float BUBBLE_HOT_SECONDS = 2f;
+    public static final float BUBBLE_BASE_LIFETIME_SECONDS = BUBBLE_COLD_SECONDS + BUBBLE_WARM_SECONDS + BUBBLE_HOT_SECONDS;
+    public static final float CREATURE_ANGER_SECONDS = BUBBLE_BASE_LIFETIME_SECONDS;
+    public static final float CREATURE_ANGER_SPEED_FACTOR = 1.25f;
+    public static final int CREATURE_ANGER_DAMAGE_HALVES = 2;
     public static final float BUBBLE_CHAIN_DELAY_SECONDS = 0.08f;
     // Bubble movement: speeds in px/s; damping removes this fraction of impulse per second.
     public static final float BUBBLE_ATTRACTION_SPEED = 40f;

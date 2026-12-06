@@ -49,7 +49,7 @@ final class TurnerRetreatState implements ActorBehaviorState<RuntimeActor, Creat
         Rectangle body = actor.getCollision().bounds;
         float sign = escapeDirection == DirectionType.RIGHT ? 1 : -1;
         float remaining = (escapeEndX - body.x) * sign;
-        float normalStep = CreatureType.TURNER.getWalkSpeed() * deltaTime;
+        float normalStep = actor.getComponent(RuntimeCreatureComponent.class).getWalkSpeed() * deltaTime;
         float step = Math.min(remaining, normalStep * TURNER_DISTURBED_SPEED_FACTOR);
         if (remaining <= 0.01f || !actor.getMotion().grounded
                 || TerrainQueries.hasWallAhead(terrain, body, escapeDirection, step)

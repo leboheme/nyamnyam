@@ -9,6 +9,7 @@ import com.badlogic.gdx.utils.Array;
 import java.util.function.Consumer;
 
 import static com.aramirezochoa.nyamnyam.screen.game.run.PrototypeBalance.BASIC_ENEMY_DAMAGE_HALVES;
+import static com.aramirezochoa.nyamnyam.screen.game.run.PrototypeBalance.CREATURE_ANGER_DAMAGE_HALVES;
 import static com.aramirezochoa.nyamnyam.screen.game.run.PrototypeBalance.WALKER_BURST_VISUAL_SECONDS;
 
 /** Resolves attacks between actors belonging to one area. */
@@ -94,7 +95,10 @@ public final class RuntimeCombatSystem {
     private boolean hit(RuntimeActor attacker, RuntimeActor target, int damageHalves, boolean lethalToCreatures) {
         if (damageHalves < 0 || !canReceiveImpact(attacker, target)) return false;
         if (target.getComponent(RuntimePlayerComponent.class) != null) {
-            return damageHalves > 0 && survival.hit(target, damageHalves);
+            if (damageHalves == 0) return false;
+            RuntimeAngerComponent anger = attacker.getComponent(RuntimeAngerComponent.class);
+            if (anger != null && anger.isAngry()) damageHalves = Math.max(damageHalves, CREATURE_ANGER_DAMAGE_HALVES);
+            return survival.hit(target, damageHalves);
         }
         RuntimeCombatComponent combat = target.getComponent(RuntimeCombatComponent.class);
         if (combat == null) return false;

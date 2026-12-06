@@ -29,7 +29,8 @@ final class BigWalkerStampedeState implements ActorBehaviorState<RuntimeActor, C
     @Override public ActorStateSignal update(float deltaTime) {
         if (attack != null) RuntimeExecutionContext.currentCombat().resolveAttack(actor, attack);
 
-        float step = BIG_WALKER_SPEED * BIG_WALKER_STAMPEDE_SPEED_FACTOR * deltaTime;
+        float walkSpeed = actor.getComponent(RuntimeCreatureComponent.class).getWalkSpeed();
+        float step = walkSpeed * BIG_WALKER_STAMPEDE_SPEED_FACTOR * deltaTime;
         remaining -= deltaTime;
         if (remaining <= 0 || !actor.getMotion().grounded
                 || RuntimeBigWalkerController.groundMovementBlocked(actor, direction, step)) {

@@ -8,9 +8,7 @@ import com.badlogic.gdx.math.Rectangle;
 import com.badlogic.gdx.utils.Array;
 
 import static com.aramirezochoa.nyamnyam.screen.game.run.PrototypeBalance.BUBBLE_CHAIN_DELAY_SECONDS;
-import static com.aramirezochoa.nyamnyam.screen.game.run.PrototypeBalance.BUBBLE_COLD_SECONDS;
-import static com.aramirezochoa.nyamnyam.screen.game.run.PrototypeBalance.BUBBLE_HOT_SECONDS;
-import static com.aramirezochoa.nyamnyam.screen.game.run.PrototypeBalance.BUBBLE_WARM_SECONDS;
+import static com.aramirezochoa.nyamnyam.screen.game.run.PrototypeBalance.BUBBLE_BASE_LIFETIME_SECONDS;
 
 /** Physical and environmental state for an actor-runtime bubble. */
 public final class RuntimeBubbleComponent implements RuntimeContactHandler {
@@ -52,7 +50,7 @@ public final class RuntimeBubbleComponent implements RuntimeContactHandler {
             if (burstElapsed >= Constant.EXPLODE_TIME) actor.getLifecycle().requestRemoval();
         } else {
             elapsedLifetime += elapsed;
-            if (elapsedLifetime >= BUBBLE_COLD_SECONDS + BUBBLE_WARM_SECONDS + BUBBLE_HOT_SECONDS) {
+            if (elapsedLifetime >= BUBBLE_BASE_LIFETIME_SECONDS) {
                 if (capture != null) capture.resolve(actor, terrain, false);
                 actor.getLifecycle().requestRemoval();
             }

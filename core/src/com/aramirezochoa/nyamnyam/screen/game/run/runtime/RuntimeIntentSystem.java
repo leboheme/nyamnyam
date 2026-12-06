@@ -11,7 +11,7 @@ public final class RuntimeIntentSystem {
             RuntimeIntent intent = component.getIntent();
             RuntimeCreatureComponent creature = actor.getComponent(RuntimeCreatureComponent.class);
             if (creature != null) {
-                actor.getMotion().setMovementX(intent.horizontal * creature.getType().getWalkSpeed());
+                actor.getMotion().setMovementX(intent.horizontal * creature.getWalkSpeed());
             }
         }
     }

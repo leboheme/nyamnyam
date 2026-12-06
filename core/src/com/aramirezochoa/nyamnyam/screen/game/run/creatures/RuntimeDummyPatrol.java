@@ -26,7 +26,7 @@ final class RuntimeDummyPatrol implements ActorController<RuntimeActor> {
     }
 
     @Override public void update(float deltaTime) {
-        float step = CreatureType.DUMMY.getWalkSpeed() * deltaTime;
+        float step = actor.getComponent(RuntimeCreatureComponent.class).getWalkSpeed() * deltaTime;
         if (TerrainQueries.hasWallAhead(terrain, actor.getCollision().bounds, direction, step)) {
             direction = direction.flip();
         }

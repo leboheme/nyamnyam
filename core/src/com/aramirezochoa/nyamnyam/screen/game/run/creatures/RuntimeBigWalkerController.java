@@ -54,7 +54,8 @@ final class RuntimeBigWalkerController implements ActorController<RuntimeActor> 
         if (!states.is(CreatureAction.PATROL) || !actor.getMotion().grounded) return;
 
         DirectionType facing = intent.facing;
-        if (groundMovementBlocked(actor, facing, BIG_WALKER_SPEED * deltaTime)) {
+        float step = actor.getComponent(RuntimeCreatureComponent.class).getWalkSpeed() * deltaTime;
+        if (groundMovementBlocked(actor, facing, step)) {
             intent.facing = facing.flip();
             states.transitionTo(CreatureAction.TURN_PAUSE, actor);
         } else {

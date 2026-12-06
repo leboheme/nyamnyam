@@ -5,6 +5,7 @@ import com.aramirezochoa.nyamnyam.screen.game.run.actor.DirectionType;
 import com.aramirezochoa.nyamnyam.screen.game.run.actor.VisionField;
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.CollisionLayer;
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.RuntimeActor;
+import com.aramirezochoa.nyamnyam.screen.game.run.runtime.RuntimeAngerComponent;
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.RuntimeAttackComponent;
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.RuntimeBubbleCaptureReceiver;
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.RuntimeCombatComponent;
@@ -35,6 +36,7 @@ public final class RuntimeCreatureFactory {
         actor.addComponent(new RuntimeResistanceComponent(type.getResistance()));
         actor.addComponent(new RuntimeBubbleCaptureReceiver(atlas));
         RuntimeCombatComponent combat = actor.addComponent(new RuntimeCombatComponent(type != CreatureType.DUMMY));
+        RuntimeAngerComponent anger = actor.addComponent(new RuntimeAngerComponent());
         switch (type) {
             case DUMMY -> {
                 float tile = terrain.getTileSize();
@@ -43,9 +45,9 @@ public final class RuntimeCreatureFactory {
                 new RuntimeDummyPatrol(terrain, facing).init(actor);
                 if (atlas != null) {
                     RuntimeSpriteRenderer sprite = new RuntimeSpriteRenderer(atlas.findRegion("WALKER_STAND"));
-                    setDamageRenderer(actor, combat, (dummy, batch) -> {
+                    setDamageRenderer(actor, combat, anger, (dummy, batch) -> {
                         float previousColor = batch.getPackedColor();
-                        batch.setColor(0.9f, 0.6f, 0.35f, 1f);
+                        if (!anger.isAngry() && !combat.isStunned()) batch.setColor(0.9f, 0.6f, 0.35f, 1f);
                         sprite.render(dummy, batch);
                         batch.setPackedColor(previousColor);
                     });
@@ -57,7 +59,7 @@ public final class RuntimeCreatureFactory {
                         WALKER_VISION_HALF_ANGLE_DEGREES, WALKER_VISIBLE_SAMPLES);
                 RuntimeWalkerController controller = new RuntimeWalkerController(terrain, world, facing);
                 controller.init(actor);
-                if (atlas != null) setDamageRenderer(actor, combat, new RuntimeWalkerRenderer(atlas.findRegion("WALKER_STAND"), controller));
+                if (atlas != null) setDamageRenderer(actor, combat, anger, new RuntimeWalkerRenderer(atlas.findRegion("WALKER_STAND"), controller));
             }
             case BIG_WALKER -> {
                 actor.addComponent(RuntimeHurtboxes.body());
@@ -65,7 +67,7 @@ public final class RuntimeCreatureFactory {
                 RuntimeBigWalkerController controller = new RuntimeBigWalkerController(facing);
                 controller.init(actor);
                 if (atlas != null) {
-                    setDamageRenderer(actor, combat, new RuntimeBigWalkerRenderer(
+                    setDamageRenderer(actor, combat, anger, new RuntimeBigWalkerRenderer(
                             atlas.findRegion("BIG_WALKER_STAND"), controller));
                 }
             }
@@ -76,23 +78,25 @@ public final class RuntimeCreatureFactory {
                         TURNER_VISION_HALF_ANGLE_DEGREES, TURNER_VISIBLE_SAMPLES);
                 RuntimeTurnerController controller = new RuntimeTurnerController(terrain, world, facing);
                 controller.init(actor);
-                if (atlas != null) setDamageRenderer(actor, combat, new RuntimeTurnerRenderer(atlas.findRegion("TURNER_STAND"), controller));
+                if (atlas != null) setDamageRenderer(actor, combat, anger, new RuntimeTurnerRenderer(atlas.findRegion("TURNER_STAND"), controller));
             }
         }
         actor.syncCollisionBounds();
         return actor;
     }
 
-    private static void setDamageRenderer(RuntimeActor actor, RuntimeCombatComponent combat, RuntimeRenderer renderer) {
+    private static void setDamageRenderer(RuntimeActor actor, RuntimeCombatComponent combat, RuntimeAngerComponent anger,
+                                          RuntimeRenderer renderer) {
         actor.setRenderer((owner, batch) -> {
             float elapsed = combat.getSecondsSinceDamage();
             if (elapsed < CREATURE_HURT_SECONDS && ((int) (elapsed / CREATURE_DAMAGE_BLINK_SECONDS) & 1) == 0) return;
-            if (!combat.isStunned()) {
+            if (!combat.isStunned() && !anger.isAngry()) {
                 renderer.render(owner, batch);
                 return;
             }
             float previousColor = batch.getPackedColor();
-            batch.setColor(0.55f, 0.9f, 1f, 1f);
+            if (combat.isStunned()) batch.setColor(0.55f, 0.9f, 1f, 1f);
+            else batch.setColor(1f, 0.45f, 0.75f, 1f);
             renderer.render(owner, batch);
             batch.setPackedColor(previousColor);
         });

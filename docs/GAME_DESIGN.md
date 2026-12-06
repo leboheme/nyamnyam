@@ -163,7 +163,7 @@ Beam se convierte en burbuja vacía al alcanzar su límite de distancia o topar 
 
 La autoría de emisores y el alcance de las variantes están en [REMAKE_DIRECTION.md](REMAKE_DIRECTION.md#emisores-de-burbujas).
 
-Reventar una burbuja ocupada derrota a la criatura. El muñeco de prácticas sale con la resistencia completa para poder repetir la prueba. Si la burbuja caduca, el cautivo sale con la mitad de su resistencia original, redondeada hacia abajo. Al ser derrotada, la criatura sale despedida girando. Al tocar suelo queda en pose de derrota y se desvanece. El vuelo deja que aparezcan las recompensas y se resuelva la sala en el momento de la derrota.
+Reventar una burbuja ocupada derrota a la criatura. El muñeco de prácticas sale con la resistencia completa para poder repetir la prueba. Si la burbuja caduca, el cautivo sale con la mitad de su resistencia original, redondeada hacia abajo. Sale enfadado durante 10 s, identificado con un tinte rosa. Durante ese tiempo se mueve un 25 % más rápido, puede quitar un diente por contacto y sus ataques que hacen daño a Nyam infligen al menos un diente. El muñeco de prácticas sigue la misma regla. Volver a capturarlo termina el enfado. Al ser derrotada, la criatura sale despedida girando. Al tocar suelo queda en pose de derrota y se desvanece. El vuelo deja que aparezcan las recompensas y se resuelva la sala en el momento de la derrota.
 
 Reglas de las burbujas físicas:
 

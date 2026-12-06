@@ -48,6 +48,8 @@ final class RuntimeBubbleCapture implements RuntimeComponent {
         bubble.syncCollisionBounds();
         bubble.addComponent(new RuntimeBubbleCapture(target, captor));
         bubble.getComponent(RuntimeBubbleMotor.class).getImpulse().y = BUBBLE_ATTRACTION_SPEED;
+        RuntimeAngerComponent anger = target.getComponent(RuntimeAngerComponent.class);
+        if (anger != null && anger.isAngry()) anger.stop(target);
         target.getMotion().clear();
         target.getCollision().active = false;
         target.getLifecycle().deactivate();
@@ -76,7 +78,11 @@ final class RuntimeBubbleCapture implements RuntimeComponent {
 
         RuntimeResistanceComponent resistance = captive.getComponent(RuntimeResistanceComponent.class);
         if (popped) resistance.restoreFull();
-        else resistance.restoreHalf();
+        else {
+            resistance.restoreHalf();
+            RuntimeAngerComponent anger = captive.getComponent(RuntimeAngerComponent.class);
+            if (anger != null) anger.start(captive);
+        }
         captive.getCollision().active = true;
         captive.getLifecycle().reset();
     }

@@ -83,7 +83,7 @@ public final class RuntimeWalkerController implements ActorController<RuntimeAct
             }
         }
         if (fleeRemaining > 0) {
-            float step = actor.getComponent(RuntimeCreatureComponent.class).getType().getWalkSpeed() * deltaTime;
+            float step = actor.getComponent(RuntimeCreatureComponent.class).getWalkSpeed() * deltaTime;
             Rectangle body = actor.getCollision().bounds;
             if (actor.getMotion().grounded && (TerrainQueries.hasWallAhead(terrain, body, facing, step)
                     || !TerrainQueries.hasGroundAhead(terrain, body, facing, step, 0))) {
@@ -147,7 +147,7 @@ public final class RuntimeWalkerController implements ActorController<RuntimeAct
         if (movement == 0 || !actor.getMotion().grounded) return false;
         DirectionType direction = movement > 0 ? facing : facing.flip();
         Rectangle body = actor.getCollision().bounds;
-        float step = actor.getComponent(RuntimeCreatureComponent.class).getType().getWalkSpeed() * deltaTime;
+        float step = actor.getComponent(RuntimeCreatureComponent.class).getWalkSpeed() * deltaTime;
         if (!TerrainQueries.hasWallAhead(terrain, body, direction, step)
                 && TerrainQueries.hasGroundAhead(terrain, body, direction, step, 0)) return false;
         facing = direction.flip();

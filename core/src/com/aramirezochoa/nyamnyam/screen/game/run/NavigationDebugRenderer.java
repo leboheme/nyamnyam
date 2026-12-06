@@ -4,6 +4,7 @@ import com.aramirezochoa.nyamnyam.screen.game.room.RoomConnector;
 import com.aramirezochoa.nyamnyam.screen.game.run.actor.DirectionType;
 import com.aramirezochoa.nyamnyam.screen.game.run.actor.VisionField;
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.RuntimeActor;
+import com.aramirezochoa.nyamnyam.screen.game.run.runtime.RuntimeAngerComponent;
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.RuntimeResistanceComponent;
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.RuntimeVisionDebugComponent;
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.RuntimeWorld;
@@ -139,6 +140,11 @@ final class NavigationDebugRenderer {
             }
             RuntimeAttackComponent attack = actor.getComponent(RuntimeAttackComponent.class);
             if (attack != null && attack.copyActiveBounds(actor, combatBounds)) {
+                renderer.setColor(1f, 0.25f, 0.15f, 1f);
+                renderer.rect(combatBounds.x, combatBounds.y, combatBounds.width, combatBounds.height);
+            }
+            RuntimeAngerComponent anger = actor.getComponent(RuntimeAngerComponent.class);
+            if (anger != null && anger.copyAttackBounds(actor, combatBounds)) {
                 renderer.setColor(1f, 0.25f, 0.15f, 1f);
                 renderer.rect(combatBounds.x, combatBounds.y, combatBounds.width, combatBounds.height);
             }
