@@ -159,11 +159,11 @@ La caída propia mantiene una velocidad terminal común del mundo, independiente
 
 ### P7.A · Ciclo básico de combate
 
-Beam se convierte en burbuja vacía al alcanzar su límite de distancia o topar con terreno. Al impactar una zona vulnerable de un actor con resistencia, Beam estalla y reduce esa resistencia en un punto. Walker y Turner empiezan con 2. BigWalker y el muñeco de prácticas empiezan con 4. El desgaste conserva la conducta de la criatura hasta agotar la resistencia. Entonces el Beam encierra a la criatura en una burbuja donde queda suspendida y sigue contando para el encuentro. El aturdimiento se aplica mediante efectos explícitos y termina al expirar su duración o al recibir un golpe que provoque sobresalto o derrota. Las burbujas físicas sirven para rebotar y encadenar estallidos y no infligen daño. El contacto pasivo con ambos no daña a Nyam. El mordisco de Turner y la embestida de BigWalker dañan a Nyam y provocan un sobresalto en otras criaturas. El estallido de Walker daña a Nyam y derrota a las criaturas alcanzadas que admiten derrota. El muñeco de prácticas parpadea al recibir impactos.
+Beam se convierte en burbuja vacía al alcanzar su límite de distancia o topar con terreno. Al impactar una zona vulnerable de un actor con resistencia, Beam estalla y aplica el Desgaste del protagonista. Walker y Turner empiezan con 6 de resistencia. BigWalker y el muñeco de prácticas empiezan con 12. El desgaste conserva la conducta de la criatura hasta agotar la resistencia. Entonces el Beam encierra a la criatura en una burbuja donde queda suspendida y sigue contando para el encuentro. El aturdimiento se aplica mediante efectos explícitos y termina al expirar su duración o al recibir un golpe que provoque sobresalto o derrota. Las burbujas físicas sirven para rebotar y encadenar estallidos y no infligen daño. El contacto pasivo con ambos no daña a Nyam. El mordisco de Turner y la embestida de BigWalker dañan a Nyam y provocan un sobresalto en otras criaturas. El estallido de Walker daña a Nyam y derrota a las criaturas alcanzadas que admiten derrota. El muñeco de prácticas parpadea al recibir impactos.
 
 La autoría de emisores y el alcance de las variantes están en [REMAKE_DIRECTION.md](REMAKE_DIRECTION.md#emisores-de-burbujas).
 
-Reventar una burbuja ocupada derrota a la criatura. El muñeco de prácticas sale con la resistencia completa para poder repetir la prueba. Si la burbuja caduca, el cautivo sale con la mitad de la resistencia con la que empezó ese ciclo, redondeada hacia abajo y con un mínimo de uno.
+Reventar una burbuja ocupada derrota a la criatura. El muñeco de prácticas sale con la resistencia completa para poder repetir la prueba. Si la burbuja caduca, el cautivo sale con la mitad de su resistencia original, redondeada hacia abajo.
 
 Reglas de las burbujas físicas:
 
@@ -209,6 +209,8 @@ El origen de los drops se describe en [P9.A](#p9a--comida-bebidas-y-economía). 
 Representación provisional: cuadrados con borde blanco, interior oscuro para contenedor vacío, blanco para vida normal y beige verdoso para caries; relleno por mitades. Se usa en pickups y en el HUD arriba a la izquierda. El arte definitivo sigue pendiente. La validación vive en [PROTOTYPE.md](PROTOTYPE.md).
 
 ### P7.D · Estadísticas y atributos
+
+**Desgaste** determina cuánta resistencia quita cada impacto de Beam. Nyam empieza con 3.
 
 | Stats candidatas universales (5) | Ámbito por definir |
 | --- | --- |

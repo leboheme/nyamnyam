@@ -76,7 +76,7 @@ final class RuntimeBubbleCapture implements RuntimeComponent {
 
         RuntimeResistanceComponent resistance = captive.getComponent(RuntimeResistanceComponent.class);
         if (popped) resistance.restoreFull();
-        else resistance.halveCycle();
+        else resistance.restoreHalf();
         captive.getCollision().active = true;
         captive.getLifecycle().reset();
     }

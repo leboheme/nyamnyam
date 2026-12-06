@@ -10,10 +10,10 @@ import static com.aramirezochoa.nyamnyam.screen.game.run.PrototypeBalance.DUMMY_
 
 /** Immutable species attributes shared by creature actors. */
 public enum CreatureType {
-    WALKER(16, 16, CreatureSize.SMALL, RoomRole.ENEMY, Constant.ENEMY_WALK_VELOCITY, 2),
-    TURNER(16, 16, CreatureSize.SMALL, RoomRole.ENEMY, Constant.ENEMY_WALK_VELOCITY, 2),
-    BIG_WALKER(32, 32, CreatureSize.LARGE, RoomRole.ENEMY, BIG_WALKER_SPEED, 4),
-    DUMMY(Constant.TILE_SIZE, 3 * Constant.TILE_SIZE, CreatureSize.MEDIUM, RoomRole.PREY, DUMMY_PATROL_SPEED, 4);
+    WALKER(16, 16, CreatureSize.SMALL, RoomRole.ENEMY, Constant.ENEMY_WALK_VELOCITY, 6),
+    TURNER(16, 16, CreatureSize.SMALL, RoomRole.ENEMY, Constant.ENEMY_WALK_VELOCITY, 6),
+    BIG_WALKER(32, 32, CreatureSize.LARGE, RoomRole.ENEMY, BIG_WALKER_SPEED, 12),
+    DUMMY(Constant.TILE_SIZE, 3 * Constant.TILE_SIZE, CreatureSize.MEDIUM, RoomRole.PREY, DUMMY_PATROL_SPEED, 12);
 
     private final int width, height;
     private final CreatureSize size;

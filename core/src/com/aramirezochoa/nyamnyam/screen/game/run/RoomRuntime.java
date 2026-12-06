@@ -39,10 +39,10 @@ final class RoomRuntime {
     private float lastIntendedX;
     private RoomLink requestedFrontTransition;
 
-    RoomRuntime(MediaManager mediaManager, GameStatus gameStatus, ToothHealth health,
+    RoomRuntime(MediaManager mediaManager, GameStatus gameStatus, RunState runState,
                 PlacedRoom placement,
                 float spawnX, float spawnY, PlayerInput playerInput) {
-        this.health = health;
+        this.health = runState.getToothHealth();
         this.room = placement.getRoom();
         this.placement = placement;
         this.gameStatus = gameStatus;
@@ -75,7 +75,7 @@ final class RoomRuntime {
             RuntimeBubbleEmitter.addTo(runtimeWorld, emitter, bubbleTerrain, textureAtlas);
         }
         RuntimeActorBehavior.attach(runtimePlayer, new RuntimePlayerFireController(playerInput, runtimeWorld,
-                bubbleTerrain, textureAtlas, mediaManager));
+                bubbleTerrain, textureAtlas, mediaManager, runState::getWear));
         runtimeWorld.add(runtimePlayer);
         if (health.isDefeated()) survivalService.beginDefeat(runtimePlayer);
         loadEnemies();

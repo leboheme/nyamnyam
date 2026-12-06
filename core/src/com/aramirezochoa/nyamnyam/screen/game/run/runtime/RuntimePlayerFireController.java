@@ -10,6 +10,8 @@ import com.badlogic.gdx.graphics.g2d.TextureAtlas;
 import com.badlogic.gdx.math.Rectangle;
 import com.badlogic.gdx.math.Vector2;
 
+import java.util.function.IntSupplier;
+
 import static com.aramirezochoa.nyamnyam.screen.game.run.PrototypeBalance.*;
 
 /** Nyam's own firing cadence and shot placement. */
@@ -19,18 +21,20 @@ public final class RuntimePlayerFireController implements ActorController<Runtim
     private final BubbleTerrain terrain;
     private final TextureAtlas atlas;
     private final MediaManager media;
+    private final IntSupplier wear;
     private final Vector2 origin = new Vector2();
     private RuntimeActor player;
     private float cooldown;
 
     public RuntimePlayerFireController(PlayerInput input, RuntimeWorld world, BubbleTerrain terrain,
                                        TextureAtlas atlas,
-                                       MediaManager media) {
+                                       MediaManager media, IntSupplier wear) {
         this.input = input;
         this.world = world;
         this.terrain = terrain;
         this.atlas = atlas;
         this.media = media;
+        this.wear = wear;
     }
 
     @Override public void init(RuntimeActor actor) { player = actor; }
@@ -58,7 +62,7 @@ public final class RuntimePlayerFireController implements ActorController<Runtim
         RuntimeBeamRenderer renderer = new RuntimeBeamRenderer(atlas);
         beam.setRenderer(renderer);
         RuntimeActorBehavior.attach(beam, new RuntimeBeamController(world, terrain,
-                atlas, media, right ? 1 : -1, renderer));
+                atlas, media, right ? 1 : -1, wear.getAsInt(), renderer));
         world.add(beam);
         player.getComponent(RuntimePlayerRenderer.class).showShot();
         media.playSound(MediaManager.SOUND_SHOT);

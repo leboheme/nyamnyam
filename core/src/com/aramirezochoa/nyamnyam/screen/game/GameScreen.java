@@ -88,7 +88,7 @@ public class GameScreen extends AbstractScreen {
         debugConsole.registerCommand(new SpawnCommand(id -> runRuntime == null ? -1 : runRuntime.spawnPickup(id)));
         debugConsole.registerCommand(new StunAllCommand(() -> runRuntime == null ? -1 : runRuntime.stunAllCreatures()));
         debugConsole.registerCommand(new KillAllCommand(() -> runRuntime == null ? -1 : runRuntime.killAll()));
-        debugConsole.registerCommand(new StatsCommand(() -> runRuntime));
+        debugConsole.registerCommand(new StatsCommand(() -> runState));
 
         InputMultiplexer im = new InputMultiplexer();
         im.addProcessor(debugConsole);

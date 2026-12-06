@@ -19,6 +19,7 @@ public final class RuntimeBeamController implements ActorController<RuntimeActor
     private final TextureAtlas atlas;
     private final MediaManager media;
     private final int direction;
+    private final int wear;
     private final RuntimeBeamRenderer renderer;
     private final Vector2 bubblePosition = new Vector2();
     private RuntimeActor actor;
@@ -31,12 +32,13 @@ public final class RuntimeBeamController implements ActorController<RuntimeActor
 
     public RuntimeBeamController(RuntimeWorld world, BubbleTerrain terrain,
                                  TextureAtlas atlas,
-                                 MediaManager media, int direction, RuntimeBeamRenderer renderer) {
+                                 MediaManager media, int direction, int wear, RuntimeBeamRenderer renderer) {
         this.world = world;
         this.terrain = terrain;
         this.atlas = atlas;
         this.media = media;
         this.direction = direction;
+        this.wear = wear;
         this.renderer = renderer;
     }
 
@@ -102,7 +104,7 @@ public final class RuntimeBeamController implements ActorController<RuntimeActor
     private boolean applyImpact(RuntimeActor beam, RuntimeActor target) {
         RuntimeWearReceiver receiver = target.getComponent(RuntimeWearReceiver.class);
         RuntimeActor shooter = projectile.getSource();
-        return receiver != null && receiver.receiveWear(target, shooter == null ? beam : shooter, BEAM_WEAR);
+        return receiver != null && receiver.receiveWear(target, shooter == null ? beam : shooter, wear);
     }
 
     private void startTransform() {

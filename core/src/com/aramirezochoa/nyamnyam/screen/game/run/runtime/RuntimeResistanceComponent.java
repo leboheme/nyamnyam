@@ -1,13 +1,12 @@
 package com.aramirezochoa.nyamnyam.screen.game.run.runtime;
 
-/** Tracks maximum resistance, the current cycle's starting value and remaining resistance. */
+/** Tracks original and remaining resistance. */
 public final class RuntimeResistanceComponent implements RuntimeComponent {
     private final int maximum;
-    private int cycleResistance;
     private int remaining;
 
     public RuntimeResistanceComponent(int resistance) {
-        maximum = cycleResistance = remaining = resistance;
+        maximum = remaining = resistance;
     }
 
     public int getRemaining() { return remaining; }
@@ -18,10 +17,10 @@ public final class RuntimeResistanceComponent implements RuntimeComponent {
     }
 
     void restoreFull() {
-        cycleResistance = remaining = maximum;
+        remaining = maximum;
     }
 
-    void halveCycle() {
-        cycleResistance = remaining = Math.max(1, cycleResistance / 2);
+    void restoreHalf() {
+        remaining = maximum / 2;
     }
 }

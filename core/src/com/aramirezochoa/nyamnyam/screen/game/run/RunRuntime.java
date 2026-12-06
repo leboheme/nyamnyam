@@ -35,7 +35,7 @@ public class RunRuntime {
         placement = runState.getCurrentFloor().getCurrentPlacement();
         camera = new GameplayCamera(Constant.GAMEPLAY_VIEWPORT_WIDTH, Constant.GAMEPLAY_VIEWPORT_HEIGHT);
         roomRenderer = new RoomRenderer(mediaManager.get("data/stages/tiles.png"));
-        roomRuntime = new RoomRuntime(mediaManager, gameStatus, runState.getToothHealth(),
+        roomRuntime = new RoomRuntime(mediaManager, gameStatus, runState,
                 placement, spawnX, spawnY, playerInput);
     }
 
