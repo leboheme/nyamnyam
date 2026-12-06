@@ -1,35 +1,37 @@
 package com.aramirezochoa.nyamnyam.screen.game.run.creatures;
 
+import com.aramirezochoa.nyamnyam.screen.game.run.actor.ActorBehaviorState;
 import com.aramirezochoa.nyamnyam.screen.game.run.actor.ActorController;
 import com.aramirezochoa.nyamnyam.screen.game.run.actor.ActorStateMachine;
+import com.aramirezochoa.nyamnyam.screen.game.run.actor.ActorStateSignal;
 import com.aramirezochoa.nyamnyam.screen.game.run.actor.DirectionType;
 import com.aramirezochoa.nyamnyam.screen.game.run.ai.AiQueries;
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.RuntimeActor;
+import com.aramirezochoa.nyamnyam.screen.game.run.runtime.RuntimeAttackBox;
+import com.aramirezochoa.nyamnyam.screen.game.run.runtime.RuntimeAttackComponent;
+import com.aramirezochoa.nyamnyam.screen.game.run.runtime.RuntimeCombatComponent;
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.RuntimeContactHandler;
+import com.aramirezochoa.nyamnyam.screen.game.run.runtime.RuntimeExecutionContext;
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.RuntimeIntent;
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.RuntimePlayerComponent;
-import com.aramirezochoa.nyamnyam.screen.game.run.runtime.RuntimeVisionDebugComponent;
+import com.badlogic.gdx.math.MathUtils;
 import com.badlogic.gdx.math.Rectangle;
 
 import static com.aramirezochoa.nyamnyam.screen.game.run.PrototypeBalance.*;
 
-/** Coordinates Walker's patrol, flight and contact-triggered burst. */
+/** Runs the shared Walker patrol and the species' reaction to an impact. */
 public final class RuntimeWalkerController implements ActorController<RuntimeActor> {
-    private final WalkerObserveState observe = new WalkerObserveState(this::flipFacing);
-    private final WalkerScareJumpState scare = new WalkerScareJumpState(observe, direction -> facing = direction);
+    private final CreatureType type;
     private final int tileSize;
-    private ActorStateMachine<RuntimeActor, CreatureAction> states;
+    private DirectionType facing;
     private RuntimeActor actor;
     private RuntimeIntent intent;
-    private DirectionType facing;
-    private AiQueries.Observation lastSeen;
-    private boolean seesPlayer;
-    private boolean lastSeenOnAnotherSpan;
-    private float senseTimer;
-    private float unseenSeconds;
-    private float blockedSeconds;
+    private ActorStateMachine<RuntimeActor, CreatureAction> states;
+    private RuntimeAttackComponent bite;
+    private float targetX;
 
-    public RuntimeWalkerController(int tileSize, DirectionType facing) {
+    RuntimeWalkerController(CreatureType type, int tileSize, DirectionType facing) {
+        this.type = type;
         this.tileSize = tileSize;
         this.facing = facing;
     }
@@ -37,159 +39,161 @@ public final class RuntimeWalkerController implements ActorController<RuntimeAct
     @Override public void init(RuntimeActor actor) {
         this.actor = actor;
         intent = actor.getIntentComponent().getIntent();
-        states = CreatureStateMachineFactory.create(actor, CreatureAction.PATROL, null,
-                this::registerStates, this);
-        CreatureStateMachineFactory.onDisturbed(actor, states, CreatureAction.SCARE_JUMP,
-                action -> action == CreatureAction.PATROL || action == CreatureAction.OBSERVE && !observe.isAfterScare(),
-                scare::faceSource);
-        actor.addComponent(new RuntimeContactHandler() {
-            @Override public boolean copyOtherContactBounds(RuntimeActor other, Rectangle before, Rectangle now) {
-                return isAngry() && other.getComponent(RuntimePlayerComponent.class) != null
-                        && RuntimeContactHandler.super.copyOtherContactBounds(other, before, now);
-            }
-
-            @Override public void onContact(RuntimeActor owner, RuntimeActor other, boolean otherRebounded) {
-                if (isAngry() && other.getComponent(RuntimePlayerComponent.class) != null) {
-                    states.transitionTo(CreatureAction.BURST_DELAY, owner);
+        if (type == CreatureType.WALKER_B) bite = actor.addComponent(new RuntimeAttackComponent());
+        states = CreatureStateMachineFactory.create(actor, CreatureAction.PATROL, null, this::register, this);
+        RuntimeCombatComponent combat = actor.getComponent(RuntimeCombatComponent.class);
+        combat.setReactions(() -> {
+            if (!states.is(CreatureAction.PANIC) && !states.is(CreatureAction.CHARGE)
+                    && !reactToImpact(combat.getLastAttacker())) states.restart(CreatureAction.HURT, actor);
+        }, () -> states.transitionTo(CreatureAction.DEFEATED, actor));
+        if (type == CreatureType.WALKER_X) {
+            actor.addComponent(new RuntimeContactHandler() {
+                @Override public boolean copyOtherContactBounds(RuntimeActor other, Rectangle before, Rectangle now) {
+                    return states.is(CreatureAction.CHARGE) && isPlayer(other)
+                            && RuntimeContactHandler.super.copyOtherContactBounds(other, before, now);
                 }
-            }
-        });
+
+                @Override public void onContact(RuntimeActor owner, RuntimeActor other, boolean otherRebounded) {
+                    if (states.is(CreatureAction.CHARGE) && isPlayer(other)) {
+                        states.transitionTo(CreatureAction.BURST_DELAY, owner);
+                    }
+                }
+            });
+        }
+    }
+
+    private void register(ActorStateMachine<RuntimeActor, CreatureAction> machine) {
+        machine.register(CreatureAction.PATROL, new Patrol());
+        if (type == CreatureType.WALKER) {
+            machine.register(CreatureAction.PANIC, new Panic());
+            machine.onEnd(CreatureAction.PANIC, CreatureAction.PATROL);
+        } else {
+            machine.register(CreatureAction.CHARGE, new Charge());
+            machine.onEnd(CreatureAction.CHARGE, CreatureAction.PATROL);
+        }
+        if (type == CreatureType.WALKER_X) {
+            machine.register(CreatureAction.BURST_DELAY, new WalkerBurstDelayState(tileSize));
+        }
+    }
+
+    public boolean reactToImpact(RuntimeActor source) {
+        if (source == null || !states.is(CreatureAction.PATROL)) return false;
+        targetX = centerX(source);
+        float offset = targetX - centerX(actor);
+        if (offset != 0) facing = offset < 0 ? DirectionType.LEFT : DirectionType.RIGHT;
+        if (type == CreatureType.WALKER) {
+            facing = facing.flip();
+            return states.transitionTo(CreatureAction.PANIC, actor);
+        }
+        return states.transitionTo(CreatureAction.CHARGE, actor);
+    }
+
+    public void resetAfterCapture() {
+        if (bite != null) bite.close();
+        states.start(CreatureAction.PATROL, actor);
     }
 
     @Override public void update(float deltaTime) {
-        AiQueries.Context ai = AiQueries.createContext(actor);
-        RuntimeVisionDebugComponent vision = actor.getComponent(RuntimeVisionDebugComponent.class);
-        float step = actor.getComponent(RuntimeCreatureComponent.class).getWalkSpeed() * deltaTime;
-        switch (states.currentKey()) {
-            case PATROL -> updatePatrol(ai, vision, step, deltaTime);
-            case FLEE -> updateFlee(ai, vision, step, deltaTime);
-            case PURSUE, BLOCKED_PURSUIT -> updatePursuit(ai, vision, step, deltaTime);
-            default -> states.update(actor, deltaTime);
-        }
-
-        intent.horizontal = states.movementSign() * (facing == DirectionType.RIGHT ? 1 : -1);
+        states.update(actor, deltaTime);
         intent.facing = facing;
-        vision.setDirection(states.is(CreatureAction.FLEE) ? facing.flip() : facing);
     }
 
-    private void updatePatrol(AiQueries.Context ai, RuntimeVisionDebugComponent vision, float step, float dt) {
-        observePlayer(ai, vision, facing, dt);
-        if (seesPlayer && lastSeen.distanceTo(actor.getCollision().bounds) < WALKER_VISION_RANGE_TILES * tileSize) {
-            facing = directionToLastSeen().flip();
-            states.transitionTo(CreatureAction.FLEE, actor);
-            updateFlee(ai, vision, step, 0);
-        } else if (isBlocked(ai, facing, step)) {
-            flipFacing();
-            if (isBlocked(ai, facing, step)) states.transitionTo(CreatureAction.OBSERVE, actor);
-        }
+    CreatureAction getAction() { return states.currentKey(); }
+    DirectionType getFacing() { return facing; }
+
+    private static boolean isPlayer(RuntimeActor target) {
+        return target.getComponent(RuntimePlayerComponent.class) != null;
     }
 
-    private void updateFlee(AiQueries.Context ai, RuntimeVisionDebugComponent vision, float step, float dt) {
-        observePlayer(ai, vision, facing.flip(), dt);
-        if (!seesPlayer) {
-            states.transitionTo(CreatureAction.PATROL, actor);
-            return;
-        }
-
-        facing = directionToLastSeen().flip();
-        if (!isBlocked(ai, facing, step)) return;
-
-        if (lastSeen.distanceTo(actor.getCollision().bounds) < WALKER_CORNERED_RANGE_TILES * tileSize) {
-            flipFacing();
-            lastSeenOnAnotherSpan = lastSeen.grounded() && !ai.isOnSameWalkingSpan(lastSeen);
-            blockedSeconds = 0;
-            states.transitionTo(CreatureAction.PURSUE, actor);
-            updatePursuit(ai, vision, step, 0);
-        } else {
-            flipFacing();
-            states.transitionTo(CreatureAction.OBSERVE, actor);
-        }
+    private static float centerX(RuntimeActor target) {
+        Rectangle body = target.getCollision().bounds;
+        return body.x + body.width / 2;
     }
 
-    private void updatePursuit(AiQueries.Context ai, RuntimeVisionDebugComponent vision, float step, float dt) {
-        observePlayer(ai, vision, facing, dt);
-        if (!seesPlayer && lastSeenOnAnotherSpan) {
-            states.transitionTo(CreatureAction.PERPLEXED, actor);
-            return;
-        }
-        if (unseenSeconds >= WALKER_SEARCH_SECONDS) {
-            states.transitionTo(CreatureAction.PATROL, actor);
-            return;
+    private float speed() { return actor.getComponent(RuntimeCreatureComponent.class).getWalkSpeed(); }
+
+    private float sign() { return facing == DirectionType.RIGHT ? 1f : -1f; }
+
+    private boolean blocked(AiQueries.Context ai, float step, boolean avoidEdges) {
+        return ai.hasWallAhead(facing, step)
+                || (avoidEdges && actor.getMotion().grounded && !ai.hasGroundAhead(facing, step));
+    }
+
+    private abstract class WalkerState implements ActorBehaviorState<RuntimeActor, CreatureAction> {
+        @Override public int movementSign() { return (int) Math.signum(intent.horizontal); }
+    }
+
+    /** Walks in short bursts with a stationary look between them. */
+    private final class Patrol extends WalkerState {
+        private float remaining;
+        private boolean looking;
+
+        @Override public CreatureAction key() { return CreatureAction.PATROL; }
+
+        @Override public void enter(RuntimeActor owner) {
+            looking = false;
+            remaining = MathUtils.random(WALKER_MOVE_MIN_SECONDS, WALKER_MOVE_MAX_SECONDS);
         }
 
-        facing = directionToLastSeen();
-        boolean reachedLastSeen = (!seesPlayer || lastSeenOnAnotherSpan) && distanceToLastSeenX() <= step;
-        boolean blocked = reachedLastSeen || isBlocked(ai, facing, step);
-        if (blocked) {
-            states.transitionTo(CreatureAction.BLOCKED_PURSUIT, actor);
-            if (seesPlayer && (blockedSeconds += dt) >= WALKER_BLOCKED_SECONDS) {
-                states.transitionTo(CreatureAction.OBSERVE, actor);
+        @Override public ActorStateSignal update(float dt) {
+            if (!actor.getMotion().grounded) return ActorStateSignal.NONE;
+            remaining -= dt;
+            if (looking) {
+                if (remaining > 0) return ActorStateSignal.NONE;
+                enter(actor);
             }
-        } else {
-            blockedSeconds = 0;
-            states.transitionTo(CreatureAction.PURSUE, actor);
-        }
-    }
-
-    private void observePlayer(AiQueries.Context ai, RuntimeVisionDebugComponent vision,
-                               DirectionType direction, float dt) {
-        if ((senseTimer -= dt) <= 0) {
-            senseTimer = WALKER_SENSE_INTERVAL_SECONDS;
-            AiQueries.Observation observed = ai.observePlayer(direction, vision.getField(), vision.getEyeHeightFraction());
-            seesPlayer = observed != null;
-            if (seesPlayer) {
-                lastSeen = observed;
-                if (isAngry() && observed.grounded() && actor.getMotion().grounded) {
-                    lastSeenOnAnotherSpan = !ai.isOnSameWalkingSpan(observed);
-                }
+            if (remaining <= 0 || blocked(AiQueries.createContext(actor), speed() * dt, true)) {
+                facing = facing.flip();
+                looking = true;
+                remaining = WALKER_OBSERVE_SIDE_SECONDS;
+                return ActorStateSignal.NONE;
             }
+            intent.horizontal = sign();
+            return ActorStateSignal.NONE;
         }
-        unseenSeconds = seesPlayer ? 0 : unseenSeconds + dt;
     }
 
-    private boolean isBlocked(AiQueries.Context ai, DirectionType direction, float step) {
-        return actor.getMotion().grounded
-                && (ai.hasWallAhead(direction, step) || !ai.hasGroundAhead(direction, step));
+    /** Runs away for a fixed time, turning at walls and running off edges. */
+    private final class Panic extends WalkerState {
+        private float remaining;
+
+        @Override public CreatureAction key() { return CreatureAction.PANIC; }
+        @Override public void enter(RuntimeActor owner) { remaining = WALKER_PANIC_SECONDS; }
+
+        @Override public ActorStateSignal update(float dt) {
+            remaining -= dt;
+            if (remaining <= 0) return ActorStateSignal.COMPLETE;
+            AiQueries.Context ai = AiQueries.createContext(actor);
+            float step = speed() * WALKER_RUN_SPEED_FACTOR * dt;
+            if (blocked(ai, step, false)) facing = facing.flip();
+            if (!blocked(ai, step, false)) intent.horizontal = sign() * WALKER_RUN_SPEED_FACTOR;
+            return ActorStateSignal.NONE;
+        }
     }
 
-    private DirectionType directionToLastSeen() {
-        Rectangle body = actor.getCollision().bounds;
-        float offset = lastSeen.centerX() - (body.x + body.width / 2);
-        if (offset == 0) return facing;
-        return offset > 0 ? DirectionType.RIGHT : DirectionType.LEFT;
-    }
+    /** Commits to the impact's X and stops at terrain or on arrival. */
+    private final class Charge extends WalkerState {
+        @Override public CreatureAction key() { return CreatureAction.CHARGE; }
 
-    private float distanceToLastSeenX() {
-        Rectangle body = actor.getCollision().bounds;
-        return Math.abs(lastSeen.centerX() - (body.x + body.width / 2));
-    }
+        @Override public void enter(RuntimeActor owner) {
+            if (bite != null) bite.activate(RuntimeAttackBox.body(), facing, RuntimeWalkerController::isPlayer,
+                    1, BASIC_ENEMY_DAMAGE_HALVES);
+        }
 
-    private void flipFacing() { facing = facing.flip(); }
+        @Override public void exit() {
+            if (bite != null) bite.close();
+        }
 
-    public CreatureAction getAction() { return states.currentKey(); }
-
-    boolean isAngry() {
-        return states.is(CreatureAction.PURSUE) || states.is(CreatureAction.BLOCKED_PURSUIT);
-    }
-
-    private void registerStates(ActorStateMachine<RuntimeActor, CreatureAction> states) {
-        states.register(CreatureAction.PATROL, new MovementState<>(CreatureAction.PATROL, 1));
-        states.register(CreatureAction.OBSERVE, observe);
-        states.register(CreatureAction.FLEE, new MovementState<>(CreatureAction.FLEE, 1));
-        states.register(CreatureAction.PURSUE, new MovementState<>(CreatureAction.PURSUE, 1));
-        states.register(CreatureAction.BLOCKED_PURSUIT, new MovementState<>(CreatureAction.BLOCKED_PURSUIT, 0));
-        states.register(CreatureAction.PERPLEXED,
-                new MovementState<>(CreatureAction.PERPLEXED, 0, WALKER_PERPLEXED_SECONDS, WALKER_PERPLEXED_SECONDS));
-        states.register(CreatureAction.BURST_DELAY, new WalkerBurstDelayState(tileSize));
-        states.register(CreatureAction.SCARE_JUMP, scare);
-        states.onEnd(CreatureAction.SCARE_JUMP, CreatureAction.OBSERVE);
-        states.onEnd(CreatureAction.OBSERVE, CreatureAction.PATROL);
-        states.onEnd(CreatureAction.PERPLEXED, CreatureAction.PATROL);
-        for (CreatureAction action : new CreatureAction[]{CreatureAction.OBSERVE, CreatureAction.PERPLEXED}) {
-            states.onExit(action, owner -> {
-                senseTimer = 0;
-                seesPlayer = false;
-            });
+        @Override public ActorStateSignal update(float dt) {
+            if (bite != null) RuntimeExecutionContext.currentCombat().resolveAttack(actor, bite);
+            if (!actor.getMotion().grounded) return ActorStateSignal.NONE;
+            float distance = (targetX - centerX(actor)) * sign();
+            float normalStep = speed() * dt;
+            if (distance <= 0.01f || normalStep <= 0) return ActorStateSignal.COMPLETE;
+            float step = Math.min(distance, normalStep * WALKER_RUN_SPEED_FACTOR);
+            if (blocked(AiQueries.createContext(actor), step, true)) return ActorStateSignal.COMPLETE;
+            intent.horizontal = sign() * step / normalStep;
+            return ActorStateSignal.NONE;
         }
     }
 }

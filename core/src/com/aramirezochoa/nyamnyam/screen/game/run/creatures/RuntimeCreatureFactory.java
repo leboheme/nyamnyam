@@ -16,6 +16,7 @@ import com.aramirezochoa.nyamnyam.screen.game.run.runtime.RuntimeSpriteRenderer;
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.RuntimeRenderer;
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.RuntimeVisionDebugComponent;
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.RuntimeWorld;
+import com.aramirezochoa.nyamnyam.screen.game.run.runtime.RuntimeWalkerWearReceiver;
 import com.badlogic.gdx.graphics.g2d.TextureAtlas;
 import com.badlogic.gdx.math.Rectangle;
 
@@ -34,7 +35,6 @@ public final class RuntimeCreatureFactory {
         actor.addComponent(new RuntimeCreatureComponent(type, layoutSpawnIndex));
         actor.addComponent(new RuntimeIntentComponent());
         actor.addComponent(new RuntimeResistanceComponent(type.getResistance()));
-        actor.addComponent(new RuntimeBubbleCaptureReceiver(atlas));
         RuntimeCombatComponent combat = actor.addComponent(new RuntimeCombatComponent(type != CreatureType.DUMMY));
         RuntimeAngerComponent anger = actor.addComponent(new RuntimeAngerComponent());
         switch (type) {
@@ -53,13 +53,12 @@ public final class RuntimeCreatureFactory {
                     });
                 }
             }
-            case WALKER -> {
+            case WALKER, WALKER_B, WALKER_X -> {
                 actor.addComponent(RuntimeHurtboxes.body());
-                addVision(actor, terrain, facing, WALKER_VISION_RANGE_TILES,
-                        WALKER_VISION_HALF_ANGLE_DEGREES, WALKER_VISIBLE_SAMPLES);
-                RuntimeWalkerController controller = new RuntimeWalkerController(terrain.getTileSize(), facing);
+                RuntimeWalkerController controller = new RuntimeWalkerController(type, terrain.getTileSize(), facing);
+                actor.addComponent(new RuntimeWalkerWearReceiver(atlas, controller));
                 controller.init(actor);
-                if (atlas != null) setDamageRenderer(actor, combat, anger, new RuntimeWalkerRenderer(atlas.findRegion("WALKER_STAND"), controller));
+                if (atlas != null) setDamageRenderer(actor, combat, anger, new RuntimeWalkerRenderer(atlas.findRegion("WALKER_STAND"), controller, type));
             }
             case BIG_WALKER -> {
                 actor.addComponent(RuntimeHurtboxes.body());
@@ -80,6 +79,9 @@ public final class RuntimeCreatureFactory {
                 controller.init(actor);
                 if (atlas != null) setDamageRenderer(actor, combat, anger, new RuntimeTurnerRenderer(atlas.findRegion("TURNER_STAND"), controller));
             }
+        }
+        switch (type) {
+            case DUMMY, BIG_WALKER, TURNER -> actor.addComponent(new RuntimeBubbleCaptureReceiver(atlas));
         }
         actor.syncCollisionBounds();
         return actor;

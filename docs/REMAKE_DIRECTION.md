@@ -132,7 +132,7 @@ Los contactos y las cadenas siguen las reglas del [GDD](GAME_DESIGN.md#p7a--cicl
 
 ## IA de enemigos · primeros caminantes
 
-El ID `WALKER` del layout crea un actor de 16×16 con `RuntimeCreatureComponent` y `RuntimeWalkerController`. La dirección inicial viene del layout. La presentación usa un sprite provisional que se tiñe de rojo durante la persecución o la espera enfadada y de azul durante la perplejidad o la mecha. El estallido se resuelve en `RuntimeCombatSystem` y la derrota usa el mismo flujo de recompensa que cualquier otra causa. El [GDD](GAME_DESIGN.md#ritmo-y-personalidad-de-los-primeros-enemigos) describe el comportamiento. El ID `TURNER` compone su propio controlador con los mismos componentes de movimiento y combate. Los parámetros de percepción y movimiento de ambas especies viven en `PrototypeBalance`.
+Los IDs `WALKER`, `WALKER_B` y `WALKER_X` comparten controlador, tamaño y sprite provisional. La dirección inicial viene del layout. En Steps, cada layout contiene las tres variantes. Una V identifica al respondón, una X al explosivo y el chevrón del cuerpo indica hacia dónde mira cada uno. El [GDD](GAME_DESIGN.md#ritmo-y-personalidad-de-los-primeros-enemigos) describe su comportamiento. El ID `TURNER` compone su propio controlador con los mismos componentes de movimiento y combate.
 
 ### Consultas de terreno y capacidades compartidas
 
@@ -150,4 +150,4 @@ Las consultas recorren directamente filas y columnas afectadas, sin barridos por
 
 ### Visión de actores
 
-`VisionField` guarda alcance, pendiente y umbral de muestras. `VisionQueries.observe()` rellena el array del llamador con actores activos visibles de su área y excluye al observador. Walker usa `AiQueries.createContext(actor)` para consultar la visión de Nyam, el suelo y pared del siguiente paso y el tramo de un punto observado. La observación copia la posición y el apoyo para que el controlador pueda recordarlos. `TerrainQueries.hasLineOfSight()` recorre las celdas y consulta su opacidad.
+`VisionField` guarda alcance, pendiente y umbral de muestras. `VisionQueries.observe()` rellena el array del llamador con actores activos visibles de su área y excluye al observador. Walker usa `AiQueries.createContext(actor)` para consultar la visión de Nyam, su proximidad, el suelo y pared del siguiente paso y el tramo de un punto observado. La observación copia la posición y el apoyo para que el controlador pueda recordarlos. `TerrainQueries.hasLineOfSight()` recorre las celdas y consulta su opacidad.
