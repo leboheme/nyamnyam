@@ -6,6 +6,7 @@ import com.aramirezochoa.nyamnyam.screen.game.run.actor.VisionField;
 import com.aramirezochoa.nyamnyam.screen.game.run.creatures.RuntimeCreatureComponent;
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.RuntimeActor;
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.RuntimeCombatComponent;
+import com.aramirezochoa.nyamnyam.screen.game.run.runtime.RuntimeResistanceComponent;
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.RuntimeVisionDebugComponent;
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.RuntimeWorld;
 import com.badlogic.gdx.math.Rectangle;
@@ -167,6 +168,8 @@ final class NavigationDebugRenderer {
             if (health == null) continue;
             int halves = health.getHealthHalves();
             String label = health.hasInfiniteHealth() ? "INF" : Integer.toString(halves / 2 + halves % 2);
+            RuntimeResistanceComponent resistance = actor.getComponent(RuntimeResistanceComponent.class);
+            if (resistance != null) label = resistance.getRemaining() + " | " + label;
             Rectangle body = actor.getCollision().bounds;
             font.draw(batch, label, body.x, body.y + body.height + font.getLineHeight(), body.width,
                     Align.center, false);

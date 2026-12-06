@@ -10,30 +10,33 @@ import static com.aramirezochoa.nyamnyam.screen.game.run.PrototypeBalance.DUMMY_
 
 /** Immutable species attributes shared by creature actors. */
 public enum CreatureType {
-    WALKER(16, 16, CreatureSize.SMALL, RoomRole.ENEMY, Constant.ENEMY_WALK_VELOCITY, 2),
-    TURNER(16, 16, CreatureSize.SMALL, RoomRole.ENEMY, Constant.ENEMY_WALK_VELOCITY, 4),
-    BIG_WALKER(32, 32, CreatureSize.LARGE, RoomRole.ENEMY, BIG_WALKER_SPEED, 6),
-    DUMMY(Constant.TILE_SIZE, 3 * Constant.TILE_SIZE, CreatureSize.MEDIUM, RoomRole.PREY, DUMMY_PATROL_SPEED, 0);
+    WALKER(16, 16, CreatureSize.SMALL, RoomRole.ENEMY, Constant.ENEMY_WALK_VELOCITY, 2, 2),
+    TURNER(16, 16, CreatureSize.SMALL, RoomRole.ENEMY, Constant.ENEMY_WALK_VELOCITY, 4, 2),
+    BIG_WALKER(32, 32, CreatureSize.LARGE, RoomRole.ENEMY, BIG_WALKER_SPEED, 6, 4),
+    DUMMY(Constant.TILE_SIZE, 3 * Constant.TILE_SIZE, CreatureSize.MEDIUM, RoomRole.PREY, DUMMY_PATROL_SPEED, 0, 4);
 
     private final int width, height;
     private final CreatureSize size;
     private final RoomRole roomRole;
     private final float walkSpeed;
     private final int healthHalves;
+    private final int resistance;
 
-    CreatureType(int width, int height, CreatureSize size, RoomRole roomRole, float walkSpeed, int healthHalves) {
+    CreatureType(int width, int height, CreatureSize size, RoomRole roomRole, float walkSpeed, int healthHalves, int resistance) {
         this.width = width;
         this.height = height;
         this.size = size;
         this.roomRole = roomRole;
         this.walkSpeed = walkSpeed;
         this.healthHalves = healthHalves;
+        this.resistance = resistance;
     }
 
     public Vector2 getDimension() { return new Vector2(width, height); }
     public CreatureSize getSize() { return size; }
     public RoomRole getRoomRole() { return roomRole; }
     public int getHealthHalves() { return healthHalves; }
+    public int getResistance() { return resistance; }
     public float getWalkSpeed() { return walkSpeed; }
     public EnemyDropConfig.Profile getDropProfile() { return EnemyDropConfig.DEFAULT; }
 

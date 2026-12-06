@@ -148,6 +148,7 @@ public final class PrototypeBalance {
     public static final float NYAM_SHOT_FORWARD_FRACTION = 0.8f;
 
     // Beam body and local origin adjustments; the visual frame keeps its atlas size.
+    public static final int BEAM_WEAR = 1;
     public static final float BEAM_LOGICAL_HEIGHT = 16f;
     public static final float BEAM_ORIGIN_VERTICAL_ADJUSTMENT = 8f;
     public static final float BUBBLE_SPAWN_ADJUSTMENT = 16f;

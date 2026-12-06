@@ -9,6 +9,7 @@ import com.aramirezochoa.nyamnyam.screen.game.run.runtime.RuntimeAttackComponent
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.RuntimeCombatComponent;
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.RuntimeHurtboxes;
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.RuntimeIntentComponent;
+import com.aramirezochoa.nyamnyam.screen.game.run.runtime.RuntimeResistanceComponent;
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.RuntimeSpriteRenderer;
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.RuntimeRenderer;
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.RuntimeVisionDebugComponent;
@@ -30,6 +31,7 @@ public final class RuntimeCreatureFactory {
         actor.getMotion().affectedByGravity = true;
         actor.addComponent(new RuntimeCreatureComponent(type, layoutSpawnIndex));
         actor.addComponent(new RuntimeIntentComponent());
+        actor.addComponent(new RuntimeResistanceComponent(type.getResistance()));
         RuntimeCombatComponent health = actor.addComponent(type == CreatureType.DUMMY
                 ? RuntimeCombatComponent.infiniteHealth() : new RuntimeCombatComponent(type.getHealthHalves()));
         switch (type) {
