@@ -4,6 +4,7 @@ import com.aramirezochoa.nyamnyam.Constant;
 import com.aramirezochoa.nyamnyam.screen.game.room.RoomMaterial;
 import com.aramirezochoa.nyamnyam.screen.game.run.BubbleTerrain;
 import com.aramirezochoa.nyamnyam.screen.game.run.RoomRole;
+import com.aramirezochoa.nyamnyam.screen.game.run.actor.DirectionType;
 import com.aramirezochoa.nyamnyam.screen.game.run.creatures.RuntimeCreatureComponent;
 import com.badlogic.gdx.math.Rectangle;
 import com.badlogic.gdx.utils.Array;
@@ -70,8 +71,33 @@ public final class RuntimeBubbleComponent implements RuntimeContactHandler {
             RuntimeCreatureComponent creature = other.getComponent(RuntimeCreatureComponent.class);
             if (creature == null || creature.getRoomRole() != RoomRole.ENEMY) return;
         }
-        if (!isVerticalImpact(actor, other)) return;
-        requestBurst(actor);
+        if (isVerticalImpact(actor, other)) {
+            requestBurst(actor);
+        } else if (player) {
+            handleLateralContact(actor, other);
+        }
+    }
+
+    private void handleLateralContact(RuntimeActor bubble, RuntimeActor player) {
+        Rectangle body = bubble.getCollision().bounds;
+        Rectangle other = player.getCollision().bounds;
+        float overlapX = Math.min(body.x + body.width, other.x + other.width) - Math.max(body.x, other.x);
+        float overlapY = Math.min(body.y + body.height, other.y + other.height) - Math.max(body.y, other.y);
+        float offset = body.x + body.width / 2 - other.x - other.width / 2;
+        if (overlapX <= 0 || overlapY < overlapX || offset == 0) return;
+
+        RuntimeIntent intent = player.getIntentComponent().getIntent();
+        DirectionType pushDirection = offset > 0 ? DirectionType.RIGHT : DirectionType.LEFT;
+        if (intent.facing == pushDirection.flip()) {
+            requestBurst(bubble);
+            return;
+        }
+
+        float speed = player.getMotion().velocity.x;
+        if (intent.horizontal * offset > 0 && speed * offset > 0
+                && bubble.getComponent(RuntimeBubbleMotor.class).push(bubble, speed)) {
+            requestBurst(bubble);
+        }
     }
 
     private boolean isVerticalImpact(RuntimeActor actor, RuntimeActor other) {

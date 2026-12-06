@@ -178,6 +178,8 @@ public final class PrototypeBalance {
     // Bubble movement: speeds in px/s; damping removes this fraction of impulse per second.
     public static final float BUBBLE_ATTRACTION_SPEED = 40f;
     public static final float BUBBLE_MAX_PUSH_SPEED = 200f;
+    public static final float BUBBLE_SUSTAINED_PUSH_SPEED = 170f;
+    public static final float BUBBLE_SUSTAINED_PUSH_TILES = 2f;
     public static final float BUBBLE_IMPULSE_DAMPING_PER_SECOND = 6f;
     public static final float BUBBLE_MIN_UPWARD_PUSH_SPEED = 40f;
     // Sum of neighboring overlap areas / bubble area; permits overlap before compression resists.

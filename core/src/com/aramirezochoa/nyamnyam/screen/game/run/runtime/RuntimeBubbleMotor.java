@@ -1,20 +1,47 @@
 package com.aramirezochoa.nyamnyam.screen.game.run.runtime;
 
+import com.badlogic.gdx.math.MathUtils;
 import com.badlogic.gdx.math.Vector2;
 import com.badlogic.gdx.utils.Array;
 
 import static com.aramirezochoa.nyamnyam.screen.game.run.PrototypeBalance.BUBBLE_ATTRACTION_SPEED;
 import static com.aramirezochoa.nyamnyam.screen.game.run.PrototypeBalance.BUBBLE_IMPULSE_DAMPING_PER_SECOND;
 import static com.aramirezochoa.nyamnyam.screen.game.run.PrototypeBalance.BUBBLE_MAX_PUSH_SPEED;
+import static com.aramirezochoa.nyamnyam.screen.game.run.PrototypeBalance.BUBBLE_SUSTAINED_PUSH_SPEED;
+import static com.aramirezochoa.nyamnyam.screen.game.run.PrototypeBalance.BUBBLE_SUSTAINED_PUSH_TILES;
 
-/** Chooses a stable attraction target and combines it with the bubble's initial impulse. */
+/** Steers the bubble and tracks the movement caused by lateral pushes. */
 final class RuntimeBubbleMotor implements RuntimeComponent {
     private final RuntimeWorld world;
     private final Vector2 impulse = new Vector2();
+    private float pendingPush;
+    private float appliedPush;
+    private float pushStepSeconds;
+    private float fastPushDistance;
 
     RuntimeBubbleMotor(RuntimeWorld world) { this.world = world; }
 
     Vector2 getImpulse() { return impulse; }
+
+    /** Queues the next horizontal push and reports whether the current push burst the bubble. */
+    boolean push(RuntimeActor actor, float speed) {
+        pendingPush = MathUtils.clamp(speed, -BUBBLE_MAX_PUSH_SPEED, BUBBLE_MAX_PUSH_SPEED);
+        if (appliedPush * pendingPush <= 0) {
+            fastPushDistance = 0;
+            return false;
+        }
+        // Physics zeros horizontal velocity when terrain stops the bubble.
+        if (actor.getMotion().velocity.x == 0) return true;
+        float moved = (actor.getCollision().bounds.x - actor.getPreviousCollisionBounds().x)
+                * Math.signum(appliedPush);
+        if (moved <= BUBBLE_SUSTAINED_PUSH_SPEED * pushStepSeconds) {
+            fastPushDistance = 0;
+            return false;
+        }
+        fastPushDistance += moved;
+        return fastPushDistance >= BUBBLE_SUSTAINED_PUSH_TILES
+                * RuntimeExecutionContext.currentTerrain().getTileSize();
+    }
 
     @Override public void update(float deltaTime, RuntimeActor actor) {
         if (!actor.getLifecycle().isActive() || !actor.getCollision().active) return;
@@ -42,6 +69,15 @@ final class RuntimeBubbleMotor implements RuntimeComponent {
         }
 
         velocity.nor().scl(BUBBLE_ATTRACTION_SPEED).add(impulse).limit(BUBBLE_MAX_PUSH_SPEED);
+        appliedPush = pendingPush;
+        pendingPush = 0;
+        pushStepSeconds = deltaTime;
+        if (appliedPush == 0) {
+            fastPushDistance = 0;
+        } else {
+            // While pushed, horizontal movement comes from the contact. Vertical drift continues.
+            velocity.x = appliedPush;
+        }
         impulse.scl(Math.max(0, 1 - BUBBLE_IMPULSE_DAMPING_PER_SECOND * deltaTime));
     }
 
