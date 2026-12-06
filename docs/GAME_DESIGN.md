@@ -165,7 +165,7 @@ La autoría de emisores y el alcance de las variantes están en [REMAKE_DIRECTIO
 
 Reglas de las burbujas físicas:
 
-- La burbuja estalla si el jugador o un enemigo activo la alcanza por arriba o por abajo. Saltar desde abajo también la revienta si las cajas ya se solapaban. Al caer desde arriba con salto activado, el rebote se aplica antes del estallido. Los contactos laterales permiten seguir de largo. El Beam y los pickups pueden atravesarla.
+- La burbuja estalla si el jugador o un enemigo activo la alcanza por arriba o por abajo. Saltar desde abajo también la revienta si las cajas ya se solapaban. Al caer encima manteniendo salto, el protagonista rebota y la burbuja sigue activa. Si cae sin mantener salto, la revienta. Los contactos laterales permiten seguir de largo. El Beam y los pickups pueden atravesarla.
 - Las burbujas pueden solaparse y cada una conserva su temporizador. Un estallido alcanza a las burbujas solapadas que estén conectadas sin una pared por medio. Cada burbuja golpea a sus vecinas tras un intervalo breve, de modo que la cadena se ve como un efecto dominó.
 - Una pared frena a la burbuja. Si se agota su tiempo de vida, desaparece sin iniciar una cadena.
 

@@ -64,13 +64,13 @@ public final class RuntimeBubbleComponent implements RuntimeContactHandler {
     public float getBurstElapsed() { return burstElapsed; }
 
     @Override public void onContact(RuntimeActor actor, RuntimeActor other, boolean otherRebounded) {
-        if (burstRequested || bursting) return;
+        if (burstRequested || bursting || otherRebounded) return;
         boolean player = other.getComponent(RuntimePlayerComponent.class) != null;
         if (!player) {
             RuntimeCreatureComponent creature = other.getComponent(RuntimeCreatureComponent.class);
             if (creature == null || creature.getRoomRole() != RoomRole.ENEMY) return;
         }
-        if (!otherRebounded && !isVerticalImpact(actor, other)) return;
+        if (!isVerticalImpact(actor, other)) return;
         requestBurst(actor);
     }
 
