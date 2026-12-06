@@ -110,9 +110,10 @@ completamente fuera de la boca por su lado de salida; si el terreno impide aloja
 omite esa emisión. Las otras entidades no bloquean el spawn. Los segmentos se
 representan en azul con flecha de salida en el overlay provisional.
 
-El intervalo provisional está en `PrototypeBalance.BUBBLE_EMISSION_SECONDS` (3 s),
-con primera emisión tras ese intervalo y reinicio del temporizador al entrar en la
-room. No se emite durante la derrota. No hay límite adicional simultáneo ni
+La propiedad opcional `intervalSeconds` indica el intervalo de esa boca en segundos
+y debe ser finita y positiva. Por defecto se usa `PrototypeBalance.BUBBLE_EMISSION_SECONDS`
+(3 s). La primera emisión ocurre tras ese intervalo y el temporizador se reinicia al
+entrar en la room. No se emite durante la derrota. No hay límite adicional simultáneo ni
 persistencia de burbujas entre rooms. El impulso inicial de salida decae; los
 attractors siguen resolviendo su movimiento.
 

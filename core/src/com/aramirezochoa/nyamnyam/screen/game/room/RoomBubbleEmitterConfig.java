@@ -10,4 +10,5 @@ public class RoomBubbleEmitterConfig {
     public RoomBubbleContent type;
     public Direction direction;
     public float x, y, length;
+    public Float intervalSeconds;
 }

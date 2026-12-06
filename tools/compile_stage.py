@@ -345,7 +345,14 @@ def read_bubble_emitters(map_root, width, height, tile_size):
                 or y + (length if vertical else 0) > height * tile_size):
             raise ValueError("Bubble emitter must fit the room grid and span at least two tiles: " + name)
         x, y, length = (round(v / tile_size) * tile_size for v in (x, y, length))
-        result.append({"type": kind.upper(), "direction": direction.upper(), "x": x, "y": y, "length": length})
+        emitter = {"type": kind.upper(), "direction": direction.upper(), "x": x, "y": y, "length": length}
+        properties = read_properties(obj)
+        if "intervalSeconds" in properties:
+            interval = float(properties["intervalSeconds"])
+            if not math.isfinite(interval) or interval <= 0:
+                raise ValueError("Bubble emitter intervalSeconds must be positive and finite: " + name)
+            emitter["intervalSeconds"] = interval
+        result.append(emitter)
     return result
 
 

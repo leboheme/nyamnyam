@@ -110,6 +110,8 @@ public class RoomLoader {
         for (RoomBubbleEmitterConfig emitter : config.bubbleEmitters) {
             if (emitter == null || emitter.type == null || emitter.direction == null
                     || !Float.isFinite(emitter.x) || !Float.isFinite(emitter.y) || !Float.isFinite(emitter.length)
+                    || (emitter.intervalSeconds != null
+                            && (!Float.isFinite(emitter.intervalSeconds) || emitter.intervalSeconds <= 0))
                     || emitter.x < 0 || emitter.y < 0 || emitter.length < 2 * config.tileSize
                     || emitter.x % config.tileSize != 0 || emitter.y % config.tileSize != 0
                     || emitter.length % config.tileSize != 0

@@ -5,6 +5,7 @@ public final class RoomBubbleEmitter {
     public final RoomBubbleContent type;
     public final RoomBubbleEmitterConfig.Direction direction;
     public final float x, y, length;
+    public final Float intervalSeconds;
 
     RoomBubbleEmitter(RoomBubbleEmitterConfig source, int tileSize) {
         type = source.type;
@@ -12,5 +13,6 @@ public final class RoomBubbleEmitter {
         x = source.x + tileSize;
         y = source.y + tileSize;
         length = source.length;
+        intervalSeconds = source.intervalSeconds;
     }
 }

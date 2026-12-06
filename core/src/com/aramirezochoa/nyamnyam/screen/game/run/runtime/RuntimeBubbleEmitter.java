@@ -14,15 +14,18 @@ public final class RuntimeBubbleEmitter implements RuntimeComponent {
     private final BubbleTerrain terrain;
     private final TextureAtlas atlas;
     private final int dx, dy;
-    private float remaining = BUBBLE_EMISSION_SECONDS;
+    private final float intervalSeconds;
+    private float remaining;
 
     private RuntimeBubbleEmitter(RuntimeWorld world, BubbleTerrain terrain,
-                                 TextureAtlas atlas, int dx, int dy) {
+                                 TextureAtlas atlas, int dx, int dy, float intervalSeconds) {
         this.world = world;
         this.terrain = terrain;
         this.atlas = atlas;
         this.dx = dx;
         this.dy = dy;
+        this.intervalSeconds = intervalSeconds;
+        remaining = intervalSeconds;
     }
 
     public static void addTo(RuntimeWorld world, RoomBubbleEmitter emitter,
@@ -36,14 +39,15 @@ public final class RuntimeBubbleEmitter implements RuntimeComponent {
         actor.getTransform().set(cx - width / 2 + dx * (width / 2 + 0.01f),
                 cy - height / 2 + dy * (height / 2 + 0.01f), width, height);
         actor.getCollision().active = false;
-        actor.addComponent(new RuntimeBubbleEmitter(world, terrain, atlas, dx, dy));
+        float interval = emitter.intervalSeconds == null ? BUBBLE_EMISSION_SECONDS : emitter.intervalSeconds;
+        actor.addComponent(new RuntimeBubbleEmitter(world, terrain, atlas, dx, dy, interval));
         world.add(actor);
     }
 
     @Override public void update(float deltaTime, RuntimeActor actor) {
         remaining -= deltaTime;
         if (remaining > 0) return;
-        remaining = BUBBLE_EMISSION_SECONDS;
+        remaining = intervalSeconds;
 
         RuntimeTransform outlet = actor.getTransform();
         float x = outlet.position.x, y = outlet.position.y;
