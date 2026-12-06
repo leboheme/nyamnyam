@@ -32,7 +32,6 @@ import com.aramirezochoa.nyamnyam.screen.game.status.GameStatus;
 import com.aramirezochoa.nyamnyam.screen.menu.MenuAction;
 import com.aramirezochoa.nyamnyam.store.StoreManager;
 import com.badlogic.gdx.Gdx;
-import com.badlogic.gdx.Input;
 import com.badlogic.gdx.InputMultiplexer;
 import com.badlogic.gdx.graphics.GL20;
 import com.badlogic.gdx.math.Vector2;
@@ -161,8 +160,7 @@ public class GameScreen extends AbstractScreen {
 
         if (!gameStatus.isPaused()) {
             gamePad.update(delta);
-            boolean interact = !debugConsole.isOpen() && Gdx.input.isKeyJustPressed(Input.Keys.UP);
-            runRuntime.update(delta, interact);
+            runRuntime.update(delta, !debugConsole.isOpen());
             changeRoomIfRequested();
         }
         gameUserInterface.update(delta);

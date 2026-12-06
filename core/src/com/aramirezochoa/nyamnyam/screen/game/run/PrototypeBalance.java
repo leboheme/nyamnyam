@@ -55,14 +55,11 @@ public final class PrototypeBalance {
     public static final float TURNER_PAUSE_MAX_SECONDS = 0.9f;
     public static final float TURNER_OBSTACLE_PAUSE_SECONDS = 0.15f;
 
-    public static final int NYAM_BITE_DAMAGE_HALVES = 2;
     public static final float DUMMY_PATROL_SPEED = 32f;
     public static final float DEBUG_STUN_SECONDS = 2f;
     public static final float CREATURE_HURT_SECONDS = 0.18f;
     public static final float CREATURE_DAMAGE_BLINK_SECONDS = 0.06f;
 
-    public static final float NYAM_BITE_ACTIVE_SECONDS = 0.12f;
-    public static final float NYAM_BITE_MIN_OVERLAP = 0.25f;
 
     public static final float TURNER_DISTURBED_RETREAT_TILES = 2f;
     public static final float TURNER_DISTURBED_SPEED_FACTOR = 1.6f;
@@ -144,10 +141,6 @@ public final class PrototypeBalance {
     public static final float NYAM_LOGICAL_WIDTH = 28f;
     public static final float NYAM_LOGICAL_HEIGHT = 28f;
     public static final float NYAM_CROUCH_WALK_FACTOR = 0.5f;
-    public static final float NYAM_CHARGE_WALK_FACTOR = 0.5f;
-    public static final float NYAM_CROUCH_JUMP_FACTOR = 0.5f;
-    public static final float NYAM_CROUCH_JUMP_CHARGE_SECONDS = 0.6f;
-    public static final float NYAM_CROUCH_JUMP_MAX_TRAVEL_BONUS = 0.25f;
     public static final float BASE_ATTACK_RANGE_TILES = 2f;
     // TODO: Apply character and item range bonuses through the same run stat calculation.
     public static final float NYAM_ATTACK_RANGE_BONUS_TILES = 2f;

@@ -5,6 +5,7 @@ import com.aramirezochoa.nyamnyam.media.MediaManager;
 import com.aramirezochoa.nyamnyam.screen.game.run.actor.DirectionType;
 import com.aramirezochoa.nyamnyam.screen.game.run.BubbleTerrain;
 import com.aramirezochoa.nyamnyam.screen.game.run.actor.ActorController;
+import com.aramirezochoa.nyamnyam.screen.game.run.actor.PlayerInput;
 import com.badlogic.gdx.graphics.g2d.TextureAtlas;
 import com.badlogic.gdx.math.Rectangle;
 import com.badlogic.gdx.math.Vector2;
@@ -13,6 +14,7 @@ import static com.aramirezochoa.nyamnyam.screen.game.run.PrototypeBalance.*;
 
 /** Nyam's own firing cadence and shot placement. */
 public final class RuntimePlayerFireController implements ActorController<RuntimeActor> {
+    private final PlayerInput input;
     private final RuntimeWorld world;
     private final BubbleTerrain terrain;
     private final TextureAtlas atlas;
@@ -21,9 +23,10 @@ public final class RuntimePlayerFireController implements ActorController<Runtim
     private RuntimeActor player;
     private float cooldown;
 
-    public RuntimePlayerFireController(RuntimeWorld world, BubbleTerrain terrain,
+    public RuntimePlayerFireController(PlayerInput input, RuntimeWorld world, BubbleTerrain terrain,
                                        TextureAtlas atlas,
                                        MediaManager media) {
+        this.input = input;
         this.world = world;
         this.terrain = terrain;
         this.atlas = atlas;
@@ -35,14 +38,14 @@ public final class RuntimePlayerFireController implements ActorController<Runtim
     @Override public void update(float deltaTime) {
         cooldown = Math.max(0, cooldown - deltaTime);
         RuntimePlayerComponent state = player.getComponent(RuntimePlayerComponent.class);
-        if (cooldown > 0 || state.isDefeated() || !player.getIntentComponent().getIntent().action) return;
-        fire();
+        if (cooldown > 0 || state.isDefeated() || (input.shotDirection == null && !input.action)) return;
+        fire(player.getIntentComponent().getIntent().facing);
         cooldown = Constant.MAIN_AVATAR_FIRE_TIME_LAPSE;
     }
 
-    private void fire() {
+    private void fire(DirectionType direction) {
         Rectangle body = player.getCollision().bounds;
-        boolean right = player.getIntentComponent().getIntent().facing != DirectionType.LEFT;
+        boolean right = direction != DirectionType.LEFT;
         float fraction = right ? NYAM_SHOT_FORWARD_FRACTION : 1 - NYAM_SHOT_FORWARD_FRACTION;
         float width = Constant.BEAM_DIMENSION.x;
         float x = body.x + body.width * fraction - width / 2f;

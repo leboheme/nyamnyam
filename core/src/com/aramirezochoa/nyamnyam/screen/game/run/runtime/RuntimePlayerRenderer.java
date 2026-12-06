@@ -4,13 +4,11 @@ import com.aramirezochoa.nyamnyam.screen.game.run.actor.DirectionType;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.graphics.g2d.TextureAtlas;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
-import com.badlogic.gdx.math.MathUtils;
 import com.badlogic.gdx.utils.Array;
 
 /** Nyam presentation derived from resolved motion, with no gameplay decisions. */
 public final class RuntimePlayerRenderer implements RuntimeRenderer, RuntimeComponent {
     private static final float FRAME_SECONDS = 0.1f;
-    private static final float CHARGE_SHAKE_PERIOD_SECONDS = 0.09f;
     private static final int FIRE = 5, EAT = 6;
     private static final float FIRE_SECONDS = 0.25f, EAT_SECONDS = 0.5f;
     private final Frames[] animations = new Frames[7];
@@ -66,8 +64,8 @@ public final class RuntimePlayerRenderer implements RuntimeRenderer, RuntimeComp
             elapsed = 0;
         }
         Frames selected = animations[animation];
-        Array<TextureRegion> frames = actor.getIntentComponent().getIntent().facing == DirectionType.LEFT
-                ? selected.left : selected.right;
+        DirectionType facing = actor.getIntentComponent().getIntent().facing;
+        Array<TextureRegion> frames = facing == DirectionType.LEFT ? selected.left : selected.right;
         int frameNumber = (int) ((animation == FIRE || animation == EAT ? actionElapsed : elapsed) / FRAME_SECONDS);
         int index = animation == 0 || animation == 1
                 ? frameNumber % frames.size : Math.min(frames.size - 1, frameNumber);
@@ -75,9 +73,7 @@ public final class RuntimePlayerRenderer implements RuntimeRenderer, RuntimeComp
         RuntimeTransform transform = actor.getTransform();
         RuntimePlayerMotor motor = actor.getComponent(RuntimePlayerMotor.class);
         float heightScale = motor.isCrouched() ? 0.5f : 1f;
-        float shakeX = !player.isDefeated() && motor.isChargingLunge()
-                ? MathUtils.sin(MathUtils.PI2 * presentationTime / CHARGE_SHAKE_PERIOD_SECONDS) : 0f;
-        batch.draw(frame, transform.position.x - (frame.getRegionWidth() - transform.size.x) / 2 + shakeX,
+        batch.draw(frame, transform.position.x - (frame.getRegionWidth() - transform.size.x) / 2,
                 transform.position.y, frame.getRegionWidth(), frame.getRegionHeight() * heightScale);
     }
 

@@ -127,7 +127,7 @@ El generador coloca rooms diseñadas a mano y elige sus poblaciones con una seed
 
 El salto reducido conserva la agilidad horizontal y el control aéreo, pero esquivar no debe permitir abandonar automáticamente el territorio del enemigo. Las capacidades de locomoción base se mantienen conocidas por personaje para diseñar recorridos obligatorios accesibles; las ventajas innatas pueden abrir atajos. Las alturas observadas en una prueba no son una plantilla para todas las rooms.
 
-Mantener abajo con apoyo activa la postura de sigilo de Nyam. Reduce su altura a la mitad con los pies fijos y le permite avanzar por huecos bajos al 50 % de su velocidad normal de marcha. Si suelta abajo o pierde el apoyo, se incorpora cuando hay espacio suficiente. Desde sigilo, mantener salto carga una embestida. Durante la carga, Nyam tiembla, se desplaza a la mitad de la velocidad de sigilo y conserva la orientación inicial. Al soltar, se incorpora si cabe y se abalanza en esa dirección. Una pulsación nueva de arriba o abajo mientras se mantiene salto cancela la carga. Si se mantiene abajo, Nyam sigue agachado. El impulso vertical es el 50 % del salto normal. La velocidad horizontal pasa del 100 % al 125 % de la marcha normal durante los primeros 0,6 s de carga. Puede morder durante el salto con la acción habitual.
+Nyam puede agacharse con apoyo para avanzar por huecos bajos. La postura reduce su altura a la mitad con los pies fijos y limita su marcha al 50 % de la velocidad normal. Al soltar el control, saltar o perder el apoyo, se incorpora cuando hay espacio suficiente.
 
 El suelo sólido bloquea por todas sus caras. La plataforma fina permite pasar desde abajo o de lado y sostiene al caer. La tile REBOUND es atravesable y sirve de apoyo para el doble salto.
 
@@ -159,7 +159,7 @@ La caída propia mantiene una velocidad terminal común del mundo, independiente
 
 ### P7.A · Ciclo básico de combate
 
-Beam se convierte en burbuja vacía al alcanzar su límite de distancia o topar con terreno. Al impactar una zona vulnerable, Beam estalla y molesta a la criatura. Walker y Turner reaccionan según su comportamiento. El aturdimiento se aplica mediante efectos explícitos y termina al expirar su duración o al recibir un golpe que provoque sobresalto o derrota. Las burbujas físicas sirven para rebotar y encadenar estallidos y no infligen daño. El contacto pasivo con ambos no daña a Nyam. El estallido anunciado de Walker y el mordisco de Turner sí pueden dañarlo. El mordisco corto de Nyam quita un diente. Walker tiene un diente y Turner dos. El muñeco de prácticas tiene vida infinita y parpadea al recibir daño.
+Beam se convierte en burbuja vacía al alcanzar su límite de distancia o topar con terreno. Al impactar una zona vulnerable, Beam estalla y molesta a la criatura. Walker y Turner reaccionan según su comportamiento. El aturdimiento se aplica mediante efectos explícitos y termina al expirar su duración o al recibir un golpe que provoque sobresalto o derrota. Las burbujas físicas sirven para rebotar y encadenar estallidos y no infligen daño. El contacto pasivo con ambos no daña a Nyam. El estallido anunciado de Walker y el mordisco de Turner sí pueden dañarlo. Walker tiene un diente y Turner dos. El muñeco de prácticas tiene vida infinita y parpadea al recibir daño.
 
 La autoría de emisores y el alcance de las variantes están en [REMAKE_DIRECTION.md](REMAKE_DIRECTION.md#emisores-de-burbujas).
 
@@ -228,7 +228,7 @@ Los personajes comparten la física de burbujas, pero pueden tener ataques y for
 
 | Personaje | Ataque y generación | Rasgo propio |
 | --- | --- | --- |
-| Nyam | Beam, descrito en [P7.A](#p7a--ciclo-básico-de-combate). | Mordisco corto disponible en la prueba de combate. |
+| Nyam | Beam, descrito en [P7.A](#p7a--ciclo-básico-de-combate). | Pendiente de conectar la captura con el estallido. |
 | Gluty | Lengüetazo. | Posible remate a distancia con lengua; reglas exactas pendientes. |
 | Tfly | Aleteo. | Posible empuje o remate de burbujas contra superficies; reglas exactas pendientes. |
 

@@ -74,10 +74,8 @@ final class RoomRuntime {
         for (RoomBubbleEmitter emitter : room.getBubbleEmitters()) {
             RuntimeBubbleEmitter.addTo(runtimeWorld, emitter, bubbleTerrain, textureAtlas);
         }
-        RuntimeActorBehavior.attach(runtimePlayer, new RuntimePlayerFireController(runtimeWorld,
+        RuntimeActorBehavior.attach(runtimePlayer, new RuntimePlayerFireController(playerInput, runtimeWorld,
                 bubbleTerrain, textureAtlas, mediaManager));
-        runtimePlayer.addComponent(new RuntimeAttackComponent());
-        runtimePlayer.addComponent(new RuntimePlayerBite(playerInput, mediaManager));
         runtimeWorld.add(runtimePlayer);
         if (health.isDefeated()) survivalService.beginDefeat(runtimePlayer);
         loadEnemies();
@@ -169,9 +167,8 @@ final class RoomRuntime {
         placement.setState(dropRewards.snapshot());
     }
 
-    void interact(boolean jumpHeld) {
-        if (health.isDefeated() || !runtimePlayer.getCollision().active
-                || (jumpHeld && runtimePlayer.getComponent(RuntimePlayerMotor.class).isChargingLunge())) return;
+    void interact() {
+        if (health.isDefeated() || !runtimePlayer.getCollision().active) return;
         if (runtimePhysicsSystem.getPortals().tryInteract(runtimePlayer)) return;
         if (navigation != null) {
             requestedFrontTransition = navigation.findFrontTransition(runtimePlayer.getCollision().bounds);

@@ -2,6 +2,7 @@ package com.aramirezochoa.nyamnyam.screen.game.run;
 
 import com.aramirezochoa.nyamnyam.Constant;
 import com.aramirezochoa.nyamnyam.media.MediaManager;
+import com.aramirezochoa.nyamnyam.screen.game.run.actor.DirectionType;
 import com.aramirezochoa.nyamnyam.screen.game.run.actor.PlayerInput;
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.RuntimeActor;
 import com.aramirezochoa.nyamnyam.screen.game.room.RoomInstance;
@@ -38,17 +39,18 @@ public class RunRuntime {
                 placement, spawnX, spawnY, playerInput);
     }
 
-    public void update(float deltaTime, boolean interact) {
+    public void update(float deltaTime, boolean keyboardEnabled) {
         if (Gdx.input.isKeyJustPressed(Input.Keys.F10)) actorDebug = !actorDebug;
         PlayerInput input = playerInput;
-        input.left = touchInput.left || Gdx.input.isKeyPressed(Input.Keys.LEFT);
-        input.right = touchInput.right || Gdx.input.isKeyPressed(Input.Keys.RIGHT);
-        input.crouch = Gdx.input.isKeyPressed(Input.Keys.DOWN);
-        input.jump = touchInput.jump || Gdx.input.isKeyPressed(Input.Keys.W);
-        input.action = touchInput.action || Gdx.input.isKeyPressed(Input.Keys.Q);
-        input.bitePressed = Gdx.input.isKeyJustPressed(Input.Keys.E);
-        input.cancelChargePressed = interact || Gdx.input.isKeyJustPressed(Input.Keys.DOWN);
-        if (interact) roomRuntime.interact(input.jump);
+        input.left = touchInput.left || keyboardEnabled && Gdx.input.isKeyPressed(Input.Keys.A);
+        input.right = touchInput.right || keyboardEnabled && Gdx.input.isKeyPressed(Input.Keys.D);
+        input.crouch = keyboardEnabled && Gdx.input.isKeyPressed(Input.Keys.S);
+        input.jump = touchInput.jump || keyboardEnabled && Gdx.input.isKeyPressed(Input.Keys.UP);
+        input.action = touchInput.action;
+        boolean shootLeft = keyboardEnabled && Gdx.input.isKeyPressed(Input.Keys.LEFT);
+        boolean shootRight = keyboardEnabled && Gdx.input.isKeyPressed(Input.Keys.RIGHT);
+        input.shotDirection = shootLeft == shootRight ? null : shootLeft ? DirectionType.LEFT : DirectionType.RIGHT;
+        if (keyboardEnabled && Gdx.input.isKeyJustPressed(Input.Keys.W)) roomRuntime.interact();
         if (!roomRuntime.getRuntimePlayer().getCollision().active) input.clear();
         roomRuntime.update(deltaTime);
         touchInput.clear();
