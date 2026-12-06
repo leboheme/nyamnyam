@@ -72,7 +72,7 @@ final class RoomRuntime {
             RuntimeDefeatedBody.addTo(runtimeWorld, defeated, runtimePlayer, textureAtlas);
             dropRewards.onDefeat(defeated, runtimePlayer);
         });
-        executionContext = new RuntimeExecutionContext(room, collisionWorld, runtimeWorld, runtimeCombatSystem);
+        executionContext = new RuntimeExecutionContext(room, collisionWorld, platformMap, runtimeWorld, runtimeCombatSystem);
         for (RoomAttractor focus : room.getAttractors()) {
             RuntimeBubbleFocus.addTo(runtimeWorld, focus);
         }

@@ -5,7 +5,7 @@ import com.aramirezochoa.nyamnyam.screen.game.room.TerrainQueries;
 import com.aramirezochoa.nyamnyam.screen.game.run.actor.ActorController;
 import com.aramirezochoa.nyamnyam.screen.game.run.actor.ActorStateMachine;
 import com.aramirezochoa.nyamnyam.screen.game.run.actor.DirectionType;
-import com.aramirezochoa.nyamnyam.screen.game.run.actor.VisionQueries;
+import com.aramirezochoa.nyamnyam.screen.game.run.ai.VisionQueries;
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.RuntimeActor;
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.RuntimeAttackBox;
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.RuntimeAttackComponent;

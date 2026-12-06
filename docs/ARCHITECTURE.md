@@ -30,11 +30,11 @@ El combate resuelve los contactos entre cajas de ataque y zonas vulnerables. Los
 
 ## Decisión y percepción
 
-Los enemigos toman sus decisiones en sus controladores y las expresan como intenciones que ejecuta la simulación común. Una máquina de estados permite organizar comportamientos con fases y transiciones. Por ejemplo, Walker alterna entre avanzar, observar y huir. Cada enemigo define sus propias decisiones y puede reutilizar la máquina de estados si su comportamiento la necesita.
+Los enemigos toman sus decisiones en sus controladores y las expresan como intenciones que ejecuta la simulación común. Una máquina de estados permite organizar comportamientos con fases y transiciones. Por ejemplo, una criatura puede pasar de merodear a huir y reaccionar de otra forma al quedarse sin salida. Cada enemigo define sus propias decisiones y puede reutilizar la máquina de estados si su comportamiento la necesita.
 
 La factoría de FSM de criaturas instala los estados de sobresalto y derrota. El daño no letal interrumpe la acción en curso y entra en `HURT`. Cada criatura puede indicar adónde transita al terminar el sobresalto. El destino por defecto es su estado inicial. La factoría también admite un estado de entrada opcional para las molestias. Cada criatura configura cuándo acepta esa transición y cómo usa el origen del impacto. Los estados de ataque liberan su activación al salir. El daño letal y la derrota explícita entran en `DEFEATED`, y el flujo común de combate confirma la recompensa y la retirada.
 
-Las [consultas de visión](REMAKE_DIRECTION.md#visión-de-actores) son una API que cualquier controlador o motor de actor puede usar para observar su room. La consulta devuelve una observación puntual. El actor elige cuándo consultar, qué resultados le importan, qué recuerda y cómo reacciona. Walker puede usarla para decidir si huye. Otro actor puede usar la misma consulta para seguir a un aliado.
+La API de IA ofrece consultas con el actor como observador. La percepción y la locomoción responden por separado. La percepción entrega observaciones puntuales, y las consultas de locomoción usan la geometría y los tramos de la sala. El controlador elige cuándo consultar, qué recuerda y cómo reacciona. El [contrato técnico](REMAKE_DIRECTION.md#visión-de-actores) describe el acceso y el contenido de la observación.
 
 Una consulta compartida sirve cuando varios comportamientos necesitan la misma información. Un componente conserva el estado y toma las decisiones de su actor. Un sistema coordina los casos que requieren una resolución común entre actores.
 

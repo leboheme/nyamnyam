@@ -1,4 +1,7 @@
-package com.aramirezochoa.nyamnyam.screen.game.run.actor;
+package com.aramirezochoa.nyamnyam.screen.game.run.ai;
+
+import com.aramirezochoa.nyamnyam.screen.game.run.actor.DirectionType;
+import com.aramirezochoa.nyamnyam.screen.game.run.actor.VisionField;
 
 import com.aramirezochoa.nyamnyam.screen.game.room.CollisionWorld;
 import com.aramirezochoa.nyamnyam.screen.game.room.TerrainQueries;

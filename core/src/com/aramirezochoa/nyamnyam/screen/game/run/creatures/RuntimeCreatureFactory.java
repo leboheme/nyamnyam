@@ -57,7 +57,7 @@ public final class RuntimeCreatureFactory {
                 actor.addComponent(RuntimeHurtboxes.body());
                 addVision(actor, terrain, facing, WALKER_VISION_RANGE_TILES,
                         WALKER_VISION_HALF_ANGLE_DEGREES, WALKER_VISIBLE_SAMPLES);
-                RuntimeWalkerController controller = new RuntimeWalkerController(terrain, world, facing);
+                RuntimeWalkerController controller = new RuntimeWalkerController(terrain.getTileSize(), facing);
                 controller.init(actor);
                 if (atlas != null) setDamageRenderer(actor, combat, anger, new RuntimeWalkerRenderer(atlas.findRegion("WALKER_STAND"), controller));
             }
