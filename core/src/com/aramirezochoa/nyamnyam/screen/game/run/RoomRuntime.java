@@ -14,7 +14,6 @@ import com.aramirezochoa.nyamnyam.screen.game.run.runtime.*;
 import com.aramirezochoa.nyamnyam.screen.game.status.GameStatus;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.graphics.g2d.TextureAtlas;
-import com.badlogic.gdx.math.Matrix4;
 
 /** Owns the actor simulation for one area of the visible room. */
 final class RoomRuntime {
@@ -96,7 +95,7 @@ final class RoomRuntime {
         if (health.isDefeated()) {
             RuntimePlayerRenderer renderer = runtimePlayer.getComponent(RuntimePlayerRenderer.class);
             if (renderer != null) renderer.update(deltaTime, runtimePlayer);
-            runtimeCombatSystem.update(runtimeWorld, deltaTime);
+            runtimeCombatSystem.update(runtimeWorld);
             runtimeWorld.cleanup();
             survivalService.updateDefeat(deltaTime);
             return;
@@ -105,15 +104,14 @@ final class RoomRuntime {
         runtimeIntentSystem.apply(runtimeWorld);
         lastIntendedX = runtimePlayer.getIntentComponent().getIntent().horizontal;
         runtimePhysicsSystem.update(deltaTime);
-        runtimeCombatSystem.update(runtimeWorld, deltaTime);
+        runtimeCombatSystem.update(runtimeWorld);
         runtimeWorld.cleanup();
         if (health.isDefeated()) return;
         roomCompletionService.update();
     }
 
-    void renderEntities(SpriteBatch batch, Matrix4 projection) {
+    void renderEntities(SpriteBatch batch) {
         runtimeWorld.render(batch, runtimePhysicsSystem.getPortals());
-        runtimeCombatSystem.render(projection);
     }
 
     RoomPlatformMap getPlatformMap() { return platformMap; }
@@ -150,7 +148,6 @@ final class RoomRuntime {
     public void dispose() {
         runtimeWorld.clear();
         dropRewards.dispose();
-        runtimeCombatSystem.dispose();
     }
 
     private void loadEnemies() {

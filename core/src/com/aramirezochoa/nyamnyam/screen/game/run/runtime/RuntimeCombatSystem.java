@@ -1,33 +1,20 @@
 package com.aramirezochoa.nyamnyam.screen.game.run.runtime;
 
 import com.aramirezochoa.nyamnyam.screen.game.run.RunSurvivalService;
-import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
 import com.badlogic.gdx.math.MathUtils;
-import com.badlogic.gdx.math.Matrix4;
 import com.badlogic.gdx.math.Rectangle;
 import com.badlogic.gdx.utils.Array;
 import java.util.function.Consumer;
 
-import static com.aramirezochoa.nyamnyam.screen.game.run.PrototypeBalance.BASIC_ENEMY_DAMAGE_HALVES;
 import static com.aramirezochoa.nyamnyam.screen.game.run.PrototypeBalance.CREATURE_ANGER_DAMAGE_HALVES;
-import static com.aramirezochoa.nyamnyam.screen.game.run.PrototypeBalance.WALKER_BURST_VISUAL_SECONDS;
 
 /** Resolves attacks between actors belonging to one area. */
 public final class RuntimeCombatSystem {
-    private static final class Burst {
-        float x, y, radius, elapsed;
-        Burst(float x, float y, float radius) {
-            this.x = x; this.y = y; this.radius = radius;
-        }
-    }
-
     private final RunSurvivalService survival;
     private final Consumer<RuntimeActor> rewardDefeat;
     private final Rectangle attackBounds = new Rectangle();
     private final Rectangle hurtBounds = new Rectangle();
     private final Rectangle burstZone = new Rectangle();
-    private final Array<Burst> bursts = new Array<Burst>();
-    private final ShapeRenderer renderer = new ShapeRenderer();
 
     public RuntimeCombatSystem(RunSurvivalService survival, Consumer<RuntimeActor> rewardDefeat) {
         this.survival = survival;
@@ -113,25 +100,24 @@ public final class RuntimeCombatSystem {
         return hurtboxes != null && hurtboxes.isEnabled(target);
     }
 
-    /** Hits every vulnerable actor reached by the burst once. */
-    public void burst(RuntimeWorld world, RuntimeActor source, float radius) {
-        Rectangle body = source.getCollision().bounds;
-        float x = body.x + body.width / 2, y = body.y + body.height / 2;
-        bursts.add(new Burst(x, y, radius));
-        for (RuntimeActor target : world.getActors()) {
+    /** Applies a radial impact once per vulnerable actor, preserving the source's attribution. */
+    void resolveExplosion(RuntimeActor source, float x, float y, float radius, int damageHalves) {
+        Array<RuntimeActor> actors = RuntimeExecutionContext.currentWorld().getActors();
+        for (int index = 0; index < actors.size; index++) {
+            RuntimeActor target = actors.get(index);
             RuntimeHurtboxes hurtboxes = target.getComponent(RuntimeHurtboxes.class);
             if (hurtboxes == null || !hurtboxes.isEnabled(target)) continue;
             for (int i = 0; i < hurtboxes.size(); i++) {
                 hurtboxes.copyWorldBounds(target, i, burstZone);
                 if (reaches(x, y, radius, burstZone)) {
-                    hit(source, target, BASIC_ENEMY_DAMAGE_HALVES, true);
+                    hit(source, target, damageHalves, true);
                     break;
                 }
             }
         }
     }
 
-    public void update(RuntimeWorld world, float deltaTime) {
+    public void update(RuntimeWorld world) {
         for (int i = world.getActors().size - 1; i >= 0; i--) {
             RuntimeActor actor = world.getActors().get(i);
             RuntimeCombatComponent combat = actor.getComponent(RuntimeCombatComponent.class);
@@ -139,24 +125,5 @@ public final class RuntimeCombatSystem {
             rewardDefeat.accept(actor);
             actor.getLifecycle().requestRemoval();
         }
-        for (int i = bursts.size - 1; i >= 0; i--) {
-            if ((bursts.get(i).elapsed += deltaTime) >= WALKER_BURST_VISUAL_SECONDS) bursts.removeIndex(i);
-        }
     }
-
-    public void render(Matrix4 projection) {
-        if (bursts.size == 0) return;
-        renderer.setProjectionMatrix(projection);
-        renderer.begin(ShapeRenderer.ShapeType.Line);
-        for (Burst burst : bursts) {
-            renderer.setColor(1f, 0.35f, 0.1f, 1f);
-            renderer.circle(burst.x, burst.y, burst.radius, 28);
-            renderer.setColor(1f, 0.82f, 0.25f, 1f);
-            renderer.circle(burst.x, burst.y,
-                    burst.radius * (0.25f + burst.elapsed / WALKER_BURST_VISUAL_SECONDS * 0.75f), 28);
-        }
-        renderer.end();
-    }
-
-    public void dispose() { renderer.dispose(); }
 }

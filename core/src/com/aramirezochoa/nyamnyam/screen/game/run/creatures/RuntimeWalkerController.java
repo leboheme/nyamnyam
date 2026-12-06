@@ -14,8 +14,10 @@ import com.aramirezochoa.nyamnyam.screen.game.run.runtime.RuntimeContactHandler;
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.RuntimeExecutionContext;
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.RuntimeIntent;
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.RuntimePlayerComponent;
+import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.math.MathUtils;
 import com.badlogic.gdx.math.Rectangle;
+import com.badlogic.gdx.utils.Array;
 
 import static com.aramirezochoa.nyamnyam.screen.game.run.PrototypeBalance.*;
 
@@ -23,6 +25,7 @@ import static com.aramirezochoa.nyamnyam.screen.game.run.PrototypeBalance.*;
 public final class RuntimeWalkerController implements ActorController<RuntimeActor> {
     private final CreatureType type;
     private final int tileSize;
+    private final Array<? extends TextureRegion> explosionFrames;
     private DirectionType facing;
     private RuntimeActor actor;
     private RuntimeIntent intent;
@@ -30,9 +33,11 @@ public final class RuntimeWalkerController implements ActorController<RuntimeAct
     private RuntimeAttackComponent bite;
     private float targetX;
 
-    RuntimeWalkerController(CreatureType type, int tileSize, DirectionType facing) {
+    RuntimeWalkerController(CreatureType type, int tileSize, DirectionType facing,
+                            Array<? extends TextureRegion> explosionFrames) {
         this.type = type;
         this.tileSize = tileSize;
+        this.explosionFrames = explosionFrames;
         this.facing = facing;
     }
 
@@ -72,7 +77,7 @@ public final class RuntimeWalkerController implements ActorController<RuntimeAct
             machine.onEnd(CreatureAction.CHARGE, CreatureAction.PATROL);
         }
         if (type == CreatureType.WALKER_X) {
-            machine.register(CreatureAction.BURST_DELAY, new WalkerBurstDelayState(tileSize));
+            machine.register(CreatureAction.BURST_DELAY, new WalkerBurstDelayState(tileSize, explosionFrames));
         }
     }
 

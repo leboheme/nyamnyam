@@ -132,7 +132,7 @@ Los contactos y las cadenas siguen las reglas del [GDD](GAME_DESIGN.md#p7a--cicl
 
 ## IA de enemigos · primeros caminantes
 
-Los IDs `WALKER`, `WALKER_B` y `WALKER_X` comparten controlador, tamaño y sprite provisional. La dirección inicial viene del layout. En Steps, cada layout contiene las tres variantes. Una V identifica al respondón, una X al explosivo y el chevrón del cuerpo indica hacia dónde mira cada uno. El [GDD](GAME_DESIGN.md#ritmo-y-personalidad-de-los-primeros-enemigos) describe su comportamiento. El ID `TURNER` compone su propio controlador con los mismos componentes de movimiento y combate.
+Los IDs `WALKER`, `WALKER_B` y `WALKER_X` comparten controlador, tamaño y sprite provisional. La dirección inicial viene del layout. En Steps, cada layout contiene las tres variantes. Una V identifica al respondón, una X al explosivo y el chevrón del cuerpo indica hacia dónde mira cada uno. El [GDD](GAME_DESIGN.md#ritmo-y-personalidad-de-los-primeros-enemigos) describe su comportamiento. La mecha del explosivo crea un actor de explosión con la animación del atlas. El combate resuelve su impacto radial al crearlo y el actor se retira al terminar la animación. El ID `TURNER` compone su propio controlador con los mismos componentes de movimiento y combate.
 
 ### Consultas de terreno y capacidades compartidas
 

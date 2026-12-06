@@ -92,7 +92,7 @@ public class RunRuntime {
         if (roomRuntime.hasNavigation()) navigationDebugRenderer.render(placement, projection);
         navigationDebugRenderer.renderPortals(room, projection);
         entityBatch.setProjectionMatrix(projection);
-        roomRuntime.renderEntities(entityBatch, projection);
+        roomRuntime.renderEntities(entityBatch);
         if (platformProfileIndex >= 0) {
             navigationDebugRenderer.renderPlatformSpans(roomRuntime.getPlatformMap(),
                     platformProfiles[platformProfileIndex], projection, entityBatch, debugResistanceFont);
