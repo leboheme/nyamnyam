@@ -4,11 +4,13 @@ import com.aramirezochoa.nyamnyam.Constant;
 import com.aramirezochoa.nyamnyam.DataManager;
 import com.aramirezochoa.nyamnyam.activity.ActivityManager;
 import com.aramirezochoa.nyamnyam.input.InputManager;
+import com.aramirezochoa.nyamnyam.i18n.LanguageManager;
 import com.aramirezochoa.nyamnyam.media.MediaManager;
 import com.aramirezochoa.nyamnyam.screen.AbstractScreen;
 import com.aramirezochoa.nyamnyam.screen.ScreenManager;
 import com.aramirezochoa.nyamnyam.screen.ScreenType;
 import com.aramirezochoa.nyamnyam.screen.game.debug.DebugConsole;
+import com.aramirezochoa.nyamnyam.screen.game.debug.RoomCommand;
 import com.aramirezochoa.nyamnyam.screen.game.debug.RoomMapDebugRenderer;
 import com.aramirezochoa.nyamnyam.screen.game.debug.SeedCommand;
 import com.aramirezochoa.nyamnyam.screen.game.debug.KillAllCommand;
@@ -52,6 +54,7 @@ public class GameScreen extends AbstractScreen {
     private GameStatus gameStatus;
     private final RunFactory runFactory = new RunFactory(new RoomLoader());
     private RunRuntime runRuntime;
+    private String debugRoomPath;
 
     public GameScreen() {
         super(MediaManager.GAME);
@@ -84,6 +87,7 @@ public class GameScreen extends AbstractScreen {
         debugConsole = new DebugConsole(getMediaManager(), hudViewport);
         roomMapDebugRenderer = new RoomMapDebugRenderer(getMediaManager(), hudViewport);
         debugConsole.registerCommand(new SeedCommand(this::startGeneratedRun, this::roomStatus));
+        debugConsole.registerCommand(new RoomCommand(this::startDebugRoom));
         debugConsole.registerCommand(new RestartCommand(this::restartRun));
         debugConsole.registerCommand(new SpawnCommand(id -> runRuntime == null ? -1 : runRuntime.spawnPickup(id)));
         debugConsole.registerCommand(new StunAllCommand(() -> runRuntime == null ? -1 : runRuntime.stunAllCreatures()));
@@ -102,11 +106,20 @@ public class GameScreen extends AbstractScreen {
     }
 
     private void restartRun() {
-        startGeneratedRun(runState.getCurrentFloor().getSeed());
+        if (debugRoomPath == null) startGeneratedRun(runState.getCurrentFloor().getSeed());
+        else startDebugRoom(debugRoomPath);
     }
 
     private void startGeneratedRun(long seed) {
         startRun(runFactory.createGeneratedFloor(seed));
+        debugRoomPath = null;
+    }
+
+    private String startDebugRoom(String query) {
+        FloorState floor = runFactory.createDebugFloor(query);
+        startRun(floor);
+        debugRoomPath = floor.getCurrentPlacement().getTemplatePath();
+        return debugRoomPath;
     }
 
     private void startRun(FloorState floor) {
@@ -121,6 +134,9 @@ public class GameScreen extends AbstractScreen {
     }
 
     private String roomStatus() {
+        if (debugRoomPath != null) {
+            return LanguageManager.INSTANCE.getString("debugRoomLoaded", debugRoomPath);
+        }
         FloorState floor = runState.getCurrentFloor();
         return "World world_01, seed " + floor.getSeed() + ", room "
                 + (floor.getCurrentRoomIndex() + 1) + "/" + floor.getRooms().size
