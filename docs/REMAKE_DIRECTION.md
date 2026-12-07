@@ -90,7 +90,7 @@ El [ciclo básico de combate](GAME_DESIGN.md#p7a--ciclo-básico-de-combate) fija
 | Disparar a la izquierda | ← |
 | Disparar a la derecha | → |
 | Overlay de terreno, percepción y cajas de actores | F10 |
-| Tramos caminables de 16, 32 y 48 px de altura y apagado | F11 (cíclico) |
+| Tramos caminables y proyecciones de subida por perfil de 16, 32 y 48 px, y apagado | F11 (cíclico) |
 
 La flecha de disparo orienta al protagonista mientras está pulsada, incluso entre disparos. La marcha puede seguir en sentido contrario. Si se mantienen las dos flechas de disparo, se cancelan entre sí. El botón táctil dispara hacia donde mira el protagonista. Las acciones de juego mantenidas se procesan por separado de las acciones puntuales del menú. `GamePad` envía las cuatro acciones táctiles de movimiento, ataque y salto a `RunRuntime`. En Desktop, `DebugConsole` ofrece `seed`, `restart`, `killall`, `stunall`, `spawn` y `stats`. `killall` pide la derrota de las criaturas activas y el estallido normal de las burbujas de la sala. `stunall` usa a Nyam como origen para aturdir durante dos segundos a las criaturas vulnerables de la sala actual. `spawn list` muestra los IDs disponibles y `stats` muestra Desgaste y Cadence. `stats wear <entero positivo>` cambia el Desgaste de la run para los próximos disparos, incluso tras cambiar de sala. Las pruebas están en [PROTOTYPE.md](PROTOTYPE.md).
 
@@ -149,6 +149,8 @@ Los IDs `WALKER`, `WALKER_B` y `WALKER_X` comparten patrulla, tamaño y sprite p
 Las consultas recorren directamente filas y columnas afectadas, sin barridos por píxel, simulación, objetos temporales ni recorridos de toda la sala. Usan materiales, área jugable y tipos de colisión ya disponibles en `CollisionWorld`; no mantienen una segunda caché geométrica. Los cambios de material siguen siendo visibles mediante la actualización local de colisiones de `RoomInstance`. Esto no representa una medición de rendimiento en HTML/móvil.
 
 `TileType` declara una única vez sus caras de apoyo y bloqueo lateral. Sus métodos de colisión y las consultas leen esas mismas propiedades; La percepción no confunde celda ocupada con bloqueo en todas las direcciones. La consulta de recinto es geométrica general; no aplica la excepción específica del protagonista al atravesar parcialmente puertas abiertas.
+
+El mapa de plataformas proyecta cada columna de `PLATFORM` hacia abajo hasta el primer apoyo de la misma columna. Por perfil, agrupa columnas consecutivas con el mismo tramo de origen y destino, y conserva el intervalo horizontal de origen y el desnivel en píxeles. En F11 las flechas violetas unen esos apoyos y el número muestra el desnivel. Cada criatura decide si puede ejecutar la subida con su locomoción.
 
 ### Visión de actores
 

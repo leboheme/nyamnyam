@@ -111,12 +111,27 @@ final class NavigationDebugRenderer {
             renderSpanEnd(span.left(), y, span.leftEnd());
             renderSpanEnd(span.right(), y, span.rightEnd());
         }
+        renderer.setColor(0.75f, 0.45f, 1f, 1f);
+        for (RoomPlatformMap.PlatformRise rise : map.platformRises(profile)) {
+            float x = (rise.left() + rise.right()) / 2;
+            float base = rise.from().footY() + 4;
+            float top = rise.to().footY() - 2;
+            renderer.line(rise.left(), base, rise.right(), base);
+            renderer.line(x, base, x, top);
+            renderer.line(x - 3, top - 4, x, top);
+            renderer.line(x + 3, top - 4, x, top);
+        }
         renderer.end();
 
         batch.begin();
         for (RoomPlatformMap.Span span : map.spans(profile)) {
             font.draw(batch, Integer.toString(profile.height), span.left(), span.footY() + font.getLineHeight() + 2,
                     span.right() - span.left(), Align.center, false);
+        }
+        for (RoomPlatformMap.PlatformRise rise : map.platformRises(profile)) {
+            float x = (rise.left() + rise.right()) / 2;
+            float y = (rise.from().footY() + rise.to().footY() + font.getLineHeight()) / 2;
+            font.draw(batch, Integer.toString((int) rise.height()), x + 5, y);
         }
         batch.end();
     }

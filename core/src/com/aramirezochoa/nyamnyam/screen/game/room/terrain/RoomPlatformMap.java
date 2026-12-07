@@ -2,11 +2,12 @@ package com.aramirezochoa.nyamnyam.screen.game.room.terrain;
 
 import com.aramirezochoa.nyamnyam.screen.game.room.CollisionWorld;
 import com.aramirezochoa.nyamnyam.screen.game.room.TerrainQueries;
+import com.aramirezochoa.nyamnyam.screen.game.room.TileType;
 
 import java.util.ArrayList;
 import java.util.List;
 
-/** Static walking spans sampled at tile centers for vertical segments of different heights. */
+/** Static walking spans and upward platform projections for different body heights. */
 public final class RoomPlatformMap {
     private static final float SUPPORT_TOLERANCE = 0.05f;
 
@@ -28,7 +29,12 @@ public final class RoomPlatformMap {
     public record Span(float left, float right, float footY, End leftEnd, End rightEnd,
                        int leftGapWidth, int rightGapWidth) { }
 
-    private record Layer(Span[][] bySupport, List<Span> spans) { }
+    /** Horizontal interval on a lower span with a directly projected one-way platform above it. */
+    public record PlatformRise(float left, float right, Span from, Span to) {
+        public float height() { return to.footY() - from.footY(); }
+    }
+
+    private record Layer(Span[][] bySupport, List<Span> spans, List<PlatformRise> rises) { }
 
     private final int tile;
     private final int columns;
@@ -53,8 +59,9 @@ public final class RoomPlatformMap {
             }
         }
 
+        int[][] platformAbove = projectPlatforms(terrain, clearance, supported);
         for (Profile profile : Profile.values()) {
-            layers[profile.ordinal()] = buildLayer(profile.height, clearance, supported);
+            layers[profile.ordinal()] = buildLayer(profile.height, clearance, supported, platformAbove);
         }
     }
 
@@ -71,7 +78,27 @@ public final class RoomPlatformMap {
         return layers[profile.ordinal()].spans();
     }
 
-    private Layer buildLayer(int height, int[][] clearance, boolean[][] supported) {
+    public List<PlatformRise> platformRises(Profile profile) {
+        return layers[profile.ordinal()].rises();
+    }
+
+    private int[][] projectPlatforms(CollisionWorld terrain, int[][] clearance, boolean[][] supported) {
+        int[][] platformAbove = new int[rows][columns];
+        for (int col = 0; col < columns; col++) {
+            int platform = 0;
+            for (int row = rows - 1; row >= 0; row--) {
+                if (clearance[row][col] == 0) {
+                    platform = 0;
+                } else if (supported[row][col]) {
+                    platformAbove[row][col] = platform;
+                    platform = row > 0 && terrain.getTileType(col, row - 1) == TileType.PLATFORM ? row : 0;
+                }
+            }
+        }
+        return platformAbove;
+    }
+
+    private Layer buildLayer(int height, int[][] clearance, boolean[][] supported, int[][] platformAbove) {
         Span[][] bySupport = new Span[rows][columns];
         List<Span> spans = new ArrayList<>();
         for (int row = 0; row < rows; row++) {
@@ -95,7 +122,31 @@ public final class RoomPlatformMap {
                 }
             }
         }
-        return new Layer(bySupport, List.copyOf(spans));
+        return new Layer(bySupport, List.copyOf(spans), buildRises(bySupport, platformAbove));
+    }
+
+    private List<PlatformRise> buildRises(Span[][] bySupport, int[][] platformAbove) {
+        List<PlatformRise> rises = new ArrayList<>();
+        for (int row = 0; row < rows; row++) {
+            int col = 0;
+            while (col < columns) {
+                int targetRow = platformAbove[row][col];
+                Span from = bySupport[row][col];
+                Span to = targetRow == 0 ? null : bySupport[targetRow][col];
+                if (from == null || to == null) {
+                    col++;
+                    continue;
+                }
+
+                int first = col;
+                do {
+                    col++;
+                } while (col < columns && bySupport[row][col] == from
+                        && platformAbove[row][col] == targetRow && bySupport[targetRow][col] == to);
+                rises.add(new PlatformRise(first * tile, col * tile, from, to));
+            }
+        }
+        return List.copyOf(rises);
     }
 
     private End endAt(int[] clearance, int column, int height) {
