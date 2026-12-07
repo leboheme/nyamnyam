@@ -18,7 +18,9 @@ final class RuntimeTurnerRenderer implements RuntimeRenderer {
 
     @Override public void render(RuntimeActor actor, SpriteBatch batch) {
         RuntimeTransform transform = actor.getTransform();
-        batch.draw(region, transform.position.x + controller.shakeOffset(), transform.position.y,
+        float shake = actor.getComponent(RuntimeFSMCreatureController.class).is(CreatureAction.BITE_WARNING)
+                ? controller.shakeOffset() : 0;
+        batch.draw(region, transform.position.x + shake, transform.position.y,
                 transform.size.x / 2, transform.size.y / 2, transform.size.x, transform.size.y,
                 1, 1, transform.rotation);
     }

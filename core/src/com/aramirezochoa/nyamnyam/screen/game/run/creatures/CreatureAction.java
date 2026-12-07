@@ -20,5 +20,6 @@ public enum CreatureAction {
     STAMPEDE_RECOVERY,
     STUNNED,
     HURT,
+    CAPTURED,
     DEFEATED
 }

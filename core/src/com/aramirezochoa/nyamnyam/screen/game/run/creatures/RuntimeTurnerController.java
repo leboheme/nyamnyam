@@ -2,7 +2,6 @@ package com.aramirezochoa.nyamnyam.screen.game.run.creatures;
 
 import com.aramirezochoa.nyamnyam.screen.game.room.CollisionWorld;
 import com.aramirezochoa.nyamnyam.screen.game.room.TerrainQueries;
-import com.aramirezochoa.nyamnyam.screen.game.run.actor.ActorController;
 import com.aramirezochoa.nyamnyam.screen.game.run.actor.ActorStateMachine;
 import com.aramirezochoa.nyamnyam.screen.game.run.actor.DirectionType;
 import com.aramirezochoa.nyamnyam.screen.game.run.ai.VisionQueries;
@@ -22,13 +21,12 @@ import com.badlogic.gdx.utils.Array;
 import static com.aramirezochoa.nyamnyam.screen.game.run.PrototypeBalance.*;
 
 /** Alternates patrol and observation, keeping a buffer from larger visible actors. */
-final class RuntimeTurnerController implements ActorController<RuntimeActor> {
+final class RuntimeTurnerController implements CreatureBrain {
 
     private final CollisionWorld terrain;
     private final RuntimeWorld world;
     private final RuntimeAttackBox biteBox = RuntimeAttackBox.body();
     private final Array<RuntimeActor> visible = new Array<>(8);
-    private ActorStateMachine<RuntimeActor, CreatureAction> states;
     private RuntimeActor actor;
     private DirectionType facing;
     private DirectionType targetSide;
@@ -48,13 +46,18 @@ final class RuntimeTurnerController implements ActorController<RuntimeActor> {
         this.facing = facing;
     }
 
-    @Override public void init(RuntimeActor actor) {
+    @Override public void init(RuntimeActor actor, ActorStateMachine<RuntimeActor, CreatureAction> states) {
         this.actor = actor;
         attack = actor.getComponent(RuntimeAttackComponent.class);
-        states = CreatureStateMachineFactory.create(actor, CreatureAction.TURN_PAUSE, CreatureAction.OBSERVE,
-                this::registerStates, this);
-        CreatureStateMachineFactory.onDisturbed(actor, states, CreatureAction.RETREAT,
-                this::canReactToDisturbance, this::prepareDisturbanceRetreat);
+        registerStates(states);
+    }
+
+    @Override public void onDisturbed(RuntimeActor actor, ActorStateMachine<RuntimeActor, CreatureAction> states,
+                                      RuntimeActor source) {
+        if (!canReactToDisturbance(states.currentKey())) return;
+        if (states.is(CreatureAction.RETREAT) || states.transitionTo(CreatureAction.RETREAT, actor)) {
+            prepareDisturbanceRetreat(source);
+        }
     }
 
     private void registerStates(ActorStateMachine<RuntimeActor, CreatureAction> states) {
@@ -88,7 +91,8 @@ final class RuntimeTurnerController implements ActorController<RuntimeActor> {
         });
     }
 
-    @Override public void update(float deltaTime) {
+    @Override public void update(RuntimeActor actor, ActorStateMachine<RuntimeActor, CreatureAction> states,
+                                 float deltaTime) {
         RuntimeIntent intent = actor.getIntentComponent().getIntent();
         intent.horizontal = 0;
         if (retreat.isRunningFromDisturbance() || watch.isLookingBack()) {
@@ -98,7 +102,7 @@ final class RuntimeTurnerController implements ActorController<RuntimeActor> {
             return;
         }
         if (states.is(CreatureAction.BITE_JUMP)) {
-            updateBiteJump(intent);
+            updateBiteJump(states, intent);
             return;
         }
         if (!actor.getMotion().grounded) {
@@ -137,7 +141,7 @@ final class RuntimeTurnerController implements ActorController<RuntimeActor> {
                 motion.velocity.y = TURNER_BITE_JUMP_SPEED;
                 motion.inertia.y = 0;
                 motion.grounded = false;
-                updateBiteJump(intent);
+                updateBiteJump(states, intent);
             }
             return;
         }
@@ -199,11 +203,10 @@ final class RuntimeTurnerController implements ActorController<RuntimeActor> {
     }
 
     float shakeOffset() {
-        if (!states.is(CreatureAction.BITE_WARNING)) return 0;
         return MathUtils.sin(MathUtils.PI2 * shakeElapsed / TURNER_SHAKE_PERIOD_SECONDS) * TURNER_SHAKE_AMPLITUDE;
     }
 
-    private void updateBiteJump(RuntimeIntent intent) {
+    private void updateBiteJump(ActorStateMachine<RuntimeActor, CreatureAction> states, RuntimeIntent intent) {
         RuntimeExecutionContext.currentCombat().resolveAttack(actor, attack);
         if (actor.getMotion().grounded) {
             states.transitionTo(CreatureAction.BITE_RECOVERY, actor);

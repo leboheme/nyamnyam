@@ -14,17 +14,15 @@ import static com.aramirezochoa.nyamnyam.screen.game.run.PrototypeBalance.*;
 /** Shakes the sprite as a warning before a stampede. */
 final class RuntimeBigWalkerRenderer implements RuntimeRenderer {
     private final TextureRegion sprite;
-    private final RuntimeBigWalkerController controller;
 
-    RuntimeBigWalkerRenderer(TextureRegion sprite, RuntimeBigWalkerController controller) {
+    RuntimeBigWalkerRenderer(TextureRegion sprite) {
         this.sprite = sprite;
-        this.controller = controller;
     }
 
     @Override public void render(RuntimeActor actor, SpriteBatch batch) {
         RuntimeTransform transform = actor.getTransform();
         float shake = 0;
-        if (controller.isPreparingStampede()) {
+        if (actor.getComponent(RuntimeFSMCreatureController.class).is(CreatureAction.HURT)) {
             float elapsed = actor.getComponent(RuntimeCombatComponent.class).getSecondsSinceDamage();
             shake = MathUtils.sin(MathUtils.PI2 * elapsed / BIG_WALKER_SHAKE_PERIOD_SECONDS) * BIG_WALKER_SHAKE_AMPLITUDE;
         }

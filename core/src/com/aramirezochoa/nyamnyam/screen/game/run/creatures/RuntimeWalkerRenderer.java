@@ -15,10 +15,10 @@ final class RuntimeWalkerRenderer implements RuntimeRenderer {
 
     private final TextureRegion sprite;
     private final TextureRegion pixel;
-    private final RuntimeWalkerController controller;
+    private final WalkerBrain controller;
     private final String[] symbol;
 
-    RuntimeWalkerRenderer(TextureRegion region, RuntimeWalkerController controller, CreatureType type) {
+    RuntimeWalkerRenderer(TextureRegion region, WalkerBrain controller, CreatureType type) {
         sprite = region;
         pixel = new TextureRegion(region, region.getRegionWidth() / 2, region.getRegionHeight() / 2, 1, 1);
         this.controller = controller;
@@ -37,7 +37,7 @@ final class RuntimeWalkerRenderer implements RuntimeRenderer {
 
         float labelY = y + body.size.y + 2;
         if (symbol != null) drawSymbol(batch, symbol, center, labelY);
-        if (controller.getAction() == CreatureAction.BURST_DELAY) {
+        if (actor.getComponent(RuntimeFSMCreatureController.class).is(CreatureAction.BURST_DELAY)) {
             drawSymbol(batch, WARNING, center + 8, labelY);
         }
 

@@ -1,7 +1,6 @@
 package com.aramirezochoa.nyamnyam.screen.game.run.creatures;
 
 import com.aramirezochoa.nyamnyam.screen.game.run.actor.ActorBehaviorState;
-import com.aramirezochoa.nyamnyam.screen.game.run.actor.ActorController;
 import com.aramirezochoa.nyamnyam.screen.game.run.actor.ActorStateMachine;
 import com.aramirezochoa.nyamnyam.screen.game.run.actor.ActorStateSignal;
 import com.aramirezochoa.nyamnyam.screen.game.run.actor.DirectionType;
@@ -9,48 +8,36 @@ import com.aramirezochoa.nyamnyam.screen.game.run.ai.AiQueries;
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.RuntimeActor;
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.RuntimeAttackBox;
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.RuntimeAttackComponent;
-import com.aramirezochoa.nyamnyam.screen.game.run.runtime.RuntimeCombatComponent;
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.RuntimeContactHandler;
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.RuntimeExecutionContext;
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.RuntimeIntent;
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.RuntimePlayerComponent;
-import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.math.MathUtils;
 import com.badlogic.gdx.math.Rectangle;
-import com.badlogic.gdx.utils.Array;
 
 import static com.aramirezochoa.nyamnyam.screen.game.run.PrototypeBalance.*;
 
 /** Runs the shared Walker patrol and the species' reaction to an impact. */
-public final class RuntimeWalkerController implements ActorController<RuntimeActor> {
+public final class WalkerBrain implements CreatureBrain {
     private final CreatureType type;
     private final int tileSize;
-    private final Array<? extends TextureRegion> explosionFrames;
     private DirectionType facing;
     private RuntimeActor actor;
     private RuntimeIntent intent;
-    private ActorStateMachine<RuntimeActor, CreatureAction> states;
     private RuntimeAttackComponent bite;
     private float targetX;
 
-    RuntimeWalkerController(CreatureType type, int tileSize, DirectionType facing,
-                            Array<? extends TextureRegion> explosionFrames) {
+    WalkerBrain(CreatureType type, DirectionType facing, int tileSize) {
         this.type = type;
         this.tileSize = tileSize;
-        this.explosionFrames = explosionFrames;
         this.facing = facing;
     }
 
-    @Override public void init(RuntimeActor actor) {
+    @Override public void init(RuntimeActor actor, ActorStateMachine<RuntimeActor, CreatureAction> states) {
         this.actor = actor;
         intent = actor.getIntentComponent().getIntent();
         if (type == CreatureType.WALKER_B) bite = actor.addComponent(new RuntimeAttackComponent());
-        states = CreatureStateMachineFactory.create(actor, CreatureAction.PATROL, null, this::register, this);
-        RuntimeCombatComponent combat = actor.getComponent(RuntimeCombatComponent.class);
-        combat.setReactions(() -> {
-            if (!states.is(CreatureAction.PANIC) && !states.is(CreatureAction.CHARGE)
-                    && !reactToImpact(combat.getLastAttacker())) states.restart(CreatureAction.HURT, actor);
-        }, () -> states.transitionTo(CreatureAction.DEFEATED, actor));
+        register(states);
         if (type == CreatureType.WALKER_X) {
             actor.addComponent(new RuntimeContactHandler() {
                 @Override public boolean copyOtherContactBounds(RuntimeActor other, Rectangle before, Rectangle now) {
@@ -77,11 +64,13 @@ public final class RuntimeWalkerController implements ActorController<RuntimeAct
             machine.onEnd(CreatureAction.CHARGE, CreatureAction.PATROL);
         }
         if (type == CreatureType.WALKER_X) {
-            machine.register(CreatureAction.BURST_DELAY, new WalkerBurstDelayState(tileSize, explosionFrames));
+            machine.register(CreatureAction.BURST_DELAY, new WalkerBurstDelayState(tileSize));
         }
     }
 
-    public boolean reactToImpact(RuntimeActor source) {
+    @Override public boolean onHit(RuntimeActor actor, ActorStateMachine<RuntimeActor, CreatureAction> states,
+                                   RuntimeActor source) {
+        if (states.is(CreatureAction.PANIC) || states.is(CreatureAction.CHARGE)) return true;
         if (source == null || !states.is(CreatureAction.PATROL)) return false;
         targetX = centerX(source);
         float offset = targetX - centerX(actor);
@@ -93,17 +82,12 @@ public final class RuntimeWalkerController implements ActorController<RuntimeAct
         return states.transitionTo(CreatureAction.CHARGE, actor);
     }
 
-    public void resetAfterCapture() {
-        if (bite != null) bite.close();
-        states.start(CreatureAction.PATROL, actor);
-    }
-
-    @Override public void update(float deltaTime) {
+    @Override public void update(RuntimeActor actor, ActorStateMachine<RuntimeActor, CreatureAction> states,
+                                 float deltaTime) {
         states.update(actor, deltaTime);
         intent.facing = facing;
     }
 
-    CreatureAction getAction() { return states.currentKey(); }
     DirectionType getFacing() { return facing; }
 
     private static boolean isPlayer(RuntimeActor target) {
@@ -181,7 +165,7 @@ public final class RuntimeWalkerController implements ActorController<RuntimeAct
         @Override public CreatureAction key() { return CreatureAction.CHARGE; }
 
         @Override public void enter(RuntimeActor owner) {
-            if (bite != null) bite.activate(RuntimeAttackBox.body(), facing, RuntimeWalkerController::isPlayer,
+            if (bite != null) bite.activate(RuntimeAttackBox.body(), facing, WalkerBrain::isPlayer,
                     1, BASIC_ENEMY_DAMAGE_HALVES);
         }
 

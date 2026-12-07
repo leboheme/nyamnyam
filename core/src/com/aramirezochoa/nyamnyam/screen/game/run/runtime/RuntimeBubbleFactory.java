@@ -2,10 +2,14 @@ package com.aramirezochoa.nyamnyam.screen.game.run.runtime;
 
 import com.aramirezochoa.nyamnyam.Constant;
 import com.aramirezochoa.nyamnyam.screen.game.room.RoomMaterial;
+import com.aramirezochoa.nyamnyam.screen.game.room.RoomAttractor;
+import com.aramirezochoa.nyamnyam.screen.game.room.RoomBubbleEmitter;
 import com.aramirezochoa.nyamnyam.screen.game.run.BubbleTerrain;
 import com.badlogic.gdx.graphics.g2d.TextureAtlas;
 
-/** Creates bubble actors without registering them in a world. */
+import static com.aramirezochoa.nyamnyam.screen.game.run.PrototypeBalance.BUBBLE_EMISSION_SECONDS;
+
+/** Composes bubbles and their authored emitters and attraction foci. */
 public final class RuntimeBubbleFactory {
     private RuntimeBubbleFactory() { }
 
@@ -21,5 +25,31 @@ public final class RuntimeBubbleFactory {
         if (atlas != null) actor.setRenderer(new RuntimeBubbleRenderer(atlas));
         actor.syncCollisionBounds();
         return actor;
+    }
+
+    public static void addFocus(RuntimeWorld world, RoomAttractor focus) {
+        RuntimeActor actor = new RuntimeActor();
+        float width = focus.getAreaWidth(), height = focus.getAreaHeight();
+        actor.getTransform().set(focus.getX() - width / 2, focus.getY() - height / 2,
+                width, height);
+        actor.getCollision().active = false;
+        actor.addComponent(new RuntimeBubbleFocus());
+        world.add(actor);
+    }
+
+    public static void addEmitter(RuntimeWorld world, RoomBubbleEmitter emitter,
+                             BubbleTerrain terrain, TextureAtlas atlas) {
+        float width = Constant.CANDY_DIMENSION.x;
+        float height = Constant.CANDY_DIMENSION.y;
+        int dx = emitter.direction.x, dy = emitter.direction.y;
+        float cx = emitter.x + (dx == 0 ? emitter.length / 2 : 0);
+        float cy = emitter.y + (dx != 0 ? emitter.length / 2 : 0);
+        RuntimeActor actor = new RuntimeActor();
+        actor.getTransform().set(cx - width / 2 + dx * (width / 2 + 0.01f),
+                cy - height / 2 + dy * (height / 2 + 0.01f), width, height);
+        actor.getCollision().active = false;
+        float interval = emitter.intervalSeconds == null ? BUBBLE_EMISSION_SECONDS : emitter.intervalSeconds;
+        actor.addComponent(new RuntimeBubbleEmitter(world, terrain, atlas, dx, dy, interval));
+        world.add(actor);
     }
 }

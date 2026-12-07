@@ -2,6 +2,7 @@ package com.aramirezochoa.nyamnyam.screen.game.run.runtime;
 
 import com.aramirezochoa.nyamnyam.Constant;
 import com.aramirezochoa.nyamnyam.screen.game.run.BubbleTerrain;
+import com.aramirezochoa.nyamnyam.screen.game.run.creatures.RuntimeFSMCreatureController;
 import com.badlogic.gdx.graphics.g2d.TextureAtlas;
 import com.badlogic.gdx.math.Rectangle;
 import com.badlogic.gdx.math.Vector2;
@@ -54,6 +55,8 @@ final class RuntimeBubbleCapture implements RuntimeComponent {
         target.getCollision().active = false;
         target.getLifecycle().deactivate();
         world.add(bubble);
+        RuntimeFSMCreatureController controller = target.getComponent(RuntimeFSMCreatureController.class);
+        if (controller != null) controller.onCaptured(target);
         return true;
     }
 
@@ -85,5 +88,7 @@ final class RuntimeBubbleCapture implements RuntimeComponent {
         }
         captive.getCollision().active = true;
         captive.getLifecycle().reset();
+        RuntimeFSMCreatureController controller = captive.getComponent(RuntimeFSMCreatureController.class);
+        if (controller != null) controller.onReleased(captive);
     }
 }

@@ -8,6 +8,7 @@ Las reglas jugables viven en [GAME_DESIGN.md](GAME_DESIGN.md). La autoría, el c
 
 - Un actor tiene identidad, transformada y ciclo de vida propios. Puede participar en la escena aunque sea invisible.
 - Un componente puede guardar estado, tomar decisiones y reaccionar a contactos o impactos. El callback recibe al actor dueño. Las capacidades reutilizables se comparten por composición cuando aparece un segundo uso.
+- El montaje de un actor de runtime vive en la factoría de su familia. La factoría instancia el actor, configura su transformada y compone sus componentes y su presentación. Los estados y componentes piden la creación a esa factoría cuando les toca generar un actor.
 - Cada clase declara su responsabilidad en un Javadoc breve junto a su definición. La guía recoge las fronteras entre piezas y los criterios para diseñarlas.
 
 ## Contexto de ejecución
@@ -32,7 +33,7 @@ El combate resuelve los contactos entre cajas de ataque y zonas vulnerables. Los
 
 Los enemigos toman sus decisiones en sus controladores y las expresan como intenciones que ejecuta la simulación común. Una máquina de estados permite organizar comportamientos con fases y transiciones. Por ejemplo, una criatura puede pasar de merodear a huir y reaccionar de otra forma al quedarse sin salida. Cada enemigo define sus propias decisiones y puede reutilizar la máquina de estados si su comportamiento la necesita.
 
-La factoría de FSM de criaturas instala los estados de sobresalto y derrota. El daño no letal interrumpe la acción en curso y entra en `HURT`. Cada criatura puede indicar adónde transita al terminar el sobresalto. El destino por defecto es su estado inicial. La factoría también admite un estado de entrada opcional para las molestias. Cada criatura configura cuándo acepta esa transición y cómo usa el origen del impacto. Los estados de ataque liberan su activación al salir. El daño letal y la derrota explícita entran en `DEFEATED`, y el flujo común de combate confirma la recompensa y la retirada.
+El controlador común posee una sola FSM por criatura. El controlador recibe el estado inicial y pasa la FSM al cerebro al inicializarlo, actualizarlo y entregarle eventos. El cerebro registra sus estados y transiciones. El controlador se ocupa de las reacciones compartidas de daño, aturdimiento, captura y derrota, y admite destinos de recuperación y reacciones configuradas por la criatura. Cuando se confirma una captura entra en `CAPTURED` mediante el ciclo normal de salida y entrada. Los estados de ataque liberan su activación al salir. La liberación con vida lleva al estado inicial y la derrota confirmada por combate sigue el flujo de recompensa y retirada.
 
 La API de IA ofrece consultas con el actor como observador. La percepción y la locomoción responden por separado. La percepción entrega observaciones puntuales, y las consultas de locomoción usan la geometría y los tramos de la sala. El controlador elige cuándo consultar, qué recuerda y cómo reacciona. El [contrato técnico](REMAKE_DIRECTION.md#visión-de-actores) describe el acceso y el contenido de la observación.
 

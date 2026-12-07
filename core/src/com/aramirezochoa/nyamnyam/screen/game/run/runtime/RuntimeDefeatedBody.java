@@ -1,9 +1,6 @@
 package com.aramirezochoa.nyamnyam.screen.game.run.runtime;
 
-import com.aramirezochoa.nyamnyam.screen.game.run.actor.DirectionType;
-import com.aramirezochoa.nyamnyam.screen.game.run.creatures.RuntimeCreatureComponent;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
-import com.badlogic.gdx.graphics.g2d.TextureAtlas;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
 
 import static com.aramirezochoa.nyamnyam.screen.game.run.PrototypeBalance.*;
@@ -17,36 +14,12 @@ public final class RuntimeDefeatedBody implements RuntimeComponent, RuntimeRende
     private boolean landed;
     private float fadeElapsed;
 
-    private RuntimeDefeatedBody(TextureRegion airborne, TextureRegion dead,
+    RuntimeDefeatedBody(TextureRegion airborne, TextureRegion dead,
                                boolean facingLeft, float horizontalSpeed) {
         this.airborne = airborne;
         this.dead = dead;
         this.facingLeft = facingLeft;
         this.horizontalSpeed = horizontalSpeed;
-    }
-
-    /** Copies presentation and geometry into a visual actor that only collides with terrain. */
-    public static void addTo(RuntimeWorld world, RuntimeActor defeated, RuntimeActor player, TextureAtlas atlas) {
-        RuntimeCreatureComponent creature = defeated.getComponent(RuntimeCreatureComponent.class);
-        if (creature == null) return;
-
-        String species = creature.getType().name();
-        TextureRegion airborne = atlas.findRegion(species + "_STAND");
-        if (airborne == null) return;
-        TextureRegion dead = atlas.findRegion(species + "_DEAD");
-        RuntimeIntentComponent control = defeated.getIntentComponent();
-        boolean facingLeft = control != null && control.getIntent().facing == DirectionType.LEFT;
-        RuntimeTransform source = defeated.getTransform();
-        float direction = player == null || source.position.x >= player.getTransform().position.x ? 1 : -1;
-        float speed = direction * DEFEAT_BODY_HORIZONTAL_SPEED;
-        RuntimeActor actor = new RuntimeActor();
-        actor.getTransform().set(source.position.x, source.position.y, source.size.x, source.size.y);
-        actor.getCollision().terrainOnly = true;
-        actor.getMotion().acceleration.y = -DEFEAT_BODY_GRAVITY;
-        actor.getMotion().inheritVelocity(speed, DEFEAT_BODY_UPWARD_SPEED);
-        actor.setRenderer(actor.addComponent(new RuntimeDefeatedBody(airborne, dead, facingLeft, speed)));
-        actor.syncCollisionBounds();
-        world.add(actor);
     }
 
     @Override public void update(float deltaTime, RuntimeActor actor) {
