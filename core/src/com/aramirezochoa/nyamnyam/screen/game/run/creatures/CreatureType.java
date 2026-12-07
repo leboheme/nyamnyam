@@ -13,6 +13,7 @@ public enum CreatureType {
     WALKER(16, 16, CreatureSize.SMALL, RoomRole.ENEMY, Constant.ENEMY_WALK_VELOCITY, 6),
     WALKER_B(16, 16, CreatureSize.SMALL, RoomRole.ENEMY, Constant.ENEMY_WALK_VELOCITY, 12),
     WALKER_X(16, 16, CreatureSize.SMALL, RoomRole.ENEMY, Constant.ENEMY_WALK_VELOCITY, 12),
+    HOPPER(24, 28, CreatureSize.SMALL, RoomRole.ENEMY, Constant.ENEMY_WALK_VELOCITY, 6),
     TURNER(16, 16, CreatureSize.SMALL, RoomRole.ENEMY, Constant.ENEMY_WALK_VELOCITY, 6),
     BIG_WALKER(32, 32, CreatureSize.LARGE, RoomRole.ENEMY, BIG_WALKER_SPEED, 12),
     DUMMY(Constant.TILE_SIZE, 3 * Constant.TILE_SIZE, CreatureSize.MEDIUM, RoomRole.PREY, DUMMY_PATROL_SPEED, 12);

@@ -152,4 +152,6 @@ Las consultas recorren directamente filas y columnas afectadas, sin barridos por
 
 ### Visión de actores
 
-`VisionField` guarda alcance, pendiente y umbral de muestras. `VisionQueries.observe()` rellena el array del llamador con actores activos visibles de su área y excluye al observador. Las consultas de `AiQueries` reciben el actor y leen la sala vigente desde el contexto de ejecución. La observación de Nyam escribe su posición, tamaño y apoyo en un resultado reutilizable del llamador. `TerrainQueries.hasLineOfSight()` recorre las celdas y consulta su opacidad.
+`VisionField` guarda alcance, pendiente y umbral de muestras. `VisionQueries.observe()` rellena el array del llamador con actores activos visibles de su área y excluye al observador. `AiQueries.findPlayer()` devuelve a Nyam si está activo en la sala vigente. `AiQueries.canSee()` comprueba la visibilidad de un actor concreto desde los ojos del observador. `TerrainQueries.hasLineOfSight()` recorre las celdas y consulta su opacidad.
+
+`AiQueries.platformBodyGap(first, second)` mide en píxeles la separación horizontal entre las cajas de dos actores apoyados en el mismo tramo caminable según el perfil de altura del primero. Devuelve cero si las cajas se tocan o se solapan en X, y `-1` si falta apoyo o el tramo es distinto.

@@ -14,7 +14,7 @@ import static com.aramirezochoa.nyamnyam.screen.game.run.PrototypeBalance.*;
 final class WalkerXBrain implements CreatureBrain {
     private final PatrolState patrol = new PatrolState(WALKER_MOVE_MIN_SECONDS, WALKER_MOVE_MAX_SECONDS,
             WALKER_OBSERVE_SIDE_SECONDS);
-    private final ChargeState charge = new ChargeState(WALKER_RUN_SPEED_FACTOR);
+    private final ChargeState charge = new ChargeState(WALKER_RUN_SPEED_FACTOR, Float.POSITIVE_INFINITY, true);
     private final WalkerExplosionState explosion = new WalkerExplosionState();
 
     @Override

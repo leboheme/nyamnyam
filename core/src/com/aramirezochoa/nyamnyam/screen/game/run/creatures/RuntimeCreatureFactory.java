@@ -54,7 +54,7 @@ public final class RuntimeCreatureFactory {
                     });
                 }
             }
-            case WALKER, WALKER_B, WALKER_X -> {
+            case WALKER, WALKER_B, WALKER_X, HOPPER -> {
                 actor.addComponent(RuntimeHurtboxes.body());
                 actor.getIntentComponent().getIntent().facing = facing;
                 CreatureBrain brain = switch (type) {
@@ -64,11 +64,18 @@ public final class RuntimeCreatureFactory {
                         yield new WalkerBBrain();
                     }
                     case WALKER_X -> new WalkerXBrain();
-                    default -> throw new IllegalStateException("Expected a Walker variant");
+                    case HOPPER -> {
+                        actor.addComponent(new RuntimeAttackComponent());
+                        addVision(actor, terrain, facing, HOPPER_VISION_RANGE_TILES,
+                                HOPPER_VISION_HALF_ANGLE_DEGREES, HOPPER_VISIBLE_SAMPLES);
+                        yield new HopperBrain();
+                    }
+                    default -> throw new IllegalStateException("Expected a Walker variant or Hopper");
                 };
                 actor.addComponent(new RuntimeFSMCreatureController(actor, CreatureAction.PATROL, null, null, brain));
                 if (atlas != null) {
-                    setDamageRenderer(actor, combat, anger, new RuntimeWalkerRenderer(atlas.findRegion("WALKER_STAND"), type));
+                    String region = type == CreatureType.HOPPER ? "HOPPER_STAND" : "WALKER_STAND";
+                    setDamageRenderer(actor, combat, anger, new RuntimeWalkerRenderer(atlas.findRegion(region), type));
                 }
             }
             case BIG_WALKER -> {

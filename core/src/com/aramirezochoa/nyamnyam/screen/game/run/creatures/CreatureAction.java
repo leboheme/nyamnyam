@@ -10,6 +10,7 @@ public enum CreatureAction {
     CHARGE,
     EXPLODE,
     PATROL,
+    HOP,
     TURN_PAUSE,
     FOLLOW,
     WATCH,

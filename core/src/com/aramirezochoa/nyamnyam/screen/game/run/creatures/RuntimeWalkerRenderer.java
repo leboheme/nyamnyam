@@ -7,10 +7,11 @@ import com.aramirezochoa.nyamnyam.screen.game.run.runtime.RuntimeTransform;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
 
-/** Draws the shared Walker sprite with a facing chevron and a variant symbol. */
+/** Draws a provisional creature sprite with a facing chevron and an optional symbol. */
 final class RuntimeWalkerRenderer implements RuntimeRenderer {
     private static final String[] V = {"#...#", "#...#", ".#.#.", ".#.#.", "..#.."};
     private static final String[] X = {"#...#", ".#.#.", "..#..", ".#.#.", "#...#"};
+    private static final String[] H = {"#...#", "#...#", "#####", "#...#", "#...#"};
 
     private final TextureRegion sprite;
     private final TextureRegion pixel;
@@ -22,6 +23,7 @@ final class RuntimeWalkerRenderer implements RuntimeRenderer {
         symbol = switch (type) {
             case WALKER_B -> V;
             case WALKER_X -> X;
+            case HOPPER -> H;
             default -> null;
         };
     }
@@ -40,9 +42,10 @@ final class RuntimeWalkerRenderer implements RuntimeRenderer {
         boolean right = actor.getIntentComponent().getIntent().facing == DirectionType.RIGHT;
         float tip = center + (right ? 3 : -5);
         float back = tip + (right ? -2 : 2);
-        batch.draw(pixel, tip, y + 7, 2, 2);
-        batch.draw(pixel, back, y + 5, 2, 2);
-        batch.draw(pixel, back, y + 9, 2, 2);
+        float chevronY = y + body.size.y / 2 - 1;
+        batch.draw(pixel, tip, chevronY, 2, 2);
+        batch.draw(pixel, back, chevronY - 2, 2, 2);
+        batch.draw(pixel, back, chevronY + 2, 2, 2);
         batch.setPackedColor(color);
     }
 

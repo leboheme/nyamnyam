@@ -35,7 +35,9 @@ Los enemigos toman sus decisiones en sus controladores y las expresan como inten
 
 El controlador común posee una sola FSM por criatura. El controlador recibe el estado inicial y pasa la FSM al cerebro al inicializarlo, actualizarlo y entregarle eventos. El cerebro registra sus estados y transiciones. El controlador se ocupa de las reacciones compartidas de daño, aturdimiento, captura y derrota, y admite destinos de recuperación y reacciones configuradas por la criatura. Cuando se confirma una captura entra en `CAPTURED` mediante el ciclo normal de salida y entrada. Los estados de ataque liberan su activación al salir. La liberación con vida lleva al estado inicial y la derrota confirmada por combate sigue el flujo de recompensa y retirada.
 
-La API de IA ofrece consultas con el actor como observador. La percepción y la locomoción responden por separado. La percepción entrega observaciones puntuales, y las consultas de locomoción usan la geometría y los tramos de la sala. El controlador elige cuándo consultar, qué recuerda y cómo reacciona. El [contrato técnico](REMAKE_DIRECTION.md#visión-de-actores) describe el acceso y el contenido de la observación.
+El cerebro decide cuándo actuar y cómo encadenar acciones. Los estados reutilizables ejecutan acciones configurables y gestionan su entrada, actualización y salida. Al añadir una acción que pueden compartir varios cerebros, se implementa en un estado independiente. Los umbrales, probabilidades y decisiones de transición propios de cada criatura quedan en su cerebro.
+
+Las consultas compartidas de IA resuelven percepción y geometría. El cerebro elige cuándo consultar y cómo interpretar el resultado. El [contrato técnico](REMAKE_DIRECTION.md#visión-de-actores) describe las consultas disponibles.
 
 Una consulta compartida sirve cuando varios comportamientos necesitan la misma información. Un componente conserva el estado y toma las decisiones de su actor. Un sistema coordina los casos que requieren una resolución común entre actores.
 

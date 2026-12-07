@@ -66,6 +66,17 @@ public final class PrototypeBalance {
     public static final float BIG_WALKER_SHAKE_AMPLITUDE = 2f;
     public static final float HOPPER_JUMP_PREPARE_SECONDS = 0.18f;
     public static final float HOPPER_LANDING_RECOVER_SECONDS = 0.15f;
+    public static final float HOPPER_PATROL_JUMP_SPEED = 200f;
+    public static final float HOPPER_PATROL_JUMP_CHANCE = 0.30f;
+    public static final float HOPPER_PATROL_JUMP_TOWARD_PLAYER_CHANCE = 0.45f;
+    public static final float HOPPER_JUMP_TOWARD_VISIBLE_PLAYER_CHANCE = 0.65f;
+    public static final float HOPPER_VISION_RANGE_TILES = 10f;
+    public static final float HOPPER_VISION_HALF_ANGLE_DEGREES = 60f;
+    public static final int HOPPER_VISIBLE_SAMPLES = 1;
+    public static final float HOPPER_ATTACK_RANGE_TILES = 3f;
+    public static final float HOPPER_ATTACK_WINDUP_SECONDS = 0.2f;
+    public static final float HOPPER_CHARGE_SECONDS = 0.45f;
+    public static final float HOPPER_CHARGE_SPEED_FACTOR = 2.5f;
 
     public static final float BIG_WALKER_SPEED = 50f;
 

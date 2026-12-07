@@ -13,11 +13,14 @@ import static com.aramirezochoa.nyamnyam.screen.game.run.PrototypeBalance.BASIC_
 /** Adds a single contact bite to a charge and closes it when the charge ends. */
 final class BiteChargeState implements ActorBehaviorState<RuntimeActor, CreatureAction> {
     private final ChargeState charge;
-    private final RuntimeAttackBox box = RuntimeAttackBox.body();
+    private final RuntimeAttackBox box;
     private RuntimeActor actor;
     private RuntimeAttackComponent attack;
 
-    BiteChargeState(ChargeState charge) { this.charge = charge; }
+    BiteChargeState(ChargeState charge, RuntimeAttackBox box) {
+        this.charge = charge;
+        this.box = box;
+    }
 
     void aimAt(RuntimeActor source) { charge.aimAt(source); }
 
@@ -39,7 +42,7 @@ final class BiteChargeState implements ActorBehaviorState<RuntimeActor, Creature
     }
 
     @Override public ActorStateSignal update(float dt) {
-        if (actor.getMotion().grounded) RuntimeExecutionContext.currentCombat().resolveAttack(actor, attack);
+        if (charge.hasRequiredFooting()) RuntimeExecutionContext.currentCombat().resolveAttack(actor, attack);
         return charge.update(dt);
     }
 
