@@ -16,7 +16,7 @@ Usar los [controles del revamp](REMAKE_DIRECTION.md#controles-y-consola).
 
 ## Dimensiones de sala
 
-La comparación en móvil de dos tamaños de sala base llevó a elegir el tamaño recogido en el [diseño del mapa modular](GAME_DESIGN.md#p6c--mapa-modular-y-salas-artesanales). En la variante más grande, de 36×17, las salas se sentían demasiado amplias.
+En la comparación en móvil, la sala de 36×17 se sintió demasiado amplia y se prefirió la versión de 30×13. La [prueba actual](GAME_DESIGN.md#p6c--mapa-modular-y-salas-artesanales) conserva aquel ancho y aumenta la altura para evaluar el salto reducido.
 
 - Probar varias salas del catálogo con `room walkers`, `room hoppers` y recorridos con seed. Observar si hay margen para esquivar cargas, aterrizar tras rebotar y retomar el combate sin recorrer demasiado espacio vacío. Revisar la lectura de las puertas laterales al acercarse a los bordes.
 

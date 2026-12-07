@@ -21,7 +21,7 @@ MATERIAL_CODES = {"solid": "s", "platform": "p", "rebound": "r"}
 MODULE_WIDTH = 20  # Logical world tiles; the outer tile margin is implicit.
 MODULE_HEIGHT = 25
 WORLD_ROOM_WIDTH = 30
-WORLD_ROOM_HEIGHT = 13
+WORLD_ROOM_HEIGHT = 16
 STANDALONE_ROOM_MODULE_HEIGHTS = {26: 11, WORLD_ROOM_WIDTH: WORLD_ROOM_HEIGHT}
 JAVA_SOURCE = ROOT / "core" / "src" / "com" / "aramirezochoa" / "nyamnyam" / "screen" / "game" / "core" / "entity"
 
