@@ -78,25 +78,6 @@ public final class RuntimeCreatureFactory {
                     setDamageRenderer(actor, combat, anger, new RuntimeWalkerRenderer(atlas.findRegion(region), type));
                 }
             }
-            case BIG_WALKER -> {
-                actor.addComponent(RuntimeHurtboxes.body());
-                actor.addComponent(new RuntimeAttackComponent());
-                RuntimeBigWalkerController controller = new RuntimeBigWalkerController(facing);
-                actor.addComponent(new RuntimeFSMCreatureController(actor, CreatureAction.PATROL, CreatureAction.STAMPEDE, CreatureAction.REST, controller));
-                if (atlas != null) {
-                    setDamageRenderer(actor, combat, anger, new RuntimeBigWalkerRenderer(
-                            atlas.findRegion("BIG_WALKER_STAND")));
-                }
-            }
-            case TURNER -> {
-                actor.addComponent(RuntimeHurtboxes.body());
-                actor.addComponent(new RuntimeAttackComponent());
-                addVision(actor, terrain, facing, TURNER_VISION_RANGE_TILES,
-                        TURNER_VISION_HALF_ANGLE_DEGREES, TURNER_VISIBLE_SAMPLES);
-                RuntimeTurnerController controller = new RuntimeTurnerController(terrain, world, facing);
-                actor.addComponent(new RuntimeFSMCreatureController(actor, CreatureAction.TURN_PAUSE, CreatureAction.OBSERVE, null, controller));
-                if (atlas != null) setDamageRenderer(actor, combat, anger, new RuntimeTurnerRenderer(atlas.findRegion("TURNER_STAND"), controller));
-            }
         }
         actor.syncCollisionBounds();
         return actor;

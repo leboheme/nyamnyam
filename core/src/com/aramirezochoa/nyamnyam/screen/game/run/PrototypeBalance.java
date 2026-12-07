@@ -25,45 +25,12 @@ public final class PrototypeBalance {
     public static final float WALKER_RUN_SPEED_FACTOR = 2f;
     public static final float WALKER_BURST_RADIUS_TILES = 1.5f;
     public static final float WALKER_BURST_VISUAL_SECONDS = 0.25f;
-    public static final float TURNER_SENSE_INTERVAL_SECONDS = 0.1f;
-    public static final float TURNER_VISION_RANGE_TILES = 5f;
-    public static final float TURNER_VISION_HALF_ANGLE_DEGREES = 60f;
-    public static final int TURNER_VISIBLE_SAMPLES = 2;
-    public static final float TURNER_RETREAT_TILES = 1f;
-    public static final float TURNER_FOLLOW_TILES = 2f;
-    public static final float TURNER_FOLLOW_SPEED_FACTOR = 0.5f;
-    public static final float TURNER_WALK_MIN_SECONDS = 0.35f;
-    public static final float TURNER_WALK_MAX_SECONDS = 0.9f;
-    public static final float TURNER_PAUSE_MIN_SECONDS = 0.4f;
-    public static final float TURNER_PAUSE_MAX_SECONDS = 0.9f;
-    public static final float TURNER_OBSTACLE_PAUSE_SECONDS = 0.15f;
 
     public static final float DUMMY_PATROL_SPEED = 32f;
     public static final float DEBUG_STUN_SECONDS = 2f;
     public static final float CREATURE_HURT_SECONDS = 0.18f;
     public static final float CREATURE_DAMAGE_BLINK_SECONDS = 0.06f;
 
-
-    public static final float TURNER_DISTURBED_RETREAT_TILES = 2f;
-    public static final float TURNER_DISTURBED_SPEED_FACTOR = 1.6f;
-    public static final float TURNER_DISTURBED_LOOK_SECONDS = 0.35f;
-    public static final float TURNER_BITE_WARNING_SECONDS = 0.3f;
-    public static final float TURNER_BITE_RECOVERY_SECONDS = 0.4f;
-    public static final float TURNER_BITE_JUMP_SPEED = 138f;
-    public static final float TURNER_BITE_TRAVEL_FACTOR = 2.3f;
-    public static final float TURNER_SHAKE_PERIOD_SECONDS = 0.08f;
-    public static final float TURNER_SHAKE_AMPLITUDE = 1f;
-
-    public static final float BIG_WALKER_MOVE_MIN_SECONDS = 2f;
-    public static final float BIG_WALKER_MOVE_MAX_SECONDS = 4f;
-    public static final float BIG_WALKER_REST_MIN_SECONDS = 0.5f;
-    public static final float BIG_WALKER_REST_MAX_SECONDS = 0.9f;
-    public static final float BIG_WALKER_TURN_PAUSE_SECONDS = 0.3f;
-    public static final float BIG_WALKER_STAMPEDE_SECONDS = 0.85f;
-    public static final float BIG_WALKER_STAMPEDE_SPEED_FACTOR = 3f;
-    public static final float BIG_WALKER_RECOVERY_SECONDS = 0.4f;
-    public static final float BIG_WALKER_SHAKE_PERIOD_SECONDS = 0.1f;
-    public static final float BIG_WALKER_SHAKE_AMPLITUDE = 2f;
     public static final float HOPPER_JUMP_PREPARE_SECONDS = 0.18f;
     public static final float HOPPER_LANDING_RECOVER_SECONDS = 0.15f;
     public static final float HOPPER_PATROL_JUMP_SPEED = 200f;
@@ -77,18 +44,6 @@ public final class PrototypeBalance {
     public static final float HOPPER_ATTACK_WINDUP_SECONDS = 0.2f;
     public static final float HOPPER_CHARGE_SECONDS = 0.45f;
     public static final float HOPPER_CHARGE_SPEED_FACTOR = 2.5f;
-
-    public static final float BIG_WALKER_SPEED = 50f;
-
-    public static final float CHASER_SPEED = 65f;
-    public static final float CHASER_VISION_RANGE = 192f;
-    public static final float CHASER_VISION_HALF_ANGLE_DEGREES = 45f;
-    public static final int CHASER_VISIBLE_SAMPLES = 2;
-    public static final float CHASER_SENSE_INTERVAL_SECONDS = 0.1f;
-    public static final float CHASER_MEMORY_SECONDS = 2f;
-    public static final float CHASER_SEARCH_LOOK_MIN_SECONDS = 0.5f;
-    public static final float CHASER_SEARCH_LOOK_MAX_SECONDS = 1f;
-    public static final float CHASER_TARGET_HORIZONTAL_TOLERANCE = 4f;
 
     // Hopper perception limits (px), not simulated or guaranteed jump reach.
     public static final float HOPPER_MAX_WALL_HEIGHT = 32f;

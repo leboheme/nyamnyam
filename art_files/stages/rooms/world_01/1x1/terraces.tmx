@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <map version="1.10" tiledversion="1.12.0" orientation="orthogonal" renderorder="right-down" width="26" height="11" tilewidth="16" tileheight="16" infinite="0" nextlayerid="7" nextobjectid="12">
  <properties>
-  <property name="designNote" value="BigWalker encounter: open floor for the stampede and low shelves for evasive jumps." />
+  <property name="designNote" value="Open floor with low shelves." />
   <property name="sourceStage" value="1" />
  </properties>
  <tileset firstgid="1" source="../../../room-tools/enemies.tsx" />
@@ -13,18 +13,8 @@
  </layer>
  <group id="2" name="content">
   <objectgroup id="3" name="0">
-   <object id="1" gid="61" x="160" y="176" width="32" height="32">
-    <properties>
-     <property name="facing" value="RIGHT" />
-    </properties>
-   </object>
   </objectgroup>
   <objectgroup id="4" name="1">
-   <object id="6" gid="61" x="224" y="176" width="32" height="32">
-    <properties>
-     <property name="facing" value="LEFT" />
-    </properties>
-   </object>
   </objectgroup>
  </group>
  <objectgroup color="#33ff55" id="6" name="connectors">

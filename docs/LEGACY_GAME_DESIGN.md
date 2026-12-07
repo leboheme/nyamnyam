@@ -72,17 +72,17 @@ The characters are not merely cosmetic variants: their attack range, timing, mov
 
 ## Enemies
 
-The regular enemy roster contains:
+The regular enemies below were checked against the legacy implementation on `master` (`a22fee9`), including the states that drive their movement and projectiles.
 
-- Boof
-- Phant
-- Rinos
-- Lito
-- Foll
-- Mber
-- Banqui
-
-Their behaviors include walking, jumping, bouncing, climbing, invading the player’s space, and firing projectiles. Examples include Foll firing energy, Lito throwing rocks, and Rinos throwing horns.
+| Enemy | Movement | Threat |
+| --- | --- | --- |
+| **Boof** | Walks for 1.5–3.5 seconds, then pauses for 0.5–1 second. Turns at walls. Can jump forward at an edge when Nyam is at the same height, or jump straight up after a walking bout if Nyam is above it and has no vertical velocity. | Pressures Nyam with its movement and body. |
+| **Phant** | Moves diagonally with gravity cancelled. Reverses vertical motion on contact with a horizontal surface and turns at walls. After roughly ten seconds, the next landing restarts the pattern and reverses its horizontal direction. | Traverses several heights as it bounces. |
+| **Rinos** | Walks at 50 px/s, turns at walls and can walk off ledges. Keeps moving during its firing cycle. | After a two-second timer and a 0.25-second tell, drops one horn straight down through terrain. |
+| **Lito** | Uses the same walking and firing cycle as Rinos, at 60 px/s. | Launches two rocks together, one to each side. Both follow an arc through terrain. |
+| **Foll** | Shares Boof's walking, pauses and reactive jumps. | Fires one horizontal energy shot in its facing direction after the pause. Terrain stops the shot. Firing follows the cycle regardless of Nyam's position. |
+| **Mber** | Uses reversed gravity to move along the ceiling at 30 px/s. Adjusts its horizontal movement toward Nyam. | Once its shot is ready and Nyam's center is beneath it, gives a 0.25-second tell and drops acid straight down through terrain. |
+| **Banqui** | Pauses for 0.25 seconds, then jumps forward at 75 px/s with a vertical launch speed of 320 px/s. Turns at walls and repeats after landing. | Repeated forward jumps threaten its landing area. |
 
 Enemies can become angry when a level takes too long. Angry enemies move faster. After the normal-level timer becomes critical, a Dark enemy can enter the arena and pressure the player to finish quickly.
 

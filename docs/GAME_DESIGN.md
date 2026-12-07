@@ -159,11 +159,11 @@ La caída propia mantiene una velocidad terminal común del mundo, independiente
 
 ### P7.A · Ciclo básico de combate
 
-Beam se convierte en burbuja vacía al alcanzar su límite de distancia o topar con terreno. Al impactar una zona vulnerable de un actor con resistencia, Beam estalla y aplica el Desgaste del protagonista. Walker y Turner empiezan con 6 de resistencia. El Walker respondón, el Walker explosivo, BigWalker y el muñeco de prácticas empiezan con 12. Cuando se agota la resistencia de una criatura capturable, Beam la encierra en una burbuja donde queda suspendida y sigue contando para el encuentro. El aturdimiento se aplica mediante efectos explícitos y termina al expirar su duración o al recibir un golpe que provoque sobresalto o derrota. Las burbujas físicas sirven para rebotar y encadenar estallidos y no infligen daño. El contacto pasivo con ambos no daña a Nyam. El mordisco de Turner y la embestida de BigWalker dañan a Nyam y provocan un sobresalto en otras criaturas. El estallido del Walker explosivo daña a Nyam y derrota a las criaturas alcanzadas que admiten derrota. El muñeco de prácticas parpadea al recibir impactos.
+Beam se convierte en burbuja vacía al alcanzar su límite de distancia o topar con terreno. Al impactar una zona vulnerable de un actor con resistencia, Beam estalla y aplica el Desgaste del protagonista. Cuando se agota la resistencia de una criatura capturable, Beam la encierra en una burbuja donde queda suspendida y sigue contando para el encuentro. El aturdimiento se aplica mediante efectos explícitos y termina al expirar su duración o al recibir un golpe que provoque sobresalto o derrota. Las burbujas físicas sirven para rebotar y encadenar estallidos y no infligen daño. El contacto pasivo con ambos no daña a Nyam. Los valores de resistencia y los efectos de ataques concretos están en el [documento de criaturas](CREATURES.md#criaturas-implementadas).
 
 La autoría de emisores y el alcance de las variantes están en [REMAKE_DIRECTION.md](REMAKE_DIRECTION.md#emisores-de-burbujas).
 
-Reventar una burbuja ocupada derrota a la criatura. El muñeco de prácticas sale con la resistencia completa para poder repetir la prueba. Si la burbuja caduca, el cautivo sale con la mitad de su resistencia original, redondeada hacia abajo. Sale enfadado durante 10 s, identificado con un tinte rosa. Durante ese tiempo se mueve un 25 % más rápido, puede quitar un diente por contacto y sus ataques que hacen daño a Nyam infligen al menos un diente. El muñeco de prácticas sigue la misma regla. Volver a capturarlo termina el enfado. Al ser derrotada, la criatura sale despedida girando. Al tocar suelo queda en pose de derrota y se desvanece. El vuelo deja que aparezcan las recompensas y se resuelva la sala en el momento de la derrota.
+Reventar una burbuja ocupada derrota a la criatura. Si la burbuja caduca, el cautivo sale con la mitad de su resistencia original, redondeada hacia abajo. Sale enfadado durante 10 s, identificado con un tinte rosa. Durante ese tiempo se mueve un 25 % más rápido, puede quitar un diente por contacto y sus ataques que hacen daño a Nyam infligen al menos un diente. Volver a capturarlo termina el enfado. Al ser derrotada, la criatura sale despedida girando. Al tocar suelo queda en pose de derrota y se desvanece. El vuelo deja que aparezcan las recompensas y se resuelva la sala en el momento de la derrota.
 
 Reglas de las burbujas físicas:
 
@@ -296,25 +296,13 @@ Una mutación cuantitativa modifica stats; una mecánica añade, elimina o reemp
 
 Se contempla una activa equipada, con recarga por salas y efectos excepcionalmente fuertes que manipulan el combate. Capturar a todos los enemigos, alterar burbujas existentes o reventarlas son ejemplos exploratorios, no un catálogo ni reglas de activación definitivas. No forman parte de esta iteración.
 
-## P10 · Percepción y primer perseguidor
+## P10 · Percepción y criaturas
 
 El primer bestiario se construye a partir de comportamientos sencillos. La variedad de encuentros debe surgir de combinar enemigos y geometría; cada especie no necesita una mecánica exclusiva. Los nombres son provisionales y no fijan su identidad temática ni apariencia final.
 
-### Ritmo y personalidad de los primeros enemigos
+Las familias y los comportamientos específicos de cada criatura se documentan en [CREATURES.md](CREATURES.md).
 
-| Enemigo | Comportamiento y personalidad |
-| --- | --- |
-| **Walker** | Camina a ráfagas, se para un instante para mirar al otro lado y se gira ante paredes y bordes. Al recibir un impacto, huye del origen durante 5 s, rebota contra paredes y se deja caer por los bordes. |
-| **Walker respondón** | Comparte el merodeo. Al recibir un impacto, carga mordiendo hacia la X que tenía el atacante. Puede dañar a Nyam durante la carga. |
-| **Walker explosivo** | Comparte el merodeo y la carga. Si toca a Nyam durante la carga, explota al instante. |
-| **Turner** | Pequeño, nervioso y curioso. Cuando lo molestan mientras está en el suelo y libre de una maniobra ofensiva, corre hasta dos tiles en sentido contrario al tirador y después mira hacia el origen del disparo. Alterna caminatas y pausas, gira ante paredes y evita perder apoyo. Si ve a una criatura mayor a su altura, puede seguirla despacio y retroceder cuando se acerca demasiado. Nyam cuenta como criatura mayor para esta prueba. Si una pared o un borde le corta la retirada, tiembla y se abalanza en un salto corto hacia la amenaza. Puede morder una vez durante el cruce e intenta aterrizar al otro lado para escapar. |
-| **BigWalker** | Grandullón lento y asustadizo. Deambula con pausas y se gira ante paredes y bordes. Cuando un golpe lo sobresalta, tiembla y sale en estampida hacia donde ya miraba. Embiste una vez por objetivo alcanzado con la parte frontal del cuerpo. Se detiene ante una pared o un borde, o cuando se le pasa el impulso de huir. Tras una pausa vuelve a deambular. |
-| **Hopper** | Merodea de lado a lado y se acerca si ve a Nyam dentro de 10 tiles. En ambos casos puede cruzar un hueco de una tile con un salto bajo. Si puede aterrizar, hace un sorteo al llegar al borde. Salta el 30 % de las veces, el 45 % si Nyam está hacia ese lado fuera de su visión y el 65 % si lo ve hacia ese lado. Si descarta el salto, se gira. Si ve a Nyam en el mismo tramo de plataforma y hay menos de 3 tiles entre sus cuerpos en horizontal, prepara brevemente una embestida. Conserva el rumbo de la embestida aunque pierda el suelo. |
-| **Chaser** | Patrulla y utiliza la visión para localizar al protagonista. Persigue horizontalmente su última posición observada e intenta saltar muros con una respuesta más inmediata que Hopper. Un muro que no considera saltable lo detiene durante la persecución. Si pierde la pista, investiga mirando a ambos lados antes de volver a patrullar; detectar de nuevo al objetivo interrumpe la búsqueda. |
-
-Los Walker reaccionan a los golpes y al desgaste que los deja libres. Los disparos sucesivos siguen desgastando sin reiniciar la huida o la carga. Ambas cargas toman la dirección del origen del impacto y siguen hasta una pared o hasta perder el suelo. Pueden salir por el borde de una plataforma y vuelven al merodeo en cuanto pierden el suelo. El Walker explosivo es inmune a la captura y también explota al agotar la resistencia. El estallido cubre un radio de 1,5 tiles y alcanza a cada objetivo con una zona vulnerable dentro del radio, incluso si hay terreno de por medio. La derrota por el estallido sigue el cierre normal de la sala.
-
-El papel de una criatura en la sala es independiente de su conducta: `roomRole = ENEMY` hace que su presencia bloquee la apertura de puertas; `PREY` no la bloquea. Walker es `ENEMY` en esta primera prueba aunque huya de Nyam. Ser presa comestible o actuar agresivamente no se deduce de `roomRole`.
+El papel de una criatura en la sala es independiente de su conducta. `roomRole = ENEMY` hace que su presencia bloquee la apertura de puertas. Una criatura con `roomRole = PREY` puede permanecer en la sala cuando se abren. Ser presa comestible o actuar agresivamente no se deduce de `roomRole`.
 
 La personalidad de movimiento no introduce nuevas leyes físicas ni cambia sus hitboxes durante las pausas.
 
@@ -324,11 +312,9 @@ La percepción proporciona información; cada comportamiento decide qué hacer c
 
 La visión usa un campo triangular orientado y comprueba la oclusión por terreno. La detección requiere varios puntos visibles del cuerpo, que no tienen que ser consecutivos: permite reconocer a un personaje parcialmente expuesto sin exigir una mitad continua. Las entidades no bloquean la vista en esta prueba. La opacidad del material es independiente de sus caras de colisión física. El muestreo y su umbral provisional se documentan en el [contrato técnico de visión](REMAKE_DIRECTION.md#visión-de-actores).
 
-El Chaser solo actualiza la posición conocida cuando ve al protagonista. Si queda oculto, conserva esa información durante un tiempo limitado, sin acceder a su nueva posición. Si alcanza la posición horizontal recordada mientras aún lo ve, espera. Si llega sin volver a verlo o se agota el recuerdo, al estar apoyado se detiene y mira alternativamente hacia ambos lados. Sigue observando durante esas miradas: puede retomar la persecución o, si no lo encuentra, volver a patrullar.
-
 ### Límites de esta iteración
 
-Este bestiario no incorpora tiradores. Los saltadores todavía no buscan plataformas superiores ni cruzan huecos intencionadamente. No hay navegación global ni simulación de acciones futuras.
+El prototipo utiliza decisiones locales sin navegación global ni simulación de acciones futuras.
 
 Los comportamientos implementados y la autoría se describen en [REMAKE_DIRECTION.md](REMAKE_DIRECTION.md#ia-de-enemigos--primeros-caminantes). El alcance de las pruebas y qué se ha validado viven en [PROTOTYPE.md](PROTOTYPE.md#alcance-del-revamp).
 

@@ -9,10 +9,7 @@
  <tile id="5"><properties><property name="kind" value="enemy"/><property name="enemyType" value="MBER"/></properties></tile>
  <tile id="6"><properties><property name="kind" value="enemy"/><property name="enemyType" value="BANQUI"/></properties></tile>
  <tile id="62"><properties><property name="kind" value="enemy"/><property name="enemyType" value="WALKER"/></properties></tile>
- <tile id="63"><properties><property name="kind" value="enemy"/><property name="enemyType" value="TURNER"/></properties></tile>
  <tile id="61"><properties><property name="kind" value="enemy"/><property name="enemyType" value="HOPPER"/></properties></tile>
- <tile id="60"><properties><property name="kind" value="enemy"/><property name="enemyType" value="BIG_WALKER"/></properties></tile>
- <tile id="59"><properties><property name="kind" value="enemy"/><property name="enemyType" value="CHASER"/></properties></tile>
  <tile id="58"><properties><property name="kind" value="enemy"/><property name="enemyType" value="DUMMY"/></properties></tile>
  <tile id="56"><properties><property name="kind" value="enemy"/><property name="enemyType" value="WALKER_B"/></properties></tile>
  <tile id="57"><properties><property name="kind" value="enemy"/><property name="enemyType" value="WALKER_X"/></properties></tile>

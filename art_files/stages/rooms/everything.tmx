@@ -28,11 +28,6 @@
     </properties>
    </object>
    <object id="2" gid="94" x="64" y="640" width="32" height="32"/>
-   <object id="13" gid="65" x="64" y="368" width="32" height="32">
-    <properties>
-     <property name="facing" value="RIGHT"/>
-    </properties>
-   </object>
    <object id="14" gid="63" x="48" y="128" width="32" height="32">
     <properties>
      <property name="facing" value="RIGHT"/>
@@ -46,16 +41,6 @@
    <object id="16" gid="63" x="464" y="128" width="32" height="32">
     <properties>
      <property name="facing" value="RIGHT"/>
-    </properties>
-   </object>
-   <object id="17" gid="62" x="48" y="496" width="32" height="32">
-    <properties>
-     <property name="facing" value="RIGHT"/>
-    </properties>
-   </object>
-   <object id="18" gid="61" x="464" y="496" width="32" height="32">
-    <properties>
-     <property name="facing" value="LEFT"/>
     </properties>
    </object>
   </objectgroup>

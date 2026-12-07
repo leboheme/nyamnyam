@@ -15,8 +15,6 @@
   <group id="2" name="content">
     <objectgroup id="3" name="0">
       <object id="1" gid="63" x="64" y="64" width="32" height="32" />
-      <object id="2" gid="62" x="192" y="64" width="32" height="32" />
-      <object id="3" gid="61" x="176" y="128" width="32" height="32" />
     </objectgroup>
   </group>
   <objectgroup id="4" name="portals" color="#ffaa22">
