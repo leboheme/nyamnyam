@@ -35,6 +35,9 @@ public final class PrototypeBalance {
     public static final float BOOF_WALK_MIN_SECONDS = 1.5f;
     public static final float BOOF_WALK_MAX_SECONDS = 3.5f;
     public static final float BOOF_PAUSE_SECONDS = 0.6f;
+    public static final float BOOF_GAP_JUMP_SPEED = 230f;
+    public static final float BOOF_GAP_JUMP_X_FACTOR = 2f;
+    public static final int BOOF_MAX_GAP_TILES = 2;
     public static final int BOOF_CONTACT_DAMAGE_HALVES = 1;
 
     public static final float HOPPER_JUMP_PREPARE_SECONDS = 0.18f;

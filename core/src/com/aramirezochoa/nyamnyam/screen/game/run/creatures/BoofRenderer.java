@@ -10,11 +10,13 @@ import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.graphics.g2d.TextureAtlas;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
 
-/** Animates Boof's legacy walk and pause poses from its patrol intent. */
+/** Animates Boof's legacy poses from its current action and motion. */
 final class BoofRenderer implements RuntimeComponent, RuntimeRenderer {
     private final TextureRegion stand;
     private final Animation<TextureAtlas.AtlasRegion> walk;
     private final Animation<TextureAtlas.AtlasRegion> think;
+    private final Animation<TextureAtlas.AtlasRegion> jump;
+    private final Animation<TextureAtlas.AtlasRegion> fall;
     private Animation<TextureAtlas.AtlasRegion> current;
     private float elapsed;
 
@@ -22,12 +24,16 @@ final class BoofRenderer implements RuntimeComponent, RuntimeRenderer {
         stand = atlas.findRegion("BOOF_STAND");
         walk = new Animation<>(0.1f, atlas.findRegions("BOOF_WALK"), Animation.PlayMode.LOOP);
         think = new Animation<>(0.1f, atlas.findRegions("BOOF_THINK"));
+        jump = new Animation<>(0.075f, atlas.findRegions("BOOF_JUMP"));
+        fall = new Animation<>(0.075f, atlas.findRegions("BOOF_FALL"));
     }
 
     @Override public void update(float deltaTime, RuntimeActor actor) {
         Animation<TextureAtlas.AtlasRegion> next = null;
-        if (actor.getMotion().grounded
-                && actor.getComponent(RuntimeFSMCreatureController.class).is(CreatureAction.PATROL)) {
+        CreatureAction action = actor.getComponent(RuntimeFSMCreatureController.class).currentKey();
+        if (action == CreatureAction.HOP) {
+            next = actor.getMotion().velocity.y > 0 ? jump : fall;
+        } else if (action == CreatureAction.PATROL && actor.getMotion().grounded) {
             next = actor.getIntentComponent().getIntent().horizontal == 0 ? think : walk;
         }
         if (next != current) {
@@ -42,8 +48,9 @@ final class BoofRenderer implements RuntimeComponent, RuntimeRenderer {
         TextureRegion frame = current == null ? stand : current.getKeyFrame(elapsed);
         RuntimeTransform body = actor.getTransform();
         boolean left = actor.getIntentComponent().getIntent().facing == DirectionType.LEFT;
-        float width = left ? -body.size.x : body.size.x;
-        float x = left ? body.position.x + body.size.x : body.position.x;
-        batch.draw(frame, x, body.position.y, width, body.size.y);
+        float width = frame.getRegionWidth();
+        float x = body.position.x + (body.size.x - width) / 2;
+        if (left) x += width;
+        batch.draw(frame, x, body.position.y, left ? -width : width, frame.getRegionHeight());
     }
 }
