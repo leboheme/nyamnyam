@@ -24,7 +24,9 @@ public final class RoomPlatformMap {
         WALL, EDGE
     }
 
-    public record Span(float left, float right, float footY, End leftEnd, End rightEnd) { }
+    /** Gap widths are in world pixels, or -1 when there is no clear gap to another span. */
+    public record Span(float left, float right, float footY, End leftEnd, End rightEnd,
+                       int leftGapWidth, int rightGapWidth) { }
 
     private record Layer(Span[][] bySupport, List<Span> spans) { }
 
@@ -84,7 +86,9 @@ public final class RoomPlatformMap {
                     col++;
                 } while (col < columns && supported[row][col] && clearance[row][col] >= height);
                 Span span = new Span(first * tile, col * tile, row * tile,
-                        endAt(clearance[row], first - 1, height), endAt(clearance[row], col, height));
+                        endAt(clearance[row], first - 1, height), endAt(clearance[row], col, height),
+                        gapWidth(clearance[row], supported[row], first - 1, -1, height),
+                        gapWidth(clearance[row], supported[row], col, 1, height));
                 spans.add(span);
                 for (int covered = first; covered < col; covered++) {
                     bySupport[row][covered] = span;
@@ -96,5 +100,12 @@ public final class RoomPlatformMap {
 
     private End endAt(int[] clearance, int column, int height) {
         return column < 0 || column >= columns || clearance[column] < height ? End.WALL : End.EDGE;
+    }
+
+    private int gapWidth(int[] clearance, boolean[] supported, int start, int direction, int height) {
+        for (int col = start; endAt(clearance, col, height) == End.EDGE; col += direction) {
+            if (supported[col]) return Math.abs(col - start) * tile;
+        }
+        return -1;
     }
 }

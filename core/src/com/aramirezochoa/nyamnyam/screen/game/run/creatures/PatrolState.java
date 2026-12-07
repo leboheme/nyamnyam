@@ -41,9 +41,8 @@ final class PatrolState implements ActorBehaviorState<RuntimeActor, CreatureActi
         }
 
         RuntimeIntent intent = actor.getIntentComponent().getIntent();
-        AiQueries.Context ai = AiQueries.createContext(actor);
         float step = actor.getComponent(RuntimeCreatureComponent.class).getWalkSpeed() * dt;
-        if (remaining <= 0 || ai.hasWallAhead(intent.facing, step) || !ai.hasGroundAhead(intent.facing, step)) {
+        if (remaining <= 0 || AiQueries.hasWallAhead(actor, intent.facing, step) || !AiQueries.hasGroundAhead(actor, intent.facing, step)) {
             intent.facing = intent.facing.flip();
             paused = true;
             remaining = pauseSeconds;

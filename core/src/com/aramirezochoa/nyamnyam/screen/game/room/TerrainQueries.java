@@ -3,7 +3,8 @@ package com.aramirezochoa.nyamnyam.screen.game.room;
 import com.aramirezochoa.nyamnyam.screen.game.run.actor.DirectionType;
 import com.badlogic.gdx.math.Rectangle;
 
-/** Read-only terrain geometry. Bounds are world pixels; directions are explicit.
+/**
+ * Read-only terrain geometry. Bounds are world pixels; directions are explicit.
  * Queries allocate no objects and observe CollisionWorld's current collision cache.
  * They neither inspect factions/AI states nor execute or simulate movement.
  */
@@ -11,9 +12,12 @@ public final class TerrainQueries {
     private static final float EPSILON = 0.01f;
     private static final int NO_WALL = Integer.MIN_VALUE;
 
-    private TerrainQueries() { }
+    private TerrainQueries() {
+    }
 
-    /** Support under the leading foot after a nonnegative horizontal distance. */
+    /**
+     * Support under the leading foot after a nonnegative horizontal distance.
+     */
     public static boolean hasGroundAhead(CollisionWorld world, Rectangle body, DirectionType direction,
                                          float distance, float footInset) {
         float inset = Math.min(footInset, body.width / 2);
@@ -22,7 +26,9 @@ public final class TerrainQueries {
         return hasSupportAt(world, x, body.y);
     }
 
-    /** Terrain top or enclosure surface directly below a point inside the playable area. */
+    /**
+     * Terrain top or enclosure surface directly below a point inside the playable area.
+     */
     public static boolean hasSupportAt(CollisionWorld world, float x, float footY) {
         if (!world.containsBounds(x, footY, EPSILON, EPSILON)) return false;
         if (!world.containsBounds(x, footY - 2 * EPSILON, EPSILON, EPSILON)) return true;
@@ -33,7 +39,26 @@ public final class TerrainQueries {
                 && world.hasTile(col, row) && world.getTileType(col, row).supportsTop();
     }
 
-    /** Sweeps a horizontal body's full height through distinct grid columns. */
+    /**
+     * Support anywhere along a horizontal segment in world pixels. Equal ends query a point.
+     */
+    public static boolean hasSupportAt(CollisionWorld world, float leftX, float rightX, float footY) {
+        if (leftX == rightX) return hasSupportAt(world, leftX, footY);
+        if (!(leftX < rightX) || !Float.isFinite(leftX) || !Float.isFinite(rightX)) return false;
+        int tile = world.getTileSize();
+        int first = Math.max(0, (int) Math.floor(leftX / tile));
+        int end = (int) Math.ceil(Math.min(rightX, world.getWidth()) / tile);
+        for (int col = first; col < end; col++) {
+            float left = Math.max(leftX, col * tile);
+            float right = Math.min(rightX, (col + 1) * tile);
+            if (hasSupportAt(world, left + (right - left) / 2, footY)) return true;
+        }
+        return false;
+    }
+
+    /**
+     * Sweeps a horizontal body's full height through distinct grid columns.
+     */
     public static boolean hasWallAhead(CollisionWorld world, Rectangle body, DirectionType direction,
                                        float distance) {
         boolean right = direction == DirectionType.RIGHT;
@@ -56,7 +81,8 @@ public final class TerrainQueries {
         return false;
     }
 
-    /** Conservative wall-size and clearance check, not guaranteed physical jump reach.
+    /**
+     * Conservative wall-size and clearance check, not guaranteed physical jump reach.
      * All distances are nonnegative world pixels. Grounded/transit checks belong to callers.
      */
     public static boolean hasClearanceOverWall(CollisionWorld world, Rectangle body, DirectionType direction,
@@ -101,7 +127,9 @@ public final class TerrainQueries {
         return isAreaClear(world, left, highestTop, width, clearance);
     }
 
-    /** No material and no excluded/outside cells. Stricter than one-way collision. */
+    /**
+     * No material and no excluded/outside cells. Stricter than one-way collision.
+     */
     public static boolean isAreaClear(CollisionWorld world, float x, float y, float width, float height) {
         if (!world.containsBounds(x, y, width, height)) return false;
         int tile = world.getTileSize();
@@ -117,7 +145,9 @@ public final class TerrainQueries {
         return true;
     }
 
-    /** Grid DDA: each crossed cell is checked once. Corner-touching opaque cells block sight. */
+    /**
+     * Grid DDA: each crossed cell is checked once. Corner-touching opaque cells block sight.
+     */
     public static boolean hasLineOfSight(CollisionWorld world, float fromX, float fromY, float toX, float toY) {
         int tile = world.getTileSize();
         int col = (int) Math.floor(fromX / tile), row = (int) Math.floor(fromY / tile);
@@ -150,5 +180,4 @@ public final class TerrainQueries {
         }
         return true;
     }
-
 }

@@ -138,7 +138,7 @@ Los IDs `WALKER`, `WALKER_B` y `WALKER_X` comparten patrulla, tamaño y sprite p
 
 `TerrainQueries`, en `screen.game.room`, consulta la geometría del área. No depende de `Enemy`, facción, objetivo, estado ni contexto de run. Recibe un `CollisionWorld`, la geometría del cuerpo y una dirección explícita; no retiene ni modifica el rectángulo recibido. Las posiciones y distancias están en píxeles del mundo, con distancias no negativas. Cualquier entidad puede usarla, incluidos aliados y neutrales. Los comportamientos nuevos pasan su rectángulo de colisión existente sin crear uno por consulta.
 
-- `hasSupportAt()`: cara de apoyo bajo un punto dentro del recinto, incluyendo suelo implícito y superficies de exclusión.
+- `hasSupportAt()`: cara de apoyo bajo un punto o bajo cualquier parte de un segmento horizontal con extremos ordenados de izquierda a derecha. Incluye suelo implícito y superficies de exclusión.
 - `hasGroundAhead()`: aplica la consulta de apoyo al pie delantero tras un desplazamiento solicitado; el inset se proporciona explícitamente.
 - `hasWallAhead()`: comprueba el recinto barrido y las caras laterales en las filas que ocupa el cuerpo completo.
 - `hasClearanceOverWall()`: mide el muro desde los pies dentro de la distancia dada, limita anchura/altura y comprueba espacio sobre el despegue y el obstáculo. No comprueba grounded, habilidades ni estados; esas condiciones pertenecen a decisión/ejecución.
@@ -150,4 +150,4 @@ Las consultas recorren directamente filas y columnas afectadas, sin barridos por
 
 ### Visión de actores
 
-`VisionField` guarda alcance, pendiente y umbral de muestras. `VisionQueries.observe()` rellena el array del llamador con actores activos visibles de su área y excluye al observador. Walker usa `AiQueries.createContext(actor)` para consultar la visión de Nyam, su proximidad, el suelo y pared del siguiente paso y el tramo de un punto observado. La observación copia la posición y el apoyo para que el controlador pueda recordarlos. `TerrainQueries.hasLineOfSight()` recorre las celdas y consulta su opacidad.
+`VisionField` guarda alcance, pendiente y umbral de muestras. `VisionQueries.observe()` rellena el array del llamador con actores activos visibles de su área y excluye al observador. Las consultas de `AiQueries` reciben el actor y leen la sala vigente desde el contexto de ejecución. La observación de Nyam escribe su posición, tamaño y apoyo en un resultado reutilizable del llamador. `TerrainQueries.hasLineOfSight()` recorre las celdas y consulta su opacidad.

@@ -43,11 +43,10 @@ final class PanicState implements ActorBehaviorState<RuntimeActor, CreatureActio
         remaining -= dt;
         if (remaining <= 0) return ActorStateSignal.COMPLETE;
         RuntimeIntent intent = actor.getIntentComponent().getIntent();
-        AiQueries.Context ai = AiQueries.createContext(actor);
         float step = actor.getComponent(RuntimeCreatureComponent.class).getWalkSpeed() * speedFactor * dt;
-        if (ai.hasWallAhead(intent.facing, step)) {
+        if (AiQueries.hasWallAhead(actor, intent.facing, step)) {
             intent.facing = intent.facing.flip();
-            if (ai.hasWallAhead(intent.facing, step)) return ActorStateSignal.NONE;
+            if (AiQueries.hasWallAhead(actor, intent.facing, step)) return ActorStateSignal.NONE;
         }
         intent.horizontal = intent.facing == DirectionType.RIGHT ? speedFactor : -speedFactor;
         return ActorStateSignal.NONE;

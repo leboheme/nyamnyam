@@ -32,7 +32,7 @@ final class ChargeState implements ActorBehaviorState<RuntimeActor, CreatureActi
         if (!actor.getMotion().grounded) return ActorStateSignal.COMPLETE;
         RuntimeIntent intent = actor.getIntentComponent().getIntent();
         float step = actor.getComponent(RuntimeCreatureComponent.class).getWalkSpeed() * speedFactor * dt;
-        if (AiQueries.createContext(actor).hasWallAhead(intent.facing, step)) return ActorStateSignal.COMPLETE;
+        if (AiQueries.hasWallAhead(actor, intent.facing, step)) return ActorStateSignal.COMPLETE;
         intent.horizontal = intent.facing == DirectionType.RIGHT ? speedFactor : -speedFactor;
         return ActorStateSignal.NONE;
     }
