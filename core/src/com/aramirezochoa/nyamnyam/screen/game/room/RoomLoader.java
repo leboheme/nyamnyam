@@ -1,5 +1,6 @@
 package com.aramirezochoa.nyamnyam.screen.game.room;
 
+import com.aramirezochoa.nyamnyam.Constant;
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.utils.Array;
 import com.badlogic.gdx.utils.Json;
@@ -205,10 +206,15 @@ public class RoomLoader {
         Array<RoomModule> result = new Array<RoomModule>();
         if (config.footprint == null) {
             if ((config.connectors != null && !((config.width == 18 && (config.height == 11 || config.height == 23))
-                    || config.width == 26)) || config.playableCells != null) {
+                    || config.width == 26 || config.width == Constant.WORLD_ROOM_TILES_WIDTH)) || config.playableCells != null) {
                 throw new IllegalArgumentException("Connectors and playable area require a footprint: " + path);
             }
-            int modules = config.width == 26 ? config.height / 11 : 1;
+            int modules = 1;
+            if (config.width == Constant.WORLD_ROOM_TILES_WIDTH) {
+                modules = config.height / Constant.WORLD_ROOM_TILES_HEIGHT;
+            } else if (config.width == 26) {
+                modules = config.height / 11;
+            }
             for (int y = 0; y < modules; y++) result.add(new RoomModule(0, y));
             return result;
         }
@@ -294,8 +300,9 @@ public class RoomLoader {
             float limitX = config.width * config.tileSize;
             float limitY = config.height * config.tileSize;
             float expectedWidth = (side == 'W' || side == 'E' ? 0 : 2) * config.tileSize;
-            float expectedHeight = (config.width == 26 && (side == 'N' || side == 'S') ? 2 : 3)
-                    * config.tileSize;
+            boolean compactFrontDoor = (config.width == 26 || config.width == Constant.WORLD_ROOM_TILES_WIDTH)
+                    && (side == 'N' || side == 'S');
+            float expectedHeight = (compactFrontDoor ? 2 : 3) * config.tileSize;
             if (!Float.isFinite(connector.x) || !Float.isFinite(connector.y)
                     || !Float.isFinite(connector.width) || !Float.isFinite(connector.height)
                     || connector.width != expectedWidth || connector.height != expectedHeight

@@ -14,6 +14,12 @@ Usar los [controles del revamp](REMAKE_DIRECTION.md#controles-y-consola).
 - Pintar REBOUND en un hueco. Mantener salto al caer sobre la tile y comprobar que se atraviesa. Soltar y volver a pulsar al cruzarla para gastar el doble salto, repetir la pulsación antes de aterrizar y comprobar que la carga se recupera después de rebotar sobre una burbuja.
 - Probar disparo y movimiento durante el doble salto, plataformas finas desde abajo y sólidos en pasos estrechos.
 
+## Dimensiones de sala
+
+La comparación en móvil de dos tamaños de sala base llevó a elegir el tamaño recogido en el [diseño del mapa modular](GAME_DESIGN.md#p6c--mapa-modular-y-salas-artesanales). En la variante más grande, de 36×17, las salas se sentían demasiado amplias.
+
+- Probar varias salas del catálogo con `room walkers`, `room hoppers` y recorridos con seed. Observar si hay margen para esquivar cargas, aterrizar tras rebotar y retomar el combate sin recorrer demasiado espacio vacío. Revisar la lectura de las puertas laterales al acercarse a los bordes.
+
 ## Recorridos con seed y persistencia
 
 ### Cómo probar al volver

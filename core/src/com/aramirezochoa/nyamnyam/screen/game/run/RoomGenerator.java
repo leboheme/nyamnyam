@@ -35,9 +35,11 @@ final class RoomGenerator {
         Collections.sort(paths);
         for (String path : paths) {
             RoomInstance preview = loader.create(world.rooms.get(path), path, null);
-            if (preview.getWidth() != 26 || (preview.getHeight() != 11 && preview.getHeight() != 22)
+            int baseHeight = Constant.WORLD_ROOM_TILES_HEIGHT;
+            if (preview.getWidth() != Constant.WORLD_ROOM_TILES_WIDTH
+                    || (preview.getHeight() != baseHeight && preview.getHeight() != 2 * baseHeight)
                     || preview.getTileSize() != Constant.TILE_SIZE) {
-                throw new IllegalArgumentException("Expected a 26×11 or 26×22 room: " + path);
+                throw new IllegalArgumentException("Unexpected world room dimensions: " + path);
             }
             for (RoomConnector door : preview.getConnectors()) {
                 try {
@@ -48,11 +50,11 @@ final class RoomGenerator {
             }
             PlacedRoom template = new PlacedRoom(path, preview, 0, 0);
             if (INTRO_PATH.equals(path)) {
-                if (preview.getHeight() != 11) throw new IllegalArgumentException("Intro must be a 1x1 room");
+                if (preview.getHeight() != baseHeight) throw new IllegalArgumentException("Intro must be a 1x1 room");
                 continue;
             }
             catalog.add(template);
-            if (!hasIntro && preview.getHeight() == 11) roots.add(template);
+            if (!hasIntro && preview.getHeight() == baseHeight) roots.add(template);
         }
         if (!hasIntro && roots.isEmpty()) throw new IllegalArgumentException("World needs a 1x1 starting room");
     }

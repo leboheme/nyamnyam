@@ -20,7 +20,7 @@ El tránsito de [P6.D](GAME_DESIGN.md#p6d--portales-dentro-de-una-sala) dedica 0
 
 ### Catálogos de mundo y compilación
 
-Los TMX de diseño de `world_01` están en `art_files/stages/rooms/world_01/1x1/` y `1x2/`, según [P6.C](GAME_DESIGN.md#p6c--mapa-modular-y-salas-artesanales). Cada pieza describe una room completa. La capa `connectors` usa líneas laterales de 0×3 tiles y cuadrados frontales de 2×2 tiles. Las dos alturas de una room `1×2` tienen slots laterales numerados por orden ascendente. Cada puerta debe quedar en el borde de su módulo y su paso debe estar despejado.
+Los TMX de diseño de `world_01` están en `art_files/stages/rooms/world_01/1x1/` y `1x2/`, según [P6.C](GAME_DESIGN.md#p6c--mapa-modular-y-salas-artesanales). Cada pieza describe una room completa. La capa `connectors` usa líneas laterales de 0×3 tiles y cuadrados frontales de 2×2 tiles. Las dos alturas de una room `1×2` tienen slots laterales numerados por orden ascendente. Las puertas laterales se colocan en el borde de su módulo. Las frontales pueden colocarse en cualquier zona jugable despejada de la sala. Su slot N/S determina la conexión en el mapa con independencia de la posición física.
 
 `make compile-room` valida todos los mundos de las carpetas `world_*` antes de reemplazar sus paquetes en `assets/data/worlds/`. `make compile-world WORLD=world_01 FORCE=1` recompila un solo mundo. El paquete `nyam-world` (versión 2) incluye el tema y el objeto `rooms` con geometría, conectores, portales y layouts completos por ruta de pieza. `tools/compile_stage.py` permite compilar laboratorios independientes.
 

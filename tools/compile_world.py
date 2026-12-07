@@ -4,8 +4,10 @@
 import argparse
 import json
 import re
+import xml.etree.ElementTree as ET
 
-from compile_stage import DESIGN_DIR, JAVA_SOURCE, ROOT, enum_values, read_room
+from compile_stage import (DESIGN_DIR, JAVA_SOURCE, ROOT, WORLD_ROOM_HEIGHT,
+                           WORLD_ROOM_WIDTH, enum_values, read_room)
 
 
 CREATURE_TYPES = JAVA_SOURCE.parent.parent / "run" / "creatures" / "CreatureType.java"
@@ -20,9 +22,13 @@ def compile_definition(world):
     rooms = {}
     for source in sources:
         piece = source.relative_to(DESIGN_DIR).with_suffix("").as_posix()
-        room = read_room(piece)
+        try:
+            room = read_room(piece)
+        except (ValueError, ET.ParseError, OSError) as error:
+            raise ValueError(f"{source.relative_to(ROOT)}: {error}") from error
         size = source.relative_to(DESIGN_DIR / world).parts[0]
-        if (room["width"], room["height"], room["tileSize"]) != (26, 11 if size == "1x1" else 22, 16):
+        expected_height = WORLD_ROOM_HEIGHT * (1 if size == "1x1" else 2)
+        if (room["width"], room["height"], room["tileSize"]) != (WORLD_ROOM_WIDTH, expected_height, 16):
             raise ValueError(f"Unexpected dimensions for {piece}")
         for layout in room.get("layoutDefinitions", []):
             for enemy in layout["enemies"]:
@@ -51,7 +57,11 @@ def main():
         target = ROOT / "assets" / "data" / "worlds" / (world + ".json")
         if target.exists() and not args.force:
             parser.error("World JSON already exists; pass --force to replace: " + str(target))
-        compiled.append((world, target, compile_definition(world)))
+        try:
+            result = compile_definition(world)
+        except (ValueError, OSError) as error:
+            parser.exit(1, f"Error: {error}\n")
+        compiled.append((world, target, result))
     # Validate all worlds before replacing any existing package.
     for world, target, result in compiled:
         target.parent.mkdir(parents=True, exist_ok=True)

@@ -20,6 +20,9 @@ GID_MASK = 0x1FFFFFFF
 MATERIAL_CODES = {"solid": "s", "platform": "p", "rebound": "r"}
 MODULE_WIDTH = 20  # Logical world tiles; the outer tile margin is implicit.
 MODULE_HEIGHT = 25
+WORLD_ROOM_WIDTH = 30
+WORLD_ROOM_HEIGHT = 13
+STANDALONE_ROOM_MODULE_HEIGHTS = {26: 11, WORLD_ROOM_WIDTH: WORLD_ROOM_HEIGHT}
 JAVA_SOURCE = ROOT / "core" / "src" / "com" / "aramirezochoa" / "nyamnyam" / "screen" / "game" / "core" / "entity"
 
 
@@ -97,7 +100,7 @@ def read_footprint(map_root, source_path):
     if value is None:
         area_piece = (int(map_root.get("width", "0")), int(map_root.get("height", "0"))) in ((18, 11), (18, 23))
         if ((map_root.find("objectgroup[@name='connectors']") is not None and not area_piece
-             and int(map_root.get("width", "0")) != 26)
+             and int(map_root.get("width", "0")) not in STANDALONE_ROOM_MODULE_HEIGHTS)
                 or map_root.find("objectgroup[@name='exclusions']") is not None):
             raise ValueError("Connectors and exclusions require a footprint in " + str(source_path))
         return None  # Pre-modular rooms, including room 7.
@@ -186,11 +189,12 @@ def read_connectors(map_root, footprint, width, height, tile_size, rows, playabl
         return []
     standalone_room = footprint is None
     if standalone_room:
-        footprint = [{"x": 0, "y": module} for module in range(height // 11)]
+        module_height = STANDALONE_ROOM_MODULE_HEIGHTS[width]
+        footprint = [{"x": 0, "y": module} for module in range(height // module_height)]
     slots = connector_slots(footprint)
     def door_module(col, row):
         if standalone_room:
-            return 0, (height - 1 - row) // 11
+            return 0, (height - 1 - row) // module_height
         return module_at(col, row, height)
     if area_piece and height == 23:
         slots.update({"W1": (0, 0), "E1": (0, 0)})
@@ -231,8 +235,9 @@ def read_connectors(map_root, footprint, width, height, tile_size, rows, playabl
         if name not in slots:
             raise ValueError("Invalid or internal connector slot: " + name)
         side = name[0]
+        lateral = side in "WE"
         values = (x, y, door_w, door_h)
-        expected = (0, 3) if side in "WE" else (2, 2 if standalone_room else 3)
+        expected = (0, 3) if lateral else (2, 2 if standalone_room else 3)
         if (door_w, door_h) != tuple(size * tile_size for size in expected) \
                 or any(abs(v / tile_size - round(v / tile_size)) > 0.001 for v in values):
             raise ValueError("Door dimensions must match its format and align to the grid: " + name)
@@ -251,21 +256,22 @@ def read_connectors(map_root, footprint, width, height, tile_size, rows, playabl
         elif side == "N":
             boundary = y
             inside = [(cx, cy) for cy in range(row, row + rows_high) for cx in range(col, col + 2)]
-            outside = [(cx, row - 1) for cx in range(col, col + 2)]
         else:
             boundary = y + door_h
             inside = [(cx, cy) for cy in range(row, row + rows_high) for cx in range(col, col + 2)]
-            outside = [(cx, row + rows_high) for cx in range(col, col + 2)]
         module = slots[name]
         if not inside or not all(0 <= cx < width and 0 <= cy < height
-                                 and door_module(cx, cy) == module
+                                 and (not lateral or door_module(cx, cy) == module)
                                  and (standalone_room or playable_cells[cy][cx] == "1") and rows[cy][cx] == "."
                                  for cx, cy in inside):
-            raise ValueError("Door passage is outside its module or blocked: " + name)
-        if not all(outside_module(cx, cy) for cx, cy in outside):
-            raise ValueError("Door does not face the physical room boundary: " + name)
-        start = y if side in "WE" else x
-        end = start + (door_h if side in "WE" else door_w)
+            raise ValueError("Door passage is outside its playable area or blocked: " + name)
+        if lateral and not all(outside_module(cx, cy) for cx, cy in outside):
+            raise ValueError(
+                f"Door {name} at TMX coordinates (x={x:g}, y={y:g}) "
+                "does not face the physical room boundary"
+            )
+        start = y if lateral else x
+        end = start + (door_h if lateral else door_w)
         if any(other_side == side and other_boundary == boundary and start < other_end and other_start < end
                for other_side, other_boundary, other_start, other_end in used_intervals):
             raise ValueError("Overlapping physical connectors on side " + side)
@@ -488,7 +494,7 @@ def read_room(room_id):
     playable_cells = read_playable_cells(root, footprint, width, height, tile_width, rows) if footprint is not None else None
     connectors = read_connectors(root, footprint, width, height, tile_width, rows, playable_cells) if footprint is not None else None
 
-    if footprint is None and width == 26:
+    if footprint is None and width in STANDALONE_ROOM_MODULE_HEIGHTS:
         connectors = read_connectors(root, None, width, height, tile_width, rows, None)
     if footprint is None and (width, height) in ((18, 11), (18, 23)):
         connectors = read_connectors(root, [{"x": 0, "y": 0}], width, height, tile_width,
