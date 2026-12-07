@@ -4,6 +4,7 @@ import com.aramirezochoa.nyamnyam.screen.game.run.actor.ActorStateMachine;
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.RuntimeActor;
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.RuntimeCombatComponent;
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.RuntimeComponent;
+import com.aramirezochoa.nyamnyam.screen.game.run.runtime.RuntimeWearReceiver;
 
 import static com.aramirezochoa.nyamnyam.screen.game.run.PrototypeBalance.CREATURE_HURT_SECONDS;
 
@@ -37,6 +38,8 @@ public final class RuntimeFSMCreatureController implements RuntimeComponent {
         health.setReactions(() -> {
             if (!brain.onHit(actor, states, health.getLastAttacker())) states.restart(CreatureAction.HURT, actor);
         }, () -> states.transitionTo(CreatureAction.DEFEATED, actor));
+        RuntimeWearReceiver wear = actor.getComponent(RuntimeWearReceiver.class);
+        if (wear != null) wear.onWear((source, remaining) -> brain.onWear(actor, states, source, remaining));
         health.onDisturbed(source -> {
             if (actor.getMotion().grounded) brain.onDisturbed(actor, states, source);
         });

@@ -24,8 +24,6 @@ public final class PrototypeBalance {
     public static final float WALKER_PANIC_SECONDS = 5f;
     public static final float WALKER_RUN_SPEED_FACTOR = 2f;
     public static final float WALKER_BURST_RADIUS_TILES = 1.5f;
-    public static final float WALKER_BURST_DELAY_MIN_SECONDS = 0.5f;
-    public static final float WALKER_BURST_DELAY_MAX_SECONDS = 0.75f;
     public static final float WALKER_BURST_VISUAL_SECONDS = 0.25f;
     public static final float TURNER_SENSE_INTERVAL_SECONDS = 0.1f;
     public static final float TURNER_VISION_RANGE_TILES = 5f;

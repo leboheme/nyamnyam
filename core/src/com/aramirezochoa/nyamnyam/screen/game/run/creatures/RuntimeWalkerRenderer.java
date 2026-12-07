@@ -11,17 +11,14 @@ import com.badlogic.gdx.graphics.g2d.TextureRegion;
 final class RuntimeWalkerRenderer implements RuntimeRenderer {
     private static final String[] V = {"#...#", "#...#", ".#.#.", ".#.#.", "..#.."};
     private static final String[] X = {"#...#", ".#.#.", "..#..", ".#.#.", "#...#"};
-    private static final String[] WARNING = {"#", "#", "#", ".", "#"};
 
     private final TextureRegion sprite;
     private final TextureRegion pixel;
-    private final WalkerBrain controller;
     private final String[] symbol;
 
-    RuntimeWalkerRenderer(TextureRegion region, WalkerBrain controller, CreatureType type) {
+    RuntimeWalkerRenderer(TextureRegion region, CreatureType type) {
         sprite = region;
         pixel = new TextureRegion(region, region.getRegionWidth() / 2, region.getRegionHeight() / 2, 1, 1);
-        this.controller = controller;
         symbol = switch (type) {
             case WALKER_B -> V;
             case WALKER_X -> X;
@@ -37,13 +34,10 @@ final class RuntimeWalkerRenderer implements RuntimeRenderer {
 
         float labelY = y + body.size.y + 2;
         if (symbol != null) drawSymbol(batch, symbol, center, labelY);
-        if (actor.getComponent(RuntimeFSMCreatureController.class).is(CreatureAction.BURST_DELAY)) {
-            drawSymbol(batch, WARNING, center + 8, labelY);
-        }
 
         float color = batch.getPackedColor();
         batch.setColor(0, 0, 0, 1);
-        boolean right = controller.getFacing() == DirectionType.RIGHT;
+        boolean right = actor.getIntentComponent().getIntent().facing == DirectionType.RIGHT;
         float tip = center + (right ? 3 : -5);
         float back = tip + (right ? -2 : 2);
         batch.draw(pixel, tip, y + 7, 2, 2);

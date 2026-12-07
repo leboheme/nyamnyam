@@ -8,7 +8,7 @@ public enum CreatureAction {
     REST,
     PANIC,
     CHARGE,
-    BURST_DELAY,
+    EXPLODE,
     PATROL,
     TURN_PAUSE,
     FOLLOW,

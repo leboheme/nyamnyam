@@ -56,9 +56,20 @@ public final class RuntimeCreatureFactory {
             }
             case WALKER, WALKER_B, WALKER_X -> {
                 actor.addComponent(RuntimeHurtboxes.body());
-                WalkerBrain controller = new WalkerBrain(type, facing, terrain.getTileSize());
-                actor.addComponent(new RuntimeFSMCreatureController(actor, CreatureAction.PATROL, null, null, controller));
-                if (atlas != null) setDamageRenderer(actor, combat, anger, new RuntimeWalkerRenderer(atlas.findRegion("WALKER_STAND"), controller, type));
+                actor.getIntentComponent().getIntent().facing = facing;
+                CreatureBrain brain = switch (type) {
+                    case WALKER -> new WalkerBrain();
+                    case WALKER_B -> {
+                        actor.addComponent(new RuntimeAttackComponent());
+                        yield new WalkerBBrain();
+                    }
+                    case WALKER_X -> new WalkerXBrain();
+                    default -> throw new IllegalStateException("Expected a Walker variant");
+                };
+                actor.addComponent(new RuntimeFSMCreatureController(actor, CreatureAction.PATROL, null, null, brain));
+                if (atlas != null) {
+                    setDamageRenderer(actor, combat, anger, new RuntimeWalkerRenderer(atlas.findRegion("WALKER_STAND"), type));
+                }
             }
             case BIG_WALKER -> {
                 actor.addComponent(RuntimeHurtboxes.body());
