@@ -31,6 +31,12 @@ public final class PrototypeBalance {
     public static final float CREATURE_HURT_SECONDS = 0.18f;
     public static final float CREATURE_DAMAGE_BLINK_SECONDS = 0.06f;
 
+    public static final float BOOF_WALK_SPEED = 55f;
+    public static final float BOOF_WALK_MIN_SECONDS = 1.5f;
+    public static final float BOOF_WALK_MAX_SECONDS = 3.5f;
+    public static final float BOOF_PAUSE_SECONDS = 0.6f;
+    public static final int BOOF_CONTACT_DAMAGE_HALVES = 1;
+
     public static final float HOPPER_JUMP_PREPARE_SECONDS = 0.18f;
     public static final float HOPPER_LANDING_RECOVER_SECONDS = 0.15f;
     public static final float HOPPER_PATROL_JUMP_SPEED = 200f;

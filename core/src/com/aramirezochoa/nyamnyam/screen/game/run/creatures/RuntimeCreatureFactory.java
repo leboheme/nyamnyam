@@ -54,6 +54,17 @@ public final class RuntimeCreatureFactory {
                     });
                 }
             }
+            case BOOF -> {
+                actor.addComponent(RuntimeHurtboxes.body());
+                actor.getIntentComponent().getIntent().facing = facing;
+                RuntimeAttackComponent attack = actor.addComponent(new RuntimeAttackComponent());
+                actor.addComponent(new RuntimeFSMCreatureController(actor, CreatureAction.PATROL, null, null,
+                        new BoofBrain(attack)));
+                if (atlas != null) {
+                    BoofRenderer renderer = actor.addComponent(new BoofRenderer(atlas));
+                    setDamageRenderer(actor, combat, anger, renderer);
+                }
+            }
             case WALKER, WALKER_B, WALKER_X, HOPPER -> {
                 actor.addComponent(RuntimeHurtboxes.body());
                 actor.getIntentComponent().getIntent().facing = facing;
