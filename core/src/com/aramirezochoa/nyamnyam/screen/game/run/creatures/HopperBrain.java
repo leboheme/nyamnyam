@@ -3,10 +3,11 @@ package com.aramirezochoa.nyamnyam.screen.game.run.creatures;
 import com.aramirezochoa.nyamnyam.screen.game.run.actor.ActorStateMachine;
 import com.aramirezochoa.nyamnyam.screen.game.run.actor.ActorStateSignal;
 import com.aramirezochoa.nyamnyam.screen.game.run.actor.DirectionType;
+import com.aramirezochoa.nyamnyam.screen.game.run.ai.AiMovementProjection;
 import com.aramirezochoa.nyamnyam.screen.game.run.ai.AiQueries;
+import com.aramirezochoa.nyamnyam.screen.game.run.ai.AiTerrainQueries;
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.RuntimeActor;
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.RuntimeAttackBox;
-import com.aramirezochoa.nyamnyam.screen.game.run.runtime.RuntimeExecutionContext;
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.RuntimeIntent;
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.RuntimeVisionDebugComponent;
 import com.badlogic.gdx.math.MathUtils;
@@ -52,10 +53,9 @@ final class HopperBrain implements CreatureBrain {
         RuntimeActor player = AiQueries.findPlayer();
         boolean visible = player != null && AiQueries.canSee(actor, player, intent.facing,
                 vision.getField(), vision.getEyeHeightFraction());
-        int tile = RuntimeExecutionContext.currentTerrain().getTileSize();
         if (visible) {
-            float gap = AiQueries.platformBodyGap(actor, player);
-            if (gap >= 0 && gap < HOPPER_ATTACK_RANGE_TILES * tile) {
+            float gap = AiTerrainQueries.platformBodyGap(actor, player);
+            if (gap >= 0 && gap < HOPPER_ATTACK_RANGE_TILES) {
                 states.transitionTo(windup.key(), actor);
                 return;
             }
@@ -64,9 +64,9 @@ final class HopperBrain implements CreatureBrain {
         if (states.update(actor, dt) != ActorStateSignal.COMPLETE) return;
 
         float speed = actor.getComponent(RuntimeCreatureComponent.class).getWalkSpeed();
-        if (AiQueries.hasWallAhead(actor, intent.facing, speed * dt)) {
+        if (AiTerrainQueries.hasWallAhead(actor, intent.facing, speed * dt)) {
             if (visible) return;
-        } else if (AiQueries.gapWidthAtSpanEnd(actor, intent.facing) == tile
+        } else if (AiTerrainQueries.gapWidthAtSpanEnd(actor, intent.facing) == 1
                 && shouldHop(actor, player, visible, intent.facing, speed)) {
             states.transitionTo(hop.key(), actor);
             return;
@@ -81,11 +81,11 @@ final class HopperBrain implements CreatureBrain {
         Rectangle body = actor.getCollision().bounds;
         float halfWidth = body.width / 2;
         float center = body.x + halfWidth;
-        float landing = AiQueries.projectLandingX(center, sign * speed + actor.getMotion().inertia.x,
-                HOPPER_PATROL_JUMP_SPEED);
+        float landing = AiMovementProjection.projectLandingX(center, sign * speed + actor.getMotion().inertia.x,
+                HOPPER_PATROL_JUMP_SPEED, ROOM_RUNTIME_GRAVITY);
         // Keep the projected feet beyond the takeoff feet before looking for support.
         if ((landing - center) * sign <= body.width
-                || !AiQueries.hasSupportAt(landing - halfWidth, landing + halfWidth, body.y)) return false;
+                || !AiTerrainQueries.hasSupportAt(landing - halfWidth, landing + halfWidth, body.y)) return false;
 
         float chance = HOPPER_PATROL_JUMP_CHANCE;
         if (visible) {

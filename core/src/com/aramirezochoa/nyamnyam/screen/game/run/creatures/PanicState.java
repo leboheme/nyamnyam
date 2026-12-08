@@ -3,7 +3,7 @@ package com.aramirezochoa.nyamnyam.screen.game.run.creatures;
 import com.aramirezochoa.nyamnyam.screen.game.run.actor.ActorBehaviorState;
 import com.aramirezochoa.nyamnyam.screen.game.run.actor.ActorStateSignal;
 import com.aramirezochoa.nyamnyam.screen.game.run.actor.DirectionType;
-import com.aramirezochoa.nyamnyam.screen.game.run.ai.AiQueries;
+import com.aramirezochoa.nyamnyam.screen.game.run.ai.AiTerrainQueries;
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.RuntimeActor;
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.RuntimeIntent;
 import com.badlogic.gdx.math.Rectangle;
@@ -44,9 +44,9 @@ final class PanicState implements ActorBehaviorState<RuntimeActor, CreatureActio
         if (remaining <= 0) return ActorStateSignal.COMPLETE;
         RuntimeIntent intent = actor.getIntentComponent().getIntent();
         float step = actor.getComponent(RuntimeCreatureComponent.class).getWalkSpeed() * speedFactor * dt;
-        if (AiQueries.hasWallAhead(actor, intent.facing, step)) {
+        if (AiTerrainQueries.hasWallAhead(actor, intent.facing, step)) {
             intent.facing = intent.facing.flip();
-            if (AiQueries.hasWallAhead(actor, intent.facing, step)) return ActorStateSignal.NONE;
+            if (AiTerrainQueries.hasWallAhead(actor, intent.facing, step)) return ActorStateSignal.NONE;
         }
         intent.horizontal = intent.facing == DirectionType.RIGHT ? speedFactor : -speedFactor;
         return ActorStateSignal.NONE;

@@ -3,7 +3,7 @@ package com.aramirezochoa.nyamnyam.screen.game.run.creatures;
 import com.aramirezochoa.nyamnyam.screen.game.run.actor.ActorBehaviorState;
 import com.aramirezochoa.nyamnyam.screen.game.run.actor.ActorStateSignal;
 import com.aramirezochoa.nyamnyam.screen.game.run.actor.DirectionType;
-import com.aramirezochoa.nyamnyam.screen.game.run.ai.AiQueries;
+import com.aramirezochoa.nyamnyam.screen.game.run.ai.AiTerrainQueries;
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.RuntimeActor;
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.RuntimeIntent;
 import com.badlogic.gdx.math.MathUtils;
@@ -42,7 +42,7 @@ final class PatrolState implements ActorBehaviorState<RuntimeActor, CreatureActi
 
         RuntimeIntent intent = actor.getIntentComponent().getIntent();
         float step = actor.getComponent(RuntimeCreatureComponent.class).getWalkSpeed() * dt;
-        if (remaining <= 0 || AiQueries.hasWallAhead(actor, intent.facing, step) || !AiQueries.hasGroundAhead(actor, intent.facing, step)) {
+        if (remaining <= 0 || AiTerrainQueries.hasWallAhead(actor, intent.facing, step) || !AiTerrainQueries.hasGroundAhead(actor, intent.facing, step)) {
             intent.facing = intent.facing.flip();
             paused = true;
             remaining = pauseSeconds;
