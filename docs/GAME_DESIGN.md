@@ -119,7 +119,7 @@ Final principal y desenlaces alternativos se trabajarán al desarrollar historia
 
 ### P6.C · Mapa modular y salas artesanales
 
-La room base `1×1` tiene **15×9 tiles de interior** y ocupa una casilla del minimapa. La variante vertical `1×2` tiene **15×18** y ocupa dos casillas contiguas. Ambas conservan la misma escala de juego. La sala base permite repartir el interior en tres franjas de tres tiles para probar encuentros en pasillos. La cámara encuadra la room base con sus bordes y sigue a Nyam cuando la room supera ese encuadre.
+La room base `1×1` tiene **19×9 tiles de interior** y ocupa una casilla del minimapa. La variante vertical `1×2` tiene **19×18** y ocupa dos casillas contiguas. Ambas conservan la misma escala de juego. La sala base permite repartir el interior en tres franjas de tres tiles para probar encuentros en pasillos. La cámara encuadra la room base con sus bordes y sigue a Nyam cuando la room supera ese encuadre.
 
 El generador coloca rooms diseñadas a mano y elige sus poblaciones con una seed. Una room alta puede tener accesos laterales a distintas alturas. Se enlazan las puertas exteriores compatibles de las casillas vecinas. Cada encuentro debe poder resolverse desde sus accesos habilitados con las capacidades básicas del protagonista. La geometría, los enemigos disponibles y los atajos pertenecen a cada pieza. El [contrato de autoría y generación](REMAKE_DIRECTION.md#catálogos-de-mundo-y-compilación) describe la implementación.
 
