@@ -32,8 +32,9 @@ Distinguish provisional implementation limits from general design rules.
 
 - Work on one explicitly requested task at a time.
 - Prefer understanding and preserving existing behavior before refactoring.
-- Before adding or changing a shared gameplay or AI API, including internal perception queries, behavior contracts, and combat events, explain its proposed inputs, outputs, and rules to the user and obtain explicit agreement. Do not infer API approval from approval of a creature's behavior or a broader feature.
-- Before editing a creature brain or AI state, identify the existing terrain, perception, or motion projection methods it will use. Follow the [AI query boundary](docs/ARCHITECTURE.md#decisión-y-percepción) and propose any missing query for explicit approval. Approval of a terrain precalculation does not approve an AI query that consumes it.
+- For a shared gameplay or AI contract (including terrain queries, actor perception and combat events), name the class and method, say whether it is being added or replaced, and describe the current and proposed inputs, result, rules and affected callers. Obtain explicit agreement on that change before editing it. Approval of creature behavior or terrain precalculation covers only that work.
+- An explicitly requested extraction of an existing behavior into a reusable state can proceed directly when it preserves the gameplay and query contracts. Passing the creature's existing tuning into the extracted state is part of that extraction.
+- Before editing a creature brain or AI state, identify the existing terrain, perception and movement projection methods needed for the requested behavior. Follow the [AI query boundary](docs/ARCHITECTURE.md#decisión-y-percepción). If an existing query suffices, use it. If one is missing, propose its contract as described above.
 - Follow existing Java, LibGDX, and project naming conventions.
 - Keep code and identifiers in English.
 - Do not create, delete, rename, or rewrite tests unless explicitly asked.

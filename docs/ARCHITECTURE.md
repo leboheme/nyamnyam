@@ -39,6 +39,8 @@ El cerebro decide cuándo actuar y cómo encadenar acciones. Los estados reutili
 
 Los cerebros y los estados de IA consultan el terreno mediante `AiTerrainQueries` y la percepción y búsqueda de actores mediante `AiQueries`. Esas clases encapsulan el acceso a la geometría y los actores de la sala. `AiMovementProjection` estima el movimiento con velocidades y gravedad explícitas, sin consultar la sala. El cerebro decide cuándo consultar, aplica los límites de locomoción de la criatura y elige su acción. Por ejemplo, Boof busca apoyos superiores, proyecta el salto y usa las consultas de terreno para comprobar el espacio y el aterrizaje.
 
+La regla de percepción también se aplica al acceso indirecto. Un estado que lee geometría mediante `RuntimeExecutionContext.currentTerrain()` está consultando terreno. Entregar un ataque al servicio de combate mediante `currentCombat()` forma parte de la resolución de impactos.
+
 La física, la construcción de la sala y los overlays que visualizan el precálculo pueden acceder directamente a la geometría. El [contrato técnico](REMAKE_DIRECTION.md#consultas-de-terreno-y-capacidades-compartidas) describe las consultas disponibles.
 
 Una consulta compartida sirve cuando varios comportamientos necesitan la misma información. Un componente conserva el estado y toma las decisiones de su actor. Un sistema coordina los casos que requieren una resolución común entre actores.
