@@ -2,7 +2,10 @@ package com.aramirezochoa.nyamnyam.screen.game.run.runtime;
 
 import com.aramirezochoa.nyamnyam.Constant;
 import com.aramirezochoa.nyamnyam.media.MediaManager;
+import com.aramirezochoa.nyamnyam.screen.game.room.RoomInstance;
+import com.aramirezochoa.nyamnyam.screen.game.room.RoomLedge;
 import com.aramirezochoa.nyamnyam.screen.game.room.TerrainQueries;
+import com.aramirezochoa.nyamnyam.screen.game.run.actor.DirectionType;
 import com.badlogic.gdx.math.Rectangle;
 
 import static com.aramirezochoa.nyamnyam.screen.game.run.PrototypeBalance.NYAM_CROUCH_WALK_FACTOR;
@@ -21,6 +24,7 @@ public final class RuntimePlayerMotor implements RuntimeRebound {
     private final MediaManager media;
     private boolean jumpHeld, airJumpReady;
     private boolean crouched;
+    private RoomLedge reboundSlabEdge;
 
     RuntimePlayerMotor(MediaManager media) { this.media = media; }
 
@@ -32,6 +36,7 @@ public final class RuntimePlayerMotor implements RuntimeRebound {
     }
 
     @Override public void rebound(RuntimeActor actor) {
+        reboundSlabEdge = null;
         jump(actor.getMotion(), REBOUND_JUMP_SPEED);
         airJumpReady = true;
     }
@@ -44,18 +49,39 @@ public final class RuntimePlayerMotor implements RuntimeRebound {
         updatePosture(actor, motion.grounded && intent.crouch && !intent.jump);
         if (!crouched && intent.jump) {
             if (motion.grounded) {
+                reboundSlabEdge = null;
                 jump(motion, GROUND_JUMP_SPEED);
                 airJumpReady = true;
-            } else if (!jumpHeld && airJumpReady && RuntimeExecutionContext.currentRoom().supportsAirJump(
-                    transform.position.x, transform.position.y, transform.size.x, transform.size.y)) {
-                jump(motion, REBOUND_JUMP_SPEED);
-                airJumpReady = false;
+            } else if (!jumpHeld && airJumpReady) {
+                boolean towardRight = intent.horizontal == 0 ? intent.facing == DirectionType.RIGHT
+                        : intent.horizontal > 0;
+                RoomInstance.AirJumpSupport support = RuntimeExecutionContext.currentRoom().findAirJumpSupport(
+                        transform.position.x, transform.position.y, transform.size.x, transform.size.y, towardRight);
+                if (support != null) {
+                    reboundSlabEdge = support.slabEdge();
+                    jump(motion, REBOUND_JUMP_SPEED);
+                    airJumpReady = false;
+                }
             }
         }
 
         float walkSpeed = Constant.AVATAR_WALK_VELOCITY * (crouched ? NYAM_CROUCH_WALK_FACTOR : 1f);
         motion.setMovementX(intent.horizontal * walkSpeed);
         jumpHeld = intent.jump;
+    }
+
+    float limitSlabReboundX(Rectangle bounds, float dx, float verticalSpeed) {
+        RoomLedge edge = reboundSlabEdge;
+        if (edge == null) return dx;
+        if (verticalSpeed <= 0 || bounds.y >= edge.y() + edge.height()) {
+            reboundSlabEdge = null;
+            return dx;
+        }
+
+        if (edge.side() == RoomLedge.Side.LEFT) {
+            return Math.min(dx, edge.x() + edge.width() - (bounds.x + bounds.width));
+        }
+        return Math.max(dx, edge.x() - bounds.x);
     }
 
     private void updatePosture(RuntimeActor actor, boolean wantsCrouch) {

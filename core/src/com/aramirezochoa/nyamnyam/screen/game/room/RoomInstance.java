@@ -10,6 +10,9 @@ public class RoomInstance {
     private static final float VERTICAL_LEDGE_THICKNESS_IN_TILES = 0.1f;
     private static final float HORIZONTAL_LEDGE_THICKNESS_IN_TILES = 0.2f;
     private static final RoomLedge[] NO_LEDGES = new RoomLedge[0];
+    private static final AirJumpSupport FREE_AIR_JUMP = new AirJumpSupport(null);
+
+    public record AirJumpSupport(RoomLedge slabEdge) { }
 
     private final int width;
     private final int height;
@@ -106,9 +109,11 @@ public class RoomInstance {
     }
 
     /** Inspect cells whose rebound tile or edge strip can touch the terrain body. */
-    public boolean supportsAirJump(float x, float y, float bodyWidth, float bodyHeight) {
+    public AirJumpSupport findAirJumpSupport(float x, float y, float bodyWidth, float bodyHeight,
+                                            boolean towardRight) {
         float right = x + bodyWidth;
         float top = y + bodyHeight;
+        float sideWidth = bodyWidth * 0.35f;
         float thickness = tileSize * VERTICAL_LEDGE_THICKNESS_IN_TILES;
         int firstCol = Math.max(0, (int) Math.ceil((x - thickness) / tileSize) - 2);
         int lastCol = Math.min(width - 1, (int) Math.floor((right + thickness) / tileSize) - 1);
@@ -120,13 +125,21 @@ public class RoomInstance {
                 float tileLeft = (col + 1) * tileSize;
                 float tileRight = tileLeft + tileSize;
                 if (materials[row][col] == RoomMaterial.REBOUND && right > tileLeft && x < tileRight
-                        && top > gridY * tileSize && y < (gridY + 1) * tileSize) return true;
+                        && top > gridY * tileSize && y < (gridY + 1) * tileSize) return FREE_AIR_JUMP;
                 for (RoomLedge edge : ledges[row][col]) {
-                    if (edge.touches(x, y, right, top)) return true;
+                    boolean touches = switch (edge.side()) {
+                        case TOP -> edge.touches(x, y, right, top);
+                        case LEFT -> towardRight && edge.touches(right - sideWidth, y, right, top);
+                        case RIGHT -> !towardRight && edge.touches(x, y, x + sideWidth, top);
+                    };
+                    if (touches) {
+                        return materials[row][col] == RoomMaterial.SLAB
+                                ? new AirJumpSupport(edge) : FREE_AIR_JUMP;
+                    }
                 }
             }
         }
-        return false;
+        return null;
     }
 
     public void setAppearance(RoomMaterial material, RoomAppearance appearance) {

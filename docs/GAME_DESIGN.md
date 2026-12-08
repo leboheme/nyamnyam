@@ -133,6 +133,8 @@ SOLID ocupa toda la celda y bloquea por todas sus caras. SLAB tiene una superfic
 
 Cada salto normal, incluido el rebote sobre una burbuja, habilita un doble salto. Una nueva pulsación aérea de salto lo consume al tocar una franja de rebote o al atravesar REBOUND. SOLID y SLAB ofrecen franjas verticales en sus cantos expuestos. PLATFORM ofrece una franja horizontal justo debajo de su superficie. Las franjas verticales tienen 0,1 tile de grosor y abarcan 1 tile de alto. La franja horizontal tiene 0,2 tile de grosor. El doble salto inicia un nuevo ascenso con menor velocidad vertical que el salto normal y conserva el movimiento horizontal. Todos los apoyos comparten la carga. Una pulsación fuera de ellos conserva la carga, y mantener el botón permite seguir rebotando sobre burbujas.
 
+Para un canto vertical, el contacto se mide con el 35 % lateral de la caja de Nyam en la dirección del movimiento pedido, o hacia donde mira si no pulsa una dirección. Al rebotar en SLAB, Nyam queda al ras si intenta avanzar hacia la losa mientras sube. Puede entrar al despejarla con los pies y puede apartarse hacia el hueco durante el ascenso.
+
 Ataques enemigos con preparación/ejecución/recuperación quedan para una iteración posterior.
 
 La referencia de alcance ofensivo es una tile. Nyam tiene una bonificación innata de una tile y su BEAM recorre nominalmente dos tiles antes de convertirse en burbuja. Por ahora es una constante provisional del revamp.

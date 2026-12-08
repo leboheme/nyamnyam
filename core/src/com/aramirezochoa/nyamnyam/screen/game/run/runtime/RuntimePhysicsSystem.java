@@ -221,8 +221,12 @@ public final class RuntimePhysicsSystem {
     }
 
     private void moveHorizontal(RuntimeActor actor, float dx) {
-        if (dx == 0) return;
         Rectangle bounds = actor.getCollision().bounds;
+        if (actor.getCollision().layer == CollisionLayer.PLAYER) {
+            RuntimePlayerMotor motor = actor.getComponent(RuntimePlayerMotor.class);
+            if (motor != null) dx = motor.limitSlabReboundX(bounds, dx, actor.getMotion().velocity.y);
+        }
+        if (dx == 0) return;
         float allowed = movementFraction(actor, bounds, dx, 0);
         move(actor, dx * allowed, 0);
         if (allowed < 1) {
