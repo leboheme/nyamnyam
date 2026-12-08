@@ -38,6 +38,7 @@ final class RoomRuntime {
     private final RuntimeExecutionContext executionContext;
     private final RuntimeDropRewards dropRewards;
     private float lastIntendedX;
+    private float previousPlayerCenterX;
     private RoomLink requestedFrontTransition;
 
     RoomRuntime(MediaManager mediaManager, GameStatus gameStatus, RunState runState,
@@ -53,13 +54,23 @@ final class RoomRuntime {
         collisionWorld = navigation == null ? new RoomCollisionWorld(room)
                 : new NavigationCollisionWorld(placement);
         platformMap = new RoomPlatformMap(collisionWorld);
-        runtimePhysicsSystem = new RuntimePhysicsSystem(collisionWorld, (actor, x, y, width, height) -> {
-            if (actor.getComponent(RuntimePlayerComponent.class) != null
-                    && collisionWorld instanceof NavigationCollisionWorld) {
-                return ((NavigationCollisionWorld) collisionWorld)
-                        .containsRuntimePlayerBounds(x, y, width, height);
+        runtimePhysicsSystem = new RuntimePhysicsSystem(collisionWorld, new RuntimeContainment() {
+            @Override
+            public boolean contains(RuntimeActor actor, float x, float y, float width, float height) {
+                if (actor.getComponent(RuntimePlayerComponent.class) != null
+                        && collisionWorld instanceof NavigationCollisionWorld navigationWorld) {
+                    return navigationWorld.containsRuntimePlayerBounds(x, y, width, height);
+                }
+                return collisionWorld.containsBounds(x, y, width, height);
             }
-            return collisionWorld.containsBounds(x, y, width, height);
+
+            @Override
+            public boolean allowsBlockingCellOverlap(RuntimeActor actor, float x, float y, float width, float height,
+                                                     int column, int row) {
+                return actor.getComponent(RuntimePlayerComponent.class) != null
+                        && collisionWorld instanceof NavigationCollisionWorld navigationWorld
+                        && navigationWorld.allowsPlayerDoorCellOverlap(x, y, width, height, column, row);
+            }
         }, runtimeWorld);
         bubbleTerrain = new BubbleTerrain(collisionWorld);
         roomCompletionService = new RoomCompletionService(room, runtimeWorld);
@@ -103,6 +114,8 @@ final class RoomRuntime {
         runtimeWorld.update(deltaTime);
         runtimeIntentSystem.apply(runtimeWorld);
         lastIntendedX = runtimePlayer.getIntentComponent().getIntent().horizontal;
+        var playerBounds = runtimePlayer.getCollision().bounds;
+        previousPlayerCenterX = playerBounds.x + playerBounds.width / 2f;
         runtimePhysicsSystem.update(deltaTime);
         runtimeCombatSystem.update(runtimeWorld);
         runtimeWorld.cleanup();
@@ -187,6 +200,6 @@ final class RoomRuntime {
         if (navigation == null || health.isDefeated()
                 || runtimePhysicsSystem.getPortals().isInTransit(runtimePlayer)) return null;
         return front != null ? front
-                : navigation.findLateralTransition(runtimePlayer.getCollision().bounds, lastIntendedX);
+                : navigation.findLateralTransition(runtimePlayer.getCollision().bounds, previousPlayerCenterX, lastIntendedX);
     }
 }

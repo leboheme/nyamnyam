@@ -364,7 +364,8 @@ public final class RuntimePhysicsSystem {
         int lastRow = (int) Math.floor((y + height - COLLISION_EPSILON) / tile);
         for (int row = firstRow; row <= lastRow; row++) {
             for (int column = firstColumn; column <= lastColumn; column++) {
-                if (materialAt(column, row).blocksOccupancy()) return false;
+                if (materialAt(column, row).blocksOccupancy()
+                        && !containment.allowsBlockingCellOverlap(actor, x, y, width, height, column, row)) return false;
             }
         }
         Array<RuntimeActor> actors = world.getActors();

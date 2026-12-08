@@ -54,7 +54,8 @@ public class RoomRenderer {
         int tile = room.getTileSize();
         for (RoomConnector door : room.getConnectors()) {
             char side = door.getSlot().charAt(0);
-            if ((side == 'W' && x == 0 || side == 'E' && x == room.getWidth() + 1)
+            if ((side == 'W' && x == 0 && door.getX() == 0
+                    || side == 'E' && x == room.getWidth() + 1 && door.getX() == room.getWidth() * tile)
                     && y * tile >= door.getY() + tile && y * tile < door.getY() + tile + door.getHeight()) {
                 return true;
             }

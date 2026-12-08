@@ -270,7 +270,7 @@ def read_connectors(map_root, footprint, width, height, tile_size, rows, playabl
                                  and (standalone_room or playable_cells[cy][cx] == "1") and rows[cy][cx] == "."
                                  for cx, cy in inside):
             raise ValueError("Door passage is outside its playable area or blocked: " + name)
-        if lateral and not all(outside_module(cx, cy) for cx, cy in outside):
+        if lateral and not world_room and not all(outside_module(cx, cy) for cx, cy in outside):
             raise ValueError(
                 f"Door {name} at TMX coordinates (x={x:g}, y={y:g}) "
                 "does not face the physical room boundary"
@@ -294,14 +294,36 @@ def read_connectors(map_root, footprint, width, height, tile_size, rows, playabl
     return sorted(result, key=lambda item: item["slot"])
 
 
-def read_portals(map_root, width, height, tile_size):
-    groups = map_root.findall("objectgroup[@name='portals']")
+def read_room_objects(map_root):
+    layers = {"portal": "portals", "bubbleEmitter": "bubbleEmitters", "attractor": "attractors"}
+    objects = {kind: [] for kind in layers}
+    groups = map_root.findall("objectgroup[@name='objects']")
     if len(groups) > 1:
-        raise ValueError("Room TMX may contain only one portals layer")
+        raise ValueError("Room TMX may contain only one objects layer")
+
+    for kind, layer in layers.items():
+        legacy = map_root.findall(f"objectgroup[@name='{layer}']")
+        if len(legacy) > 1:
+            raise ValueError(f"Room TMX may contain only one {layer} layer")
+        if legacy:
+            if groups:
+                raise ValueError(f"Room TMX cannot mix objects with the {layer} layer")
+            objects[kind] = legacy[0].findall("object")
+
+    if groups:
+        for obj in groups[0].findall("object"):
+            kind = obj.get("type", obj.get("class", ""))
+            if kind not in objects:
+                raise ValueError(f"Unknown class {kind!r} in objects for object ID {obj.get('id')}")
+            objects[kind].append(obj)
+    return objects
+
+
+def read_portals(objects, width, height, tile_size):
     result = []
     pairs = {}
     size = tile_size if tile_size == WORLD_TILE_PIXELS else 2 * tile_size
-    for obj in groups[0].findall("object") if groups else []:
+    for obj in objects:
         name = obj.get("name", "")
         if (obj.get("type", obj.get("class")) != "portal"
                 or obj.get("gid") is not None or float(obj.get("rotation", "0")) != 0
@@ -328,13 +350,10 @@ def read_portals(map_root, width, height, tile_size):
     return result
 
 
-def read_bubble_emitters(map_root, width, height, tile_size):
-    groups = map_root.findall("objectgroup[@name='bubbleEmitters']")
-    if len(groups) > 1:
-        raise ValueError("Room TMX may contain only one bubbleEmitters layer")
+def read_bubble_emitters(objects, width, height, tile_size):
     result = []
     minimum_length = tile_size if tile_size == WORLD_TILE_PIXELS else 2 * tile_size
-    for obj in groups[0].findall("object") if groups else []:
+    for obj in objects:
         name = obj.get("name", "")
         label = re.fullmatch(r"Bubble_(Empty|Spikes|Tornado)_(North|South|East|West)", name)
         line = obj.find("polyline")
@@ -368,16 +387,14 @@ def read_bubble_emitters(map_root, width, height, tile_size):
     return result
 
 
-def read_attractors(map_root, width, height, tile_width, tile_height, source_path):
-    groups = [group for group in map_root.findall("objectgroup") if group.get("name") == "attractors"]
-    if len(groups) > 1:
-        raise ValueError("Room TMX may contain only one object layer named 'attractors'")
-    if not groups:
+def read_attractors(objects, map_root, width, height, tile_width, tile_height, source_path):
+    if not objects:
         return []
+    tool_tiles = read_tool_tiles(map_root, source_path)
     result = []
     map_pixel_height = height * tile_height
-    for obj in groups[0].findall("object"):
-        tool = read_tool_tiles(map_root, source_path).get(int(obj.get("gid", "0")) & GID_MASK)
+    for obj in objects:
+        tool = tool_tiles.get(int(obj.get("gid", "0")) & GID_MASK)
         if not tool or tool.get("kind") != "bubbleAttractor":
             raise ValueError("Room objects must use a bubble attractor tool tile in " + str(source_path))
         x = (float(obj.get("x", "0")) + float(obj.get("width", "0")) / 2) / tile_width
@@ -508,6 +525,7 @@ def read_room(room_id):
         if height == 11 and any(item["slot"] not in ("W0", "E0") for item in connectors):
             raise ValueError("Small area currently supports lateral connectors only")
 
+    objects = read_room_objects(root)
     result = {
         "format": "nyam-room",
         "version": 1,
@@ -517,9 +535,9 @@ def read_room(room_id):
         "materials": {code: material.upper() for material, code in MATERIAL_CODES.items()},
         "cells": rows,
         "layoutDefinitions": read_content_layouts(root, width, height, tile_width, tile_height, source),
-        "attractors": read_attractors(root, width, height, tile_width, tile_height, source),
-        "portals": read_portals(root, width, height, tile_width),
-        "bubbleEmitters": read_bubble_emitters(root, width, height, tile_width),
+        "attractors": read_attractors(objects["attractor"], root, width, height, tile_width, tile_height, source),
+        "portals": read_portals(objects["portal"], width, height, tile_width),
+        "bubbleEmitters": read_bubble_emitters(objects["bubbleEmitter"], width, height, tile_width),
     }
     if footprint is None and connectors:
         result["connectors"] = connectors

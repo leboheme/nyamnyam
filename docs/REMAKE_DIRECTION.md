@@ -6,11 +6,11 @@ La [guía de arquitectura](ARCHITECTURE.md) describe la organización del códig
 
 ## Autoría de salas
 
-En el TMX de una room, la capa `room` define el material. El grupo `content` contiene un object layer por alternativa de layout; los objetos con nombre de enum (por ejemplo, `WALKER`) se convierten a spawns tipados. Los objetos se alinean a la cuadrícula y usan coordenadas de tiles desde la esquina inferior izquierda en el JSON. `art_files/stages/rooms/everything.tmx` conserva el laboratorio independiente de funcionalidades; no se incluye en el mundo.
+En el TMX de una room, la capa `room` define el material. El grupo `content` contiene un object layer por alternativa de layout; los objetos con nombre de enum (por ejemplo, `WALKER`) se convierten a spawns tipados. Los objetos se alinean a la cuadrícula y usan coordenadas de tiles desde la esquina inferior izquierda en el JSON. `art_files/stages/rooms/everything.tmx` sirve de paleta independiente de materiales, criaturas, objetos y conectores para copiar en Tiled. Queda fuera del catálogo del mundo.
 
 ### Portales internos — autoría y runtime
 
-La capa `portals` usa cuadrados de **una tile en `world_01`** (dos en los laboratorios de 16 px) de tipo `portal`, alineados a la cuadrícula. El nombre conserva el prefijo `N/S/E/W` seguido del número de pareja. En el overlay, el prefijo orienta la flecha de la boca. Debe haber exactamente dos bocas de cada pareja. El compilador exporta `pair`, `x`, `y`, `length`, `direction` y `square: true`, con coordenadas en píxeles desde la esquina inferior izquierda del interior.
+Los portales usan cuadrados de **una tile en `world_01`** (dos en los laboratorios de 16 px) de tipo `portal`, alineados a la cuadrícula. El nombre conserva el prefijo `N/S/E/W` seguido del número de pareja. En el overlay, el prefijo orienta la flecha de la boca. Debe haber exactamente dos bocas de cada pareja. El compilador exporta `pair`, `x`, `y`, `length`, `direction` y `square: true`, con coordenadas en píxeles desde la esquina inferior izquierda del interior.
 
 El tránsito de [P6.D](GAME_DESIGN.md#p6d--portales-dentro-de-una-sala) dedica 0,18 s al desplazamiento de la cámara y espera 0,5 s en destino antes de que Nyam reaparezca. Al salir se reinicia el barrido del cuerpo para que un salto de posición no genere contactos en el recorrido. La salida cancela la velocidad previa. El sistema comprueba el espacio de salida antes de empezar y al terminar. Si la salida se bloquea, Nyam reaparece donde entró. El overlay coloreado de las bocas es provisional.
 
@@ -20,7 +20,9 @@ El tránsito de [P6.D](GAME_DESIGN.md#p6d--portales-dentro-de-una-sala) dedica 0
 
 ### Catálogos de mundo y compilación
 
-Los TMX de diseño de `world_01` están en `art_files/stages/rooms/world_01/1x1/` y `1x2/`, según [P6.C](GAME_DESIGN.md#p6c--mapa-modular-y-salas-artesanales). Cada pieza describe una room completa. La capa `connectors` usa líneas laterales de 0×2 tiles y cuadrados frontales de una tile. Las dos alturas de una room `1×2` tienen slots laterales numerados por orden ascendente. Las puertas laterales se colocan en el borde de su módulo. Las frontales pueden colocarse en cualquier zona jugable despejada de la sala. Su slot N/S determina la conexión en el mapa con independencia de la posición física.
+Los TMX de diseño de `world_01` están en `art_files/stages/rooms/world_01/1x1/` y `1x2/`, según [P6.C](GAME_DESIGN.md#p6c--mapa-modular-y-salas-artesanales). Cada pieza describe una room completa. La capa `connectors` usa líneas laterales de 0×2 tiles y cuadrados frontales de una tile. Las dos alturas de una room `1×2` tienen slots laterales numerados por orden ascendente. En las rooms de `world_01`, las puertas laterales pueden colocarse dentro de su módulo si las dos celdas del lado de llegada están despejadas. Tras limpiar el combate, las puertas laterales enlazadas admiten hasta medio cuerpo de Nyam al otro lado de la línea, incluso si hay terreno sólido. Al llegar con el centro de su caja mientras avanza hacia el lado W/E, se activa la transición. Las frontales pueden colocarse en cualquier zona jugable despejada de la sala. El slot determina la conexión en el mapa con independencia de la posición física.
+
+En `world_01`, la capa opcional `objects` reúne portales, emisores de burbujas y atractores. En Tiled, asigna la clase `portal`, `bubbleEmitter` o `attractor` a cada objeto. Los atractores usan la tile correspondiente de `room-tools/room.tsx`. El compilador indica el ID si la clase falta o es desconocida. Los mapas anteriores pueden seguir usando las capas `portals`, `bubbleEmitters` y `attractors` por separado.
 
 `make compile-room` valida todos los mundos de las carpetas `world_*` antes de reemplazar sus paquetes en `assets/data/worlds/`. `make compile-world WORLD=world_01 FORCE=1` recompila un solo mundo. El paquete `nyam-world` (versión 2) incluye el tema y el objeto `rooms` con geometría, conectores, portales y layouts completos por ruta de pieza. `tools/compile_stage.py` permite compilar laboratorios independientes.
 
@@ -107,9 +109,8 @@ La flecha de disparo orienta al protagonista mientras está pulsada, incluso ent
 
 ### Emisores de burbujas
 
-La capa opcional de objetos `bubbleEmitters` usa segmentos polyline de dos puntos,
-ortogonales, sin rotación y alineados a la rejilla. Color de autoría recomendado:
-azul `#2666ff`. El nombre es `Bubble_<Type>_<Direction>`:
+Los emisores usan segmentos polyline de dos puntos, ortogonales, sin rotación
+y alineados a la rejilla. El nombre es `Bubble_<Type>_<Direction>`:
 `Empty|Spikes|Tornado` y `North|South|East|West`, respetando mayúsculas.
 North/South requieren segmento horizontal; East/West, vertical. La longitud mínima
 es una tile en `world_01` y dos en los laboratorios de 16 px, para alojar la burbuja. No hay parejas ni rutas `path`.

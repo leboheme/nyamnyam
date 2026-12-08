@@ -16,25 +16,28 @@ final class RoomNavigation {
         this.tileSize = placement.getRoom().getTileSize();
     }
 
-    RoomLink findLateralTransition(Rectangle player, float intendedX) {
+    RoomLink findLateralTransition(Rectangle player, float previousCenterX, float intendedX) {
         if (!placement.getRoom().isCombatCleared()) return null;
         for (RoomConnector door : placement.getRoom().getConnectors()) {
             RoomLink link = placement.getLink(door.getSlot());
             if (link == null) continue;
             char side = door.getSlot().charAt(0);
-            if ((side == 'W' && intendedX < 0 && atLateralEdge(player, door, true))
-                    || (side == 'E' && intendedX > 0 && atLateralEdge(player, door, false))) {
+            if ((side == 'W' && intendedX < 0 && crossesLateralDoor(player, previousCenterX, door, true))
+                    || (side == 'E' && intendedX > 0 && crossesLateralDoor(player, previousCenterX, door, false))) {
                 return link;
             }
         }
         return null;
     }
 
-    private boolean atLateralEdge(Rectangle player, RoomConnector door, boolean west) {
+    private boolean crossesLateralDoor(Rectangle player, float previousCenterX, RoomConnector door, boolean west) {
         float lineX = door.getX() + tileSize;
         float centerX = player.x + player.width / 2f;
+        boolean reached = west
+                ? previousCenterX >= lineX - EDGE_TOLERANCE && centerX <= lineX + EDGE_TOLERANCE
+                : previousCenterX <= lineX + EDGE_TOLERANCE && centerX >= lineX - EDGE_TOLERANCE;
         float bottom = door.getY() + tileSize;
-        return (west ? centerX <= lineX + EDGE_TOLERANCE : centerX >= lineX - EDGE_TOLERANCE)
+        return reached
                 && player.y >= bottom
                 && player.y + player.height <= bottom + door.getHeight();
     }
