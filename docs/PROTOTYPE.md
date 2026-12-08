@@ -14,7 +14,7 @@ Usar los [controles del revamp](REMAKE_DIRECTION.md#controles-y-consola).
 
 - Activar F10 para ver las franjas de rebote. Probar una segunda pulsación junto a los cantos de SOLID y SLAB y desde debajo de PLATFORM, tanto en el centro como cerca de un extremo. Comprobar que una pulsación fuera de la franja conserva la carga.
 - Colocar un SOLID en la diagonal superior exterior de un extremo de SLAB. Con F10, comprobar que desaparece la franja de ese extremo y se conserva la del extremo despejado.
-- Pintar REBOUND en un hueco. Mantener salto al caer sobre la tile y comprobar que se atraviesa. Soltar y volver a pulsar al cruzarla para gastar el doble salto, repetir la pulsación antes de aterrizar y comprobar que la carga se recupera después de rebotar sobre una burbuja.
+- Gastar el doble salto en un canto y volver a pulsar antes de aterrizar. Rebotar sobre una burbuja y comprobar que el siguiente canto vuelve a conceder el doble salto.
 - Probar disparo y movimiento durante el doble salto, plataformas finas desde abajo y sólidos en pasos estrechos.
 - Pintar una fila de SLAB y otra de PLATFORM a la misma altura. Pasar por el hueco inferior, intentar atravesarlas con un salto y aterrizar sobre ambas. La losa continua bloquea al alcanzar el segmento desde abajo. La discontinua permite cruzar desde abajo.
 

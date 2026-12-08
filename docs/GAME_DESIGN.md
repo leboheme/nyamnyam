@@ -129,9 +129,9 @@ El salto desde el suelo conserva la agilidad horizontal y el control aéreo. En 
 
 Nyam puede agacharse con apoyo para avanzar por huecos bajos. La postura reduce su altura a la mitad con los pies fijos y limita su marcha al 50 % de la velocidad normal. Al soltar el control, saltar o perder el apoyo, se incorpora cuando hay espacio suficiente.
 
-SOLID ocupa toda la celda y bloquea por todas sus caras. SLAB tiene una superficie en el borde superior de la celda que sostiene al caer y bloquea al saltar desde abajo. La plataforma fina permite pasar desde abajo o de lado y sostiene al caer. La tile REBOUND es atravesable y sirve de apoyo para el doble salto.
+SOLID ocupa toda la celda y bloquea por todas sus caras. SLAB tiene una superficie en el borde superior de la celda que sostiene al caer y bloquea al saltar desde abajo. La plataforma fina permite pasar desde abajo o de lado y sostiene al caer.
 
-Cada salto normal, incluido el rebote sobre una burbuja, habilita un doble salto. Una nueva pulsación aérea de salto lo consume al tocar una franja de rebote o al atravesar REBOUND. SOLID y SLAB ofrecen franjas verticales en sus cantos expuestos. PLATFORM ofrece una franja horizontal justo debajo de su superficie. Las franjas verticales tienen 0,1 tile de grosor y abarcan 1 tile de alto. La franja horizontal tiene 0,2 tile de grosor. El doble salto inicia un nuevo ascenso con menor velocidad vertical que el salto normal y conserva el movimiento horizontal. Todos los apoyos comparten la carga. Una pulsación fuera de ellos conserva la carga, y mantener el botón permite seguir rebotando sobre burbujas.
+Cada salto normal, incluido el rebote sobre una burbuja, habilita un doble salto. Una nueva pulsación aérea de salto lo consume al tocar una franja de rebote. SOLID y SLAB ofrecen franjas verticales en sus cantos expuestos. PLATFORM ofrece una franja horizontal justo debajo de su superficie. Las franjas verticales tienen 0,1 tile de grosor y abarcan 1 tile de alto. La franja horizontal tiene 0,2 tile de grosor. El doble salto inicia un nuevo ascenso con menor velocidad vertical que el salto normal y conserva el movimiento horizontal. Todos los apoyos comparten la carga. Una pulsación fuera de ellos conserva la carga, y mantener el botón permite seguir rebotando sobre burbujas.
 
 Para un canto vertical, el contacto se mide con el 35 % lateral de la caja de Nyam en la dirección del movimiento pedido, o hacia donde mira si no pulsa una dirección. Al rebotar en SLAB, Nyam queda al ras si intenta avanzar hacia la losa mientras sube. Puede entrar al despejarla con los pies y puede apartarse hacia el hueco durante el ascenso.
 
@@ -142,7 +142,7 @@ La referencia de alcance ofensivo es una tile. Nyam tiene una bonificación inna
 **Pendiente al incorporar a Gluty, Tfly y los items de alcance:**
 
 - Gluty: probar la lengua como extensión del cuerpo, con ataque de alcance cercano en lugar de un proyectil. Su alcance efectivo sigue abierto.
-- Tfly: partir de la tile de alcance ofensivo base y probar su doble salto innato como ventaja de movilidad. Ajustar cómo convive con el doble salto común apoyado en SOLID o REBOUND, sin permitir atravesar suelo sólido; la altura adicional queda por balancear.
+- Tfly: partir de la tile de alcance ofensivo base y probar su doble salto innato como ventaja de movilidad. Ajustar cómo convive con el doble salto común apoyado en los cantos del terreno, sin permitir atravesar suelo sólido; la altura adicional queda por balancear.
 - Item de alcance +1 tile: incorporarlo junto con la bonificación innata de Nyam a un mismo cálculo de stats del juego. Definir entonces acumulación y límites de bonificaciones; no quedan fijados por la constante actual.
 
 ### P6.D · Portales dentro de una sala

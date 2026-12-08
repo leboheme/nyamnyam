@@ -82,7 +82,8 @@ public class RoomLoader {
                 if (material == null) {
                     throw new IllegalArgumentException("Unknown material code at " + x + "," + y + " in " + internalPath);
                 }
-                materials[y][x] = material;
+                // Older catalogs may still contain the retired rebound tile.
+                if (material != RoomMaterial.REBOUND) materials[y][x] = material;
             }
         }
 

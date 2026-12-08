@@ -108,7 +108,7 @@ public class RoomInstance {
         return Arrays.asList(ledges[y][x]);
     }
 
-    /** Inspect cells whose rebound tile or edge strip can touch the terrain body. */
+    /** Inspect cells whose edge strips can touch the terrain body. */
     public AirJumpSupport findAirJumpSupport(float x, float y, float bodyWidth, float bodyHeight,
                                             boolean towardRight) {
         float right = x + bodyWidth;
@@ -122,10 +122,6 @@ public class RoomInstance {
         for (int gridY = firstY; gridY <= lastY; gridY++) {
             int row = height - gridY;
             for (int col = firstCol; col <= lastCol; col++) {
-                float tileLeft = (col + 1) * tileSize;
-                float tileRight = tileLeft + tileSize;
-                if (materials[row][col] == RoomMaterial.REBOUND && right > tileLeft && x < tileRight
-                        && top > gridY * tileSize && y < (gridY + 1) * tileSize) return FREE_AIR_JUMP;
                 for (RoomLedge edge : ledges[row][col]) {
                     boolean touches = switch (edge.side()) {
                         case TOP -> edge.touches(x, y, right, top);

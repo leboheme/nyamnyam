@@ -9,7 +9,6 @@ import static com.aramirezochoa.nyamnyam.Constant.WORLD_PIXELS_PER_TILE;
 /** Draws the prototype terrain and its enclosure in world coordinates. */
 public class RoomRenderer {
     private static final Color DARK = new Color(0x181818ff);
-    private static final Color REBOUND = new Color(0x42c8c8ff);
     private static final float SURFACE_HEIGHT = 4f / WORLD_PIXELS_PER_TILE;
     private static final int DASHES_PER_TILE = 4;
 
@@ -18,6 +17,7 @@ public class RoomRenderer {
     public void render(RoomInstance room, Matrix4 projection) {
         shapes.setProjectionMatrix(projection);
         shapes.begin(ShapeRenderer.ShapeType.Filled);
+        shapes.setColor(DARK);
         int tile = room.getTileSize();
         for (int row = 0; row < room.getHeight(); row++) {
             for (int col = 0; col < room.getWidth(); col++) {
@@ -26,9 +26,8 @@ public class RoomRenderer {
                 float x = (col + 1) * tile;
                 float top = (room.getHeight() - row + 1) * tile;
                 float thickness = tile * SURFACE_HEIGHT;
-                shapes.setColor(material == RoomMaterial.REBOUND ? REBOUND : DARK);
                 switch (material) {
-                    case SOLID, REBOUND -> shapes.rect(x, top - tile, tile, tile);
+                    case SOLID -> shapes.rect(x, top - tile, tile, tile);
                     case SLAB -> shapes.rect(x, top - thickness, tile, thickness);
                     case PLATFORM -> {
                         float pitch = tile / (float) DASHES_PER_TILE;
@@ -36,11 +35,10 @@ public class RoomRenderer {
                             shapes.rect(x + dash * pitch, top - thickness, pitch * 0.75f, thickness);
                         }
                     }
-                    case DEFAULT -> { }
+                    case DEFAULT, REBOUND -> { }
                 }
             }
         }
-        shapes.setColor(DARK);
         for (int y = 0; y < room.getHeight() + 2; y++) {
             for (int x = 0; x < room.getWidth() + 2; x++) {
                 if ((x == 0 || y == 0 || x == room.getWidth() + 1 || y == room.getHeight() + 1)

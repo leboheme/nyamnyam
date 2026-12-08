@@ -6,7 +6,7 @@ public enum RoomMaterial {
     SOLID(TileType.SOLID),
     SLAB(TileType.SLAB),
     PLATFORM(TileType.PLATFORM),
-    REBOUND(TileType.NO_BLOCK);
+    REBOUND(TileType.NO_BLOCK); // Actor surfaces such as bubbles.
 
     private final TileType collisionType;
 
