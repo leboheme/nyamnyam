@@ -38,8 +38,8 @@ public final class PrototypeBalance {
     public static final float BOOF_GAP_JUMP_SPEED = 7.1875f;
     public static final float BOOF_GAP_JUMP_X_FACTOR = 2f;
     public static final int BOOF_MAX_GAP_TILES = 1;
-    public static final int BOOF_MAX_RISE_TILES = 1;
-    public static final float BOOF_RISE_APEX_TILES = 1.25f;
+    public static final int BOOF_MAX_RISE_TILES = 3;
+    public static final float BOOF_RISE_APEX_MARGIN_TILES = 0.25f;
     public static final int BOOF_CONTACT_DAMAGE_HALVES = 1;
 
     public static final float HOPPER_JUMP_PREPARE_SECONDS = 0.18f;

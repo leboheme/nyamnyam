@@ -54,6 +54,8 @@ Read the [architecture guide](docs/ARCHITECTURE.md) for module boundaries, simul
 
 ## Level and Asset Authoring
 
+Do not modify `.tmx` files unless the user explicitly requests it.
+
 Follow the [world authoring and compilation contract](docs/REMAKE_DIRECTION.md#catálogos-de-mundo-y-compilación).
 
 ## Input and State Changes

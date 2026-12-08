@@ -16,6 +16,7 @@ import com.badlogic.gdx.math.MathUtils;
 import java.util.ArrayList;
 import java.util.List;
 
+import static com.aramirezochoa.nyamnyam.Constant.COLLISION_EPSILON;
 import static com.aramirezochoa.nyamnyam.Constant.GAME_MAX_LAG;
 import static com.aramirezochoa.nyamnyam.screen.game.run.PrototypeBalance.BOOF_CONTACT_DAMAGE_HALVES;
 import static com.aramirezochoa.nyamnyam.screen.game.run.PrototypeBalance.BOOF_GAP_JUMP_SPEED;
@@ -23,22 +24,19 @@ import static com.aramirezochoa.nyamnyam.screen.game.run.PrototypeBalance.BOOF_G
 import static com.aramirezochoa.nyamnyam.screen.game.run.PrototypeBalance.BOOF_MAX_GAP_TILES;
 import static com.aramirezochoa.nyamnyam.screen.game.run.PrototypeBalance.BOOF_MAX_RISE_TILES;
 import static com.aramirezochoa.nyamnyam.screen.game.run.PrototypeBalance.BOOF_PAUSE_SECONDS;
-import static com.aramirezochoa.nyamnyam.screen.game.run.PrototypeBalance.BOOF_RISE_APEX_TILES;
+import static com.aramirezochoa.nyamnyam.screen.game.run.PrototypeBalance.BOOF_RISE_APEX_MARGIN_TILES;
 import static com.aramirezochoa.nyamnyam.screen.game.run.PrototypeBalance.BOOF_WALK_MAX_SECONDS;
 import static com.aramirezochoa.nyamnyam.screen.game.run.PrototypeBalance.BOOF_WALK_MIN_SECONDS;
 import static com.aramirezochoa.nyamnyam.screen.game.run.PrototypeBalance.ROOM_RUNTIME_GRAVITY;
 
 /** Coordinates Boof's patrol and its body contact attack. */
 final class BoofBrain implements CreatureBrain {
-    private static final float RISE_JUMP_SPEED = (float) Math.sqrt(2 * ROOM_RUNTIME_GRAVITY * BOOF_RISE_APEX_TILES);
-
     private final SupportedAdvanceState patrol = new SupportedAdvanceState(CreatureAction.PATROL, 1);
-    private final ForwardJumpState hop = new ForwardJumpState(BOOF_GAP_JUMP_SPEED);
+    private final HopState hop = new HopState(BOOF_GAP_JUMP_SPEED, BOOF_GAP_JUMP_X_FACTOR);
     private final RuntimeAttackBox body = RuntimeAttackBox.body();
     private final RuntimeAttackComponent attack;
     private final List<AiTerrainQueries.PlatformRise> rises = new ArrayList<>();
     private boolean contactActive;
-    private float hopXFactor;
     private float walkRemaining;
     private float pauseRemaining;
 
@@ -65,9 +63,6 @@ final class BoofBrain implements CreatureBrain {
         } else {
             states.update(actor, deltaTime);
         }
-        if (states.is(hop.key())) {
-            actor.getIntentComponent().getIntent().horizontal *= hopXFactor;
-        }
         resolveContact(actor);
     }
 
@@ -81,15 +76,13 @@ final class BoofBrain implements CreatureBrain {
         walkRemaining -= dt;
         RuntimeIntent intent = actor.getIntentComponent().getIntent();
         if (walkRemaining > 0) {
-            float speed = actor.getComponent(RuntimeCreatureComponent.class).getWalkSpeed();
-            float riseSpeed = findRiseSpeed(actor, intent.facing, speed);
-            if (riseSpeed > 0) {
-                startHop(actor, states, riseSpeed, 1f);
-                return;
-            }
+            float riseSpeed = findVerticalJumpSpeed(actor);
+            if (riseSpeed > 0 && hop.startVerticalJump(states, actor, riseSpeed)) return;
             if (states.update(actor, dt) != ActorStateSignal.COMPLETE) return;
-            if (!AiTerrainQueries.hasWallAhead(actor, intent.facing, speed * dt) && canCrossGap(actor, intent.facing, speed)) {
-                startHop(actor, states, BOOF_GAP_JUMP_SPEED, BOOF_GAP_JUMP_X_FACTOR);
+            float speed = actor.getComponent(RuntimeCreatureComponent.class).getWalkSpeed();
+            if (!AiTerrainQueries.hasWallAhead(actor, intent.facing, speed * dt)
+                    && canCrossGap(actor, intent.facing, speed)) {
+                states.transitionTo(hop.key(), actor);
                 return;
             }
         }
@@ -97,43 +90,21 @@ final class BoofBrain implements CreatureBrain {
         pauseRemaining = BOOF_PAUSE_SECONDS;
     }
 
-    private void startHop(RuntimeActor actor, ActorStateMachine<RuntimeActor, CreatureAction> states,
-                          float jumpSpeed, float horizontalFactor) {
-        if (states.transitionTo(hop.key(), actor)) {
-            actor.getMotion().velocity.y = jumpSpeed;
-            hopXFactor = horizontalFactor;
-        }
-    }
-
-    private float findRiseSpeed(RuntimeActor actor, DirectionType direction, float speed) {
+    private float findVerticalJumpSpeed(RuntimeActor actor) {
+        if (actor.getMotion().inertia.x != 0) return 0;
+        AiTerrainQueries.findPlatformRises(actor, -COLLISION_EPSILON, COLLISION_EPSILON, rises);
         float halfWidth = actor.getCollision().bounds.width / 2;
-        int sign = direction == DirectionType.RIGHT ? 1 : -1;
-        float velocity = sign * speed + actor.getMotion().inertia.x;
-        if (velocity * sign <= 0) return 0;
-
-        float farX = velocity * (AiMovementProjection.landingTime(RISE_JUMP_SPEED, 0, ROOM_RUNTIME_GRAVITY) + GAME_MAX_LAG);
-        AiTerrainQueries.findPlatformRises(actor, Math.min(0, farX), Math.max(0, farX), rises);
-
         for (AiTerrainQueries.PlatformRise rise : rises) {
-            float height = rise.height();
-            if (height > BOOF_MAX_RISE_TILES) continue;
+            if (rise.height() > BOOF_MAX_RISE_TILES || rise.sourceLeft() > 0 || rise.sourceRight() < 0) continue;
+            float supportWidth = Math.min(halfWidth, rise.targetRight()) - Math.max(-halfWidth, rise.targetLeft());
+            if (supportWidth < halfWidth) continue;
 
-            float landing = velocity * (AiMovementProjection.landingTime(RISE_JUMP_SPEED, height, ROOM_RUNTIME_GRAVITY) + GAME_MAX_LAG);
-            // Account for gravity applied before each movement step.
-            float earlySpeed = RISE_JUMP_SPEED - ROOM_RUNTIME_GRAVITY * GAME_MAX_LAG / 2;
-            float earliestLanding = velocity * AiMovementProjection.landingTime(earlySpeed, height, ROOM_RUNTIME_GRAVITY);
-            if (hasHalfSupport(rise, earliestLanding, halfWidth)
-                    && hasHalfSupport(rise, landing, halfWidth)
-                    && AiTerrainQueries.hasJumpClearance(actor, landing, BOOF_RISE_APEX_TILES)) {
-                return RISE_JUMP_SPEED;
+            float apexHeight = rise.height() + BOOF_RISE_APEX_MARGIN_TILES;
+            if (AiTerrainQueries.hasJumpClearance(actor, 0, apexHeight)) {
+                return (float) Math.sqrt(2 * ROOM_RUNTIME_GRAVITY * apexHeight);
             }
         }
         return 0;
-    }
-
-    private boolean hasHalfSupport(AiTerrainQueries.PlatformRise rise, float center, float halfWidth) {
-        return Math.min(rise.targetRight(), center + halfWidth)
-                - Math.max(rise.targetLeft(), center - halfWidth) >= halfWidth;
     }
 
     private boolean canCrossGap(RuntimeActor actor, DirectionType direction, float speed) {
