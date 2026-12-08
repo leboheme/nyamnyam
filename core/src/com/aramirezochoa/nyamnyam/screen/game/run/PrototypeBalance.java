@@ -100,6 +100,8 @@ public final class PrototypeBalance {
     // Nyam's logical body; atlas frames keep their original render size.
     public static final float NYAM_LOGICAL_WIDTH = 0.875f;
     public static final float NYAM_LOGICAL_HEIGHT = 0.875f;
+    public static final float NYAM_GROUND_JUMP_APEX_TILES = 2.1f;
+    public static final float NYAM_REBOUND_JUMP_APEX_TILES = 1.2f;
     public static final float NYAM_CROUCH_WALK_FACTOR = 0.5f;
     public static final float BASE_ATTACK_RANGE_TILES = 1.0f;
     // TODO: Apply character and item range bonuses through the same run stat calculation.
@@ -113,8 +115,6 @@ public final class PrototypeBalance {
     public static final float BEAM_TERRAIN_PROBE_WIDTH = 0.03125f;
     public static final float BEAM_ORIGIN_VERTICAL_ADJUSTMENT = 0.25f;
     public static final float BUBBLE_SPAWN_ADJUSTMENT = 0.5f;
-
-    public static final float DOUBLE_JUMP_FACTOR = 1f;
 
     // Soul combat P1: provisional feedback and separation window, independent of bubbles.
     public static final float SOUL_SIZE = 0.375f;

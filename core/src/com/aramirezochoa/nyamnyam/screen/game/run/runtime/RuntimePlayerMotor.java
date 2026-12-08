@@ -5,12 +5,19 @@ import com.aramirezochoa.nyamnyam.media.MediaManager;
 import com.aramirezochoa.nyamnyam.screen.game.room.TerrainQueries;
 import com.badlogic.gdx.math.Rectangle;
 
-import static com.aramirezochoa.nyamnyam.screen.game.run.PrototypeBalance.DOUBLE_JUMP_FACTOR;
 import static com.aramirezochoa.nyamnyam.screen.game.run.PrototypeBalance.NYAM_CROUCH_WALK_FACTOR;
+import static com.aramirezochoa.nyamnyam.screen.game.run.PrototypeBalance.NYAM_GROUND_JUMP_APEX_TILES;
 import static com.aramirezochoa.nyamnyam.screen.game.run.PrototypeBalance.NYAM_LOGICAL_HEIGHT;
+import static com.aramirezochoa.nyamnyam.screen.game.run.PrototypeBalance.NYAM_REBOUND_JUMP_APEX_TILES;
+import static com.aramirezochoa.nyamnyam.screen.game.run.PrototypeBalance.ROOM_RUNTIME_GRAVITY;
 
 /** Owns Nyam’s posture, ground jump and one new-press air jump near room supports. */
 public final class RuntimePlayerMotor implements RuntimeRebound {
+    private static final float GROUND_JUMP_SPEED =
+            (float) Math.sqrt(2 * ROOM_RUNTIME_GRAVITY * NYAM_GROUND_JUMP_APEX_TILES);
+    private static final float REBOUND_JUMP_SPEED =
+            (float) Math.sqrt(2 * ROOM_RUNTIME_GRAVITY * NYAM_REBOUND_JUMP_APEX_TILES);
+
     private final MediaManager media;
     private boolean jumpHeld, airJumpReady;
     private boolean crouched;
@@ -25,7 +32,7 @@ public final class RuntimePlayerMotor implements RuntimeRebound {
     }
 
     @Override public void rebound(RuntimeActor actor) {
-        jump(actor.getMotion(), Constant.AVATAR_JUMP_VELOCITY);
+        jump(actor.getMotion(), REBOUND_JUMP_SPEED);
         airJumpReady = true;
     }
 
@@ -37,11 +44,11 @@ public final class RuntimePlayerMotor implements RuntimeRebound {
         updatePosture(actor, motion.grounded && intent.crouch && !intent.jump);
         if (!crouched && intent.jump) {
             if (motion.grounded) {
-                jump(motion, Constant.AVATAR_JUMP_VELOCITY);
+                jump(motion, GROUND_JUMP_SPEED);
                 airJumpReady = true;
             } else if (!jumpHeld && airJumpReady && RuntimeExecutionContext.currentRoom().supportsAirJump(
                     transform.position.x, transform.position.y, transform.size.x, transform.size.y)) {
-                jump(motion, Constant.AVATAR_JUMP_VELOCITY * DOUBLE_JUMP_FACTOR);
+                jump(motion, REBOUND_JUMP_SPEED);
                 airJumpReady = false;
             }
         }

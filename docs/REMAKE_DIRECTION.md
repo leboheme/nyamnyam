@@ -60,7 +60,7 @@ El tileset `room-tools/materials-32.tsx` asigna SOLID, PLATFORM, REBOUND y SLAB 
 
 `RoomInstance` cachea los laterales expuestos de superficies con espacio jugable encima. Al mutar el terreno actualiza la celda, sus vecinos laterales y el inferior. Al pulsar salto se consultan únicamente las celdas que toca el cuerpo lógico. Nyam usa 28×28 para terreno y conserva su sprite de atlas y su hitbox de contactos con inset.
 
-`RuntimePlayerMotor` gestiona la disponibilidad del doble salto según las [reglas de movilidad](GAME_DESIGN.md#movimiento-y-terreno--prueba-provisional). El factor de velocidad vertical se ajusta en `PrototypeBalance.DOUBLE_JUMP_FACTOR`.
+`RuntimePlayerMotor` gestiona la disponibilidad del doble salto según las [reglas de movilidad](GAME_DESIGN.md#movimiento-y-terreno--prueba-provisional). La altura del doble salto y del rebote sobre burbujas se ajusta en `PrototypeBalance.NYAM_REBOUND_JUMP_APEX_TILES`.
 
 `PrototypeBalance.NYAM_SHOT_FORWARD_FRACTION` controla la posición horizontal del centro del BEAM normal, reflejada al disparar a la izquierda. El cuerpo lógico del BEAM tiene 1 tile de altura (`BEAM_LOGICAL_HEIGHT`), centrado verticalmente en Nyam; el sprite conserva su tamaño y se centra sobre ese cuerpo. Al crearlo, su cara de avance puede ajustar el origen vertical hasta media tile (`BEAM_ORIGIN_VERTICAL_ADJUSTMENT`) para aprovechar una abertura próxima, sin desplazarlo horizontalmente. `RuntimePlayerFireController` coloca el proyectil y `RuntimeBeamController` se encarga de su recorrido.
 

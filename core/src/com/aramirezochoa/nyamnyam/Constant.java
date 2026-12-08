@@ -52,7 +52,6 @@ public class Constant {
     // Avatar
     public static final Vector2 AVATAR_DIMENSION = new Vector2(1, 1);
     public static final float AVATAR_WALK_VELOCITY = 4.6875f;
-    public static final float AVATAR_JUMP_VELOCITY = 8.28125f;
 
     // Main avatars
     public static final Vector2 MAIN_AVATAR_SPAWN_POSITION = new Vector2(48, 16);

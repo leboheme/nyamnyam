@@ -125,7 +125,7 @@ El generador coloca rooms diseñadas a mano y elige sus poblaciones con una seed
 
 ### Movimiento y terreno — prueba provisional
 
-El salto reducido conserva la agilidad horizontal y el control aéreo, pero esquivar no debe permitir abandonar automáticamente el territorio del enemigo. Las capacidades de locomoción base se mantienen conocidas por personaje para diseñar recorridos obligatorios accesibles; las ventajas innatas pueden abrir atajos. Las alturas observadas en una prueba no son una plantilla para todas las rooms.
+El salto desde el suelo conserva la agilidad horizontal y el control aéreo. En la prueba de pasillos separados por 3 tiles, los pies de Nyam suben unas 2 tiles y la cabeza se acerca al suelo del pasillo superior. Las capacidades de locomoción base se mantienen conocidas por personaje para diseñar recorridos obligatorios accesibles; las ventajas innatas pueden abrir atajos. Las alturas observadas en una prueba no son una plantilla para todas las rooms.
 
 Nyam puede agacharse con apoyo para avanzar por huecos bajos. La postura reduce su altura a la mitad con los pies fijos y limita su marcha al 50 % de la velocidad normal. Al soltar el control, saltar o perder el apoyo, se incorpora cuando hay espacio suficiente.
 
