@@ -244,9 +244,10 @@ public final class RuntimePhysicsSystem {
                 return;
             }
         }
-        float allowed = movementFraction(actor, bounds, 0, dy);
-        move(actor, 0, dy * allowed);
-        if (allowed < 1) {
+        float displacement = dy > 0 ? limitAtSlab(bounds, dy) : dy;
+        float allowed = movementFraction(actor, bounds, 0, displacement);
+        move(actor, 0, displacement * allowed);
+        if (allowed < 1 || displacement != dy) {
             if (dy < 0) actor.getMotion().grounded = true;
             actor.getMotion().velocity.y = 0;
             actor.getMotion().contactTiles(false, true);
@@ -256,6 +257,24 @@ public final class RuntimePhysicsSystem {
     private void move(RuntimeActor actor, float dx, float dy) {
         actor.getTransform().position.add(dx, dy);
         actor.syncCollisionBounds();
+    }
+
+    /** SLAB is a horizontal segment, so only a rising top can hit its underside. */
+    private float limitAtSlab(Rectangle bounds, float dy) {
+        int tile = collisionWorld.getTileSize();
+        float top = bounds.y + bounds.height;
+        int left = (int) Math.floor((bounds.x + COLLISION_EPSILON) / tile);
+        int right = (int) Math.floor((bounds.x + bounds.width - COLLISION_EPSILON) / tile);
+        int first = (int) Math.ceil((top - COLLISION_EPSILON) / tile);
+        int last = (int) Math.floor((top + dy) / tile);
+        for (int line = first; line <= last; line++) {
+            for (int col = left; col <= right; col++) {
+                if (materialAt(col, line - 1) == RoomMaterial.SLAB) {
+                    return Math.max(0, line * tile - top);
+                }
+            }
+        }
+        return dy;
     }
 
     /** A supporting top is hit only when crossed downwards from above. */

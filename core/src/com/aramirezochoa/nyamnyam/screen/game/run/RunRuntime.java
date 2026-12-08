@@ -15,6 +15,8 @@ import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Input;
 import com.badlogic.gdx.graphics.g2d.BitmapFont;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
+import com.badlogic.gdx.graphics.g2d.TextureAtlas;
+import com.badlogic.gdx.graphics.g2d.TextureRegion;
 
 /** Coordinates input and presentation for the visible room; gameplay belongs to its area. */
 public class RunRuntime {
@@ -23,6 +25,7 @@ public class RunRuntime {
     private final GameplayCamera camera;
     private final Vector2 portalDestination = new Vector2();
     private final RoomRenderer roomRenderer;
+    private final TextureRegion background;
     private final SpriteBatch entityBatch = new SpriteBatch();
     private final NavigationDebugRenderer navigationDebugRenderer = new NavigationDebugRenderer();
     private final PlayerInput playerInput = new PlayerInput();
@@ -37,7 +40,9 @@ public class RunRuntime {
         debugResistanceFont = mediaManager.get("data/game/font-14.fnt");
         placement = runState.getCurrentFloor().getCurrentPlacement();
         camera = new GameplayCamera(Constant.GAMEPLAY_VIEWPORT_WIDTH, Constant.GAMEPLAY_VIEWPORT_HEIGHT);
-        roomRenderer = new RoomRenderer(mediaManager.get("data/stages/tiles.png"));
+        TextureAtlas backgrounds = mediaManager.get("data/game/background.atlas");
+        background = backgrounds.findRegion("background", 0);
+        roomRenderer = new RoomRenderer();
         roomRuntime = new RoomRuntime(mediaManager, gameStatus, runState,
                 placement, spawnX, spawnY, playerInput);
     }
@@ -87,11 +92,13 @@ public class RunRuntime {
         }
         camera.apply();
         Matrix4 projection = camera.getCamera().combined;
+        entityBatch.setProjectionMatrix(projection);
+        entityBatch.begin();
+        entityBatch.draw(background, 0, 0, worldWidth, worldHeight);
+        entityBatch.end();
         roomRenderer.render(room, projection);
-        roomRenderer.renderBoundary(room, projection);
         if (roomRuntime.hasNavigation()) navigationDebugRenderer.render(placement, projection);
         navigationDebugRenderer.renderPortals(room, projection);
-        entityBatch.setProjectionMatrix(projection);
         roomRuntime.renderEntities(entityBatch);
         if (platformProfileIndex >= 0 || actorDebug) renderDebug(room, projection);
     }

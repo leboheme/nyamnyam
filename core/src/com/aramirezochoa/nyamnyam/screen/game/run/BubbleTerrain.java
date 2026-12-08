@@ -1,6 +1,7 @@
 package com.aramirezochoa.nyamnyam.screen.game.run;
 
 import com.aramirezochoa.nyamnyam.screen.game.room.CollisionWorld;
+import com.aramirezochoa.nyamnyam.screen.game.room.TileType;
 import com.badlogic.gdx.math.Vector2;
 import com.badlogic.gdx.utils.FloatArray;
 
@@ -28,7 +29,8 @@ public class BubbleTerrain {
         int top = (int) Math.floor((y + height - BUBBLE_TERRAIN_EDGE_EPSILON) / tileSize);
         for (int tx = left; tx <= right; tx++) {
             for (int ty = bottom; ty <= top; ty++) {
-                if (world.hasTile(tx, ty)) return false;
+                if (world.hasTile(tx, ty) && (world.getTileType(tx, ty) != TileType.SLAB
+                        || y + height > (ty + 1) * tileSize + BUBBLE_TERRAIN_EDGE_EPSILON)) return false;
             }
         }
         return true;
@@ -62,7 +64,8 @@ public class BubbleTerrain {
                 if (!world.hasTile(col, row) && world.containsBounds(tx, ty, tile, tile)) continue;
                 addPlacement(placementXs, tx - width, x, maxOffsetX);
                 addPlacement(placementXs, tx + tile, x, maxOffsetX);
-                addPlacement(placementYs, ty - height, y, maxOffsetY);
+                float underside = world.getTileType(col, row) == TileType.SLAB ? ty + tile : ty;
+                addPlacement(placementYs, underside - height, y, maxOffsetY);
                 addPlacement(placementYs, ty + tile, y, maxOffsetY);
             }
         }
@@ -106,29 +109,32 @@ public class BubbleTerrain {
         int top = (int) Math.floor(Math.max(y0, y1) / tileSize);
         for (int tx = left; tx <= right; tx++) {
             for (int ty = bottom; ty <= top; ty++) {
-                if (world.hasTile(tx, ty) && intersectsTile(x0, y0, x1 - x0, y1 - y0,
-                        tx * tileSize, ty * tileSize, tileSize)) return false;
+                if (!world.hasTile(tx, ty)) continue;
+                boolean slab = world.getTileType(tx, ty) == TileType.SLAB;
+                if (intersectsTile(x0, y0, x1 - x0, y1 - y0, tx * tileSize,
+                        (ty + (slab ? 1 : 0)) * tileSize, tileSize, slab ? 0 : tileSize)) return false;
             }
         }
         return true;
     }
 
-    private boolean intersectsTile(float x, float y, float dx, float dy, float left, float bottom, int size) {
+    private boolean intersectsTile(float x, float y, float dx, float dy, float left, float bottom, int width, int height) {
         float enter = 0;
         float exit = 1;
         if (dx == 0) {
-            if (x <= left || x >= left + size) return false;
+            if (x <= left || x >= left + width) return false;
         } else {
             float t0 = (left - x) / dx;
-            float t1 = (left + size - x) / dx;
+            float t1 = (left + width - x) / dx;
             enter = Math.max(enter, Math.min(t0, t1));
             exit = Math.min(exit, Math.max(t0, t1));
         }
         if (dy == 0) {
-            if (y <= bottom || y >= bottom + size) return false;
+            if (height == 0) return y == bottom && enter <= exit;
+            if (y <= bottom || y >= bottom + height) return false;
         } else {
             float t0 = (bottom - y) / dy;
-            float t1 = (bottom + size - y) / dy;
+            float t1 = (bottom + height - y) / dy;
             enter = Math.max(enter, Math.min(t0, t1));
             exit = Math.min(exit, Math.max(t0, t1));
         }

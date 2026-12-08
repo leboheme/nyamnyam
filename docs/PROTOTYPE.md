@@ -15,6 +15,7 @@ Usar los [controles del revamp](REMAKE_DIRECTION.md#controles-y-consola).
 - Intentar coronar una plataforma a dos tiles de desnivel desde ambos lados con una segunda pulsación de salto. Activar F10 para localizar los cantos de SOLID y comprobar que el lateral de PLATFORM no concede el salto.
 - Pintar REBOUND en un hueco. Mantener salto al caer sobre la tile y comprobar que se atraviesa. Soltar y volver a pulsar al cruzarla para gastar el doble salto, repetir la pulsación antes de aterrizar y comprobar que la carga se recupera después de rebotar sobre una burbuja.
 - Probar disparo y movimiento durante el doble salto, plataformas finas desde abajo y sólidos en pasos estrechos.
+- Pintar una fila de SLAB y otra de PLATFORM a la misma altura. Pasar por el hueco inferior, intentar atravesarlas con un salto y aterrizar sobre ambas. La losa continua bloquea al alcanzar el segmento desde abajo. La discontinua permite cruzar desde abajo.
 
 Para comparar variantes, repetir la misma sala con `room <nombre>` y `restart`, y anotar qué cambió en cada prueba. Fijarse en dónde hay espacio para saltar y disparar, cómo se vuelve al combate tras esquivar y qué rutas toman las criaturas. F10 permite inspeccionar las cajas y F11 los apoyos y las subidas detectadas. La sección de [combate](#combate-burbujas-y-derrota) recoge las comprobaciones específicas de `room boofs`.
 

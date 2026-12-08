@@ -28,7 +28,7 @@ Los TMX de diseño de `world_01` están en `art_files/stages/rooms/world_01/1x1/
 
 Una tile equivale a una unidad del mundo. Las posiciones y dimensiones permiten fracciones de tile. Los tiempos se expresan en segundos, las velocidades en tiles/s y las aceleraciones en tiles/s². Las consultas de terreno, la física y la cámara usan esta escala.
 
-El catálogo conserva el formato de autoría. En `world_01` cada celda de autoría mide 32 px y el tileset de materiales en Tiled usa `room-tools/materials-32.tsx`. Al construir una sala, `RoomLoader` normaliza las coordenadas de puertas, portales y emisores a partir del tamaño de tile del catálogo. Los spawns y atractores ya se exportan en tiles. El margen implícito sigue siendo de una tile. El render de terreno amplía las regiones de 16 px del atlas hasta llenar una celda. La interfaz conserva sus coordenadas de pantalla.
+El catálogo conserva el formato de autoría. En `world_01` cada celda de autoría mide 32 px y el tileset de materiales en Tiled usa `room-tools/materials-32.tsx`. Al construir una sala, `RoomLoader` normaliza las coordenadas de puertas, portales y emisores a partir del tamaño de tile del catálogo. Los spawns y atractores ya se exportan en tiles. El margen implícito sigue siendo de una tile. El prototipo dibuja el terreno con formas planas sobre el fondo diurno del atlas legacy. SOLID y SLAB son oscuros y PLATFORM es una línea discontinua del mismo color. Las superficies finas se dibujan con 4 px a la escala de autoría. La interfaz conserva sus coordenadas de pantalla.
 
 ### Generación reproducible
 
@@ -56,7 +56,7 @@ La cámara sigue al protagonista dentro de los límites de la sala. Limita la ve
 
 ### Materiales y doble salto
 
-El tileset compartido `room-tools/materials.tsx` asigna SOLID, PLATFORM y REBOUND a los códigos de celda `s`, `p` y `r`. El compilador sigue aceptando el nombre histórico `floor` como SOLID. El runtime de actores usa `RoomMaterial` tanto para celdas como para cajas de actores. Las cajas empiezan en DEFAULT y las burbujas usan REBOUND. La física resuelve el rebote sobre cajas de actores y comunica el resultado del contacto. El motor de Nyam consulta las tiles REBOUND para el doble salto del [GDD](GAME_DESIGN.md#p7--combate-recursos-y-supervivencia).
+El tileset `room-tools/materials-32.tsx` asigna SOLID, PLATFORM, REBOUND y SLAB a los códigos de celda `s`, `p`, `r` y `l`. Los laboratorios antiguos usan `room-tools/materials.tsx`. El compilador sigue aceptando el nombre histórico `floor` como SOLID. El runtime de actores usa `RoomMaterial` tanto para celdas como para cajas de actores. Las cajas empiezan en DEFAULT y las burbujas usan REBOUND. La física resuelve el rebote sobre cajas de actores y comunica el resultado del contacto. El motor de Nyam consulta las tiles REBOUND para el doble salto del [GDD](GAME_DESIGN.md#p7--combate-recursos-y-supervivencia).
 
 `RoomInstance` cachea los laterales expuestos de superficies con espacio jugable encima. Al mutar el terreno actualiza la celda, sus vecinos laterales y el inferior. Al pulsar salto se consultan únicamente las celdas que toca el cuerpo lógico. Nyam usa 28×28 para terreno y conserva su sprite de atlas y su hitbox de contactos con inset.
 

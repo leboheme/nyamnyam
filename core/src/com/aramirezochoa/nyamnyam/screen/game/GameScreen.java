@@ -182,7 +182,7 @@ public class GameScreen extends AbstractScreen {
         gameUserInterface.update(delta);
 
         // Render
-        Gdx.graphics.getGL20().glClearColor(0, 0, 0, 1);
+        Gdx.graphics.getGL20().glClearColor(0.26f, 0.31f, 0.37f, 1f);
         Gdx.graphics.getGL20().glClear(GL20.GL_COLOR_BUFFER_BIT | GL20.GL_DEPTH_BUFFER_BIT);
 
         runRuntime.render(delta);

@@ -4,6 +4,7 @@ package com.aramirezochoa.nyamnyam.screen.game.room;
 public enum RoomMaterial {
     DEFAULT(TileType.NO_BLOCK),
     SOLID(TileType.SOLID),
+    SLAB(TileType.SLAB),
     PLATFORM(TileType.PLATFORM),
     REBOUND(TileType.NO_BLOCK);
 
@@ -14,10 +15,10 @@ public enum RoomMaterial {
     }
 
     /** Optical occlusion is independent of directional collision faces. */
-    public boolean blocksSight() { return this == SOLID || this == PLATFORM; }
+    public boolean blocksSight() { return this == SOLID || this == SLAB || this == PLATFORM; }
 
     public boolean supportsTop() { return collisionType.supportsTop(); }
-    public boolean blocksOccupancy() { return collisionType.blocksFromBelow(); }
+    public boolean blocksOccupancy() { return collisionType.blocksFromLeft(); }
 
     public TileType getCollisionType() { return collisionType; }
 }

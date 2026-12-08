@@ -3,7 +3,10 @@ package com.aramirezochoa.nyamnyam.screen.game.run;
 import com.aramirezochoa.nyamnyam.screen.game.room.RoomCollisionWorld;
 import com.aramirezochoa.nyamnyam.screen.game.room.RoomConnector;
 import com.aramirezochoa.nyamnyam.screen.game.room.RoomInstance;
+import com.aramirezochoa.nyamnyam.screen.game.room.TileType;
 import com.badlogic.gdx.math.Vector2;
+
+import static com.aramirezochoa.nyamnyam.Constant.COLLISION_EPSILON;
 
 /** Finds clear player positions using room geometry, without authored arrival points. */
 public final class RoomEntryResolver {
@@ -70,7 +73,8 @@ public final class RoomEntryResolver {
         int lastY = (int) Math.floor((y + height - EDGE_INSET / 2f) / tile);
         for (int row = firstY; row <= lastY; row++) {
             for (int col = firstX; col <= lastX; col++) {
-                if (world.hasTile(col, row)) return false;
+                if (world.hasTile(col, row) && (world.getTileType(col, row) != TileType.SLAB
+                        || y + height > (row + 1) * tile + COLLISION_EPSILON)) return false;
             }
         }
         return true;

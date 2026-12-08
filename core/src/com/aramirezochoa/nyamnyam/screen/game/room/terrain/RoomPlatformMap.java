@@ -53,9 +53,9 @@ public final class RoomPlatformMap {
             for (int col = 0; col < columns; col++) {
                 float centerX = (col + 0.5f) * tile;
                 float footY = row * tile;
-                if (!terrain.containsBounds(centerX, footY, 0.0625f, tile)
-                        || terrain.getTileType(col, row).blocksFromBelow()) continue;
-                clearance[row][col] = tile + (row + 1 < rows ? clearance[row + 1][col] : 0);
+                TileType type = terrain.getTileType(col, row);
+                if (!terrain.containsBounds(centerX, footY, 0.0625f, tile) || type == TileType.SOLID) continue;
+                clearance[row][col] = tile + (type != TileType.SLAB && row + 1 < rows ? clearance[row + 1][col] : 0);
                 supported[row][col] = TerrainQueries.hasSupportAt(terrain, centerX, footY);
             }
         }
@@ -88,7 +88,7 @@ public final class RoomPlatformMap {
         for (int col = 0; col < columns; col++) {
             int platform = 0;
             for (int row = rows - 1; row >= 0; row--) {
-                if (clearance[row][col] == 0) {
+                if (clearance[row][col] == 0 || terrain.getTileType(col, row) == TileType.SLAB) {
                     platform = 0;
                 } else if (supported[row][col]) {
                     platformAbove[row][col] = platform;

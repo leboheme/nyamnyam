@@ -129,7 +129,7 @@ El salto reducido conserva la agilidad horizontal y el control aéreo, pero esqu
 
 Nyam puede agacharse con apoyo para avanzar por huecos bajos. La postura reduce su altura a la mitad con los pies fijos y limita su marcha al 50 % de la velocidad normal. Al soltar el control, saltar o perder el apoyo, se incorpora cuando hay espacio suficiente.
 
-El suelo sólido bloquea por todas sus caras. La plataforma fina permite pasar desde abajo o de lado y sostiene al caer. La tile REBOUND es atravesable y sirve de apoyo para el doble salto.
+SOLID ocupa toda la celda y bloquea por todas sus caras. SLAB tiene una superficie en el borde superior de la celda que sostiene al caer y bloquea al saltar desde abajo. La plataforma fina permite pasar desde abajo o de lado y sostiene al caer. La tile REBOUND es atravesable y sirve de apoyo para el doble salto.
 
 Cada salto normal, incluido el rebote sobre una burbuja, habilita un doble salto. Una nueva pulsación aérea de salto lo consume al tocar de lado un extremo expuesto de SOLID o al atravesar REBOUND. El doble salto inicia un nuevo ascenso con menor velocidad vertical que el salto normal y conserva el movimiento horizontal. Ambos apoyos comparten la carga. Una pulsación fuera de ellos conserva la carga, y mantener el botón permite seguir rebotando sobre burbujas.
 

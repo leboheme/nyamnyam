@@ -16,7 +16,6 @@ public class Constant {
     public static final float SCREEN_HEIGHT = 480;
     public static final float SCREEN_GAME_Y_OFFSET = -80f;
     public static final int TILE_SIZE = 1;
-    public static final int TERRAIN_TEXTURE_TILE_PIXELS = 16;
     public static final int WORLD_PIXELS_PER_TILE = 32;
     /** Margin for collision boundaries, in tiles. */
     public static final float COLLISION_EPSILON = 0.0003125f;
@@ -27,10 +26,10 @@ public class Constant {
     public static final float GAME_CAMERA_HEIGHT = GAME_CAMERA_WIDTH * SCREEN_HEIGHT / SCREEN_WIDTH;
     public static final int WORLD_ROOM_TILES_WIDTH = 15;
     public static final int WORLD_ROOM_TILES_HEIGHT = 9;
-    public static final int GAMEPLAY_VIEWPORT_TILES_WIDTH = 18;
-    public static final int GAMEPLAY_VIEWPORT_TILES_HEIGHT = 11;
-    public static final float GAMEPLAY_VIEWPORT_WIDTH = TILE_SIZE * GAMEPLAY_VIEWPORT_TILES_WIDTH;
-    public static final float GAMEPLAY_VIEWPORT_HEIGHT = TILE_SIZE * GAMEPLAY_VIEWPORT_TILES_HEIGHT;
+    public static final float GAMEPLAY_VERTICAL_MARGIN = 32f / WORLD_PIXELS_PER_TILE;
+    public static final float GAMEPLAY_VIEWPORT_HEIGHT = (WORLD_ROOM_TILES_HEIGHT + 2) * TILE_SIZE
+            + 2 * GAMEPLAY_VERTICAL_MARGIN;
+    public static final float GAMEPLAY_VIEWPORT_WIDTH = GAMEPLAY_VIEWPORT_HEIGHT * (18f / 11f);
 
     // Game
     public static final Vector2 GRAVITY = new Vector2(0, -16.0f);

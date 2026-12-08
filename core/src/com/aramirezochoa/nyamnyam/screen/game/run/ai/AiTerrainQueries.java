@@ -98,7 +98,9 @@ public final class AiTerrainQueries {
         int tile = terrain.getTileSize();
         for (int row = (int) (body.y / tile); row < Math.ceil(top / tile); row++) {
             for (int col = (int) (left / tile); col < Math.ceil(right / tile); col++) {
-                if (terrain.hasTile(col, row) && terrain.getTileType(col, row) == TileType.SOLID) return false;
+                TileType type = terrain.getTileType(col, row);
+                if (type == TileType.SOLID || (type == TileType.SLAB
+                        && top > (row + 1) * tile + COLLISION_EPSILON)) return false;
             }
         }
         return true;

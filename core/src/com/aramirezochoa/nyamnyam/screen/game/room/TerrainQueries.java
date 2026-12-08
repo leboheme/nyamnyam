@@ -140,7 +140,8 @@ public final class TerrainQueries {
         int top = (int) Math.floor((y + height - COLLISION_EPSILON) / tile);
         for (int col = left; col <= right; col++) {
             for (int row = bottom; row <= top; row++) {
-                if (world.hasTile(col, row)) return false;
+                if (world.hasTile(col, row) && (world.getTileType(col, row) != TileType.SLAB
+                        || y + height > (row + 1) * tile + COLLISION_EPSILON)) return false;
             }
         }
         return true;
@@ -160,12 +161,13 @@ public final class TerrainQueries {
         float stepY = sy == 0 ? Float.POSITIVE_INFINITY : Math.abs(tile / dy);
         float nextX = sx == 0 ? Float.POSITIVE_INFINITY : ((col + (sx > 0 ? 1 : 0)) * tile - fromX) / dx;
         float nextY = sy == 0 ? Float.POSITIVE_INFINITY : ((row + (sy > 0 ? 1 : 0)) * tile - fromY) / dy;
-        if (world.blocksSight(col, row)) return false;
+        if (blocksSight(world, col, row, fromX, fromY, dx, dy)) return false;
         while (col != endCol || row != endRow) {
             float crossX = col == endCol ? Float.POSITIVE_INFINITY : nextX;
             float crossY = row == endRow ? Float.POSITIVE_INFINITY : nextY;
             if (crossX == crossY) {
-                if (world.blocksSight(col + sx, row) || world.blocksSight(col, row + sy)) return false;
+                if (blocksSight(world, col + sx, row, fromX, fromY, dx, dy)
+                        || blocksSight(world, col, row + sy, fromX, fromY, dx, dy)) return false;
                 col += sx;
                 row += sy;
                 nextX += stepX;
@@ -177,8 +179,21 @@ public final class TerrainQueries {
                 row += sy;
                 nextY += stepY;
             }
-            if (world.blocksSight(col, row)) return false;
+            if (blocksSight(world, col, row, fromX, fromY, dx, dy)) return false;
         }
         return true;
+    }
+
+    private static boolean blocksSight(CollisionWorld world, int col, int row,
+                                       float x, float y, float dx, float dy) {
+        if (!world.blocksSight(col, row)) return false;
+        if (world.getTileType(col, row) != TileType.SLAB) return true;
+        int tile = world.getTileSize();
+        float line = (row + 1) * tile;
+        float left = col * tile, right = left + tile;
+        if (dy == 0) return y == line && Math.max(x, x + dx) >= left && Math.min(x, x + dx) <= right;
+        float t = (line - y) / dy;
+        float crossing = x + t * dx;
+        return t >= 0 && t <= 1 && crossing >= left && crossing <= right;
     }
 }

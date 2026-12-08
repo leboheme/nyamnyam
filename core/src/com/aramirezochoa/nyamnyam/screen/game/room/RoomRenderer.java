@@ -1,76 +1,55 @@
 package com.aramirezochoa.nyamnyam.screen.game.room;
 
-import com.aramirezochoa.nyamnyam.Constant;
-import com.badlogic.gdx.graphics.Texture;
-import com.badlogic.gdx.graphics.g2d.SpriteBatch;
-import com.badlogic.gdx.graphics.g2d.TextureRegion;
+import com.badlogic.gdx.graphics.Color;
+import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
 import com.badlogic.gdx.math.Matrix4;
 
-/** Renders room materials using the visual assignment stored on the runtime room. */
+import static com.aramirezochoa.nyamnyam.Constant.WORLD_PIXELS_PER_TILE;
+
+/** Draws the prototype terrain and its enclosure in world coordinates. */
 public class RoomRenderer {
+    private static final Color DARK = new Color(0x181818ff);
+    private static final Color REBOUND = new Color(0x42c8c8ff);
+    private static final float SURFACE_HEIGHT = 4f / WORLD_PIXELS_PER_TILE;
+    private static final int DASHES_PER_TILE = 4;
 
-    private final SpriteBatch batch = new SpriteBatch();
-    private final TextureRegion[] tileRegions;
-    private final TextureRegion[] platformRegions;
-    private final int tilesetColumns;
-
-    public RoomRenderer(Texture tilesTexture) {
-        tilesetColumns = tilesTexture.getWidth() / Constant.TERRAIN_TEXTURE_TILE_PIXELS;
-        int tileRows = tilesTexture.getHeight() / Constant.TERRAIN_TEXTURE_TILE_PIXELS;
-        int tileCount = tilesetColumns * tileRows;
-        tileRegions = new TextureRegion[tileCount];
-        platformRegions = new TextureRegion[tileCount];
-        for (int tileIndex = 0; tileIndex < tileCount; tileIndex++) {
-            int x = tileIndex % tilesetColumns * Constant.TERRAIN_TEXTURE_TILE_PIXELS;
-            int y = tileIndex / tilesetColumns * Constant.TERRAIN_TEXTURE_TILE_PIXELS;
-            tileRegions[tileIndex] = new TextureRegion(tilesTexture, x, y, Constant.TERRAIN_TEXTURE_TILE_PIXELS, Constant.TERRAIN_TEXTURE_TILE_PIXELS);
-            platformRegions[tileIndex] = new TextureRegion(tilesTexture, x, y, Constant.TERRAIN_TEXTURE_TILE_PIXELS, Constant.TERRAIN_TEXTURE_TILE_PIXELS / 2);
-        }
-    }
+    private final ShapeRenderer shapes = new ShapeRenderer();
 
     public void render(RoomInstance room, Matrix4 projection) {
-        if (room == null) {
-            return;
-        }
-        batch.setProjectionMatrix(projection);
-        batch.setColor(1, 1, 1, 1);
-        batch.begin();
-        for (int y = 0; y < room.getHeight(); y++) {
-            for (int x = 0; x < room.getWidth(); x++) {
-                RoomAppearance appearance = room.getAppearanceAt(x, y);
-                if (appearance != null) {
-                    int tile = room.getTileSize();
-                    RoomMaterial material = room.getMaterialAt(x, y);
-                    boolean platform = material == RoomMaterial.PLATFORM;
-                    float height = platform ? tile / 2f : tile;
-                    TextureRegion region = (platform ? platformRegions : tileRegions)[appearance.getTileIndex()];
-                    if (material == RoomMaterial.REBOUND) batch.setColor(0.35f, 1f, 1f, 0.45f);
-                    batch.draw(region, (x + 1) * tile,
-                            (room.getHeight() - y + 1) * tile - height, tile, height);
-                    if (material == RoomMaterial.REBOUND) batch.setColor(1, 1, 1, 1);
+        shapes.setProjectionMatrix(projection);
+        shapes.begin(ShapeRenderer.ShapeType.Filled);
+        int tile = room.getTileSize();
+        for (int row = 0; row < room.getHeight(); row++) {
+            for (int col = 0; col < room.getWidth(); col++) {
+                RoomMaterial material = room.getMaterialAt(col, row);
+                if (material == null) continue;
+                float x = (col + 1) * tile;
+                float top = (room.getHeight() - row + 1) * tile;
+                float thickness = tile * SURFACE_HEIGHT;
+                shapes.setColor(material == RoomMaterial.REBOUND ? REBOUND : DARK);
+                switch (material) {
+                    case SOLID, REBOUND -> shapes.rect(x, top - tile, tile, tile);
+                    case SLAB -> shapes.rect(x, top - thickness, tile, thickness);
+                    case PLATFORM -> {
+                        float pitch = tile / (float) DASHES_PER_TILE;
+                        for (int dash = 0; dash < DASHES_PER_TILE; dash++) {
+                            shapes.rect(x + dash * pitch, top - thickness, pitch * 0.75f, thickness);
+                        }
+                    }
+                    case DEFAULT -> { }
                 }
             }
         }
-        batch.end();
-    }
-
-    /** Draws implicit enclosure tiles; adjacent areas share the same separator row. */
-    public void renderBoundary(RoomInstance room, Matrix4 projection) {
-        RoomAppearance appearance = room.getBoundaryAppearance();
-        if (appearance == null) return;
-        int tile = room.getTileSize();
-        batch.setProjectionMatrix(projection);
-        batch.setColor(1, 1, 1, 1);
-        batch.begin();
+        shapes.setColor(DARK);
         for (int y = 0; y < room.getHeight() + 2; y++) {
             for (int x = 0; x < room.getWidth() + 2; x++) {
                 if ((x == 0 || y == 0 || x == room.getWidth() + 1 || y == room.getHeight() + 1)
                         && !isDoorCell(room, x, y)) {
-                    batch.draw(tileRegions[appearance.getTileIndex()], x * tile, y * tile, tile, tile);
+                    shapes.rect(x * tile, y * tile, tile, tile);
                 }
             }
         }
-        batch.end();
+        shapes.end();
     }
 
     private boolean isDoorCell(RoomInstance room, int x, int y) {
@@ -86,6 +65,6 @@ public class RoomRenderer {
     }
 
     public void dispose() {
-        batch.dispose();
+        shapes.dispose();
     }
 }
