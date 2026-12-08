@@ -33,6 +33,7 @@ Distinguish provisional implementation limits from general design rules.
 - Work on one explicitly requested task at a time.
 - Prefer understanding and preserving existing behavior before refactoring.
 - Before adding or changing a shared gameplay or AI API, including internal perception queries, behavior contracts, and combat events, explain its proposed inputs, outputs, and rules to the user and obtain explicit agreement. Do not infer API approval from approval of a creature's behavior or a broader feature.
+- Before editing a creature brain or AI state, identify the existing `AiQueries` methods it will use. Follow the [AI query boundary](docs/ARCHITECTURE.md#decisión-y-percepción) and propose any missing query for explicit approval. Approval of a terrain precalculation does not approve an AI query that consumes it.
 - Follow existing Java, LibGDX, and project naming conventions.
 - Keep code and identifiers in English.
 - Do not create, delete, rename, or rewrite tests unless explicitly asked.
@@ -66,6 +67,8 @@ See the [input contract](docs/REMAKE_DIRECTION.md#controles-y-consola).
 3. Prefer a data-driven level or enum change when the behavior already has a corresponding content hook.
 4. Run `git diff --check` and the narrowest relevant Gradle compile check.
 5. Report runtime verification separately when the application was not launched.
+
+For AI changes, review the diff before completion for direct terrain or perception access from brains and states. Check for `RoomPlatformMap`, `TerrainQueries`, `CollisionWorld`, and indirect access through `RuntimeExecutionContext`. Flag existing violations outside the requested change.
 
 ## Done Criteria
 

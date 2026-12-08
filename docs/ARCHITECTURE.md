@@ -37,7 +37,9 @@ El controlador común posee una sola FSM por criatura. El controlador recibe el 
 
 El cerebro decide cuándo actuar y cómo encadenar acciones. Los estados reutilizables ejecutan acciones configurables y gestionan su entrada, actualización y salida. Al añadir una acción que pueden compartir varios cerebros, se implementa en un estado independiente. Los umbrales, probabilidades y decisiones de transición propios de cada criatura quedan en su cerebro.
 
-Las consultas compartidas de IA resuelven percepción y geometría. El cerebro elige cuándo consultar y cómo interpretar el resultado. El [contrato técnico](REMAKE_DIRECTION.md#visión-de-actores) describe las consultas disponibles.
+Los cerebros y los estados de IA consultan el terreno y la percepción a través de `AiQueries`. Esa clase encapsula el acceso al mapa de plataformas, las consultas de terreno y el mundo de colisión, incluso cuando los servicios se obtienen mediante `RuntimeExecutionContext`. Las consultas exponen información geométrica y de percepción en términos del comportamiento que la consume. El cerebro decide cuándo consultar, aplica los límites de locomoción de la criatura y elige su acción. Por ejemplo, la consulta devuelve apoyos superiores con su desnivel y Boof decide si puede alcanzarlos con su salto.
+
+La física, la construcción de la sala y los overlays que visualizan el precálculo pueden acceder directamente a la geometría. El [contrato técnico](REMAKE_DIRECTION.md#consultas-de-terreno-y-capacidades-compartidas) describe las consultas disponibles.
 
 Una consulta compartida sirve cuando varios comportamientos necesitan la misma información. Un componente conserva el estado y toma las decisiones de su actor. Un sistema coordina los casos que requieren una resolución común entre actores.
 
