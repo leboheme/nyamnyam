@@ -131,9 +131,13 @@ Nyam puede agacharse con apoyo para avanzar por huecos bajos. La postura reduce 
 
 SOLID ocupa toda la celda y bloquea por todas sus caras. SLAB tiene una superficie en el borde superior de la celda que sostiene al caer y bloquea al saltar desde abajo. La plataforma fina permite pasar desde abajo o de lado y sostiene al caer.
 
+Sobre PLATFORM, Nyam puede mantener abajo y pulsar salto para dejarse caer. Atraviesa el apoyo actual y puede aterrizar en la plataforma de debajo con la misma pulsación.
+
 Cada salto normal, incluido el rebote sobre una burbuja, habilita un doble salto. Una nueva pulsación aérea de salto lo consume al tocar una franja de rebote. SOLID y SLAB ofrecen franjas verticales en sus cantos expuestos. PLATFORM ofrece una franja horizontal justo debajo de su superficie. Las franjas verticales tienen 0,1 tile de grosor y abarcan 1 tile de alto. La franja horizontal tiene 0,2 tile de grosor. El doble salto inicia un nuevo ascenso con menor velocidad vertical que el salto normal y conserva el movimiento horizontal. Todos los apoyos comparten la carga. Una pulsación fuera de ellos conserva la carga, y mantener el botón permite seguir rebotando sobre burbujas.
 
 Para un canto vertical, el contacto se mide con el 35 % lateral de la caja de Nyam en la dirección del movimiento pedido, o hacia donde mira si no pulsa una dirección. Al rebotar en SLAB, Nyam queda al ras si intenta avanzar hacia la losa mientras sube. Puede entrar al despejarla con los pies y puede apartarse hacia el hueco durante el ascenso.
+
+Nyam también puede rebotar en un canto al caer tras salir caminando de un apoyo. El rebote admite una pulsación hasta 0,06 s antes de tocar la franja o hasta 0,06 s después de dejarla. En SLAB, la pulsación tardía admite hasta 0,1 tile de corrección hacia el hueco.
 
 Ataques enemigos con preparación/ejecución/recuperación quedan para una iteración posterior.
 

@@ -10,9 +10,12 @@ public class RoomInstance {
     private static final float VERTICAL_LEDGE_THICKNESS_IN_TILES = 0.1f;
     private static final float HORIZONTAL_LEDGE_THICKNESS_IN_TILES = 0.2f;
     private static final RoomLedge[] NO_LEDGES = new RoomLedge[0];
-    private static final AirJumpSupport FREE_AIR_JUMP = new AirJumpSupport(null);
+    private static final AirJumpSupport LEFT_AIR_JUMP = new AirJumpSupport(RoomLedge.Side.LEFT, null);
+    private static final AirJumpSupport RIGHT_AIR_JUMP = new AirJumpSupport(RoomLedge.Side.RIGHT, null);
+    private static final AirJumpSupport TOP_AIR_JUMP = new AirJumpSupport(RoomLedge.Side.TOP, null);
 
-    public record AirJumpSupport(RoomLedge slabEdge) { }
+    /** The terrain edge's orientation, plus its bounds when a slab needs horizontal alignment. */
+    public record AirJumpSupport(RoomLedge.Side side, RoomLedge slabEdge) { }
 
     private final int width;
     private final int height;
@@ -129,8 +132,12 @@ public class RoomInstance {
                         case RIGHT -> !towardRight && edge.touches(x, y, x + sideWidth, top);
                     };
                     if (touches) {
-                        return materials[row][col] == RoomMaterial.SLAB
-                                ? new AirJumpSupport(edge) : FREE_AIR_JUMP;
+                        if (materials[row][col] == RoomMaterial.SLAB) return new AirJumpSupport(edge.side(), edge);
+                        return switch (edge.side()) {
+                            case LEFT -> LEFT_AIR_JUMP;
+                            case RIGHT -> RIGHT_AIR_JUMP;
+                            case TOP -> TOP_AIR_JUMP;
+                        };
                     }
                 }
             }

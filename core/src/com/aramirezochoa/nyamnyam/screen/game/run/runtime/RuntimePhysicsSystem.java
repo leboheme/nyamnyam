@@ -238,8 +238,10 @@ public final class RuntimePhysicsSystem {
     private void moveVertical(RuntimeActor actor, float dy) {
         if (dy == 0) return;
         Rectangle bounds = actor.getCollision().bounds;
+        RuntimePlayerMotor motor = actor.getCollision().layer == CollisionLayer.PLAYER
+                ? actor.getComponent(RuntimePlayerMotor.class) : null;
         if (dy < 0) {
-            float floor = findCrossedFloor(actor, bounds, dy);
+            float floor = findCrossedFloor(actor, bounds, dy, motor);
             if (!Float.isNaN(floor)) {
                 move(actor, 0, floor - bounds.y);
                 actor.getMotion().velocity.y = 0;
@@ -252,7 +254,10 @@ public final class RuntimePhysicsSystem {
         float allowed = movementFraction(actor, bounds, 0, displacement);
         move(actor, 0, displacement * allowed);
         if (allowed < 1 || displacement != dy) {
-            if (dy < 0) actor.getMotion().grounded = true;
+            if (dy < 0) {
+                actor.getMotion().grounded = true;
+                if (motor != null) motor.setGroundedOnPlatform(false);
+            }
             actor.getMotion().velocity.y = 0;
             actor.getMotion().contactTiles(false, true);
         }
@@ -282,7 +287,7 @@ public final class RuntimePhysicsSystem {
     }
 
     /** A supporting top is hit only when crossed downwards from above. */
-    private float findCrossedFloor(RuntimeActor actor, Rectangle bounds, float dy) {
+    private float findCrossedFloor(RuntimeActor actor, Rectangle bounds, float dy, RuntimePlayerMotor motor) {
         int tile = collisionWorld.getTileSize();
         float nextBottom = bounds.y + dy;
         int firstColumn = (int) Math.floor((bounds.x + COLLISION_EPSILON) / tile);
@@ -290,32 +295,39 @@ public final class RuntimePhysicsSystem {
         int firstRow = Math.max(0, (int) Math.floor(nextBottom / tile) - 1);
         int lastRow = (int) Math.floor(bounds.y / tile);
         float floor = nextBottom < tile ? tile : Float.NaN;
+        boolean platformSupport = false;
         nextBounds.set(bounds.x, nextBottom, bounds.width, bounds.height);
         for (int row = firstRow; row <= lastRow; row++) {
             float top = (row + 1) * tile;
             if (!Float.isNaN(floor) && top <= floor) continue;
             for (int column = firstColumn; column <= lastColumn; column++) {
-                if (!materialAt(column, row).supportsTop()) continue;
+                RoomMaterial material = materialAt(column, row);
+                boolean platform = material == RoomMaterial.PLATFORM;
+                if (!material.supportsTop() || (platform && motor != null && motor.ignoresPlatformTop(top))) {
+                    continue;
+                }
                 tileBounds.set(column * tile, row * tile, tile, tile);
                 if (topCrossing(bounds, nextBounds, tileBounds, tileBounds) < Float.POSITIVE_INFINITY) {
                     floor = top;
-                    break;
+                    platformSupport = platform;
+                    if (motor == null || !platform) break;
                 }
             }
         }
-        if (actor.getCollision().terrainOnly) return floor;
         Array<RuntimeActor> actors = world.getActors();
-        for (int i = 0; i < actors.size; i++) {
+        for (int i = 0; !actor.getCollision().terrainOnly && i < actors.size; i++) {
             RuntimeActor candidate = actors.get(i);
             if (candidate == actor || !candidate.getCollision().material.supportsTop()
                     || !canContact(candidate)) continue;
             Rectangle support = candidate.getCollision().bounds;
             float top = support.y + support.height;
-            if ((Float.isNaN(floor) || top > floor)
+            if ((Float.isNaN(floor) || top > floor || (platformSupport && top == floor))
                     && topCrossing(bounds, nextBounds, support, support) < Float.POSITIVE_INFINITY) {
                 floor = top;
+                platformSupport = false;
             }
         }
+        if (motor != null && !Float.isNaN(floor)) motor.setGroundedOnPlatform(platformSupport);
         return floor;
     }
 

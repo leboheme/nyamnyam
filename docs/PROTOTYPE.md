@@ -16,6 +16,7 @@ Usar los [controles del revamp](REMAKE_DIRECTION.md#controles-y-consola).
 - Colocar un SOLID en la diagonal superior exterior de un extremo de SLAB. Con F10, comprobar que desaparece la franja de ese extremo y se conserva la del extremo despejado.
 - Gastar el doble salto en un canto y volver a pulsar antes de aterrizar. Rebotar sobre una burbuja y comprobar que el siguiente canto vuelve a conceder el doble salto.
 - Probar disparo y movimiento durante el doble salto, plataformas finas desde abajo y sólidos en pasos estrechos.
+- Sobre dos PLATFORM superpuestas, mantener S y pulsar ↑ para bajar una sola altura. Mantener ambos controles hasta aterrizar y comprobar que la siguiente bajada requiere otra pulsación de ↑. Repetir sobre SOLID y SLAB para comprobar que sostienen a Nyam.
 - Pintar una fila de SLAB y otra de PLATFORM a la misma altura. Pasar por el hueco inferior, intentar atravesarlas con un salto y aterrizar sobre ambas. La losa continua bloquea al alcanzar el segmento desde abajo. La discontinua permite cruzar desde abajo.
 
 Para comparar variantes, repetir la misma sala con `room <nombre>` y `restart`, y anotar qué cambió en cada prueba. Fijarse en dónde hay espacio para saltar y disparar, cómo se vuelve al combate tras esquivar y qué rutas toman las criaturas. F10 permite inspeccionar las cajas y F11 los apoyos y las subidas detectadas. La sección de [combate](#combate-burbujas-y-derrota) recoge las comprobaciones específicas de `room boofs`.

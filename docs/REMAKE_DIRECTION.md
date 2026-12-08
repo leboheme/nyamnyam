@@ -62,6 +62,8 @@ El tileset `room-tools/materials-32.tsx` asigna SOLID, PLATFORM y SLAB a los có
 
 `RuntimePlayerMotor` gestiona la disponibilidad del doble salto según las [reglas de movilidad](GAME_DESIGN.md#movimiento-y-terreno--prueba-provisional). La altura del doble salto y del rebote sobre burbujas se ajusta en `PrototypeBalance.NYAM_REBOUND_JUMP_APEX_TILES`.
 
+Al ejecutar el rebote, el motor registra el apoyo para la animación. SIDE indica un canto lateral y guarda la dirección desde Nyam hacia el canto. TOP indica una plataforma sobre Nyam y BOTTOM una burbuja debajo. El dato se limpia al recuperar suelo o cambiar de sala.
+
 `PrototypeBalance.NYAM_SHOT_FORWARD_FRACTION` controla la posición horizontal del centro del BEAM normal, reflejada al disparar a la izquierda. El cuerpo lógico del BEAM tiene 1 tile de altura (`BEAM_LOGICAL_HEIGHT`), centrado verticalmente en Nyam; el sprite conserva su tamaño y se centra sobre ese cuerpo. Al crearlo, su cara de avance puede ajustar el origen vertical hasta media tile (`BEAM_ORIGIN_VERTICAL_ADJUSTMENT`) para aprovechar una abertura próxima, sin desplazarlo horizontalmente. `RuntimePlayerFireController` coloca el proyectil y `RuntimeBeamController` se encarga de su recorrido.
 
 El alcance de Beam suma `BASE_ATTACK_RANGE_TILES` y `NYAM_ATTACK_RANGE_BONUS_TILES` de `PrototypeBalance`. La distancia limita el recorrido del proyectil desde su origen; la anchura del cuerpo del BEAM puede hacer que contacte con un enemigo antes de que su centro recorra toda esa distancia.
@@ -93,6 +95,7 @@ El [ciclo básico de combate](GAME_DESIGN.md#p7a--ciclo-básico-de-combate) fija
 | Agacharse | S (mantener) |
 | Interactuar con puertas frontales y portales | W |
 | Saltar y rebotar | ↑ |
+| Bajar por una plataforma fina | S (mantener) + ↑ (pulsar) |
 | Disparar a la izquierda | ← |
 | Disparar a la derecha | → |
 | Overlay de terreno, percepción y cajas de actores | F10 |
