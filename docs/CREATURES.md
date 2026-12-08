@@ -11,7 +11,7 @@ Los enemigos del [legacy](LEGACY_GAME_DESIGN.md#enemies) sirven como punto de pa
 | **Moscas y mosquitos** | Voladores de movimiento libre. | Familia nueva en este esquema. |
 | **Walkers** | Caminantes que funcionan en cantidad. Reaccionan al sentirse amenazados. Ya existen el base, el respondón y el explosivo. | Familia del revamp. La marcha con pausas tiene un precedente en Boof. |
 | **Hoppers** | Caminan y saltan distancias cortas. Preparan una embestida. Ya existe la variante base y queda por explorar que salte durante la carga. | Familia del revamp. Los saltos al borde de Boof son un precedente parcial. |
-| **Boofs** | Caminan con pausas y dañan por contacto. Saltan huecos. Suben a plataformas atravesables. Está previsto que también bajen de ellas. | Boof alternaba marcha y pausas, y podía saltar ante un borde o hacia una altura superior. |
+| **Boofs** | Caminan con pausas y dañan por contacto. Saltan huecos. Suben a plataformas atravesables. | Boof alternaba marcha y pausas, y podía saltar ante un borde o hacia una altura superior. |
 | **Phants** | Voladores de movimiento diagonal y ataque cuerpo a cuerpo. | Phant se movía en diagonal, rebotaba entre suelo y techo e invertía el rumbo al chocar con paredes. |
 | **Rinos** | Caminan y embisten con el cuerno. Ideas de variantes con dos o tres cuernos, cuerno lanzable o cuerno bumerán. | Rinos caminaba y soltaba un cuerno que caía en vertical. |
 | **Litos** | Caminan y expulsan proyectiles por el «culo-cabeza». | Lito lanzaba dos rocas en arco, una hacia cada lado, mientras caminaba. |
@@ -34,6 +34,12 @@ Walkers, Hoppers y Boofs son el punto de partida del bestiario. Las demás famil
 Los Walker reaccionan a los golpes y al desgaste que los deja libres. Los disparos sucesivos siguen desgastando sin reiniciar la huida o la carga. Ambas cargas toman la dirección del origen del impacto y siguen hasta una pared o hasta perder el suelo. Pueden salir por el borde de una plataforma y vuelven al merodeo en cuanto pierden el suelo. El Walker explosivo es inmune a la captura y también explota al agotar la resistencia. El estallido daña a Nyam, cubre un radio de 1,5 tiles y alcanza a cada objetivo con una zona vulnerable dentro del radio, incluso si hay terreno de por medio. La derrota por el estallido sigue el cierre normal de la sala.
 
 Walker base y Hopper tienen 6 de resistencia. Walker respondón y Walker explosivo tienen 12. Walker base cuenta como enemigo a efectos del cierre de sala aunque huya de Nyam.
+
+### Boof — estado del prototipo
+
+El merodeo, el daño de contacto y ambos saltos están implementados. Las animaciones legacy distinguen marcha, pausa, ascenso y caída. La sala `boofs` sirve para observar el comportamiento en la [prueba de movilidad y terreno](PROTOTYPE.md#objetivo-actual--movilidad-y-terreno).
+
+La bajada voluntaria a través de plataformas y la persecución al ver a Nyam quedan en pausa mientras se compara cómo se sienten la geometría y el combate actuales. Al retomar, falta decidir cuándo le conviene bajar durante el merodeo y qué maniobras usa para seguir a Nyam entre alturas.
 
 ### Muñeco de prácticas
 

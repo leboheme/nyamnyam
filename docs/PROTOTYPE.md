@@ -8,11 +8,15 @@ La validación cubre [movilidad](GAME_DESIGN.md#movimiento-y-terreno--prueba-pro
 
 ## Objetivo actual — movilidad y terreno
 
+La prioridad actual es comparar cómo se sienten los cambios de geometría y gameplay con el repertorio disponible. El [estado de Boof](CREATURES.md#boof--estado-del-prototipo) recoge sus pasos pendientes.
+
 Usar los [controles del revamp](REMAKE_DIRECTION.md#controles-y-consola).
 
 - Intentar coronar la plataforma a cinco tiles desde ambos lados con una segunda pulsación de salto. Activar F10 para localizar los cantos de SOLID y comprobar que el lateral de PLATFORM no concede el salto.
 - Pintar REBOUND en un hueco. Mantener salto al caer sobre la tile y comprobar que se atraviesa. Soltar y volver a pulsar al cruzarla para gastar el doble salto, repetir la pulsación antes de aterrizar y comprobar que la carga se recupera después de rebotar sobre una burbuja.
 - Probar disparo y movimiento durante el doble salto, plataformas finas desde abajo y sólidos en pasos estrechos.
+
+Para comparar variantes, repetir la misma sala con `room <nombre>` y `restart`, y anotar qué cambió en cada prueba. Fijarse en dónde hay espacio para saltar y disparar, cómo se vuelve al combate tras esquivar y qué rutas toman las criaturas. F10 permite inspeccionar las cajas y F11 los apoyos y las subidas detectadas. La sección de [combate](#combate-burbujas-y-derrota) recoge las comprobaciones específicas de `room boofs`.
 
 ## Dimensiones de sala
 
