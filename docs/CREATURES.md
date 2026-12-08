@@ -39,9 +39,9 @@ Walker base y Hopper tienen 6 de resistencia. Walker respondón y Walker explosi
 
 El merodeo, el daño de contacto y ambos saltos están implementados. Las animaciones legacy distinguen marcha, pausa, ascenso y caída. La sala `boofs` sirve para observar el comportamiento en la [prueba de movilidad y terreno](PROTOTYPE.md#objetivo-actual--movilidad-y-terreno).
 
-BOOF alterna la marcha con un estado de pausa de 0,5 a 1 segundo. Al entrar en la pausa, elige la dirección y tira para intentar subir o bajar. Las probabilidades base son 40 % para subir y 30 % para bajar. La posición de Nyam favorece su lado en 5 puntos y da prioridad a la maniobra hacia su altura con otros 5 puntos en esa tirada. En esta versión comprueba la maniobra desde el lugar de la pausa. El salto de hueco durante el merodeo conserva su tirada del 60 %.
+BOOF alterna la marcha con un estado de pausa de 0,5 a 1 segundo. Al entrar en la pausa, elige la dirección y tira para intentar subir o bajar. Mantiene la orientación anterior durante la pausa y aplica la nueva al salir. Las probabilidades base son 40 % para subir y 30 % para bajar. La posición de Nyam favorece su lado en 5 puntos y da prioridad a la maniobra hacia su altura con otros 5 puntos en esa tirada. En esta versión comprueba la maniobra desde el lugar de la pausa. El salto de hueco durante el merodeo conserva su tirada del 60 %.
 
-Cuando ve a Nyam, BOOF lo persigue en su lane. Durante la persecución puede saltar un hueco si su arco actual permite aterrizar. La subida y la bajada voluntarias pertenecen a la patrulla. Queda por validar el comportamiento en juego.
+BOOF busca a Nyam en un campo frontal estrecho de 10 tiles de profundidad y 8° a cada lado de la horizontal. Cuando lo ve, lo persigue en su lane. Si lo pierde de vista, sigue hacia la última posición horizontal donde lo vio. Cuando Nyam queda fuera de vista y detrás de BOOF, este tira una vez con un 15 % de probabilidad de abandonar la persecución. Vuelve a la pausa al llegar o si encuentra un obstáculo que no puede cruzar. Durante la persecución puede saltar un hueco si su arco actual permite aterrizar. La subida y la bajada voluntarias pertenecen a la patrulla. Queda por validar el comportamiento en juego.
 
 ### Muñeco de prácticas
 

@@ -17,7 +17,9 @@ import com.aramirezochoa.nyamnyam.screen.game.run.runtime.RuntimeVisionDebugComp
 import com.badlogic.gdx.math.MathUtils;
 import com.badlogic.gdx.math.Rectangle;
 
+import static com.aramirezochoa.nyamnyam.Constant.COLLISION_EPSILON;
 import static com.aramirezochoa.nyamnyam.Constant.GAME_MAX_LAG;
+import static com.aramirezochoa.nyamnyam.screen.game.run.PrototypeBalance.BOOF_ABANDON_CHASE_CHANCE;
 import static com.aramirezochoa.nyamnyam.screen.game.run.PrototypeBalance.BOOF_CONTACT_DAMAGE_HALVES;
 import static com.aramirezochoa.nyamnyam.screen.game.run.PrototypeBalance.BOOF_GAP_JUMP_SPEED;
 import static com.aramirezochoa.nyamnyam.screen.game.run.PrototypeBalance.BOOF_GAP_JUMP_X_FACTOR;
@@ -42,7 +44,10 @@ final class BoofBrain implements CreatureBrain {
     private final RuntimeAttackComponent attack;
     private boolean contactActive;
     private CreatureAction plannedMove;
+    private DirectionType plannedFacing;
+    private boolean playerWasBehind;
     private float walkRemaining;
+    private float lastSeenX = Float.NaN;
 
     BoofBrain(RuntimeAttackComponent attack) {
         this.attack = attack;
@@ -54,7 +59,6 @@ final class BoofBrain implements CreatureBrain {
         states.register(chase.key(), chase);
         states.register(hop.key(), hop);
         states.register(drop.key(), drop);
-        states.onEnd(hop.key(), patrol.key());
         states.onEnd(drop.key(), patrol.key());
         states.onExit(patrol.key(), owner -> closeContact());
         states.onExit(hop.key(), owner -> closeContact());
@@ -66,35 +70,78 @@ final class BoofBrain implements CreatureBrain {
                                  float deltaTime) {
         RuntimeIntent intent = actor.getIntentComponent().getIntent();
         RuntimeVisionDebugComponent vision = actor.getComponent(RuntimeVisionDebugComponent.class);
+        boolean visible = false;
         if (actor.getMotion().grounded
                 && (states.is(patrol.key()) || states.is(think.key()) || states.is(chase.key()))) {
             RuntimeActor player = AiQueries.findPlayer();
-            boolean visible = player != null && AiQueries.canSee(actor, player, intent.facing,
+            visible = player != null && AiQueries.canSee(actor, player, intent.facing,
                     vision.getField(), vision.getEyeHeightFraction());
-            if (visible && states.transitionTo(chase.key(), actor)) plannedMove = null;
-            if (!visible && states.is(chase.key())) states.transitionTo(think.key(), actor);
+            if (visible) {
+                playerWasBehind = false;
+                lastSeenX = centerX(player);
+                if (states.transitionTo(chase.key(), actor)) plannedMove = null;
+            } else if (states.is(chase.key()) && shouldAbandonChase(actor, player, intent.facing)) {
+                states.transitionTo(think.key(), actor);
+            }
         }
 
         if (states.is(patrol.key())) {
+            lastSeenX = Float.NaN;
             patrol(actor, states, deltaTime);
         } else if (states.is(chase.key())) {
-            chase(actor, states, deltaTime);
-        } else if (states.update(actor, deltaTime) == ActorStateSignal.COMPLETE && states.is(think.key())) {
-            states.transitionTo(patrol.key(), actor);
-            executePlannedMove(actor, states);
+            chase(actor, states, deltaTime, visible);
+        } else if (states.update(actor, deltaTime) == ActorStateSignal.COMPLETE) {
+            if (states.is(hop.key())) {
+                states.transitionTo(Float.isNaN(lastSeenX) ? patrol.key() : chase.key(), actor);
+            } else if (states.is(think.key())) {
+                intent.facing = plannedFacing;
+                states.transitionTo(patrol.key(), actor);
+                executePlannedMove(actor, states);
+            }
         }
         vision.setDirection(intent.facing);
         resolveContact(actor);
     }
 
-    private void chase(RuntimeActor actor, ActorStateMachine<RuntimeActor, CreatureAction> states, float dt) {
-        if (states.update(actor, dt) != ActorStateSignal.COMPLETE) return;
-        DirectionType direction = actor.getIntentComponent().getIntent().facing;
-        float speed = actor.getComponent(RuntimeCreatureComponent.class).getWalkSpeed();
-        if (!AiTerrainQueries.hasWallAhead(actor, direction, speed * dt)
-                && canCrossGap(actor, direction, speed, 3)) {
-            states.transitionTo(hop.key(), actor);
+    private boolean shouldAbandonChase(RuntimeActor actor, RuntimeActor player, DirectionType facing) {
+        float offset = player == null ? 0 : centerX(player) - centerX(actor);
+        boolean behind = facing == DirectionType.RIGHT ? offset < -COLLISION_EPSILON : offset > COLLISION_EPSILON;
+        boolean justMovedBehind = behind && !playerWasBehind;
+        playerWasBehind = behind;
+        return justMovedBehind && MathUtils.random() < BOOF_ABANDON_CHASE_CHANCE;
+    }
+
+    private void chase(RuntimeActor actor, ActorStateMachine<RuntimeActor, CreatureAction> states,
+                       float dt, boolean visible) {
+        if (!actor.getMotion().grounded) return;
+        float offset = lastSeenX - centerX(actor);
+        if (Math.abs(offset) <= COLLISION_EPSILON) {
+            if (!visible) states.transitionTo(think.key(), actor);
+            return;
         }
+
+        RuntimeIntent intent = actor.getIntentComponent().getIntent();
+        intent.facing = offset > 0 ? DirectionType.RIGHT : DirectionType.LEFT;
+        float speed = actor.getComponent(RuntimeCreatureComponent.class).getWalkSpeed();
+        float step = speed * dt;
+        // Limit the final step to the remembered point, including its support check.
+        float travel = Math.min(Math.abs(offset), step);
+        if (travel == 0) return;
+        if (states.update(actor, travel / speed) != ActorStateSignal.COMPLETE) {
+            intent.horizontal *= travel / step;
+            return;
+        }
+        if (!AiTerrainQueries.hasWallAhead(actor, intent.facing, travel)
+                && canCrossGap(actor, intent.facing, speed, 3)) {
+            states.transitionTo(hop.key(), actor);
+        } else if (!visible) {
+            states.transitionTo(think.key(), actor);
+        }
+    }
+
+    private float centerX(RuntimeActor actor) {
+        Rectangle bounds = actor.getCollision().bounds;
+        return bounds.x + bounds.width / 2;
     }
 
     private void patrol(RuntimeActor actor, ActorStateMachine<RuntimeActor, CreatureAction> states, float dt) {
@@ -118,8 +165,9 @@ final class BoofBrain implements CreatureBrain {
     }
 
     private void planPatrol(RuntimeActor actor) {
+        lastSeenX = Float.NaN;
+        playerWasBehind = false;
         resetWalk();
-        RuntimeIntent intent = actor.getIntentComponent().getIntent();
         RuntimeActor player = AiQueries.findPlayer();
         float rightChance = 0.5f;
         float height = 0;
@@ -129,7 +177,7 @@ final class BoofBrain implements CreatureBrain {
             rightChance += 0.05f * Math.signum((target.x + target.width / 2) - (body.x + body.width / 2));
             height = target.y - body.y;
         }
-        intent.facing = MathUtils.random() < rightChance ? DirectionType.RIGHT : DirectionType.LEFT;
+        plannedFacing = MathUtils.random() < rightChance ? DirectionType.RIGHT : DirectionType.LEFT;
         if (height < 0) {
             plannedMove = planDrop(actor, BOOF_DROP_CHANCE + 0.05f);
             if (plannedMove == null) plannedMove = planRise(actor, BOOF_RISE_CHANCE);

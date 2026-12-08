@@ -42,6 +42,10 @@ public final class PrototypeBalance {
     public static final float BOOF_GAP_JUMP_CHANCE = 0.60f;
     public static final float BOOF_RISE_CHANCE = 0.40f;
     public static final float BOOF_DROP_CHANCE = 0.30f;
+    public static final float BOOF_ABANDON_CHASE_CHANCE = 0.15f;
+    public static final float BOOF_VISION_RANGE_TILES = 10f;
+    public static final float BOOF_VISION_HALF_ANGLE_DEGREES = 8f;
+    public static final int BOOF_VISIBLE_SAMPLES = 1;
     public static final int BOOF_CONTACT_DAMAGE_HALVES = 1;
 
     public static final float HOPPER_JUMP_PREPARE_SECONDS = 0.18f;
