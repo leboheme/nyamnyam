@@ -1,19 +1,23 @@
 package com.aramirezochoa.nyamnyam.screen.game.room;
 
-import java.util.EnumMap;
 import com.badlogic.gdx.utils.Array;
 
-import static com.aramirezochoa.nyamnyam.Constant.COLLISION_EPSILON;
+import java.util.Arrays;
+import java.util.EnumMap;
 
 /** Mutable room cells with collision types cached and refreshed when a cell changes. */
 public class RoomInstance {
+    private static final float VERTICAL_LEDGE_THICKNESS_IN_TILES = 0.1f;
+    private static final float HORIZONTAL_LEDGE_THICKNESS_IN_TILES = 0.2f;
+    private static final RoomLedge[] NO_LEDGES = new RoomLedge[0];
+
     private final int width;
     private final int height;
     private final int tileSize;
     private final RoomMaterial[][] materials;
     private final boolean[][] playableCells;
     private final TileType[][] collisionTypes;
-    private final RoomLedge[][] ledges;
+    private final RoomLedge[][][] ledges;
     private final RoomLayout layout;
     private boolean combatCleared;
     private final Array<RoomAttractor> attractors;
@@ -38,7 +42,7 @@ public class RoomInstance {
         this.bubbleEmitters = bubbleEmitters;
         materials = new RoomMaterial[height][width];
         collisionTypes = new TileType[height][width];
-        ledges = new RoomLedge[height][width];
+        ledges = new RoomLedge[height][width][];
         for (int y = 0; y < height; y++) {
             System.arraycopy(sourceMaterials[y], 0, materials[y], 0, width);
         }
@@ -96,29 +100,30 @@ public class RoomInstance {
     }
 
     /** Derived room geometry; independent of any character's size or climbing capability. */
-    public RoomLedge getLedgeAt(int x, int y) {
+    public Iterable<RoomLedge> getLedgesAt(int x, int y) {
         checkCoordinates(x, y);
-        return ledges[y][x];
+        return Arrays.asList(ledges[y][x]);
     }
 
-    /** Inspect only cells touching the terrain body, including exact contact at either side. */
+    /** Inspect cells whose rebound tile or edge strip can touch the terrain body. */
     public boolean supportsAirJump(float x, float y, float bodyWidth, float bodyHeight) {
         float right = x + bodyWidth;
         float top = y + bodyHeight;
-        int firstCol = Math.max(0, (int) Math.floor((x - COLLISION_EPSILON) / tileSize) - 1);
-        int lastCol = Math.min(width - 1, (int) Math.floor((right + COLLISION_EPSILON) / tileSize) - 1);
+        float thickness = tileSize * VERTICAL_LEDGE_THICKNESS_IN_TILES;
+        int firstCol = Math.max(0, (int) Math.ceil((x - thickness) / tileSize) - 2);
+        int lastCol = Math.min(width - 1, (int) Math.floor((right + thickness) / tileSize) - 1);
         int firstY = Math.max(1, (int) Math.floor(y / tileSize));
-        int lastY = Math.min(height, (int) Math.ceil(top / tileSize) - 1);
+        int lastY = Math.min(height, (int) Math.floor(top / tileSize));
         for (int gridY = firstY; gridY <= lastY; gridY++) {
             int row = height - gridY;
             for (int col = firstCol; col <= lastCol; col++) {
                 float tileLeft = (col + 1) * tileSize;
                 float tileRight = tileLeft + tileSize;
-                if (materials[row][col] == RoomMaterial.REBOUND && right > tileLeft && x < tileRight) return true;
-                RoomLedge edge = ledges[row][col];
-                if (edge == null) continue;
-                if (edge.hasLeft() && x < tileLeft && right >= tileLeft - COLLISION_EPSILON) return true;
-                if (edge.hasRight() && right > tileRight && x <= tileRight + COLLISION_EPSILON) return true;
+                if (materials[row][col] == RoomMaterial.REBOUND && right > tileLeft && x < tileRight
+                        && top > gridY * tileSize && y < (gridY + 1) * tileSize) return true;
+                for (RoomLedge edge : ledges[row][col]) {
+                    if (edge.touches(x, y, right, top)) return true;
+                }
             }
         }
         return false;
@@ -156,12 +161,29 @@ public class RoomInstance {
 
     private void refreshLedgeAt(int x, int y) {
         if (x < 0 || x >= width || y < 0 || y >= height) return;
-        boolean top = materials[y][x] == RoomMaterial.SOLID && isEmptyPlayable(x, y - 1);
-        boolean left = top && isEmptyPlayable(x - 1, y);
-        boolean right = top && isEmptyPlayable(x + 1, y);
-        ledges[y][x] = left || right
-                ? (left && right ? RoomLedge.BOTH : left ? RoomLedge.LEFT : RoomLedge.RIGHT)
-                : null;
+        RoomMaterial material = materials[y][x];
+        ledges[y][x] = NO_LEDGES;
+        float tileLeft = (x + 1) * tileSize;
+        float tileBottom = (height - y) * tileSize;
+        if (material == RoomMaterial.PLATFORM) {
+            float thickness = tileSize * HORIZONTAL_LEDGE_THICKNESS_IN_TILES;
+            ledges[y][x] = new RoomLedge[] {
+                    new RoomLedge(RoomLedge.Side.TOP,
+                            tileLeft, tileBottom + tileSize - thickness, tileSize, thickness)
+            };
+        } else if (material == RoomMaterial.SLAB
+                || (material == RoomMaterial.SOLID && isEmptyPlayable(x, y - 1))) {
+            float thickness = tileSize * VERTICAL_LEDGE_THICKNESS_IN_TILES;
+            boolean left = isEmptyPlayable(x - 1, y);
+            boolean right = isEmptyPlayable(x + 1, y);
+            if (!left && !right) return;
+            RoomLedge[] edges = new RoomLedge[left && right ? 2 : 1];
+            if (left) edges[0] = new RoomLedge(RoomLedge.Side.LEFT,
+                    tileLeft - thickness, tileBottom, thickness, tileSize);
+            if (right) edges[edges.length - 1] = new RoomLedge(RoomLedge.Side.RIGHT,
+                    tileLeft + tileSize, tileBottom, thickness, tileSize);
+            ledges[y][x] = edges;
+        }
     }
 
     private boolean isEmptyPlayable(int x, int y) {

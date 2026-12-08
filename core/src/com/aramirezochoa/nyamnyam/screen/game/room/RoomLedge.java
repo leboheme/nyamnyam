@@ -1,9 +1,13 @@
 package com.aramirezochoa.nyamnyam.screen.game.room;
 
-/** Exposed lateral faces of a surface tile. */
-public enum RoomLedge {
-    LEFT, RIGHT, BOTH;
+/** Strip of room geometry that provides an air-jump support. */
+public record RoomLedge(Side side, float x, float y, float width, float height) {
+    public enum Side { LEFT, RIGHT, TOP }
 
-    public boolean hasLeft() { return this != RIGHT; }
-    public boolean hasRight() { return this != LEFT; }
+    boolean touches(float left, float bottom, float right, float top) {
+        if (side == Side.TOP) {
+            return right > x && left < x + width && top >= y && bottom < y + height;
+        }
+        return right >= x && left <= x + width && top > y && bottom < y + height;
+    }
 }

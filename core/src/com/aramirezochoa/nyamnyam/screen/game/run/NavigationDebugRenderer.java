@@ -142,18 +142,16 @@ final class NavigationDebugRenderer {
         renderer.line(x, y, x, y + 0.25f);
     }
 
-    /** Exposed faces that support an air jump. */
+    /** Exact terrain strips that support an air jump. */
     void renderLedges(RoomInstance room, Matrix4 projection) {
         renderer.setProjectionMatrix(projection);
         renderer.begin(ShapeRenderer.ShapeType.Line);
         renderer.setColor(1f, 0.2f, 0.25f, 1f);
         for (int row = 0; row < room.getHeight(); row++) {
             for (int col = 0; col < room.getWidth(); col++) {
-                RoomLedge ledge = room.getLedgeAt(col, row);
-                if (ledge == null) continue;
-                int tile = room.getTileSize(), x = (col + 1) * tile, y = (room.getHeight() - row) * tile;
-                if (ledge.hasLeft()) renderer.line(x, y, x, y + tile);
-                if (ledge.hasRight()) renderer.line(x + tile, y, x + tile, y + tile);
+                for (RoomLedge ledge : room.getLedgesAt(col, row)) {
+                    renderer.rect(ledge.x(), ledge.y(), ledge.width(), ledge.height());
+                }
             }
         }
         renderer.end();
