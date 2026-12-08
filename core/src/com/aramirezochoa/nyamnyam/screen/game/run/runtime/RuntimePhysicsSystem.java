@@ -62,6 +62,9 @@ public final class RuntimePhysicsSystem {
                 moveHorizontal(actor, motion.velocity.x * stepTime);
                 moveVertical(actor, motion.velocity.y * stepTime);
             }
+            if (motion.grounded || actor.getCollision().bounds.y < motion.droppedPlatformTop - COLLISION_EPSILON) {
+                motion.droppedPlatformTop = Float.NaN;
+            }
             motion.finishStep(deltaTime);
         }
         resolveActorContacts(world.getActors(), deltaTime);
@@ -238,10 +241,8 @@ public final class RuntimePhysicsSystem {
     private void moveVertical(RuntimeActor actor, float dy) {
         if (dy == 0) return;
         Rectangle bounds = actor.getCollision().bounds;
-        RuntimePlayerMotor motor = actor.getCollision().layer == CollisionLayer.PLAYER
-                ? actor.getComponent(RuntimePlayerMotor.class) : null;
         if (dy < 0) {
-            float floor = findCrossedFloor(actor, bounds, dy, motor);
+            float floor = findCrossedFloor(actor, bounds, dy);
             if (!Float.isNaN(floor)) {
                 move(actor, 0, floor - bounds.y);
                 actor.getMotion().velocity.y = 0;
@@ -256,7 +257,7 @@ public final class RuntimePhysicsSystem {
         if (allowed < 1 || displacement != dy) {
             if (dy < 0) {
                 actor.getMotion().grounded = true;
-                if (motor != null) motor.setGroundedOnPlatform(false);
+                actor.getMotion().groundedOnPlatform = false;
             }
             actor.getMotion().velocity.y = 0;
             actor.getMotion().contactTiles(false, true);
@@ -287,7 +288,8 @@ public final class RuntimePhysicsSystem {
     }
 
     /** A supporting top is hit only when crossed downwards from above. */
-    private float findCrossedFloor(RuntimeActor actor, Rectangle bounds, float dy, RuntimePlayerMotor motor) {
+    private float findCrossedFloor(RuntimeActor actor, Rectangle bounds, float dy) {
+        RuntimeMotion motion = actor.getMotion();
         int tile = collisionWorld.getTileSize();
         float nextBottom = bounds.y + dy;
         int firstColumn = (int) Math.floor((bounds.x + COLLISION_EPSILON) / tile);
@@ -303,14 +305,14 @@ public final class RuntimePhysicsSystem {
             for (int column = firstColumn; column <= lastColumn; column++) {
                 RoomMaterial material = materialAt(column, row);
                 boolean platform = material == RoomMaterial.PLATFORM;
-                if (!material.supportsTop() || (platform && motor != null && motor.ignoresPlatformTop(top))) {
+                if (!material.supportsTop() || (platform && motion.droppedPlatformTop == top)) {
                     continue;
                 }
                 tileBounds.set(column * tile, row * tile, tile, tile);
                 if (topCrossing(bounds, nextBounds, tileBounds, tileBounds) < Float.POSITIVE_INFINITY) {
                     floor = top;
                     platformSupport = platform;
-                    if (motor == null || !platform) break;
+                    if (!platform) break;
                 }
             }
         }
@@ -327,7 +329,7 @@ public final class RuntimePhysicsSystem {
                 platformSupport = false;
             }
         }
-        if (motor != null && !Float.isNaN(floor)) motor.setGroundedOnPlatform(platformSupport);
+        if (!Float.isNaN(floor)) motion.groundedOnPlatform = platformSupport;
         return floor;
     }
 

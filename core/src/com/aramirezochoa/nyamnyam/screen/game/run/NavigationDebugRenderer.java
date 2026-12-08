@@ -112,11 +112,11 @@ final class NavigationDebugRenderer {
             renderSpanEnd(span.right(), y, span.rightEnd());
         }
         renderer.setColor(0.75f, 0.45f, 1f, 1f);
-        for (RoomPlatformMap.PlatformRise rise : map.platformRises(profile)) {
-            float x = (rise.left() + rise.right()) / 2;
-            float base = rise.from().footY() + 0.25f;
-            float top = rise.to().footY() - 0.125f;
-            renderer.line(rise.left(), base, rise.right(), base);
+        for (RoomPlatformMap.VerticalLink link : map.verticalLinks(profile)) {
+            float x = (link.left() + link.right()) / 2;
+            float base = link.lower().footY() + 0.25f;
+            float top = link.upper().footY() - 0.125f;
+            renderer.line(link.left(), base, link.right(), base);
             renderer.line(x, base, x, top);
             renderer.line(x - 0.1875f, top - 0.25f, x, top);
             renderer.line(x + 0.1875f, top - 0.25f, x, top);
@@ -128,10 +128,10 @@ final class NavigationDebugRenderer {
             font.draw(batch, Integer.toString(profile.height), span.left(), span.footY() + font.getLineHeight() + 0.125f,
                     span.right() - span.left(), Align.center, false);
         }
-        for (RoomPlatformMap.PlatformRise rise : map.platformRises(profile)) {
-            float x = (rise.left() + rise.right()) / 2;
-            float y = (rise.from().footY() + rise.to().footY() + font.getLineHeight()) / 2;
-            font.draw(batch, Integer.toString((int) rise.height()), x + 0.3125f, y);
+        for (RoomPlatformMap.VerticalLink link : map.verticalLinks(profile)) {
+            float x = (link.left() + link.right()) / 2;
+            float y = (link.lower().footY() + link.upper().footY() + font.getLineHeight()) / 2;
+            font.draw(batch, Integer.toString((int) link.height()), x + 0.3125f, y);
         }
         batch.end();
     }

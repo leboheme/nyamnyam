@@ -11,6 +11,8 @@ public final class RuntimeMotion {
     public final Vector2 inertia = new Vector2();
     public boolean affectedByGravity;
     public boolean grounded;
+    boolean groundedOnPlatform;
+    float droppedPlatformTop = Float.NaN;
     private boolean contactX, contactY;
 
     public void setMovementX(float speed) { velocity.x = speed + inertia.x; }
@@ -27,7 +29,10 @@ public final class RuntimeMotion {
         velocity.y += amount;
     }
 
-    public void beginStep() { contactX = contactY = false; }
+    public void beginStep() {
+        contactX = contactY = false;
+        groundedOnPlatform = false;
+    }
 
     public void contactTiles(boolean horizontal, boolean vertical) {
         if (horizontal) { inertia.x = 0; contactX = true; }
@@ -50,6 +55,8 @@ public final class RuntimeMotion {
         acceleration.setZero();
         inertia.setZero();
         grounded = false;
+        groundedOnPlatform = false;
+        droppedPlatformTop = Float.NaN;
         contactX = contactY = false;
     }
 }

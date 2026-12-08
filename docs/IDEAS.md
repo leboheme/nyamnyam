@@ -14,6 +14,10 @@ Fuente de verdad de posibilidades futuras **sin compromiso de implementación**.
 - Depredadores que consumen almas ajenas y entran en éxtasis violento.
 - Latigazo o cuerpos derrotados con efectos sobre otras entidades; variantes de remate mediante acción explícita.
 
+## IA y terreno
+
+- Posible optimización para las comprobaciones de salto vertical. Usar el centro horizontal del cuerpo y redondear su ancho hacia arriba en tiles. Con un ancho redondeado impar, considerar lanzar la consulta al pasar por el centro de una tile. Con uno par, al pasar por la junta entre dos tiles. El anclaje solo indicaría cuándo consultar. La validación seguiría usando la posición y el tamaño reales del cuerpo.
+
 ## Mundo y eventos
 
 - Personajes que ofrecen guiar al protagonista y posibles impostores para eventos o rutas alternativas; no presuponen un tour turístico operativo.

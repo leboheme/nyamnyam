@@ -39,7 +39,7 @@ Walker base y Hopper tienen 6 de resistencia. Walker respondón y Walker explosi
 
 El merodeo, el daño de contacto y ambos saltos están implementados. Las animaciones legacy distinguen marcha, pausa, ascenso y caída. La sala `boofs` sirve para observar el comportamiento en la [prueba de movilidad y terreno](PROTOTYPE.md#objetivo-actual--movilidad-y-terreno).
 
-La bajada voluntaria a través de plataformas y la persecución al ver a Nyam quedan en pausa mientras se compara cómo se sienten la geometría y el combate actuales. Al retomar, falta decidir cuándo le conviene bajar durante el merodeo y qué maniobras usa para seguir a Nyam entre alturas.
+Durante la marcha, BOOF comprueba primero si puede subir. Si no puede, puede dejarse caer en vertical a través de la plataforma actual cuando el primer apoyo inferior sostiene al menos medio cuerpo. La bajada no tiene un límite de altura. Hace como máximo una maniobra vertical entre pausas. Queda por validar la bajada en juego y definir cómo seguirá a Nyam entre alturas.
 
 ### Muñeco de prácticas
 

@@ -19,6 +19,14 @@ public class RuntimeActor {
     public void setId(long id) { this.id = id; }
     public RuntimeTransform getTransform() { return transform; }
     public RuntimeMotion getMotion() { return motion; }
+    /** Releases the current one-way support while keeping lower platforms collidable. */
+    public boolean tryDropThroughPlatform() {
+        if (!motion.grounded || !motion.groundedOnPlatform) return false;
+        motion.droppedPlatformTop = collision.bounds.y;
+        motion.grounded = false;
+        return true;
+    }
+
     public RuntimeCollision getCollision() { return collision; }
     public Rectangle getPreviousCollisionBounds() { return previousCollisionBounds; }
     public RuntimeLifecycle getLifecycle() { return lifecycle; }

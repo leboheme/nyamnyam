@@ -34,8 +34,9 @@ final class BoofRenderer implements RuntimeComponent, RuntimeRenderer {
         CreatureAction action = actor.getComponent(RuntimeFSMCreatureController.class).currentKey();
         if (action == CreatureAction.HOP) {
             next = actor.getMotion().velocity.y > 0 ? jump : fall;
-        } else if (action == CreatureAction.PATROL && actor.getMotion().grounded) {
-            next = actor.getIntentComponent().getIntent().horizontal == 0 ? think : walk;
+        } else if (action == CreatureAction.PATROL) {
+            if (!actor.getMotion().grounded) next = fall;
+            else next = actor.getIntentComponent().getIntent().horizontal == 0 ? think : walk;
         }
         if (next != current) {
             current = next;

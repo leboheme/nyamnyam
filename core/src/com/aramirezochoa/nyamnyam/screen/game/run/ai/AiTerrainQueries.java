@@ -9,8 +9,6 @@ import com.aramirezochoa.nyamnyam.screen.game.run.runtime.RuntimeActor;
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.RuntimeExecutionContext;
 import com.badlogic.gdx.math.Rectangle;
 
-import java.util.List;
-
 import static com.aramirezochoa.nyamnyam.Constant.COLLISION_EPSILON;
 import static com.aramirezochoa.nyamnyam.Constant.SUPPORT_HEIGHT_TOLERANCE;
 
@@ -61,29 +59,83 @@ public final class AiTerrainQueries {
         return direction == DirectionType.LEFT ? span.leftGapWidth() : span.rightGapWidth();
     }
 
-    /** A projected rise, with horizontal intervals relative to the actor's current center. */
-    public record PlatformRise(float sourceLeft, float sourceRight, float targetLeft, float targetRight, float height) { }
-
-    /** Replaces output with rises on the actor's current support within the given horizontal offsets. */
-    public static void findPlatformRises(RuntimeActor actor, float minOffsetX, float maxOffsetX,
-                                         List<PlatformRise> output) {
-        output.clear();
+    /** Returns the existing support segment for a vertical jump, or null. */
+    public static RoomPlatformMap.Span findPlatformRise(RuntimeActor actor, float maxRise,
+                                                       float apexMargin, float minBodyFraction) {
         Rectangle body = actor.getCollision().bounds;
-        if (!actor.getMotion().grounded || body.height > RoomPlatformMap.Profile.HEIGHT_3.height
-                || !(minOffsetX < maxOffsetX)) return;
+        if (!actor.getMotion().grounded || body.height > RoomPlatformMap.Profile.HEIGHT_3.height) return null;
 
         float center = body.x + body.width / 2;
         RoomPlatformMap map = RuntimeExecutionContext.currentPlatforms();
         RoomPlatformMap.Profile profile = walkingProfile(body.height);
         RoomPlatformMap.Span support = spanUnder(map, profile, center, body.y, body.width);
-        if (support == null) return;
-        for (RoomPlatformMap.PlatformRise rise : map.platformRises(profile)) {
-            if (rise.from().footY() > support.footY()) break;
-            if (rise.from() == support && rise.left() < center + maxOffsetX && rise.right() > center + minOffsetX) {
-                output.add(new PlatformRise(rise.left() - center, rise.right() - center,
-                        rise.to().left() - center, rise.to().right() - center, rise.height()));
+        if (support == null) return null;
+
+        var links = map.verticalLinks(profile);
+        for (int i = 0; i < links.size(); i++) {
+            RoomPlatformMap.VerticalLink link = links.get(i);
+            if (link.lower().footY() > support.footY()) break;
+            if (link.lower() != support || center < link.left() || center > link.right()) continue;
+            if (link.height() <= maxRise && hasBodySupport(body, link.upper(), minBodyFraction)
+                    && hasJumpClearance(actor, 0, link.height() + apexMargin)) {
+                return link.upper();
             }
         }
+        return null;
+    }
+
+    /** Returns the first terrain support for a vertical drop through PLATFORM, or null. */
+    public static RoomPlatformMap.Span findPlatformDrop(RuntimeActor actor, float minBodyFraction) {
+        Rectangle body = actor.getCollision().bounds;
+        if (!actor.getMotion().grounded || body.height > RoomPlatformMap.Profile.HEIGHT_3.height) return null;
+
+        CollisionWorld terrain = RuntimeExecutionContext.currentTerrain();
+        RoomPlatformMap map = RuntimeExecutionContext.currentPlatforms();
+        RoomPlatformMap.Profile profile = walkingProfile(body.height);
+        int tile = terrain.getTileSize();
+        int sourceRow = Math.round(body.y / tile) - 1;
+        if (sourceRow < 0 || Math.abs(body.y - (sourceRow + 1) * tile) > SUPPORT_HEIGHT_TOLERANCE) return null;
+
+        int left = (int) Math.floor((body.x + COLLISION_EPSILON) / tile);
+        int right = (int) Math.floor((body.x + body.width - COLLISION_EPSILON) / tile);
+        boolean platform = false;
+        for (int col = left; col <= right; col++) {
+            TileType type = terrain.getTileType(col, sourceRow);
+            if (type == TileType.PLATFORM) platform = true;
+            else if (type.supportsTop()) return null;
+        }
+        if (!platform) return null;
+
+        RoomPlatformMap.Span candidate = null;
+        var links = map.verticalLinks(profile);
+        for (int i = 0; i < links.size(); i++) {
+            RoomPlatformMap.VerticalLink link = links.get(i);
+            if (Math.abs(link.upper().footY() - body.y) <= SUPPORT_HEIGHT_TOLERANCE
+                    && link.left() < body.x + body.width - COLLISION_EPSILON
+                    && link.right() > body.x + COLLISION_EPSILON
+                    && (candidate == null || link.lower().footY() > candidate.footY())) {
+                candidate = link.lower();
+            }
+        }
+
+        // A surface omitted by the walking profile can still stop the falling body.
+        int candidateRow = candidate == null ? 0 : Math.round(candidate.footY() / tile) - 1;
+        for (int row = sourceRow - 1; row >= candidateRow; row--) {
+            boolean hitsSupport = false;
+            for (int col = left; col <= right; col++) {
+                if (!terrain.getTileType(col, row).supportsTop()) continue;
+                hitsSupport = true;
+                RoomPlatformMap.Span span = map.spanAt(profile, (col + 0.5f) * tile, (row + 1) * tile);
+                if (span != null && hasBodySupport(body, span, minBodyFraction)) return span;
+            }
+            if (hitsSupport) return null;
+        }
+        return null;
+    }
+
+    private static boolean hasBodySupport(Rectangle body, RoomPlatformMap.Span span, float minBodyFraction) {
+        return Math.min(span.right(), body.x + body.width) - Math.max(span.left(), body.x)
+                >= body.width * minBodyFraction;
     }
 
     /** Checks the full bounding rectangle of a jump against room bounds and solid tiles. */

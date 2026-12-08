@@ -31,11 +31,11 @@ public final class RoomPlatformMap {
                        int leftGapWidth, int rightGapWidth) { }
 
     /** Horizontal interval on a lower span with a directly projected one-way platform above it. */
-    public record PlatformRise(float left, float right, Span from, Span to) {
-        public float height() { return to.footY() - from.footY(); }
+    public record VerticalLink(float left, float right, Span lower, Span upper) {
+        public float height() { return upper.footY() - lower.footY(); }
     }
 
-    private record Layer(Span[][] bySupport, List<Span> spans, List<PlatformRise> rises) { }
+    private record Layer(Span[][] bySupport, List<Span> spans, List<VerticalLink> links) { }
 
     private final int tile;
     private final int columns;
@@ -79,8 +79,8 @@ public final class RoomPlatformMap {
         return layers[profile.ordinal()].spans();
     }
 
-    public List<PlatformRise> platformRises(Profile profile) {
-        return layers[profile.ordinal()].rises();
+    public List<VerticalLink> verticalLinks(Profile profile) {
+        return layers[profile.ordinal()].links();
     }
 
     private int[][] projectPlatforms(CollisionWorld terrain, int[][] clearance, boolean[][] supported) {
@@ -123,18 +123,18 @@ public final class RoomPlatformMap {
                 }
             }
         }
-        return new Layer(bySupport, List.copyOf(spans), buildRises(bySupport, platformAbove));
+        return new Layer(bySupport, List.copyOf(spans), buildVerticalLinks(bySupport, platformAbove));
     }
 
-    private List<PlatformRise> buildRises(Span[][] bySupport, int[][] platformAbove) {
-        List<PlatformRise> rises = new ArrayList<>();
+    private List<VerticalLink> buildVerticalLinks(Span[][] bySupport, int[][] platformAbove) {
+        List<VerticalLink> links = new ArrayList<>();
         for (int row = 0; row < rows; row++) {
             int col = 0;
             while (col < columns) {
                 int targetRow = platformAbove[row][col];
-                Span from = bySupport[row][col];
-                Span to = targetRow == 0 ? null : bySupport[targetRow][col];
-                if (from == null || to == null) {
+                Span lower = bySupport[row][col];
+                Span upper = targetRow == 0 ? null : bySupport[targetRow][col];
+                if (lower == null || upper == null) {
                     col++;
                     continue;
                 }
@@ -142,12 +142,12 @@ public final class RoomPlatformMap {
                 int first = col;
                 do {
                     col++;
-                } while (col < columns && bySupport[row][col] == from
-                        && platformAbove[row][col] == targetRow && bySupport[targetRow][col] == to);
-                rises.add(new PlatformRise(first * tile, col * tile, from, to));
+                } while (col < columns && bySupport[row][col] == lower
+                        && platformAbove[row][col] == targetRow && bySupport[targetRow][col] == upper);
+                links.add(new VerticalLink(first * tile, col * tile, lower, upper));
             }
         }
-        return List.copyOf(rises);
+        return List.copyOf(links);
     }
 
     private End endAt(int[] clearance, int column, int height) {

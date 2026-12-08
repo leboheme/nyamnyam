@@ -35,8 +35,7 @@ public final class RuntimePlayerMotor implements RuntimeRebound {
     private RoomInstance edgeJumpRoom;
     private RoomInstance.AirJumpSupport recentEdgeSupport;
     private float edgeJumpBuffer, edgeJumpCoyote;
-    private boolean groundedOnPlatform, dropJumpHeld;
-    private float droppedPlatformTop = Float.NaN;
+    private boolean dropJumpHeld;
 
     RuntimePlayerMotor(MediaManager media) { this.media = media; }
 
@@ -52,7 +51,7 @@ public final class RuntimePlayerMotor implements RuntimeRebound {
     @Override public void rebound(RuntimeActor actor) {
         reboundSlabEdge = null;
         reboundPose = new ReboundPose(ReboundKind.BOTTOM, null);
-        droppedPlatformTop = Float.NaN;
+        actor.getMotion().droppedPlatformTop = Float.NaN;
         clearEdgeJumpWindow();
         jump(actor.getMotion(), REBOUND_JUMP_SPEED);
         airJumpReady = true;
@@ -62,7 +61,6 @@ public final class RuntimePlayerMotor implements RuntimeRebound {
         if (actor.getComponent(RuntimePlayerComponent.class).isDefeated()) return;
         RuntimeIntent intent = actor.getIntentComponent().getIntent();
         RuntimeMotion motion = actor.getMotion();
-        RuntimeTransform transform = actor.getTransform();
         RoomInstance room = RuntimeExecutionContext.currentRoom();
         boolean grounded = motion.grounded;
         if (edgeJumpRoom != room || grounded) {
@@ -72,16 +70,11 @@ public final class RuntimePlayerMotor implements RuntimeRebound {
         edgeJumpRoom = room;
         if (grounded) airJumpReady = true;
         if (!intent.jump) dropJumpHeld = false;
-        if (motion.grounded || transform.position.y < droppedPlatformTop - Constant.COLLISION_EPSILON) {
-            droppedPlatformTop = Float.NaN;
-        }
         updatePosture(actor, motion.grounded && intent.crouch && !intent.jump);
-        if (motion.grounded && groundedOnPlatform && intent.crouch && intent.jump && !jumpHeld) {
-            droppedPlatformTop = actor.getCollision().bounds.y;
+        if (intent.crouch && intent.jump && !jumpHeld && actor.tryDropThroughPlatform()) {
             dropJumpHeld = true;
             reboundSlabEdge = null;
             airJumpReady = false;
-            motion.grounded = false;
         } else if (!crouched && intent.jump && !dropJumpHeld) {
             if (motion.grounded) {
                 reboundSlabEdge = null;
@@ -140,12 +133,6 @@ public final class RuntimePlayerMotor implements RuntimeRebound {
         edgeJumpBuffer = 0;
         edgeJumpCoyote = 0;
     }
-
-    void setGroundedOnPlatform(boolean groundedOnPlatform) {
-        this.groundedOnPlatform = groundedOnPlatform;
-    }
-
-    boolean ignoresPlatformTop(float top) { return droppedPlatformTop == top; }
 
     float limitSlabReboundX(Rectangle bounds, float dx, float verticalSpeed) {
         RoomLedge edge = reboundSlabEdge;
