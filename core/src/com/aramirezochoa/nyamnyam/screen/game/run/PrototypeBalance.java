@@ -2,20 +2,20 @@ package com.aramirezochoa.nyamnyam.screen.game.run;
 
 /**
  * Tuning panel for the gameplay prototype. Values are provisional; edit and rebuild to try them.
- * Distances use logical world pixels and times use seconds.
+ * Distances use tiles and times use seconds.
  */
 public final class PrototypeBalance {
     private PrototypeBalance() { }
 
-    // Camera recovery adds this speed (px/s) per pixel of remaining distance to the target.
+    // Camera recovery adds this speed (tiles/s) per tile of remaining distance to the target.
     public static final float CAMERA_CATCHUP_PER_SECOND = 8f;
     public static final float PORTAL_CAMERA_TRAVEL_SECONDS = 0.18f;
     public static final float PORTAL_REAPPEAR_DELAY_SECONDS = 0.25f;
 
-    // Terminal falling speed (px/s); does not cap horizontal momentum or jumps.
-    public static final float ROOM_TERMINAL_FALL_SPEED = 200f;
-    // Terrain contact dissipates inertia tangent to the surface (px/s²), for every body.
-    public static final float TILE_INERTIA_FRICTION = 1800f;
+    // Terminal falling speed (tiles/s); does not cap horizontal momentum or jumps.
+    public static final float ROOM_TERMINAL_FALL_SPEED = 12.5f;
+    // Terrain contact dissipates inertia tangent to the surface (tiles/s²), for every body.
+    public static final float TILE_INERTIA_FRICTION = 112.5f;
 
     // Choose durations once on phase entry, not each frame.
     public static final float WALKER_MOVE_MIN_SECONDS = 0.35f;
@@ -26,16 +26,16 @@ public final class PrototypeBalance {
     public static final float WALKER_BURST_RADIUS_TILES = 1.5f;
     public static final float WALKER_BURST_VISUAL_SECONDS = 0.25f;
 
-    public static final float DUMMY_PATROL_SPEED = 32f;
+    public static final float DUMMY_PATROL_SPEED = 2f;
     public static final float DEBUG_STUN_SECONDS = 2f;
     public static final float CREATURE_HURT_SECONDS = 0.18f;
     public static final float CREATURE_DAMAGE_BLINK_SECONDS = 0.06f;
 
-    public static final float BOOF_WALK_SPEED = 55f;
+    public static final float BOOF_WALK_SPEED = 3.4375f;
     public static final float BOOF_WALK_MIN_SECONDS = 1.5f;
     public static final float BOOF_WALK_MAX_SECONDS = 3.5f;
     public static final float BOOF_PAUSE_SECONDS = 0.6f;
-    public static final float BOOF_GAP_JUMP_SPEED = 230f;
+    public static final float BOOF_GAP_JUMP_SPEED = 14.375f;
     public static final float BOOF_GAP_JUMP_X_FACTOR = 2f;
     public static final int BOOF_MAX_GAP_TILES = 2;
     public static final int BOOF_MAX_RISE_TILES = 2;
@@ -44,7 +44,7 @@ public final class PrototypeBalance {
 
     public static final float HOPPER_JUMP_PREPARE_SECONDS = 0.18f;
     public static final float HOPPER_LANDING_RECOVER_SECONDS = 0.15f;
-    public static final float HOPPER_PATROL_JUMP_SPEED = 200f;
+    public static final float HOPPER_PATROL_JUMP_SPEED = 12.5f;
     public static final float HOPPER_PATROL_JUMP_CHANCE = 0.30f;
     public static final float HOPPER_PATROL_JUMP_TOWARD_PLAYER_CHANCE = 0.45f;
     public static final float HOPPER_JUMP_TOWARD_VISIBLE_PLAYER_CHANCE = 0.65f;
@@ -56,9 +56,9 @@ public final class PrototypeBalance {
     public static final float HOPPER_CHARGE_SECONDS = 0.45f;
     public static final float HOPPER_CHARGE_SPEED_FACTOR = 2.5f;
 
-    // Hopper perception limits (px), not simulated or guaranteed jump reach.
-    public static final float HOPPER_MAX_WALL_HEIGHT = 32f;
-    public static final float HOPPER_MAX_WALL_WIDTH = 16f;
+    // Hopper perception limits (tiles), not simulated or guaranteed jump reach.
+    public static final float HOPPER_MAX_WALL_HEIGHT = 2f;
+    public static final float HOPPER_MAX_WALL_WIDTH = 1f;
 
     // Health is stored in half teeth: 1 unit = 0.5 tooth. Normal containers reserve whole spaces.
     public static final int STARTING_TOOTH_CONTAINERS = 3;
@@ -71,25 +71,25 @@ public final class PrototypeBalance {
     public static final float TOOTH_DROP_CHANCE = 0.2f;
     public static final float TOOTH_DROP_CARIES_CHANCE = 0.5f;
     public static final float TOOTH_DROP_HALF_CHANCE = 0.5f;
-    public static final float TOOTH_PICKUP_SIZE = 16f;
+    public static final float TOOTH_PICKUP_SIZE = 1f;
 
     // Drop launch and contact tuning for room actors.
-    public static final float ROOM_FREE_ENTITY_GRAVITY = 650f;
-    public static final float ROOM_RUNTIME_GRAVITY = 960f;
-    public static final float ROOM_PHYSICS_MAX_MOVEMENT_STEP = 4f;
-    // Player contact parts free items at this speed (px/s), without blocking the player.
-    public static final float FREE_CONTACT_SEPARATION_SPEED = 180f;
-    // Visual drop launch: px/s; entities are created at landing.
-    public static final float DROP_HORIZONTAL_SPEED = 240f;
+    public static final float ROOM_FREE_ENTITY_GRAVITY = 40.625f;
+    public static final float ROOM_RUNTIME_GRAVITY = 60f;
+    public static final float ROOM_PHYSICS_MAX_MOVEMENT_STEP = 0.25f;
+    // Player contact parts free items at this speed (tiles/s), without blocking the player.
+    public static final float FREE_CONTACT_SEPARATION_SPEED = 11.25f;
+    // Visual drop launch: tiles/s; entities are created at landing.
+    public static final float DROP_HORIZONTAL_SPEED = 15f;
     public static final float DROP_SECOND_UPWARD_SPEED_MULTIPLIER = 0.85f;
-    public static final float DROP_UPWARD_SPEED = 360f;
+    public static final float DROP_UPWARD_SPEED = 22.5f;
     public static final float DROP_ROOM_RESTITUTION = 0.85f;
     // Spin uses degrees/s.
     public static final float DROP_SPIN_DEGREES_PER_SECOND = 720f;
     // Defeated enemies fly without entity contacts until their body lands on terrain.
-    public static final float DEFEAT_BODY_HORIZONTAL_SPEED = 180f;
-    public static final float DEFEAT_BODY_UPWARD_SPEED = 320f;
-    public static final float DEFEAT_BODY_GRAVITY = 600f;
+    public static final float DEFEAT_BODY_HORIZONTAL_SPEED = 11.25f;
+    public static final float DEFEAT_BODY_UPWARD_SPEED = 20f;
+    public static final float DEFEAT_BODY_GRAVITY = 37.5f;
     public static final float DEFEAT_BODY_SPIN_DEGREES_PER_SECOND = 720f;
     public static final float DEFEAT_BODY_FADE_SECONDS = 0.25f;
 
@@ -98,8 +98,8 @@ public final class PrototypeBalance {
     // Absolute lifetime for spike balls and individual spikes, including portal transit.
     public static final float SPIKE_MAX_LIFETIME_SECONDS = 10f;
     // Nyam's logical body; atlas frames keep their original render size.
-    public static final float NYAM_LOGICAL_WIDTH = 28f;
-    public static final float NYAM_LOGICAL_HEIGHT = 28f;
+    public static final float NYAM_LOGICAL_WIDTH = 1.75f;
+    public static final float NYAM_LOGICAL_HEIGHT = 1.75f;
     public static final float NYAM_CROUCH_WALK_FACTOR = 0.5f;
     public static final float BASE_ATTACK_RANGE_TILES = 2f;
     // TODO: Apply character and item range bonuses through the same run stat calculation.
@@ -109,19 +109,20 @@ public final class PrototypeBalance {
 
     // Beam body and local origin adjustments; the visual frame keeps its atlas size.
     public static final int NYAM_BASE_WEAR = 3;
-    public static final float BEAM_LOGICAL_HEIGHT = 16f;
-    public static final float BEAM_ORIGIN_VERTICAL_ADJUSTMENT = 8f;
-    public static final float BUBBLE_SPAWN_ADJUSTMENT = 16f;
+    public static final float BEAM_LOGICAL_HEIGHT = 1f;
+    public static final float BEAM_TERRAIN_PROBE_WIDTH = 0.0625f;
+    public static final float BEAM_ORIGIN_VERTICAL_ADJUSTMENT = 0.5f;
+    public static final float BUBBLE_SPAWN_ADJUSTMENT = 1f;
 
     public static final float DOUBLE_JUMP_FACTOR = 1f;
 
     // Soul combat P1: provisional feedback and separation window, independent of bubbles.
-    public static final float SOUL_SIZE = 12f;
+    public static final float SOUL_SIZE = 0.75f;
     public static final float SOUL_BODY_PUSH_TILES = 0.25f;
     public static final float SOUL_EXTRACTION_TILES = 1f;
     public static final float SOUL_EXTRACTION_SECONDS = 0.22f;
     public static final float SOUL_SEPARATION_SECONDS = 10f;
-    public static final float SOUL_FLOAT_AMPLITUDE = 1f;
+    public static final float SOUL_FLOAT_AMPLITUDE = 0.0625f;
     public static final float SOUL_WHIP_SECONDS = 0.12f;
 
     public static final float BUBBLE_EMISSION_SECONDS = 3f;
@@ -133,13 +134,13 @@ public final class PrototypeBalance {
     public static final float CREATURE_ANGER_SPEED_FACTOR = 1.25f;
     public static final int CREATURE_ANGER_DAMAGE_HALVES = 2;
     public static final float BUBBLE_CHAIN_DELAY_SECONDS = 0.08f;
-    // Bubble movement: speeds in px/s; damping removes this fraction of impulse per second.
-    public static final float BUBBLE_ATTRACTION_SPEED = 40f;
-    public static final float BUBBLE_MAX_PUSH_SPEED = 200f;
-    public static final float BUBBLE_SUSTAINED_PUSH_SPEED = 170f;
+    // Bubble movement: speeds in tiles/s; damping removes this fraction of impulse per second.
+    public static final float BUBBLE_ATTRACTION_SPEED = 2.5f;
+    public static final float BUBBLE_MAX_PUSH_SPEED = 12.5f;
+    public static final float BUBBLE_SUSTAINED_PUSH_SPEED = 10.625f;
     public static final float BUBBLE_SUSTAINED_PUSH_TILES = 2f;
     public static final float BUBBLE_IMPULSE_DAMPING_PER_SECOND = 6f;
-    public static final float BUBBLE_MIN_UPWARD_PUSH_SPEED = 40f;
+    public static final float BUBBLE_MIN_UPWARD_PUSH_SPEED = 2.5f;
     // Sum of neighboring overlap areas / bubble area; permits overlap before compression resists.
     public static final float BUBBLE_CLUSTER_MAX_OVERLAP = 1.25f;
 
@@ -150,19 +151,19 @@ public final class PrototypeBalance {
     public static final float BUBBLE_PRESSURE_RELAXATION_PER_SECOND = 1f;
     public static final float BUBBLE_PRESSURE_GAIN_PER_SECOND = 2f;
     public static final float BUBBLE_BLOCKED_PRESSURE_GAIN_PER_SECOND = 5f;
-    // Relative impact speed in px/s that bursts immediately, without waiting for pressure.
-    public static final float BUBBLE_BURST_IMPACT_SPEED = 280f;
+    // Relative impact speed in tiles/s that bursts immediately, without waiting for pressure.
+    public static final float BUBBLE_BURST_IMPACT_SPEED = 17.5f;
     // A jump into the underside should pop more readily than a sideways shove.
-    public static final float BUBBLE_UNDERSIDE_BURST_IMPACT_SPEED = 150f;
+    public static final float BUBBLE_UNDERSIDE_BURST_IMPACT_SPEED = 9.375f;
 
-    // Contact margin in px, shared by player contact, grouping and chain propagation.
-    public static final float BUBBLE_CONTACT_MARGIN = 0.25f;
+    // Contact margin in tiles, shared by player contact, grouping and chain propagation.
+    public static final float BUBBLE_CONTACT_MARGIN = 0.015625f;
     // The Beam holds its final position briefly before becoming a bubble.
     public static final float BEAM_TO_BUBBLE_DELAY_SECONDS = 0.1f;
 
     // Collision solver tolerances, not balance controls. Change with care.
-    public static final float BUBBLE_TERRAIN_EDGE_EPSILON = 0.001f;
-    public static final float BUBBLE_CONTACT_MOVEMENT_EPSILON = 0.001f;
-    // Probe distance in px used to detect whether a pushed group is blocked.
-    public static final float BUBBLE_BLOCKED_PROBE_DISTANCE = 2f;
+    public static final float BUBBLE_TERRAIN_EDGE_EPSILON = 6.25e-05f;
+    public static final float BUBBLE_CONTACT_MOVEMENT_EPSILON = 6.25e-05f;
+    // Probe distance in tiles used to detect whether a pushed group is blocked.
+    public static final float BUBBLE_BLOCKED_PROBE_DISTANCE = 0.125f;
 }

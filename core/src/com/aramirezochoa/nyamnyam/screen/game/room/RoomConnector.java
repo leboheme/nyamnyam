@@ -24,14 +24,14 @@ public class RoomConnector {
     private final float width;
     private final float height;
 
-    RoomConnector(RoomConnectorConfig config) {
+    RoomConnector(RoomConnectorConfig config, int authoredTileSize) {
         slot = config.slot;
         moduleX = config.moduleX;
         moduleY = config.moduleY;
-        x = config.x;
-        y = config.y;
-        width = config.width;
-        height = config.height;
+        x = config.x / authoredTileSize;
+        y = config.y / authoredTileSize;
+        width = config.width / authoredTileSize;
+        height = config.height / authoredTileSize;
     }
 
     public Side getSide() {

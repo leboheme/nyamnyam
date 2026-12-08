@@ -7,7 +7,7 @@ import com.badlogic.gdx.math.Vector2;
 
 /** Finds clear player positions using room geometry, without authored arrival points. */
 public final class RoomEntryResolver {
-    private static final float EDGE_INSET = 1f;
+    private static final float EDGE_INSET = 0.0625f;
 
     private RoomEntryResolver() { }
 

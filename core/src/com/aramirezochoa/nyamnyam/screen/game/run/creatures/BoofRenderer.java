@@ -12,6 +12,7 @@ import com.badlogic.gdx.graphics.g2d.TextureRegion;
 
 /** Animates Boof's legacy poses from its current action and motion. */
 final class BoofRenderer implements RuntimeComponent, RuntimeRenderer {
+    private static final float SPRITE_SIZE = 2f;
     private final TextureRegion stand;
     private final Animation<TextureAtlas.AtlasRegion> walk;
     private final Animation<TextureAtlas.AtlasRegion> think;
@@ -48,9 +49,8 @@ final class BoofRenderer implements RuntimeComponent, RuntimeRenderer {
         TextureRegion frame = current == null ? stand : current.getKeyFrame(elapsed);
         RuntimeTransform body = actor.getTransform();
         boolean left = actor.getIntentComponent().getIntent().facing == DirectionType.LEFT;
-        float width = frame.getRegionWidth();
-        float x = body.position.x + (body.size.x - width) / 2;
-        if (left) x += width;
-        batch.draw(frame, x, body.position.y, left ? -width : width, frame.getRegionHeight());
+        float x = body.position.x + (body.size.x - SPRITE_SIZE) / 2;
+        if (left) x += SPRITE_SIZE;
+        batch.draw(frame, x, body.position.y, left ? -SPRITE_SIZE : SPRITE_SIZE, SPRITE_SIZE);
     }
 }

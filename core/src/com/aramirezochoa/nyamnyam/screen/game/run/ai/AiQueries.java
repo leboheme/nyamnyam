@@ -14,12 +14,12 @@ import com.badlogic.gdx.utils.Array;
 
 import java.util.List;
 
+import static com.aramirezochoa.nyamnyam.Constant.COLLISION_EPSILON;
+import static com.aramirezochoa.nyamnyam.Constant.SUPPORT_HEIGHT_TOLERANCE;
 import static com.aramirezochoa.nyamnyam.screen.game.run.PrototypeBalance.ROOM_RUNTIME_GRAVITY;
 
 /** Entry point for actor-bound queries during room simulation. */
 public final class AiQueries {
-    private static final float SUPPORT_TOLERANCE = 0.05f;
-
     private AiQueries() { }
 
     public static boolean hasWallAhead(RuntimeActor actor, DirectionType direction, float distance) {
@@ -41,7 +41,7 @@ public final class AiQueries {
     }
 
     /** Estimates the landing X at takeoff height with constant horizontal speed and no collisions.
-     * Positions are in world pixels and speeds are in pixels per second. Horizontal speed is signed
+     * Positions are in tiles and speeds are in tiles per second. Horizontal speed is signed
      * and jump speed is the upward takeoff speed.
      */
     public static float projectLandingX(float startX, float horizontalSpeed, float jumpSpeed) {
@@ -69,12 +69,12 @@ public final class AiQueries {
                 direction, field, target.getCollision().bounds);
     }
 
-    /** Horizontal gap in world pixels, or -1 without shared ground on the first actor's walking profile. */
+    /** Horizontal gap in tiles, or -1 without shared ground on the first actor's walking profile. */
     public static float platformBodyGap(RuntimeActor first, RuntimeActor second) {
         if (!first.getMotion().grounded || !second.getMotion().grounded) return -1;
         Rectangle body = first.getCollision().bounds;
         Rectangle target = second.getCollision().bounds;
-        if (body.height > RoomPlatformMap.Profile.HEIGHT_48.height) return -1;
+        if (body.height > RoomPlatformMap.Profile.HEIGHT_3.height) return -1;
         RoomPlatformMap.Profile profile = walkingProfile(body.height);
         RoomPlatformMap map = RuntimeExecutionContext.currentPlatforms();
         RoomPlatformMap.Span support = spanUnder(map, profile, body.x + body.width / 2, body.y, body.width);
@@ -83,11 +83,11 @@ public final class AiQueries {
         return Math.max(0, Math.max(target.x - (body.x + body.width), body.x - (target.x + target.width)));
     }
 
-    /** Gap at the end of the current span in world pixels, or -1 without a valid gap. */
+    /** Gap at the end of the current span in tiles, or -1 without a valid gap. */
     public static int gapWidthAtSpanEnd(RuntimeActor actor, DirectionType direction) {
         if (!actor.getMotion().grounded) return -1;
         Rectangle body = actor.getCollision().bounds;
-        if (body.height > RoomPlatformMap.Profile.HEIGHT_48.height) return -1;
+        if (body.height > RoomPlatformMap.Profile.HEIGHT_3.height) return -1;
         RoomPlatformMap.Span span = spanUnder(RuntimeExecutionContext.currentPlatforms(),
                 walkingProfile(body.height), body.x + body.width / 2, body.y, body.width);
         if (span == null) return -1;
@@ -102,7 +102,7 @@ public final class AiQueries {
                                          List<PlatformRise> output) {
         output.clear();
         Rectangle body = actor.getCollision().bounds;
-        if (!actor.getMotion().grounded || body.height > RoomPlatformMap.Profile.HEIGHT_48.height
+        if (!actor.getMotion().grounded || body.height > RoomPlatformMap.Profile.HEIGHT_3.height
                 || !(minOffsetX < maxOffsetX)) return;
 
         float center = body.x + body.width / 2;
@@ -141,14 +141,14 @@ public final class AiQueries {
     public static boolean hasLandingSupport(RuntimeActor actor, float minOffsetX, float maxOffsetX,
                                             float minBodyFraction) {
         Rectangle body = actor.getCollision().bounds;
-        if (body.height > RoomPlatformMap.Profile.HEIGHT_48.height) return false;
+        if (body.height > RoomPlatformMap.Profile.HEIGHT_3.height) return false;
 
         float firstLeft = body.x + minOffsetX;
         float lastLeft = body.x + maxOffsetX;
         float required = body.width * minBodyFraction;
         for (RoomPlatformMap.Span span : RuntimeExecutionContext.currentPlatforms().spans(walkingProfile(body.height))) {
-            if (span.footY() > body.y + SUPPORT_TOLERANCE) break;
-            if (Math.abs(span.footY() - body.y) <= SUPPORT_TOLERANCE
+            if (span.footY() > body.y + SUPPORT_HEIGHT_TOLERANCE) break;
+            if (Math.abs(span.footY() - body.y) <= SUPPORT_HEIGHT_TOLERANCE
                     && Math.min(span.right(), firstLeft + body.width) - Math.max(span.left(), firstLeft) >= required
                     && Math.min(span.right(), lastLeft + body.width) - Math.max(span.left(), lastLeft) >= required) {
                 return true;
@@ -158,8 +158,8 @@ public final class AiQueries {
     }
 
     private static RoomPlatformMap.Profile walkingProfile(float height) {
-        return height <= 16 ? RoomPlatformMap.Profile.HEIGHT_16
-                : height <= 32 ? RoomPlatformMap.Profile.HEIGHT_32 : RoomPlatformMap.Profile.HEIGHT_48;
+        return height <= 1 ? RoomPlatformMap.Profile.HEIGHT_1
+                : height <= 2 ? RoomPlatformMap.Profile.HEIGHT_2 : RoomPlatformMap.Profile.HEIGHT_3;
     }
 
     private static RoomPlatformMap.Span spanUnder(RoomPlatformMap map, RoomPlatformMap.Profile profile,
@@ -167,7 +167,7 @@ public final class AiQueries {
         RoomPlatformMap.Span span = map.spanAt(profile, centerX, footY);
         if (span != null) return span;
         // A grounded body can overhang the edge while one side still has support.
-        span = map.spanAt(profile, centerX - width / 2 + 0.01f, footY);
-        return span != null ? span : map.spanAt(profile, centerX + width / 2 - 0.01f, footY);
+        span = map.spanAt(profile, centerX - width / 2 + COLLISION_EPSILON, footY);
+        return span != null ? span : map.spanAt(profile, centerX + width / 2 - COLLISION_EPSILON, footY);
     }
 }

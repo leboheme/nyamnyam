@@ -3,9 +3,10 @@ package com.aramirezochoa.nyamnyam.screen.game.room;
 import java.util.EnumMap;
 import com.badlogic.gdx.utils.Array;
 
+import static com.aramirezochoa.nyamnyam.Constant.COLLISION_EPSILON;
+
 /** Mutable room cells with collision types cached and refreshed when a cell changes. */
 public class RoomInstance {
-
     private final int width;
     private final int height;
     private final int tileSize;
@@ -104,9 +105,8 @@ public class RoomInstance {
     public boolean supportsAirJump(float x, float y, float bodyWidth, float bodyHeight) {
         float right = x + bodyWidth;
         float top = y + bodyHeight;
-        float epsilon = 0.01f;
-        int firstCol = Math.max(0, (int) Math.floor((x - epsilon) / tileSize) - 1);
-        int lastCol = Math.min(width - 1, (int) Math.floor((right + epsilon) / tileSize) - 1);
+        int firstCol = Math.max(0, (int) Math.floor((x - COLLISION_EPSILON) / tileSize) - 1);
+        int lastCol = Math.min(width - 1, (int) Math.floor((right + COLLISION_EPSILON) / tileSize) - 1);
         int firstY = Math.max(1, (int) Math.floor(y / tileSize));
         int lastY = Math.min(height, (int) Math.ceil(top / tileSize) - 1);
         for (int gridY = firstY; gridY <= lastY; gridY++) {
@@ -117,8 +117,8 @@ public class RoomInstance {
                 if (materials[row][col] == RoomMaterial.REBOUND && right > tileLeft && x < tileRight) return true;
                 RoomLedge edge = ledges[row][col];
                 if (edge == null) continue;
-                if (edge.hasLeft() && x < tileLeft && right >= tileLeft - epsilon) return true;
-                if (edge.hasRight() && right > tileRight && x <= tileRight + epsilon) return true;
+                if (edge.hasLeft() && x < tileLeft && right >= tileLeft - COLLISION_EPSILON) return true;
+                if (edge.hasRight() && right > tileRight && x <= tileRight + COLLISION_EPSILON) return true;
             }
         }
         return false;

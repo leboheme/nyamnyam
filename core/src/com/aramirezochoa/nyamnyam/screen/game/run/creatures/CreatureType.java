@@ -10,20 +10,20 @@ import static com.aramirezochoa.nyamnyam.screen.game.run.PrototypeBalance.DUMMY_
 
 /** Immutable species attributes shared by creature actors. */
 public enum CreatureType {
-    WALKER(16, 16, CreatureSize.SMALL, RoomRole.ENEMY, Constant.ENEMY_WALK_VELOCITY, 6),
-    WALKER_B(16, 16, CreatureSize.SMALL, RoomRole.ENEMY, Constant.ENEMY_WALK_VELOCITY, 12),
-    WALKER_X(16, 16, CreatureSize.SMALL, RoomRole.ENEMY, Constant.ENEMY_WALK_VELOCITY, 12),
-    HOPPER(24, 28, CreatureSize.SMALL, RoomRole.ENEMY, Constant.ENEMY_WALK_VELOCITY, 6),
-    BOOF(28, 28, CreatureSize.SMALL, RoomRole.ENEMY, BOOF_WALK_SPEED, 9),
+    WALKER(1, 1, CreatureSize.SMALL, RoomRole.ENEMY, Constant.ENEMY_WALK_VELOCITY, 6),
+    WALKER_B(1, 1, CreatureSize.SMALL, RoomRole.ENEMY, Constant.ENEMY_WALK_VELOCITY, 12),
+    WALKER_X(1, 1, CreatureSize.SMALL, RoomRole.ENEMY, Constant.ENEMY_WALK_VELOCITY, 12),
+    HOPPER(1.5f, 1.75f, CreatureSize.SMALL, RoomRole.ENEMY, Constant.ENEMY_WALK_VELOCITY, 6),
+    BOOF(1.75f, 1.75f, CreatureSize.SMALL, RoomRole.ENEMY, BOOF_WALK_SPEED, 9),
     DUMMY(Constant.TILE_SIZE, 3 * Constant.TILE_SIZE, CreatureSize.MEDIUM, RoomRole.PREY, DUMMY_PATROL_SPEED, 12);
 
-    private final int width, height;
+    private final float width, height;
     private final CreatureSize size;
     private final RoomRole roomRole;
     private final float walkSpeed;
     private final int resistance;
 
-    CreatureType(int width, int height, CreatureSize size, RoomRole roomRole, float walkSpeed, int resistance) {
+    CreatureType(float width, float height, CreatureSize size, RoomRole roomRole, float walkSpeed, int resistance) {
         this.width = width;
         this.height = height;
         this.size = size;

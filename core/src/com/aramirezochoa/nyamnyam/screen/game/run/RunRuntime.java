@@ -93,14 +93,28 @@ public class RunRuntime {
         navigationDebugRenderer.renderPortals(room, projection);
         entityBatch.setProjectionMatrix(projection);
         roomRuntime.renderEntities(entityBatch);
-        if (platformProfileIndex >= 0) {
-            navigationDebugRenderer.renderPlatformSpans(roomRuntime.getPlatformMap(),
-                    platformProfiles[platformProfileIndex], projection, entityBatch, debugResistanceFont);
-        }
-        if (actorDebug) {
-            navigationDebugRenderer.renderRuntimeActors(roomRuntime.getRuntimeWorld(), projection);
-            navigationDebugRenderer.renderLedges(room, projection);
-            navigationDebugRenderer.renderResistance(roomRuntime.getRuntimeWorld(), entityBatch, debugResistanceFont);
+        if (platformProfileIndex >= 0 || actorDebug) renderDebug(room, projection);
+    }
+
+    private void renderDebug(RoomInstance room, Matrix4 projection) {
+        BitmapFont.BitmapFontData fontData = debugResistanceFont.getData();
+        float scaleX = fontData.scaleX, scaleY = fontData.scaleY;
+        boolean integerPositions = debugResistanceFont.usesIntegerPositions();
+        try {
+            fontData.setScale(scaleX / Constant.ART_PIXELS_PER_TILE, scaleY / Constant.ART_PIXELS_PER_TILE);
+            debugResistanceFont.setUseIntegerPositions(false);
+            if (platformProfileIndex >= 0) {
+                navigationDebugRenderer.renderPlatformSpans(roomRuntime.getPlatformMap(),
+                        platformProfiles[platformProfileIndex], projection, entityBatch, debugResistanceFont);
+            }
+            if (actorDebug) {
+                navigationDebugRenderer.renderRuntimeActors(roomRuntime.getRuntimeWorld(), projection);
+                navigationDebugRenderer.renderLedges(room, projection);
+                navigationDebugRenderer.renderResistance(roomRuntime.getRuntimeWorld(), entityBatch, debugResistanceFont);
+            }
+        } finally {
+            debugResistanceFont.setUseIntegerPositions(integerPositions);
+            fontData.setScale(scaleX, scaleY);
         }
     }
 

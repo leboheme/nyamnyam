@@ -11,6 +11,7 @@ import static com.aramirezochoa.nyamnyam.screen.game.run.PrototypeBalance.BUBBLE
 
 /** Presents an actor-runtime bubble using the existing air animations. */
 public final class RuntimeBubbleRenderer implements RuntimeRenderer {
+    private static final float SPRITE_SIZE = 2f;
     private final Array<TextureAtlas.AtlasRegion> cold;
     private final Array<TextureAtlas.AtlasRegion> warm;
     private final Array<TextureAtlas.AtlasRegion> hot;
@@ -34,8 +35,8 @@ public final class RuntimeBubbleRenderer implements RuntimeRenderer {
         TextureRegion frame = frames.get(index);
         RuntimeTransform transform = actor.getTransform();
         boolean captured = actor.getComponent(RuntimeBubbleCapture.class) != null;
-        float width = captured ? transform.size.x : frame.getRegionWidth();
-        float height = captured ? transform.size.y : frame.getRegionHeight();
+        float width = captured ? transform.size.x : SPRITE_SIZE;
+        float height = captured ? transform.size.y : SPRITE_SIZE;
         float x = transform.position.x + (transform.size.x - width) / 2;
         float y = transform.position.y + (transform.size.y - height) / 2;
         batch.draw(frame, x, y, width, height);

@@ -6,7 +6,7 @@ import com.aramirezochoa.nyamnyam.screen.game.run.runtime.RuntimePortalSystem;
 
 /** Resolves linked doors after the current room combat has cleared. */
 final class RoomNavigation {
-    private static final float EDGE_TOLERANCE = 1.5f;
+    private static final float EDGE_TOLERANCE = 0.09375f;
 
     private final PlacedRoom placement;
     private final float tileSize;

@@ -1,9 +1,9 @@
 package com.aramirezochoa.nyamnyam.screen.game.room;
 
+import static com.aramirezochoa.nyamnyam.Constant.COLLISION_EPSILON;
+
 /** Collision-grid adapter for a room, with a one-tile implicit wall margin. */
 public class RoomCollisionWorld implements CollisionWorld {
-    private static final float EDGE_EPSILON = 0.01f;
-
     private final RoomInstance room;
 
     public RoomCollisionWorld(RoomInstance room) {
@@ -46,10 +46,10 @@ public class RoomCollisionWorld implements CollisionWorld {
         int tile = getTileSize();
         if (x < tile || y < tile || x + width > getWidth() - tile
                 || y + height > getHeight() - tile) return false;
-        int firstX = (int) Math.floor((x + EDGE_EPSILON) / tile) - 1;
-        int lastX = (int) Math.floor((x + width - EDGE_EPSILON) / tile) - 1;
-        int firstY = room.getHeight() - (int) Math.floor((y + height - EDGE_EPSILON) / tile);
-        int lastY = room.getHeight() - (int) Math.floor((y + EDGE_EPSILON) / tile);
+        int firstX = (int) Math.floor((x + COLLISION_EPSILON) / tile) - 1;
+        int lastX = (int) Math.floor((x + width - COLLISION_EPSILON) / tile) - 1;
+        int firstY = room.getHeight() - (int) Math.floor((y + height - COLLISION_EPSILON) / tile);
+        int lastY = room.getHeight() - (int) Math.floor((y + COLLISION_EPSILON) / tile);
         for (int row = firstY; row <= lastY; row++) {
             for (int col = firstX; col <= lastX; col++) {
                 if (!room.isPlayableAt(col, row)) return false;

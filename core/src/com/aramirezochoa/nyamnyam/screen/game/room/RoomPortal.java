@@ -12,10 +12,10 @@ public final class RoomPortal {
     private final Direction direction;
     private RoomPortal destination;
 
-    RoomPortal(RoomPortalConfig config, int tileSize) {
-        x = config.x + tileSize;
-        y = config.y + tileSize;
-        length = config.length;
+    RoomPortal(RoomPortalConfig config, int authoredTileSize) {
+        x = config.x / authoredTileSize + 1;
+        y = config.y / authoredTileSize + 1;
+        length = config.length / authoredTileSize;
         direction = config.direction;
     }
 

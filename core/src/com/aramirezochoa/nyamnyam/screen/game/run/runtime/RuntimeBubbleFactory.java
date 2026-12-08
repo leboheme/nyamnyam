@@ -7,6 +7,7 @@ import com.aramirezochoa.nyamnyam.screen.game.room.RoomBubbleEmitter;
 import com.aramirezochoa.nyamnyam.screen.game.run.BubbleTerrain;
 import com.badlogic.gdx.graphics.g2d.TextureAtlas;
 
+import static com.aramirezochoa.nyamnyam.Constant.COLLISION_EPSILON;
 import static com.aramirezochoa.nyamnyam.screen.game.run.PrototypeBalance.BUBBLE_EMISSION_SECONDS;
 
 /** Composes bubbles and their authored emitters and attraction foci. */
@@ -45,8 +46,8 @@ public final class RuntimeBubbleFactory {
         float cx = emitter.x + (dx == 0 ? emitter.length / 2 : 0);
         float cy = emitter.y + (dx != 0 ? emitter.length / 2 : 0);
         RuntimeActor actor = new RuntimeActor();
-        actor.getTransform().set(cx - width / 2 + dx * (width / 2 + 0.01f),
-                cy - height / 2 + dy * (height / 2 + 0.01f), width, height);
+        actor.getTransform().set(cx - width / 2 + dx * (width / 2 + COLLISION_EPSILON),
+                cy - height / 2 + dy * (height / 2 + COLLISION_EPSILON), width, height);
         actor.getCollision().active = false;
         float interval = emitter.intervalSeconds == null ? BUBBLE_EMISSION_SECONDS : emitter.intervalSeconds;
         actor.addComponent(new RuntimeBubbleEmitter(world, terrain, atlas, dx, dy, interval));

@@ -68,13 +68,13 @@ public final class RuntimeBeamController implements ActorController<RuntimeActor
         }
 
         float dx = direction * Constant.BEAM_VELOCITY * deltaTime;
-        int steps = Math.max(1, (int) Math.ceil(Math.abs(dx) / 4f));
+        int steps = Math.max(1, (int) Math.ceil(Math.abs(dx) / ROOM_PHYSICS_MAX_MOVEMENT_STEP));
         float stepX = dx / steps;
         for (int i = 0; i < steps; i++) {
             if (contactTarget()) return;
             Rectangle bounds = actor.getCollision().bounds;
-            float edgeX = stepX > 0 ? bounds.x + bounds.width - 1 : bounds.x;
-            if (!terrain.canTravel(edgeX, bounds.y, 1, bounds.height, stepX, 0)) {
+            float edgeX = stepX > 0 ? bounds.x + bounds.width - BEAM_TERRAIN_PROBE_WIDTH : bounds.x;
+            if (!terrain.canTravel(edgeX, bounds.y, BEAM_TERRAIN_PROBE_WIDTH, bounds.height, stepX, 0)) {
                 startTransform();
                 return;
             }
@@ -90,7 +90,7 @@ public final class RuntimeBeamController implements ActorController<RuntimeActor
     }
 
     private float maxDistance() {
-        return (BASE_ATTACK_RANGE_TILES + NYAM_ATTACK_RANGE_BONUS_TILES) * Constant.TILE_SIZE;
+        return BASE_ATTACK_RANGE_TILES + NYAM_ATTACK_RANGE_BONUS_TILES;
     }
 
     private boolean contactTarget() {

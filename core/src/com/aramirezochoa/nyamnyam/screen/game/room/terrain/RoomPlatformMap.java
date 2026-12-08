@@ -7,12 +7,13 @@ import com.aramirezochoa.nyamnyam.screen.game.room.TileType;
 import java.util.ArrayList;
 import java.util.List;
 
+import static com.aramirezochoa.nyamnyam.Constant.SUPPORT_HEIGHT_TOLERANCE;
+
 /** Static walking spans and upward platform projections for different body heights. */
 public final class RoomPlatformMap {
-    private static final float SUPPORT_TOLERANCE = 0.05f;
 
     public enum Profile {
-        HEIGHT_16(16), HEIGHT_32(32), HEIGHT_48(48);
+        HEIGHT_1(1), HEIGHT_2(2), HEIGHT_3(3);
 
         public final int height;
 
@@ -25,7 +26,7 @@ public final class RoomPlatformMap {
         WALL, EDGE
     }
 
-    /** Gap widths are in world pixels, or -1 when there is no clear gap to another span. */
+    /** Gap widths are in tiles, or -1 when there is no clear gap to another span. */
     public record Span(float left, float right, float footY, End leftEnd, End rightEnd,
                        int leftGapWidth, int rightGapWidth) { }
 
@@ -52,7 +53,7 @@ public final class RoomPlatformMap {
             for (int col = 0; col < columns; col++) {
                 float centerX = (col + 0.5f) * tile;
                 float footY = row * tile;
-                if (!terrain.containsBounds(centerX, footY, 1f, tile)
+                if (!terrain.containsBounds(centerX, footY, 0.0625f, tile)
                         || terrain.getTileType(col, row).blocksFromBelow()) continue;
                 clearance[row][col] = tile + (row + 1 < rows ? clearance[row + 1][col] : 0);
                 supported[row][col] = TerrainQueries.hasSupportAt(terrain, centerX, footY);
@@ -70,7 +71,7 @@ public final class RoomPlatformMap {
         int col = (int) Math.floor(x / tile);
         int row = Math.round(footY / tile);
         if (row < 0 || row >= rows || col < 0 || col >= columns
-                || Math.abs(footY - row * tile) > SUPPORT_TOLERANCE) return null;
+                || Math.abs(footY - row * tile) > SUPPORT_HEIGHT_TOLERANCE) return null;
         return layers[profile.ordinal()].bySupport()[row][col];
     }
 

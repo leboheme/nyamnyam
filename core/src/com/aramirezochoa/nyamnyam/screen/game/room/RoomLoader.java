@@ -94,14 +94,13 @@ public class RoomLoader {
                         || attractor.y < 0 || attractor.y > config.height) {
                     throw new IllegalArgumentException("Invalid bubble attractor in " + internalPath);
                 }
-                attractors.add(new RoomAttractor((attractor.x + 1) * config.tileSize,
-                        (attractor.y + 1) * config.tileSize, 4 * config.tileSize, 4 * config.tileSize));
+                attractors.add(new RoomAttractor(attractor.x + 1, attractor.y + 1, 4, 4));
             }
         }
         Array<RoomModule> footprint = loadFootprint(config, internalPath);
         Array<RoomConnector> connectors = loadConnectors(config, footprint, internalPath);
         boolean[][] playableCells = loadPlayableCells(config, materials, footprint, internalPath);
-        return new RoomInstance(config.width, config.height, config.tileSize, materials, layout, attractors,
+        return new RoomInstance(config.width, config.height, Constant.TILE_SIZE, materials, layout, attractors,
                 footprint, connectors, playableCells, loadPortals(config, internalPath), loadBubbleEmitters(config, internalPath));
     }
 
@@ -311,7 +310,7 @@ public class RoomLoader {
                     || connector.y + connector.height > limitY) {
                 throw new IllegalArgumentException("Invalid physical connector coordinates: " + path);
             }
-            result.add(new RoomConnector(connector));
+            result.add(new RoomConnector(connector, config.tileSize));
         }
         if (config.footprint == null && config.width == 18 && config.height == 23) {
             for (RoomConnector lower : result) {

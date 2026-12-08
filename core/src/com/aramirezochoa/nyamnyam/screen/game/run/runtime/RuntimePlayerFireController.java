@@ -54,8 +54,8 @@ public final class RuntimePlayerFireController implements ActorController<Runtim
         float width = Constant.BEAM_DIMENSION.x;
         float x = body.x + body.width * fraction - width / 2f;
         float y = body.y + (body.height - BEAM_LOGICAL_HEIGHT) / 2f;
-        float front = right ? x + width - 1 : x;
-        if (terrain.findFreePosition(front, y, 1, BEAM_LOGICAL_HEIGHT,
+        float front = right ? x + width - BEAM_TERRAIN_PROBE_WIDTH : x;
+        if (terrain.findFreePosition(front, y, BEAM_TERRAIN_PROBE_WIDTH, BEAM_LOGICAL_HEIGHT,
                 0, BEAM_ORIGIN_VERTICAL_ADJUSTMENT, origin)) y = origin.y;
 
         RuntimeActor beam = RuntimeProjectileFactory.beam(x, y, true, player);

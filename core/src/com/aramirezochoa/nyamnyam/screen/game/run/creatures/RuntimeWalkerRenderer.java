@@ -34,27 +34,27 @@ final class RuntimeWalkerRenderer implements RuntimeRenderer {
         float y = body.position.y;
         batch.draw(sprite, body.position.x, y, body.size.x, body.size.y);
 
-        float labelY = y + body.size.y + 2;
+        float labelY = y + body.size.y + 0.125f;
         if (symbol != null) drawSymbol(batch, symbol, center, labelY);
 
         float color = batch.getPackedColor();
         batch.setColor(0, 0, 0, 1);
         boolean right = actor.getIntentComponent().getIntent().facing == DirectionType.RIGHT;
-        float tip = center + (right ? 3 : -5);
-        float back = tip + (right ? -2 : 2);
-        float chevronY = y + body.size.y / 2 - 1;
-        batch.draw(pixel, tip, chevronY, 2, 2);
-        batch.draw(pixel, back, chevronY - 2, 2, 2);
-        batch.draw(pixel, back, chevronY + 2, 2, 2);
+        float tip = center + (right ? 0.1875f : -0.3125f);
+        float back = tip + (right ? -0.125f : 0.125f);
+        float chevronY = y + body.size.y / 2 - 0.0625f;
+        batch.draw(pixel, tip, chevronY, 0.125f, 0.125f);
+        batch.draw(pixel, back, chevronY - 0.125f, 0.125f, 0.125f);
+        batch.draw(pixel, back, chevronY + 0.125f, 0.125f, 0.125f);
         batch.setPackedColor(color);
     }
 
     private void drawSymbol(SpriteBatch batch, String[] glyph, float center, float bottom) {
-        float left = center - glyph[0].length();
+        float left = center - 0.0625f * glyph[0].length();
         for (int row = 0; row < glyph.length; row++) {
             for (int col = 0; col < glyph[row].length(); col++) {
                 if (glyph[row].charAt(col) == '#') {
-                    batch.draw(pixel, left + 2 * col, bottom + 2 * (glyph.length - 1 - row), 2, 2);
+                    batch.draw(pixel, left + 0.125f * col, bottom + 0.125f * (glyph.length - 1 - row), 0.125f, 0.125f);
                 }
             }
         }

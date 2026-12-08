@@ -24,6 +24,12 @@ Los TMX de diseño de `world_01` están en `art_files/stages/rooms/world_01/1x1/
 
 `make compile-room` valida todos los mundos de las carpetas `world_*` antes de reemplazar sus paquetes en `assets/data/worlds/`. `make compile-world WORLD=world_01 FORCE=1` recompila un solo mundo. El paquete `nyam-world` (versión 2) incluye el tema y el objeto `rooms` con geometría, conectores, portales y layouts completos por ruta de pieza. `tools/compile_stage.py` permite compilar laboratorios independientes.
 
+### Unidades de la simulación
+
+Una tile equivale a una unidad del mundo. Las posiciones y dimensiones permiten fracciones de tile. Los tiempos se expresan en segundos, las velocidades en tiles/s y las aceleraciones en tiles/s². Las consultas de terreno, la física y la cámara usan esta escala.
+
+El catálogo conserva el formato de autoría. Al construir una sala, `RoomLoader` normaliza las coordenadas de puertas, portales y emisores a partir del tamaño de tile del catálogo. Los spawns y atractores ya se exportan en tiles. El margen implícito sigue siendo de una tile. El render usa la escala del arte para dibujar en el mundo y la interfaz conserva sus coordenadas de pantalla.
+
 ### Generación reproducible
 
 El generador valida dimensiones y llegadas de puertas. Una seed elige una room base inicial, emplazamientos disponibles y un layout por colocación. El perfil actual busca de cinco a siete rooms, una bifurcación, un callejón sin salida, conexiones en ambos ejes y al menos una room alta. Cada pieza reserva toda su huella. Dos puertas compatibles conectan cuando sus módulos son vecinos y los lados se oponen. El enlace bidireccional guarda room y slot. Los vecinos compatibles pueden cerrar bucles y los accesos sin enlace quedan cerrados. Si el catálogo incluye `1x1/intro`, esa pieza se usa como inicio fijo y se excluye de las colocaciones posteriores.
@@ -56,11 +62,11 @@ El tileset compartido `room-tools/materials.tsx` asigna SOLID, PLATFORM y REBOUN
 
 `RuntimePlayerMotor` gestiona la disponibilidad del doble salto según las [reglas de movilidad](GAME_DESIGN.md#movimiento-y-terreno--prueba-provisional). El factor de velocidad vertical se ajusta en `PrototypeBalance.DOUBLE_JUMP_FACTOR`.
 
-`PrototypeBalance.NYAM_SHOT_FORWARD_FRACTION` controla la posición horizontal del centro del BEAM normal, reflejada al disparar a la izquierda. El cuerpo lógico del BEAM tiene 16 px de altura (`BEAM_LOGICAL_HEIGHT`), centrado verticalmente en Nyam; el sprite conserva su tamaño y se centra sobre ese cuerpo. Al crearlo, su cara de avance puede ajustar el origen vertical hasta 8 px (`BEAM_ORIGIN_VERTICAL_ADJUSTMENT`) para aprovechar una abertura próxima, sin desplazarlo horizontalmente. `RuntimePlayerFireController` coloca el proyectil y `RuntimeBeamController` se encarga de su recorrido.
+`PrototypeBalance.NYAM_SHOT_FORWARD_FRACTION` controla la posición horizontal del centro del BEAM normal, reflejada al disparar a la izquierda. El cuerpo lógico del BEAM tiene 1 tile de altura (`BEAM_LOGICAL_HEIGHT`), centrado verticalmente en Nyam; el sprite conserva su tamaño y se centra sobre ese cuerpo. Al crearlo, su cara de avance puede ajustar el origen vertical hasta media tile (`BEAM_ORIGIN_VERTICAL_ADJUSTMENT`) para aprovechar una abertura próxima, sin desplazarlo horizontalmente. `RuntimePlayerFireController` coloca el proyectil y `RuntimeBeamController` se encarga de su recorrido.
 
-El alcance de Beam suma `BASE_ATTACK_RANGE_TILES` y `NYAM_ATTACK_RANGE_BONUS_TILES` de `PrototypeBalance` y convierte el resultado a píxeles. La distancia limita el recorrido del proyectil desde su origen; la anchura del cuerpo del BEAM puede hacer que contacte con un enemigo antes de que su centro recorra toda esa distancia.
+El alcance de Beam suma `BASE_ATTACK_RANGE_TILES` y `NYAM_ATTACK_RANGE_BONUS_TILES` de `PrototypeBalance`. La distancia limita el recorrido del proyectil desde su origen; la anchura del cuerpo del BEAM puede hacer que contacte con un enemigo antes de que su centro recorra toda esa distancia.
 
-Al convertirse en burbuja, el BEAM conserva el centro como origen de referencia. `BubbleTerrain.findFreePosition()` busca la posición libre más cercana dentro de 16 px por eje (`BUBBLE_SPAWN_ADJUSTMENT`), usando caras de tiles como candidatos. Si no cabe el cuerpo completo de la burbuja, esta revienta. Se mantiene la explosión por solapamiento con el tirador al acabar un disparo bloqueado, así como el retraso existente de conversión BEAM→burbuja; no hay inmunidad especial para saltar sobre una recién creada.
+Al convertirse en burbuja, el BEAM conserva el centro como origen de referencia. `BubbleTerrain.findFreePosition()` busca la posición libre más cercana dentro de 1 tile por eje (`BUBBLE_SPAWN_ADJUSTMENT`), usando caras de tiles como candidatos. Si no cabe el cuerpo completo de la burbuja, esta revienta. Se mantiene la explosión por solapamiento con el tirador al acabar un disparo bloqueado, así como el retraso existente de conversión BEAM→burbuja; no hay inmunidad especial para saltar sobre una recién creada.
 
 ### Combate y ciclo de vida
 
@@ -90,7 +96,7 @@ El [ciclo básico de combate](GAME_DESIGN.md#p7a--ciclo-básico-de-combate) fija
 | Disparar a la izquierda | ← |
 | Disparar a la derecha | → |
 | Overlay de terreno, percepción y cajas de actores | F10 |
-| Tramos caminables y proyecciones de subida por perfil de 16, 32 y 48 px, y apagado | F11 (cíclico) |
+| Tramos caminables y proyecciones de subida por perfil de 1, 2 y 3 tiles, y apagado | F11 (cíclico) |
 
 La flecha de disparo orienta al protagonista mientras está pulsada, incluso entre disparos. La marcha puede seguir en sentido contrario. Si se mantienen las dos flechas de disparo, se cancelan entre sí. El botón táctil dispara hacia donde mira el protagonista. Las acciones de juego mantenidas se procesan por separado de las acciones puntuales del menú. `GamePad` envía las cuatro acciones táctiles de movimiento, ataque y salto a `RunRuntime`. En Desktop, `DebugConsole` ofrece `seed`, `restart`, `killall`, `stunall`, `spawn` y `stats`. `killall` pide la derrota de las criaturas activas y el estallido normal de las burbujas de la sala. `stunall` usa a Nyam como origen para aturdir durante dos segundos a las criaturas vulnerables de la sala actual. `spawn list` muestra los IDs disponibles y `stats` muestra Desgaste y Cadence. `stats wear <entero positivo>` cambia el Desgaste de la run para los próximos disparos, incluso tras cambiar de sala. Las pruebas están en [PROTOTYPE.md](PROTOTYPE.md).
 
@@ -138,7 +144,7 @@ Los IDs `WALKER`, `WALKER_B` y `WALKER_X` comparten patrulla, tamaño y sprite p
 
 ### Consultas de terreno y capacidades compartidas
 
-`TerrainQueries`, en `screen.game.room`, consulta la geometría del área. No depende de `Enemy`, facción, objetivo, estado ni contexto de run. Recibe un `CollisionWorld`, la geometría del cuerpo y una dirección explícita; no retiene ni modifica el rectángulo recibido. Las posiciones y distancias están en píxeles del mundo, con distancias no negativas. Cualquier entidad puede usarla, incluidos aliados y neutrales. Los comportamientos nuevos pasan su rectángulo de colisión existente sin crear uno por consulta.
+`TerrainQueries`, en `screen.game.room`, consulta la geometría del área. No depende de `Enemy`, facción, objetivo, estado ni contexto de run. Recibe un `CollisionWorld`, la geometría del cuerpo y una dirección explícita; no retiene ni modifica el rectángulo recibido. Las posiciones y distancias están en tiles, con distancias no negativas. Cualquier entidad puede usarla, incluidos aliados y neutrales. Los comportamientos nuevos pasan su rectángulo de colisión existente sin crear uno por consulta.
 
 - `hasSupportAt()`: cara de apoyo bajo un punto o bajo cualquier parte de un segmento horizontal con extremos ordenados de izquierda a derecha. Incluye suelo implícito y superficies de exclusión.
 - `hasGroundAhead()`: aplica la consulta de apoyo al pie delantero tras un desplazamiento solicitado; el inset se proporciona explícitamente.
@@ -150,10 +156,10 @@ Las consultas recorren directamente filas y columnas afectadas, sin barridos por
 
 `TileType` declara una única vez sus caras de apoyo y bloqueo lateral. Sus métodos de colisión y las consultas leen esas mismas propiedades; La percepción no confunde celda ocupada con bloqueo en todas las direcciones. La consulta de recinto es geométrica general; no aplica la excepción específica del protagonista al atravesar parcialmente puertas abiertas.
 
-El mapa de plataformas proyecta cada columna de `PLATFORM` hacia abajo hasta el primer apoyo de la misma columna. Por perfil, agrupa columnas consecutivas con el mismo tramo de origen y destino, y conserva el intervalo horizontal de origen y el desnivel en píxeles. En F11 las flechas violetas unen esos apoyos y el número muestra el desnivel. `AiQueries.findPlatformRises` recibe el actor y un intervalo horizontal relativo al centro de su cuerpo. Rellena la lista del llamador con los intervalos de origen y destino, y el desnivel de las proyecciones que se solapan con el intervalo consultado en el apoyo actual. `hasJumpClearance` comprueba el recinto barrido contra los límites y los sólidos. `hasLandingSupport` comprueba que un mismo tramo a la altura de despegue sostiene la fracción de cuerpo pedida en todo el intervalo de aterrizaje. Las consultas usan unidades del mundo. Cada criatura decide si puede ejecutar el salto con su locomoción.
+El mapa de plataformas proyecta cada columna de `PLATFORM` hacia abajo hasta el primer apoyo de la misma columna. Por perfil, agrupa columnas consecutivas con el mismo tramo de origen y destino, y conserva el intervalo horizontal de origen y el desnivel en tiles. En F11 las flechas violetas unen esos apoyos y el número muestra el desnivel. `AiQueries.findPlatformRises` recibe el actor y un intervalo horizontal relativo al centro de su cuerpo. Rellena la lista del llamador con los intervalos de origen y destino, y el desnivel de las proyecciones que se solapan con el intervalo consultado en el apoyo actual. `hasJumpClearance` comprueba el recinto barrido contra los límites y los sólidos. `hasLandingSupport` comprueba que un mismo tramo a la altura de despegue sostiene la fracción de cuerpo pedida en todo el intervalo de aterrizaje. Las consultas usan unidades del mundo. Cada criatura decide si puede ejecutar el salto con su locomoción.
 
 ### Visión de actores
 
 `VisionField` guarda alcance, pendiente y umbral de muestras. `VisionQueries.observe()` rellena el array del llamador con actores activos visibles de su área y excluye al observador. `AiQueries.findPlayer()` devuelve a Nyam si está activo en la sala vigente. `AiQueries.canSee()` comprueba la visibilidad de un actor concreto desde los ojos del observador. `TerrainQueries.hasLineOfSight()` recorre las celdas y consulta su opacidad.
 
-`AiQueries.platformBodyGap(first, second)` mide en píxeles la separación horizontal entre las cajas de dos actores apoyados en el mismo tramo caminable según el perfil de altura del primero. Devuelve cero si las cajas se tocan o se solapan en X, y `-1` si falta apoyo o el tramo es distinto.
+`AiQueries.platformBodyGap(first, second)` mide en tiles la separación horizontal entre las cajas de dos actores apoyados en el mismo tramo caminable según el perfil de altura del primero. Devuelve cero si las cajas se tocan o se solapan en X, y `-1` si falta apoyo o el tramo es distinto.

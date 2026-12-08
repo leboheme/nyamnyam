@@ -15,16 +15,16 @@ public class RoomRenderer {
     private final int tilesetColumns;
 
     public RoomRenderer(Texture tilesTexture) {
-        tilesetColumns = tilesTexture.getWidth() / Constant.TILE_SIZE;
-        int tileRows = tilesTexture.getHeight() / Constant.TILE_SIZE;
+        tilesetColumns = tilesTexture.getWidth() / Constant.ART_PIXELS_PER_TILE;
+        int tileRows = tilesTexture.getHeight() / Constant.ART_PIXELS_PER_TILE;
         int tileCount = tilesetColumns * tileRows;
         tileRegions = new TextureRegion[tileCount];
         platformRegions = new TextureRegion[tileCount];
         for (int tileIndex = 0; tileIndex < tileCount; tileIndex++) {
-            int x = tileIndex % tilesetColumns * Constant.TILE_SIZE;
-            int y = tileIndex / tilesetColumns * Constant.TILE_SIZE;
-            tileRegions[tileIndex] = new TextureRegion(tilesTexture, x, y, Constant.TILE_SIZE, Constant.TILE_SIZE);
-            platformRegions[tileIndex] = new TextureRegion(tilesTexture, x, y, Constant.TILE_SIZE, Constant.TILE_SIZE / 2);
+            int x = tileIndex % tilesetColumns * Constant.ART_PIXELS_PER_TILE;
+            int y = tileIndex / tilesetColumns * Constant.ART_PIXELS_PER_TILE;
+            tileRegions[tileIndex] = new TextureRegion(tilesTexture, x, y, Constant.ART_PIXELS_PER_TILE, Constant.ART_PIXELS_PER_TILE);
+            platformRegions[tileIndex] = new TextureRegion(tilesTexture, x, y, Constant.ART_PIXELS_PER_TILE, Constant.ART_PIXELS_PER_TILE / 2);
         }
     }
 
@@ -66,7 +66,7 @@ public class RoomRenderer {
             for (int x = 0; x < room.getWidth() + 2; x++) {
                 if ((x == 0 || y == 0 || x == room.getWidth() + 1 || y == room.getHeight() + 1)
                         && !isDoorCell(room, x, y)) {
-                    batch.draw(tileRegions[appearance.getTileIndex()], x * tile, y * tile);
+                    batch.draw(tileRegions[appearance.getTileIndex()], x * tile, y * tile, tile, tile);
                 }
             }
         }

@@ -3,13 +3,14 @@ package com.aramirezochoa.nyamnyam.screen.game.room;
 import com.aramirezochoa.nyamnyam.screen.game.run.actor.DirectionType;
 import com.badlogic.gdx.math.Rectangle;
 
+import static com.aramirezochoa.nyamnyam.Constant.COLLISION_EPSILON;
+
 /**
- * Read-only terrain geometry. Bounds are world pixels; directions are explicit.
+ * Read-only terrain geometry. Bounds are tiles; directions are explicit.
  * Queries allocate no objects and observe CollisionWorld's current collision cache.
  * They neither inspect factions/AI states nor execute or simulate movement.
  */
 public final class TerrainQueries {
-    private static final float EPSILON = 0.01f;
     private static final int NO_WALL = Integer.MIN_VALUE;
 
     private TerrainQueries() {
@@ -30,17 +31,17 @@ public final class TerrainQueries {
      * Terrain top or enclosure surface directly below a point inside the playable area.
      */
     public static boolean hasSupportAt(CollisionWorld world, float x, float footY) {
-        if (!world.containsBounds(x, footY, EPSILON, EPSILON)) return false;
-        if (!world.containsBounds(x, footY - 2 * EPSILON, EPSILON, EPSILON)) return true;
+        if (!world.containsBounds(x, footY, COLLISION_EPSILON, COLLISION_EPSILON)) return false;
+        if (!world.containsBounds(x, footY - 2 * COLLISION_EPSILON, COLLISION_EPSILON, COLLISION_EPSILON)) return true;
         int tile = world.getTileSize();
         int col = (int) Math.floor(x / tile);
-        int row = (int) Math.floor((footY - 2 * EPSILON) / tile);
-        return Math.abs((row + 1) * tile - footY) <= 5 * EPSILON
+        int row = (int) Math.floor((footY - 2 * COLLISION_EPSILON) / tile);
+        return Math.abs((row + 1) * tile - footY) <= 5 * COLLISION_EPSILON
                 && world.hasTile(col, row) && world.getTileType(col, row).supportsTop();
     }
 
     /**
-     * Support anywhere along a horizontal segment in world pixels. Equal ends query a point.
+     * Support anywhere along a horizontal segment in tiles. Equal ends query a point.
      */
     public static boolean hasSupportAt(CollisionWorld world, float leftX, float rightX, float footY) {
         if (leftX == rightX) return hasSupportAt(world, leftX, footY);
@@ -66,10 +67,10 @@ public final class TerrainQueries {
         if (!world.containsBounds(sweepX, body.y, body.width + distance, body.height)) return true;
         int tile = world.getTileSize();
         float front = right ? body.x + body.width : body.x;
-        int first = (int) Math.floor((front + (right ? EPSILON : -EPSILON)) / tile);
-        int last = (int) Math.floor((front + (right ? distance + EPSILON : -distance - EPSILON)) / tile);
-        int bottom = (int) Math.floor((body.y + EPSILON) / tile);
-        int top = (int) Math.floor((body.y + body.height - EPSILON) / tile);
+        int first = (int) Math.floor((front + (right ? COLLISION_EPSILON : -COLLISION_EPSILON)) / tile);
+        int last = (int) Math.floor((front + (right ? distance + COLLISION_EPSILON : -distance - COLLISION_EPSILON)) / tile);
+        int bottom = (int) Math.floor((body.y + COLLISION_EPSILON) / tile);
+        int top = (int) Math.floor((body.y + body.height - COLLISION_EPSILON) / tile);
         int step = right ? 1 : -1;
         for (int col = first; right ? col <= last : col >= last; col += step) {
             for (int row = bottom; row <= top; row++) {
@@ -83,7 +84,7 @@ public final class TerrainQueries {
 
     /**
      * Conservative wall-size and clearance check, not guaranteed physical jump reach.
-     * All distances are nonnegative world pixels. Grounded/transit checks belong to callers.
+     * All distances are nonnegative tiles. Grounded/transit checks belong to callers.
      */
     public static boolean hasClearanceOverWall(CollisionWorld world, Rectangle body, DirectionType direction,
                                                float distance, float maxHeight, float maxWidth, float clearance) {
@@ -91,9 +92,9 @@ public final class TerrainQueries {
         boolean right = direction == DirectionType.RIGHT;
         int step = right ? 1 : -1;
         float front = right ? body.x + body.width : body.x;
-        int first = (int) Math.floor((front + step * EPSILON) / tile);
-        int last = (int) Math.floor((front + step * (distance + EPSILON)) / tile);
-        int row = (int) Math.floor((body.y + EPSILON) / tile);
+        int first = (int) Math.floor((front + step * COLLISION_EPSILON) / tile);
+        int last = (int) Math.floor((front + step * (distance + COLLISION_EPSILON)) / tile);
+        int row = (int) Math.floor((body.y + COLLISION_EPSILON) / tile);
         int wallCol = NO_WALL;
         for (int col = first; right ? col <= last : col >= last; col += step) {
             if (!world.hasTile(col, row)) continue;
@@ -114,7 +115,7 @@ public final class TerrainQueries {
             int topRow = row;
             while (world.hasTile(col, topRow)) {
                 float top = (topRow + 1) * tile;
-                if (top - body.y > maxHeight + EPSILON) return false;
+                if (top - body.y > maxHeight + COLLISION_EPSILON) return false;
                 highestTop = Math.max(highestTop, top);
                 topRow++;
             }
@@ -133,10 +134,10 @@ public final class TerrainQueries {
     public static boolean isAreaClear(CollisionWorld world, float x, float y, float width, float height) {
         if (!world.containsBounds(x, y, width, height)) return false;
         int tile = world.getTileSize();
-        int left = (int) Math.floor((x + EPSILON) / tile);
-        int right = (int) Math.floor((x + width - EPSILON) / tile);
-        int bottom = (int) Math.floor((y + EPSILON) / tile);
-        int top = (int) Math.floor((y + height - EPSILON) / tile);
+        int left = (int) Math.floor((x + COLLISION_EPSILON) / tile);
+        int right = (int) Math.floor((x + width - COLLISION_EPSILON) / tile);
+        int bottom = (int) Math.floor((y + COLLISION_EPSILON) / tile);
+        int top = (int) Math.floor((y + height - COLLISION_EPSILON) / tile);
         for (int col = left; col <= right; col++) {
             for (int row = bottom; row <= top; row++) {
                 if (world.hasTile(col, row)) return false;

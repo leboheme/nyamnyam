@@ -8,6 +8,7 @@ import com.badlogic.gdx.math.Rectangle;
 import com.badlogic.gdx.utils.Array;
 import com.badlogic.gdx.utils.IdentityMap;
 
+import static com.aramirezochoa.nyamnyam.Constant.COLLISION_EPSILON;
 import static com.aramirezochoa.nyamnyam.screen.game.run.PrototypeBalance.FREE_CONTACT_SEPARATION_SPEED;
 import static com.aramirezochoa.nyamnyam.screen.game.run.PrototypeBalance.ROOM_RUNTIME_GRAVITY;
 import static com.aramirezochoa.nyamnyam.screen.game.run.PrototypeBalance.ROOM_PHYSICS_MAX_MOVEMENT_STEP;
@@ -15,7 +16,6 @@ import static com.aramirezochoa.nyamnyam.screen.game.run.PrototypeBalance.ROOM_T
 
 /** Integrates runtime actors against room terrain independently of their behavior or role. */
 public final class RuntimePhysicsSystem {
-    private static final float EPSILON = 0.01f;
     private final RoomCollisionWorld collisionWorld;
     private final RuntimeContainment containment;
     private final RuntimePortalSystem portals;
@@ -111,9 +111,9 @@ public final class RuntimePhysicsSystem {
         Rectangle body = item.getCollision().bounds;
         float offset = body.x + body.width / 2 - (source.x + source.width / 2);
         float speed = player.getMotion().velocity.x;
-        float direction = Math.abs(offset) > EPSILON ? Math.signum(offset) : speed < 0 ? -1 : 1;
+        float direction = Math.abs(offset) > COLLISION_EPSILON ? Math.signum(offset) : speed < 0 ? -1 : 1;
         float overlap = direction > 0 ? source.x + source.width - body.x : body.x + body.width - source.x;
-        float distance = Math.min(overlap + EPSILON, FREE_CONTACT_SEPARATION_SPEED * deltaTime);
+        float distance = Math.min(overlap + COLLISION_EPSILON, FREE_CONTACT_SEPARATION_SPEED * deltaTime);
         int steps = Math.max(1, (int) Math.ceil(distance / ROOM_PHYSICS_MAX_MOVEMENT_STEP));
         float dx = direction * distance / steps;
         for (int i = 0; i < steps; i++) {
@@ -130,8 +130,8 @@ public final class RuntimePhysicsSystem {
         float overlapX = left ? a.x + a.width - b.x : b.x + b.width - a.x;
         float overlapY = below ? a.y + a.height - b.y : b.y + b.height - a.y;
         boolean horizontal = overlapX <= overlapY;
-        float dx = horizontal ? (left ? -1 : 1) * (overlapX + EPSILON) : 0;
-        float dy = horizontal ? 0 : (below ? -1 : 1) * (overlapY + EPSILON);
+        float dx = horizontal ? (left ? -1 : 1) * (overlapX + COLLISION_EPSILON) : 0;
+        float dy = horizontal ? 0 : (below ? -1 : 1) * (overlapY + COLLISION_EPSILON);
         if (canOccupy(first, a, dx / 2, dy / 2) && canOccupy(second, b, -dx / 2, -dy / 2)) {
             move(first, dx / 2, dy / 2);
             move(second, -dx / 2, -dy / 2);
@@ -186,7 +186,7 @@ public final class RuntimePhysicsSystem {
                              Rectangle supportBefore, Rectangle supportNow) {
         float oldGap = before.y - (supportBefore.y + supportBefore.height);
         float newGap = now.y - (supportNow.y + supportNow.height);
-        if (oldGap < -EPSILON || newGap > EPSILON || newGap >= oldGap)
+        if (oldGap < -COLLISION_EPSILON || newGap > COLLISION_EPSILON || newGap >= oldGap)
             return Float.POSITIVE_INFINITY;
 
         float time = Math.max(0, Math.min(1, oldGap / (oldGap - newGap)));
@@ -262,8 +262,8 @@ public final class RuntimePhysicsSystem {
     private float findCrossedFloor(RuntimeActor actor, Rectangle bounds, float dy) {
         int tile = collisionWorld.getTileSize();
         float nextBottom = bounds.y + dy;
-        int firstColumn = (int) Math.floor((bounds.x + 0.01f) / tile);
-        int lastColumn = (int) Math.floor((bounds.x + bounds.width - 0.01f) / tile);
+        int firstColumn = (int) Math.floor((bounds.x + COLLISION_EPSILON) / tile);
+        int lastColumn = (int) Math.floor((bounds.x + bounds.width - COLLISION_EPSILON) / tile);
         int firstRow = Math.max(0, (int) Math.floor(nextBottom / tile) - 1);
         int lastRow = (int) Math.floor(bounds.y / tile);
         float floor = nextBottom < tile ? tile : Float.NaN;
@@ -323,10 +323,10 @@ public final class RuntimePhysicsSystem {
     boolean canOccupy(RuntimeActor actor, float x, float y, float width, float height) {
         if (!containment.contains(actor, x, y, width, height)) return false;
         int tile = collisionWorld.getTileSize();
-        int firstColumn = (int) Math.floor((x + 0.01f) / tile);
-        int lastColumn = (int) Math.floor((x + width - 0.01f) / tile);
-        int firstRow = (int) Math.floor((y + 0.01f) / tile);
-        int lastRow = (int) Math.floor((y + height - 0.01f) / tile);
+        int firstColumn = (int) Math.floor((x + COLLISION_EPSILON) / tile);
+        int lastColumn = (int) Math.floor((x + width - COLLISION_EPSILON) / tile);
+        int firstRow = (int) Math.floor((y + COLLISION_EPSILON) / tile);
+        int lastRow = (int) Math.floor((y + height - COLLISION_EPSILON) / tile);
         for (int row = firstRow; row <= lastRow; row++) {
             for (int column = firstColumn; column <= lastColumn; column++) {
                 if (materialAt(column, row).blocksOccupancy()) return false;
@@ -338,8 +338,8 @@ public final class RuntimePhysicsSystem {
             if (candidate == actor || !candidate.getCollision().material.blocksOccupancy()
                     || !canContact(candidate)) continue;
             Rectangle bounds = candidate.getCollision().bounds;
-            if (x + EPSILON < bounds.x + bounds.width && x + width - EPSILON > bounds.x
-                    && y + EPSILON < bounds.y + bounds.height && y + height - EPSILON > bounds.y)
+            if (x + COLLISION_EPSILON < bounds.x + bounds.width && x + width - COLLISION_EPSILON > bounds.x
+                    && y + COLLISION_EPSILON < bounds.y + bounds.height && y + height - COLLISION_EPSILON > bounds.y)
                 return false;
         }
         return true;

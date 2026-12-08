@@ -2,13 +2,15 @@ package com.aramirezochoa.nyamnyam.screen.game.run.runtime;
 
 import com.aramirezochoa.nyamnyam.Constant;
 
+import static com.aramirezochoa.nyamnyam.screen.game.run.PrototypeBalance.BEAM_LOGICAL_HEIGHT;
+
 /** Creates projectile actors without registering them in a world. */
 public final class RuntimeProjectileFactory {
     private RuntimeProjectileFactory() { }
 
     public static RuntimeActor beam(float x, float y, boolean friendly, RuntimeActor source) {
         return projectile(RuntimeProjectileType.BEAM, x, y, Constant.BEAM_DIMENSION.x,
-                16, friendly, source);
+                BEAM_LOGICAL_HEIGHT, friendly, source);
     }
 
     public static RuntimeActor projectile(RuntimeProjectileType type, float x, float y,

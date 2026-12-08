@@ -16,7 +16,6 @@ import java.util.ArrayList;
 import java.util.List;
 
 import static com.aramirezochoa.nyamnyam.Constant.GAME_MAX_LAG;
-import static com.aramirezochoa.nyamnyam.Constant.TILE_SIZE;
 import static com.aramirezochoa.nyamnyam.screen.game.run.PrototypeBalance.BOOF_CONTACT_DAMAGE_HALVES;
 import static com.aramirezochoa.nyamnyam.screen.game.run.PrototypeBalance.BOOF_GAP_JUMP_SPEED;
 import static com.aramirezochoa.nyamnyam.screen.game.run.PrototypeBalance.BOOF_GAP_JUMP_X_FACTOR;
@@ -30,8 +29,7 @@ import static com.aramirezochoa.nyamnyam.screen.game.run.PrototypeBalance.ROOM_R
 
 /** Coordinates Boof's patrol and its body contact attack. */
 final class BoofBrain implements CreatureBrain {
-    private static final float RISE_APEX = BOOF_RISE_APEX_TILES * TILE_SIZE;
-    private static final float RISE_JUMP_SPEED = (float) Math.sqrt(2 * ROOM_RUNTIME_GRAVITY * RISE_APEX);
+    private static final float RISE_JUMP_SPEED = (float) Math.sqrt(2 * ROOM_RUNTIME_GRAVITY * BOOF_RISE_APEX_TILES);
 
     private final SupportedAdvanceState patrol = new SupportedAdvanceState(CreatureAction.PATROL, 1);
     private final ForwardJumpState hop = new ForwardJumpState(BOOF_GAP_JUMP_SPEED);
@@ -117,7 +115,7 @@ final class BoofBrain implements CreatureBrain {
 
         for (AiQueries.PlatformRise rise : rises) {
             float height = rise.height();
-            if (height > BOOF_MAX_RISE_TILES * TILE_SIZE) continue;
+            if (height > BOOF_MAX_RISE_TILES) continue;
 
             float landing = velocity * (landingTime(RISE_JUMP_SPEED, height) + GAME_MAX_LAG);
             // Account for gravity applied before each movement step.
@@ -125,7 +123,7 @@ final class BoofBrain implements CreatureBrain {
             float earliestLanding = velocity * landingTime(earlySpeed, height);
             if (hasHalfSupport(rise, earliestLanding, halfWidth)
                     && hasHalfSupport(rise, landing, halfWidth)
-                    && AiQueries.hasJumpClearance(actor, landing, RISE_APEX)) {
+                    && AiQueries.hasJumpClearance(actor, landing, BOOF_RISE_APEX_TILES)) {
                 return RISE_JUMP_SPEED;
             }
         }
@@ -144,7 +142,7 @@ final class BoofBrain implements CreatureBrain {
 
     private boolean canCrossGap(RuntimeActor actor, DirectionType direction, float speed) {
         int gap = AiQueries.gapWidthAtSpanEnd(actor, direction);
-        if (gap <= 0 || gap > BOOF_MAX_GAP_TILES * TILE_SIZE) return false;
+        if (gap <= 0 || gap > BOOF_MAX_GAP_TILES) return false;
 
         int sign = direction == DirectionType.RIGHT ? 1 : -1;
         float velocity = sign * speed * BOOF_GAP_JUMP_X_FACTOR + actor.getMotion().inertia.x;

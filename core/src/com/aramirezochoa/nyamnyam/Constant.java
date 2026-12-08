@@ -15,7 +15,12 @@ public class Constant {
     public static final float SCREEN_WIDTH = 800;
     public static final float SCREEN_HEIGHT = 480;
     public static final float SCREEN_GAME_Y_OFFSET = -80f;
-    public static final int TILE_SIZE = 16;
+    public static final int TILE_SIZE = 1;
+    public static final int ART_PIXELS_PER_TILE = 16;
+    /** Margin for collision boundaries, in tiles. */
+    public static final float COLLISION_EPSILON = 0.000625f;
+    /** Allowed difference when matching feet to a support height, in tiles. */
+    public static final float SUPPORT_HEIGHT_TOLERANCE = 0.003125f;
     public static final int GAME_CAMERA_TILES_WIDTH = 15;
     public static final float GAME_CAMERA_WIDTH = TILE_SIZE * GAME_CAMERA_TILES_WIDTH;
     public static final float GAME_CAMERA_HEIGHT = GAME_CAMERA_WIDTH * SCREEN_HEIGHT / SCREEN_WIDTH;
@@ -45,9 +50,9 @@ public class Constant {
     public static final float BOSS_BOX_OFFSET = 15f;
 
     // Avatar
-    public static final Vector2 AVATAR_DIMENSION = VECTOR_32;
-    public static final float AVATAR_WALK_VELOCITY = 150f;
-    public static final float AVATAR_JUMP_VELOCITY = 265f;
+    public static final Vector2 AVATAR_DIMENSION = new Vector2(2, 2);
+    public static final float AVATAR_WALK_VELOCITY = 9.375f;
+    public static final float AVATAR_JUMP_VELOCITY = 16.5625f;
 
     // Main avatars
     public static final Vector2 MAIN_AVATAR_SPAWN_POSITION = new Vector2(48, 16);
@@ -71,7 +76,7 @@ public class Constant {
     public static final float TFLY_BOMB_BIG_EXPLOSION_WIDTH = 160;
 
     // Enemies
-    public static final float ENEMY_WALK_VELOCITY = 75f;
+    public static final float ENEMY_WALK_VELOCITY = 4.6875f;
     public static final Color ENEMY_ANGRY_COLOR = new Color(1, 0.25f, 0.25f, 1);
     public static final Color ENEMY_SCARED_COLOR = new Color(0.5f, 0.5f, 1f, 1);
     public static final float RINOS_WALK_VELOCITY = 50f;
@@ -107,7 +112,7 @@ public class Constant {
 
     public static final float BEAM_DISTANCE = 200f;
 
-    public static final Vector2 CANDY_DIMENSION = VECTOR_32;
+    public static final Vector2 CANDY_DIMENSION = new Vector2(2, 2);
     public static final float CANDY_TIME_TO_LOOSEN = 5f;
     public static final float CANDY_VELOCITY = 40f;
 
@@ -127,8 +132,8 @@ public class Constant {
     public static final int SCORE_INTERVAL_EXTRA_LIFE = 5000;
 
     // Projectiles
-    public static final Vector2 BEAM_DIMENSION = VECTOR_32;
-    public static final float BEAM_VELOCITY = 250f;
+    public static final Vector2 BEAM_DIMENSION = new Vector2(2, 2);
+    public static final float BEAM_VELOCITY = 15.625f;
     public static final Vector2 HORN_DIMENSION = VECTOR_16;
     public static final float HORN_VELOCITY = -100f;
     public static final Vector2 ROCK_DIMENSION = VECTOR_24;
@@ -138,11 +143,11 @@ public class Constant {
     public static final float PROJECTILE_DAMPING = 0.99f;
     public static final Vector2 ACID_DIMENSION = VECTOR_24;
     public static final float ACID_VELOCITY = -200f;
-    public static final Vector2 TORNADO_DIMENSION = VECTOR_32;
+    public static final Vector2 TORNADO_DIMENSION = new Vector2(2, 2);
     public static final float TORNADO_VELOCITY = 400f;
     public static final float SPIKE_BALL_VELOCITY = -100f;
     public static final Vector2 SPIKE_BALL_DIMENSION = VECTOR_32;
-    public static final Vector2 SPIKE_DIMENSION = VECTOR_16;
+    public static final Vector2 SPIKE_DIMENSION = new Vector2(1, 1);
     public static final int SPIKE_MAX_GERMINATIONS = 5;
     public static final float SPIKE_GERMINATION_RATE = 0.1f;
     public static final float SPIKE_LIFE_DURATION = 3f;

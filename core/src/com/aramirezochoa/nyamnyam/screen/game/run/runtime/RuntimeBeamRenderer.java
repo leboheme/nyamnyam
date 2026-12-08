@@ -8,6 +8,7 @@ import com.badlogic.gdx.utils.Array;
 
 /** Draws the legacy BEAM frames at their atlas size, centred on the shorter logical body. */
 public final class RuntimeBeamRenderer implements RuntimeRenderer {
+    private static final float SPRITE_SIZE = 2f;
     private final Array<TextureAtlas.AtlasRegion> flying;
     private final Array<TextureAtlas.AtlasRegion> exploding;
     private boolean visible = true;
@@ -33,8 +34,8 @@ public final class RuntimeBeamRenderer implements RuntimeRenderer {
                 : (int) (elapsed / Constant.EXPLODE_TIME) % frames.size;
         TextureRegion frame = frames.get(index);
         RuntimeTransform transform = actor.getTransform();
-        batch.draw(frame, transform.position.x + (transform.size.x - frame.getRegionWidth()) / 2f,
-                transform.position.y + (transform.size.y - frame.getRegionHeight()) / 2f,
-                frame.getRegionWidth(), frame.getRegionHeight());
+        batch.draw(frame, transform.position.x + (transform.size.x - SPRITE_SIZE) / 2f,
+                transform.position.y + (transform.size.y - SPRITE_SIZE) / 2f,
+                SPRITE_SIZE, SPRITE_SIZE);
     }
 }

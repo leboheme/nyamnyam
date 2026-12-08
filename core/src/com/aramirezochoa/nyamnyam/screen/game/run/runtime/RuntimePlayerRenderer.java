@@ -8,6 +8,7 @@ import com.badlogic.gdx.utils.Array;
 
 /** Nyam presentation derived from resolved motion, with no gameplay decisions. */
 public final class RuntimePlayerRenderer implements RuntimeRenderer, RuntimeComponent {
+    private static final float SPRITE_SIZE = 2f;
     private static final float FRAME_SECONDS = 0.1f;
     private static final int FIRE = 5, EAT = 6;
     private static final float FIRE_SECONDS = 0.25f, EAT_SECONDS = 0.5f;
@@ -73,13 +74,13 @@ public final class RuntimePlayerRenderer implements RuntimeRenderer, RuntimeComp
         RuntimeTransform transform = actor.getTransform();
         RuntimePlayerMotor motor = actor.getComponent(RuntimePlayerMotor.class);
         float heightScale = motor.isCrouched() ? 0.5f : 1f;
-        batch.draw(frame, transform.position.x - (frame.getRegionWidth() - transform.size.x) / 2,
-                transform.position.y, frame.getRegionWidth(), frame.getRegionHeight() * heightScale);
+        batch.draw(frame, transform.position.x - (SPRITE_SIZE - transform.size.x) / 2,
+                transform.position.y, SPRITE_SIZE, SPRITE_SIZE * heightScale);
     }
 
     private int animationFor(RuntimeMotion motion) {
         if (!motion.grounded) return motion.velocity.y > 0 ? 2 : 3;
-        return Math.abs(motion.velocity.x) > 1 ? 1 : 0;
+        return Math.abs(motion.velocity.x) > 0.0625f ? 1 : 0;
     }
 
     private static final class Frames {

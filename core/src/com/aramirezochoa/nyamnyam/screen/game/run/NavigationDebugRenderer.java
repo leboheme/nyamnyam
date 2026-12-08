@@ -80,9 +80,9 @@ final class NavigationDebugRenderer {
             float cx = emitter.x + (vertical ? 0 : emitter.length / 2);
             float cy = emitter.y + (vertical ? emitter.length / 2 : 0);
             int dx = emitter.direction.x, dy = emitter.direction.y;
-            renderer.line(cx, cy, cx + dx * 8, cy + dy * 8);
-            renderer.line(cx + dx * 8, cy + dy * 8, cx + dx * 4 + dy * 3, cy + dy * 4 - dx * 3);
-            renderer.line(cx + dx * 8, cy + dy * 8, cx + dx * 4 - dy * 3, cy + dy * 4 + dx * 3);
+            renderer.line(cx, cy, cx + dx * 0.5f, cy + dy * 0.5f);
+            renderer.line(cx + dx * 0.5f, cy + dy * 0.5f, cx + dx * 0.25f + dy * 0.1875f, cy + dy * 0.25f - dx * 0.1875f);
+            renderer.line(cx + dx * 0.5f, cy + dy * 0.5f, cx + dx * 0.25f - dy * 0.1875f, cy + dy * 0.25f + dx * 0.1875f);
         }
         for (RoomPortal portal : room.getPortals()) {
             if (portal.getDestination() == null) continue;
@@ -93,9 +93,9 @@ final class NavigationDebugRenderer {
             renderer.rect(x, y, size, size);
             float cx = x + size / 2f, cy = y + size / 2f;
             int dx = portal.getDirection().x, dy = portal.getDirection().y;
-            renderer.line(cx - dx * 5, cy - dy * 5, cx + dx * 5, cy + dy * 5);
-            renderer.line(cx + dx * 5, cy + dy * 5, cx + dy * 3, cy - dx * 3);
-            renderer.line(cx + dx * 5, cy + dy * 5, cx - dy * 3, cy + dx * 3);
+            renderer.line(cx - dx * 0.3125f, cy - dy * 0.3125f, cx + dx * 0.3125f, cy + dy * 0.3125f);
+            renderer.line(cx + dx * 0.3125f, cy + dy * 0.3125f, cx + dy * 0.1875f, cy - dx * 0.1875f);
+            renderer.line(cx + dx * 0.3125f, cy + dy * 0.3125f, cx - dy * 0.1875f, cy + dx * 0.1875f);
         }
         renderer.end();
     }
@@ -105,7 +105,7 @@ final class NavigationDebugRenderer {
         renderer.setProjectionMatrix(projection);
         renderer.begin(ShapeRenderer.ShapeType.Line);
         for (RoomPlatformMap.Span span : map.spans(profile)) {
-            float y = span.footY() + 1;
+            float y = span.footY() + 0.0625f;
             renderer.setColor(0.25f, 0.95f, 1f, 1f);
             renderer.line(span.left(), y, span.right(), y);
             renderSpanEnd(span.left(), y, span.leftEnd());
@@ -114,24 +114,24 @@ final class NavigationDebugRenderer {
         renderer.setColor(0.75f, 0.45f, 1f, 1f);
         for (RoomPlatformMap.PlatformRise rise : map.platformRises(profile)) {
             float x = (rise.left() + rise.right()) / 2;
-            float base = rise.from().footY() + 4;
-            float top = rise.to().footY() - 2;
+            float base = rise.from().footY() + 0.25f;
+            float top = rise.to().footY() - 0.125f;
             renderer.line(rise.left(), base, rise.right(), base);
             renderer.line(x, base, x, top);
-            renderer.line(x - 3, top - 4, x, top);
-            renderer.line(x + 3, top - 4, x, top);
+            renderer.line(x - 0.1875f, top - 0.25f, x, top);
+            renderer.line(x + 0.1875f, top - 0.25f, x, top);
         }
         renderer.end();
 
         batch.begin();
         for (RoomPlatformMap.Span span : map.spans(profile)) {
-            font.draw(batch, Integer.toString(profile.height), span.left(), span.footY() + font.getLineHeight() + 2,
+            font.draw(batch, Integer.toString(profile.height), span.left(), span.footY() + font.getLineHeight() + 0.125f,
                     span.right() - span.left(), Align.center, false);
         }
         for (RoomPlatformMap.PlatformRise rise : map.platformRises(profile)) {
             float x = (rise.left() + rise.right()) / 2;
             float y = (rise.from().footY() + rise.to().footY() + font.getLineHeight()) / 2;
-            font.draw(batch, Integer.toString((int) rise.height()), x + 5, y);
+            font.draw(batch, Integer.toString((int) rise.height()), x + 0.3125f, y);
         }
         batch.end();
     }
@@ -139,7 +139,7 @@ final class NavigationDebugRenderer {
     private void renderSpanEnd(float x, float y, RoomPlatformMap.End end) {
         if (end == RoomPlatformMap.End.WALL) renderer.setColor(1f, 0.35f, 0.3f, 1f);
         else renderer.setColor(1f, 0.8f, 0.25f, 1f);
-        renderer.line(x, y, x, y + 4);
+        renderer.line(x, y, x, y + 0.25f);
     }
 
     /** Exposed faces that support an air jump. */
