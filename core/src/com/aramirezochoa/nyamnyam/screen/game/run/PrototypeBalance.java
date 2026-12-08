@@ -34,12 +34,14 @@ public final class PrototypeBalance {
     public static final float BOOF_WALK_SPEED = 1.71875f;
     public static final float BOOF_WALK_MIN_SECONDS = 1.5f;
     public static final float BOOF_WALK_MAX_SECONDS = 3.5f;
-    public static final float BOOF_PAUSE_SECONDS = 0.6f;
     public static final float BOOF_GAP_JUMP_SPEED = 7.1875f;
     public static final float BOOF_GAP_JUMP_X_FACTOR = 2f;
     public static final int BOOF_MAX_GAP_TILES = 1;
     public static final int BOOF_MAX_RISE_TILES = 3;
     public static final float BOOF_RISE_APEX_MARGIN_TILES = 0.25f;
+    public static final float BOOF_GAP_JUMP_CHANCE = 0.60f;
+    public static final float BOOF_RISE_CHANCE = 0.40f;
+    public static final float BOOF_DROP_CHANCE = 0.30f;
     public static final int BOOF_CONTACT_DAMAGE_HALVES = 1;
 
     public static final float HOPPER_JUMP_PREPARE_SECONDS = 0.18f;

@@ -1,9 +1,11 @@
 package com.aramirezochoa.nyamnyam.screen.game.run.creatures;
 
+import com.aramirezochoa.nyamnyam.screen.game.room.terrain.RoomPlatformMap.Span;
 import com.aramirezochoa.nyamnyam.screen.game.run.actor.ActorStateMachine;
 import com.aramirezochoa.nyamnyam.screen.game.run.actor.ActorStateSignal;
 import com.aramirezochoa.nyamnyam.screen.game.run.actor.DirectionType;
 import com.aramirezochoa.nyamnyam.screen.game.run.ai.AiMovementProjection;
+import com.aramirezochoa.nyamnyam.screen.game.run.ai.AiQueries;
 import com.aramirezochoa.nyamnyam.screen.game.run.ai.AiTerrainQueries;
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.RuntimeActor;
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.RuntimeAttackBox;
@@ -11,7 +13,9 @@ import com.aramirezochoa.nyamnyam.screen.game.run.runtime.RuntimeAttackComponent
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.RuntimeExecutionContext;
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.RuntimeIntent;
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.RuntimePlayerComponent;
+import com.aramirezochoa.nyamnyam.screen.game.run.runtime.RuntimeVisionDebugComponent;
 import com.badlogic.gdx.math.MathUtils;
+import com.badlogic.gdx.math.Rectangle;
 
 import static com.aramirezochoa.nyamnyam.Constant.GAME_MAX_LAG;
 import static com.aramirezochoa.nyamnyam.screen.game.run.PrototypeBalance.BOOF_CONTACT_DAMAGE_HALVES;
@@ -19,22 +23,26 @@ import static com.aramirezochoa.nyamnyam.screen.game.run.PrototypeBalance.BOOF_G
 import static com.aramirezochoa.nyamnyam.screen.game.run.PrototypeBalance.BOOF_GAP_JUMP_X_FACTOR;
 import static com.aramirezochoa.nyamnyam.screen.game.run.PrototypeBalance.BOOF_MAX_GAP_TILES;
 import static com.aramirezochoa.nyamnyam.screen.game.run.PrototypeBalance.BOOF_MAX_RISE_TILES;
-import static com.aramirezochoa.nyamnyam.screen.game.run.PrototypeBalance.BOOF_PAUSE_SECONDS;
 import static com.aramirezochoa.nyamnyam.screen.game.run.PrototypeBalance.BOOF_RISE_APEX_MARGIN_TILES;
 import static com.aramirezochoa.nyamnyam.screen.game.run.PrototypeBalance.BOOF_WALK_MAX_SECONDS;
 import static com.aramirezochoa.nyamnyam.screen.game.run.PrototypeBalance.BOOF_WALK_MIN_SECONDS;
+import static com.aramirezochoa.nyamnyam.screen.game.run.PrototypeBalance.BOOF_GAP_JUMP_CHANCE;
+import static com.aramirezochoa.nyamnyam.screen.game.run.PrototypeBalance.BOOF_RISE_CHANCE;
+import static com.aramirezochoa.nyamnyam.screen.game.run.PrototypeBalance.BOOF_DROP_CHANCE;
 import static com.aramirezochoa.nyamnyam.screen.game.run.PrototypeBalance.ROOM_RUNTIME_GRAVITY;
 
 /** Coordinates Boof's patrol and its body contact attack. */
 final class BoofBrain implements CreatureBrain {
     private final SupportedAdvanceState patrol = new SupportedAdvanceState(CreatureAction.PATROL, 1);
+    private final SupportedAdvanceState chase = new SupportedAdvanceState(CreatureAction.CHASE, 1);
+    private final ThinkState think = new ThinkState(this::planPatrol);
+    private final DropState drop = new DropState();
     private final HopState hop = new HopState(BOOF_GAP_JUMP_SPEED, BOOF_GAP_JUMP_X_FACTOR);
     private final RuntimeAttackBox body = RuntimeAttackBox.body();
     private final RuntimeAttackComponent attack;
     private boolean contactActive;
-    private boolean verticalMoveUsed;
+    private CreatureAction plannedMove;
     private float walkRemaining;
-    private float pauseRemaining;
 
     BoofBrain(RuntimeAttackComponent attack) {
         this.attack = attack;
@@ -42,73 +50,124 @@ final class BoofBrain implements CreatureBrain {
 
     @Override public void init(RuntimeActor actor, ActorStateMachine<RuntimeActor, CreatureAction> states) {
         states.register(patrol.key(), patrol);
+        states.register(think.key(), think);
+        states.register(chase.key(), chase);
         states.register(hop.key(), hop);
+        states.register(drop.key(), drop);
         states.onEnd(hop.key(), patrol.key());
-        states.onExit(patrol.key(), owner -> {
-            resetWalk();
-            closeContact();
-        });
+        states.onEnd(drop.key(), patrol.key());
+        states.onExit(patrol.key(), owner -> closeContact());
         states.onExit(hop.key(), owner -> closeContact());
+        states.onExit(drop.key(), owner -> closeContact());
         resetWalk();
     }
 
     @Override public void update(RuntimeActor actor, ActorStateMachine<RuntimeActor, CreatureAction> states,
                                  float deltaTime) {
-        if (states.is(patrol.key())) {
-            if (actor.getMotion().grounded) patrol(actor, states, deltaTime);
-        } else {
-            states.update(actor, deltaTime);
+        RuntimeIntent intent = actor.getIntentComponent().getIntent();
+        RuntimeVisionDebugComponent vision = actor.getComponent(RuntimeVisionDebugComponent.class);
+        if (actor.getMotion().grounded
+                && (states.is(patrol.key()) || states.is(think.key()) || states.is(chase.key()))) {
+            RuntimeActor player = AiQueries.findPlayer();
+            boolean visible = player != null && AiQueries.canSee(actor, player, intent.facing,
+                    vision.getField(), vision.getEyeHeightFraction());
+            if (visible && states.transitionTo(chase.key(), actor)) plannedMove = null;
+            if (!visible && states.is(chase.key())) states.transitionTo(think.key(), actor);
         }
+
+        if (states.is(patrol.key())) {
+            patrol(actor, states, deltaTime);
+        } else if (states.is(chase.key())) {
+            chase(actor, states, deltaTime);
+        } else if (states.update(actor, deltaTime) == ActorStateSignal.COMPLETE && states.is(think.key())) {
+            states.transitionTo(patrol.key(), actor);
+            executePlannedMove(actor, states);
+        }
+        vision.setDirection(intent.facing);
         resolveContact(actor);
     }
 
-    private void patrol(RuntimeActor actor, ActorStateMachine<RuntimeActor, CreatureAction> states, float dt) {
-        if (pauseRemaining > 0) {
-            pauseRemaining -= dt;
-            if (pauseRemaining > 0) return;
-            resetWalk();
+    private void chase(RuntimeActor actor, ActorStateMachine<RuntimeActor, CreatureAction> states, float dt) {
+        if (states.update(actor, dt) != ActorStateSignal.COMPLETE) return;
+        DirectionType direction = actor.getIntentComponent().getIntent().facing;
+        float speed = actor.getComponent(RuntimeCreatureComponent.class).getWalkSpeed();
+        if (!AiTerrainQueries.hasWallAhead(actor, direction, speed * dt)
+                && canCrossGap(actor, direction, speed, 3)) {
+            states.transitionTo(hop.key(), actor);
         }
+    }
 
+    private void patrol(RuntimeActor actor, ActorStateMachine<RuntimeActor, CreatureAction> states, float dt) {
+        ActorStateSignal signal = states.update(actor, dt);
+        if (!actor.getMotion().grounded) return;
         walkRemaining -= dt;
-        RuntimeIntent intent = actor.getIntentComponent().getIntent();
         if (walkRemaining > 0) {
-            if (!verticalMoveUsed && actor.getMotion().inertia.x == 0) {
-                float riseSpeed = findVerticalJumpSpeed(actor);
-                if (riseSpeed > 0 && hop.startVerticalJump(states, actor, riseSpeed)) {
-                    verticalMoveUsed = true;
-                    return;
-                }
-                if (AiTerrainQueries.findPlatformDrop(actor, 0.5f) != null && actor.tryDropThroughPlatform()) {
-                    verticalMoveUsed = true;
-                    intent.horizontal = 0;
-                    return;
-                }
-            }
-            if (states.update(actor, dt) != ActorStateSignal.COMPLETE) return;
+            if (signal != ActorStateSignal.COMPLETE) return;
+            RuntimeIntent intent = actor.getIntentComponent().getIntent();
             float speed = actor.getComponent(RuntimeCreatureComponent.class).getWalkSpeed();
             if (!AiTerrainQueries.hasWallAhead(actor, intent.facing, speed * dt)
-                    && canCrossGap(actor, intent.facing, speed)) {
+                    && canCrossGap(actor, intent.facing, speed, BOOF_MAX_GAP_TILES)
+                    && MathUtils.random() < BOOF_GAP_JUMP_CHANCE) {
+                intent.horizontal = 0;
                 states.transitionTo(hop.key(), actor);
                 return;
             }
         }
-        intent.facing = intent.facing.flip();
-        pauseRemaining = BOOF_PAUSE_SECONDS;
-        verticalMoveUsed = false;
+        actor.getIntentComponent().getIntent().horizontal = 0;
+        states.transitionTo(think.key(), actor);
     }
 
-    private float findVerticalJumpSpeed(RuntimeActor actor) {
-        var destination = AiTerrainQueries.findPlatformRise(actor, BOOF_MAX_RISE_TILES,
-                BOOF_RISE_APEX_MARGIN_TILES, 0.5f);
-        if (destination == null) return 0;
-
-        float apexHeight = destination.footY() - actor.getCollision().bounds.y + BOOF_RISE_APEX_MARGIN_TILES;
-        return (float) Math.sqrt(2 * ROOM_RUNTIME_GRAVITY * apexHeight);
+    private void planPatrol(RuntimeActor actor) {
+        resetWalk();
+        RuntimeIntent intent = actor.getIntentComponent().getIntent();
+        RuntimeActor player = AiQueries.findPlayer();
+        float rightChance = 0.5f;
+        float height = 0;
+        if (player != null) {
+            Rectangle body = actor.getCollision().bounds;
+            Rectangle target = player.getCollision().bounds;
+            rightChance += 0.05f * Math.signum((target.x + target.width / 2) - (body.x + body.width / 2));
+            height = target.y - body.y;
+        }
+        intent.facing = MathUtils.random() < rightChance ? DirectionType.RIGHT : DirectionType.LEFT;
+        if (height < 0) {
+            plannedMove = planDrop(actor, BOOF_DROP_CHANCE + 0.05f);
+            if (plannedMove == null) plannedMove = planRise(actor, BOOF_RISE_CHANCE);
+        } else {
+            plannedMove = planRise(actor, BOOF_RISE_CHANCE + (height > 0 ? 0.05f : 0));
+            if (plannedMove == null) plannedMove = planDrop(actor, BOOF_DROP_CHANCE);
+        }
     }
 
-    private boolean canCrossGap(RuntimeActor actor, DirectionType direction, float speed) {
+    private CreatureAction planRise(RuntimeActor actor, float chance) {
+        return MathUtils.random() < chance && findRise(actor) != null ? hop.key() : null;
+    }
+
+    private CreatureAction planDrop(RuntimeActor actor, float chance) {
+        return MathUtils.random() < chance && AiTerrainQueries.findPlatformDrop(actor, 0.5f) != null ? drop.key() : null;
+    }
+
+    private void executePlannedMove(RuntimeActor actor, ActorStateMachine<RuntimeActor, CreatureAction> states) {
+        CreatureAction move = plannedMove;
+        plannedMove = null;
+        if (actor.getMotion().inertia.x != 0) return;
+        if (move == hop.key()) {
+            Span rise = findRise(actor);
+            if (rise == null) return;
+            float apex = rise.footY() - actor.getCollision().bounds.y + BOOF_RISE_APEX_MARGIN_TILES;
+            hop.startVerticalJump(states, actor, (float) Math.sqrt(2 * ROOM_RUNTIME_GRAVITY * apex));
+        } else if (move == drop.key() && AiTerrainQueries.findPlatformDrop(actor, 0.5f) != null) {
+            states.transitionTo(drop.key(), actor);
+        }
+    }
+
+    private Span findRise(RuntimeActor actor) {
+        return AiTerrainQueries.findPlatformRise(actor, BOOF_MAX_RISE_TILES, BOOF_RISE_APEX_MARGIN_TILES, 0.5f);
+    }
+
+    private boolean canCrossGap(RuntimeActor actor, DirectionType direction, float speed, int maxGap) {
         int gap = AiTerrainQueries.gapWidthAtSpanEnd(actor, direction);
-        if (gap <= 0 || gap > BOOF_MAX_GAP_TILES) return false;
+        if (gap <= 0 || gap > maxGap) return false;
 
         int sign = direction == DirectionType.RIGHT ? 1 : -1;
         float velocity = sign * speed * BOOF_GAP_JUMP_X_FACTOR + actor.getMotion().inertia.x;
@@ -123,7 +182,6 @@ final class BoofBrain implements CreatureBrain {
 
     private void resetWalk() {
         walkRemaining = MathUtils.random(BOOF_WALK_MIN_SECONDS, BOOF_WALK_MAX_SECONDS);
-        pauseRemaining = 0;
     }
 
     private void closeContact() {

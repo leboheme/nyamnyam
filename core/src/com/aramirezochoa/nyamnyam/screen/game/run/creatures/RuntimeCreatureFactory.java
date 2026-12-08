@@ -56,6 +56,7 @@ public final class RuntimeCreatureFactory {
             }
             case BOOF -> {
                 actor.addComponent(RuntimeHurtboxes.body());
+                addVision(actor, terrain, facing, 5f, 60f, 2);
                 actor.getIntentComponent().getIntent().facing = facing;
                 RuntimeAttackComponent attack = actor.addComponent(new RuntimeAttackComponent());
                 actor.addComponent(new RuntimeFSMCreatureController(actor, CreatureAction.PATROL, null, null,
