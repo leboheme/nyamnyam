@@ -11,7 +11,7 @@ import static com.aramirezochoa.nyamnyam.screen.game.run.PrototypeBalance.*;
 
 /** Runs the initial reward flight and handles pickup contacts once landed. */
 public final class RuntimeDropComponent implements RuntimeContactHandler {
-    private static final float EPSILON = 0.0000625f;
+    private static final float EPSILON = 0.00003125f;
 
     private final String foodId;
     private final PickupType tooth;

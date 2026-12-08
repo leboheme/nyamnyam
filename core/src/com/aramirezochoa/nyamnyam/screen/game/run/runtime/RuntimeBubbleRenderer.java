@@ -11,7 +11,7 @@ import static com.aramirezochoa.nyamnyam.screen.game.run.PrototypeBalance.BUBBLE
 
 /** Presents an actor-runtime bubble using the existing air animations. */
 public final class RuntimeBubbleRenderer implements RuntimeRenderer {
-    private static final float SPRITE_SIZE = 2f;
+    private static final float SPRITE_SIZE = 1f;
     private final Array<TextureAtlas.AtlasRegion> cold;
     private final Array<TextureAtlas.AtlasRegion> warm;
     private final Array<TextureAtlas.AtlasRegion> hot;

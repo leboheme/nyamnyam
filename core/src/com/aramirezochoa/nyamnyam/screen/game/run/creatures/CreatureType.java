@@ -10,12 +10,12 @@ import static com.aramirezochoa.nyamnyam.screen.game.run.PrototypeBalance.DUMMY_
 
 /** Immutable species attributes shared by creature actors. */
 public enum CreatureType {
-    WALKER(1, 1, CreatureSize.SMALL, RoomRole.ENEMY, Constant.ENEMY_WALK_VELOCITY, 6),
-    WALKER_B(1, 1, CreatureSize.SMALL, RoomRole.ENEMY, Constant.ENEMY_WALK_VELOCITY, 12),
-    WALKER_X(1, 1, CreatureSize.SMALL, RoomRole.ENEMY, Constant.ENEMY_WALK_VELOCITY, 12),
-    HOPPER(1.5f, 1.75f, CreatureSize.SMALL, RoomRole.ENEMY, Constant.ENEMY_WALK_VELOCITY, 6),
-    BOOF(1.75f, 1.75f, CreatureSize.SMALL, RoomRole.ENEMY, BOOF_WALK_SPEED, 9),
-    DUMMY(Constant.TILE_SIZE, 3 * Constant.TILE_SIZE, CreatureSize.MEDIUM, RoomRole.PREY, DUMMY_PATROL_SPEED, 12);
+    WALKER(0.5f, 0.5f, CreatureSize.SMALL, RoomRole.ENEMY, Constant.ENEMY_WALK_VELOCITY, 6),
+    WALKER_B(0.5f, 0.5f, CreatureSize.SMALL, RoomRole.ENEMY, Constant.ENEMY_WALK_VELOCITY, 12),
+    WALKER_X(0.5f, 0.5f, CreatureSize.SMALL, RoomRole.ENEMY, Constant.ENEMY_WALK_VELOCITY, 12),
+    HOPPER(0.75f, 0.875f, CreatureSize.SMALL, RoomRole.ENEMY, Constant.ENEMY_WALK_VELOCITY, 6),
+    BOOF(0.875f, 0.875f, CreatureSize.SMALL, RoomRole.ENEMY, BOOF_WALK_SPEED, 9),
+    DUMMY(0.5f, 1.5f, CreatureSize.MEDIUM, RoomRole.PREY, DUMMY_PATROL_SPEED, 12);
 
     private final float width, height;
     private final CreatureSize size;

@@ -7,7 +7,7 @@ import com.badlogic.gdx.math.Vector2;
 
 /** Finds clear player positions using room geometry, without authored arrival points. */
 public final class RoomEntryResolver {
-    private static final float EDGE_INSET = 0.0625f;
+    private static final float EDGE_INSET = 0.03125f;
 
     private RoomEntryResolver() { }
 
@@ -46,7 +46,7 @@ public final class RoomEntryResolver {
         Vector2 best = null;
         float bestScore = Float.POSITIVE_INFINITY;
         float targetX = world.getWidth() / 2f - width / 2f;
-        float targetY = Math.min(world.getHeight() / 4f, 6 * tile);
+        float targetY = Math.min(world.getHeight() / 4f, 3 * tile);
         for (float y = tile; y + height <= world.getHeight() - tile; y += tile / 2f) {
             for (float x = tile; x + width <= world.getWidth() - tile; x += tile / 2f) {
                 if (!clear(world, x, y, width, height) || !supported(world, x, y, width)) continue;

@@ -8,7 +8,7 @@ import com.badlogic.gdx.utils.Array;
 
 /** Draws the legacy BEAM frames at their atlas size, centred on the shorter logical body. */
 public final class RuntimeBeamRenderer implements RuntimeRenderer {
-    private static final float SPRITE_SIZE = 2f;
+    private static final float SPRITE_SIZE = 1f;
     private final Array<TextureAtlas.AtlasRegion> flying;
     private final Array<TextureAtlas.AtlasRegion> exploding;
     private boolean visible = true;

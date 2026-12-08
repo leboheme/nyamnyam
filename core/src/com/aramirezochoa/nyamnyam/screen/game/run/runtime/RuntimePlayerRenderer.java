@@ -8,7 +8,7 @@ import com.badlogic.gdx.utils.Array;
 
 /** Nyam presentation derived from resolved motion, with no gameplay decisions. */
 public final class RuntimePlayerRenderer implements RuntimeRenderer, RuntimeComponent {
-    private static final float SPRITE_SIZE = 2f;
+    private static final float SPRITE_SIZE = 1f;
     private static final float FRAME_SECONDS = 0.1f;
     private static final int FIRE = 5, EAT = 6;
     private static final float FIRE_SECONDS = 0.25f, EAT_SECONDS = 0.5f;

@@ -15,16 +15,16 @@ public class RoomRenderer {
     private final int tilesetColumns;
 
     public RoomRenderer(Texture tilesTexture) {
-        tilesetColumns = tilesTexture.getWidth() / Constant.ART_PIXELS_PER_TILE;
-        int tileRows = tilesTexture.getHeight() / Constant.ART_PIXELS_PER_TILE;
+        tilesetColumns = tilesTexture.getWidth() / Constant.TERRAIN_TEXTURE_TILE_PIXELS;
+        int tileRows = tilesTexture.getHeight() / Constant.TERRAIN_TEXTURE_TILE_PIXELS;
         int tileCount = tilesetColumns * tileRows;
         tileRegions = new TextureRegion[tileCount];
         platformRegions = new TextureRegion[tileCount];
         for (int tileIndex = 0; tileIndex < tileCount; tileIndex++) {
-            int x = tileIndex % tilesetColumns * Constant.ART_PIXELS_PER_TILE;
-            int y = tileIndex / tilesetColumns * Constant.ART_PIXELS_PER_TILE;
-            tileRegions[tileIndex] = new TextureRegion(tilesTexture, x, y, Constant.ART_PIXELS_PER_TILE, Constant.ART_PIXELS_PER_TILE);
-            platformRegions[tileIndex] = new TextureRegion(tilesTexture, x, y, Constant.ART_PIXELS_PER_TILE, Constant.ART_PIXELS_PER_TILE / 2);
+            int x = tileIndex % tilesetColumns * Constant.TERRAIN_TEXTURE_TILE_PIXELS;
+            int y = tileIndex / tilesetColumns * Constant.TERRAIN_TEXTURE_TILE_PIXELS;
+            tileRegions[tileIndex] = new TextureRegion(tilesTexture, x, y, Constant.TERRAIN_TEXTURE_TILE_PIXELS, Constant.TERRAIN_TEXTURE_TILE_PIXELS);
+            platformRegions[tileIndex] = new TextureRegion(tilesTexture, x, y, Constant.TERRAIN_TEXTURE_TILE_PIXELS, Constant.TERRAIN_TEXTURE_TILE_PIXELS / 2);
         }
     }
 

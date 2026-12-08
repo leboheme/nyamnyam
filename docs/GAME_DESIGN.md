@@ -119,7 +119,7 @@ Final principal y desenlaces alternativos se trabajarán al desarrollar historia
 
 ### P6.C · Mapa modular y salas artesanales
 
-La room base `1×1` tiene **30×16 tiles de interior** y ocupa una casilla del minimapa. La variante vertical `1×2` tiene **30×32** y ocupa dos casillas contiguas. Ambas conservan la misma escala de juego. Estas dimensiones se están probando con el salto reducido de Nyam. La cámara encuadra la room base con sus bordes y sigue a Nyam cuando la room supera ese encuadre.
+La room base `1×1` tiene **15×9 tiles de interior** y ocupa una casilla del minimapa. La variante vertical `1×2` tiene **15×18** y ocupa dos casillas contiguas. Ambas conservan la misma escala de juego. La sala base permite repartir el interior en tres franjas de tres tiles para probar encuentros en pasillos. La cámara encuadra la room base con sus bordes y sigue a Nyam cuando la room supera ese encuadre.
 
 El generador coloca rooms diseñadas a mano y elige sus poblaciones con una seed. Una room alta puede tener accesos laterales a distintas alturas. Se enlazan las puertas exteriores compatibles de las casillas vecinas. Cada encuentro debe poder resolverse desde sus accesos habilitados con las capacidades básicas del protagonista. La geometría, los enemigos disponibles y los atajos pertenecen a cada pieza. El [contrato de autoría y generación](REMAKE_DIRECTION.md#catálogos-de-mundo-y-compilación) describe la implementación.
 
@@ -135,13 +135,13 @@ Cada salto normal, incluido el rebote sobre una burbuja, habilita un doble salto
 
 Ataques enemigos con preparación/ejecución/recuperación quedan para una iteración posterior.
 
-La referencia de alcance ofensivo es 2 tiles. Nyam tiene una bonificación innata de 2 tiles: su BEAM recorre nominalmente 4 tiles antes de convertirse en burbuja. Por ahora es una constante provisional del revamp.
+La referencia de alcance ofensivo es una tile. Nyam tiene una bonificación innata de una tile y su BEAM recorre nominalmente dos tiles antes de convertirse en burbuja. Por ahora es una constante provisional del revamp.
 
 **Pendiente al incorporar a Gluty, Tfly y los items de alcance:**
 
 - Gluty: probar la lengua como extensión del cuerpo, con ataque de alcance cercano en lugar de un proyectil. Su alcance efectivo sigue abierto.
-- Tfly: partir de los 2 tiles de alcance ofensivo base y probar su doble salto innato como ventaja de movilidad. Ajustar cómo convive con el doble salto común apoyado en SOLID o REBOUND, sin permitir atravesar suelo sólido; la altura adicional queda por balancear.
-- Item de alcance +2 tiles: incorporarlo junto con la bonificación innata de Nyam a un mismo cálculo de stats del juego. Definir entonces acumulación y límites de bonificaciones; no quedan fijados por la constante actual.
+- Tfly: partir de la tile de alcance ofensivo base y probar su doble salto innato como ventaja de movilidad. Ajustar cómo convive con el doble salto común apoyado en SOLID o REBOUND, sin permitir atravesar suelo sólido; la altura adicional queda por balancear.
+- Item de alcance +1 tile: incorporarlo junto con la bonificación innata de Nyam a un mismo cálculo de stats del juego. Definir entonces acumulación y límites de bonificaciones; no quedan fijados por la constante actual.
 
 ### P6.D · Portales dentro de una sala
 
@@ -168,7 +168,7 @@ Reventar una burbuja ocupada derrota a la criatura. Si la burbuja caduca, el cau
 Reglas de las burbujas físicas:
 
 - La burbuja estalla si el protagonista la alcanza por arriba o por abajo. Las criaturas libres pueden cruzarla. Saltar desde abajo también la revienta si las cajas ya se solapaban. Al caer encima manteniendo salto, el protagonista rebota y la burbuja sigue activa. Si cae sin mantener salto, la revienta. El Beam y los pickups pueden atravesarla.
-- El protagonista empuja una burbuja lateralmente cuando avanza de frente contra ella. Si la alcanza de espaldas o la sigue empujando contra una pared, la revienta. También estalla si el empuje la desplaza dos tiles seguidos por encima del umbral de velocidad. Soltar el empuje, cambiar de sentido o bajar del umbral reinicia ese recorrido.
+- El protagonista empuja una burbuja lateralmente cuando avanza de frente contra ella. Si la alcanza de espaldas o la sigue empujando contra una pared, la revienta. También estalla si el empuje la desplaza una tile seguida por encima del umbral de velocidad. Soltar el empuje, cambiar de sentido o bajar del umbral reinicia ese recorrido.
 - Las burbujas pueden solaparse y cada una conserva su temporizador. Un estallido alcanza a las burbujas solapadas que estén conectadas sin una pared por medio. Cada burbuja golpea a sus vecinas tras un intervalo breve, de modo que la cadena se ve como un efecto dominó.
 - Una pared frena a la burbuja. Si se agota su tiempo de vida, desaparece sin iniciar una cadena.
 

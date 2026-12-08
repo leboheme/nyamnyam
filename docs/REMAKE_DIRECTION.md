@@ -10,7 +10,7 @@ En el TMX de una room, la capa `room` define el material. El grupo `content` con
 
 ### Portales internos — autoría y runtime
 
-La capa `portals` usa cuadrados de **2×2 tiles** de tipo `portal`, alineados a la cuadrícula. El nombre conserva el prefijo `N/S/E/W` seguido del número de pareja. En el overlay, el prefijo orienta la flecha de la boca. Debe haber exactamente dos bocas de cada pareja. El compilador exporta `pair`, `x`, `y`, `length`, `direction` y `square: true`, con coordenadas en píxeles desde la esquina inferior izquierda del interior.
+La capa `portals` usa cuadrados de **una tile en `world_01`** (dos en los laboratorios de 16 px) de tipo `portal`, alineados a la cuadrícula. El nombre conserva el prefijo `N/S/E/W` seguido del número de pareja. En el overlay, el prefijo orienta la flecha de la boca. Debe haber exactamente dos bocas de cada pareja. El compilador exporta `pair`, `x`, `y`, `length`, `direction` y `square: true`, con coordenadas en píxeles desde la esquina inferior izquierda del interior.
 
 El tránsito de [P6.D](GAME_DESIGN.md#p6d--portales-dentro-de-una-sala) dedica 0,18 s al desplazamiento de la cámara y espera 0,5 s en destino antes de que Nyam reaparezca. Al salir se reinicia el barrido del cuerpo para que un salto de posición no genere contactos en el recorrido. La salida cancela la velocidad previa. El sistema comprueba el espacio de salida antes de empezar y al terminar. Si la salida se bloquea, Nyam reaparece donde entró. El overlay coloreado de las bocas es provisional.
 
@@ -20,7 +20,7 @@ El tránsito de [P6.D](GAME_DESIGN.md#p6d--portales-dentro-de-una-sala) dedica 0
 
 ### Catálogos de mundo y compilación
 
-Los TMX de diseño de `world_01` están en `art_files/stages/rooms/world_01/1x1/` y `1x2/`, según [P6.C](GAME_DESIGN.md#p6c--mapa-modular-y-salas-artesanales). Cada pieza describe una room completa. La capa `connectors` usa líneas laterales de 0×3 tiles y cuadrados frontales de 2×2 tiles. Las dos alturas de una room `1×2` tienen slots laterales numerados por orden ascendente. Las puertas laterales se colocan en el borde de su módulo. Las frontales pueden colocarse en cualquier zona jugable despejada de la sala. Su slot N/S determina la conexión en el mapa con independencia de la posición física.
+Los TMX de diseño de `world_01` están en `art_files/stages/rooms/world_01/1x1/` y `1x2/`, según [P6.C](GAME_DESIGN.md#p6c--mapa-modular-y-salas-artesanales). Cada pieza describe una room completa. La capa `connectors` usa líneas laterales de 0×2 tiles y cuadrados frontales de una tile. Las dos alturas de una room `1×2` tienen slots laterales numerados por orden ascendente. Las puertas laterales se colocan en el borde de su módulo. Las frontales pueden colocarse en cualquier zona jugable despejada de la sala. Su slot N/S determina la conexión en el mapa con independencia de la posición física.
 
 `make compile-room` valida todos los mundos de las carpetas `world_*` antes de reemplazar sus paquetes en `assets/data/worlds/`. `make compile-world WORLD=world_01 FORCE=1` recompila un solo mundo. El paquete `nyam-world` (versión 2) incluye el tema y el objeto `rooms` con geometría, conectores, portales y layouts completos por ruta de pieza. `tools/compile_stage.py` permite compilar laboratorios independientes.
 
@@ -28,7 +28,7 @@ Los TMX de diseño de `world_01` están en `art_files/stages/rooms/world_01/1x1/
 
 Una tile equivale a una unidad del mundo. Las posiciones y dimensiones permiten fracciones de tile. Los tiempos se expresan en segundos, las velocidades en tiles/s y las aceleraciones en tiles/s². Las consultas de terreno, la física y la cámara usan esta escala.
 
-El catálogo conserva el formato de autoría. Al construir una sala, `RoomLoader` normaliza las coordenadas de puertas, portales y emisores a partir del tamaño de tile del catálogo. Los spawns y atractores ya se exportan en tiles. El margen implícito sigue siendo de una tile. El render usa la escala del arte para dibujar en el mundo y la interfaz conserva sus coordenadas de pantalla.
+El catálogo conserva el formato de autoría. En `world_01` cada celda de autoría mide 32 px y el tileset de materiales en Tiled usa `room-tools/materials-32.tsx`. Al construir una sala, `RoomLoader` normaliza las coordenadas de puertas, portales y emisores a partir del tamaño de tile del catálogo. Los spawns y atractores ya se exportan en tiles. El margen implícito sigue siendo de una tile. El render de terreno amplía las regiones de 16 px del atlas hasta llenar una celda. La interfaz conserva sus coordenadas de pantalla.
 
 ### Generación reproducible
 
@@ -109,7 +109,7 @@ ortogonales, sin rotación y alineados a la rejilla. Color de autoría recomenda
 azul `#2666ff`. El nombre es `Bubble_<Type>_<Direction>`:
 `Empty|Spikes|Tornado` y `North|South|East|West`, respetando mayúsculas.
 North/South requieren segmento horizontal; East/West, vertical. La longitud mínima
-actual es dos tiles, para alojar la burbuja. No hay parejas ni rutas `path`.
+es una tile en `world_01` y dos en los laboratorios de 16 px, para alojar la burbuja. No hay parejas ni rutas `path`.
 
 El compilador exporta `bubbleEmitters` con tipo y dirección enum, posición y longitud
 en píxeles interiores. RoomLoader crea bocas inmutables con el margen implícito.

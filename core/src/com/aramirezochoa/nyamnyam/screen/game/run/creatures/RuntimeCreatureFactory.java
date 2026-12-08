@@ -39,9 +39,9 @@ public final class RuntimeCreatureFactory {
         RuntimeAngerComponent anger = actor.addComponent(new RuntimeAngerComponent());
         switch (type) {
             case DUMMY -> {
-                float tile = terrain.getTileSize();
-                actor.addComponent(new RuntimeHurtboxes(new Rectangle(0, tile / 4, tile, tile),
-                        new Rectangle(0, 7 * tile / 4, tile, tile)));
+                float zoneSize = actor.getTransform().size.x;
+                actor.addComponent(new RuntimeHurtboxes(new Rectangle(0, zoneSize / 4, zoneSize, zoneSize),
+                        new Rectangle(0, 7 * zoneSize / 4, zoneSize, zoneSize)));
                 actor.addComponent(new RuntimeFSMCreatureController(actor, CreatureAction.PATROL, null, null,
                         new RuntimeDummyPatrol(terrain, facing)));
                 if (atlas != null) {

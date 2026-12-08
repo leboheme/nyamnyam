@@ -20,9 +20,10 @@ GID_MASK = 0x1FFFFFFF
 MATERIAL_CODES = {"solid": "s", "platform": "p", "rebound": "r"}
 MODULE_WIDTH = 20  # Logical world tiles; the outer tile margin is implicit.
 MODULE_HEIGHT = 25
-WORLD_ROOM_WIDTH = 30
-WORLD_ROOM_HEIGHT = 16
-STANDALONE_ROOM_MODULE_HEIGHTS = {26: 11, WORLD_ROOM_WIDTH: WORLD_ROOM_HEIGHT}
+WORLD_ROOM_WIDTH = 15
+WORLD_ROOM_HEIGHT = 9
+WORLD_TILE_PIXELS = 32
+STANDALONE_ROOM_MODULE_HEIGHTS = {26: 11, 30: 16, WORLD_ROOM_WIDTH: WORLD_ROOM_HEIGHT}
 JAVA_SOURCE = ROOT / "core" / "src" / "com" / "aramirezochoa" / "nyamnyam" / "screen" / "game" / "core" / "entity"
 
 
@@ -192,6 +193,10 @@ def read_connectors(map_root, footprint, width, height, tile_size, rows, playabl
         module_height = STANDALONE_ROOM_MODULE_HEIGHTS[width]
         footprint = [{"x": 0, "y": module} for module in range(height // module_height)]
     slots = connector_slots(footprint)
+    world_room = standalone_room and width == WORLD_ROOM_WIDTH and tile_size == WORLD_TILE_PIXELS
+    lateral_height = 2 if world_room else 3
+    front_width = 1 if world_room else 2
+    front_height = 1 if world_room else 2 if standalone_room else 3
     def door_module(col, row):
         if standalone_room:
             return 0, (height - 1 - row) // module_height
@@ -211,18 +216,18 @@ def read_connectors(map_root, footprint, width, height, tile_size, rows, playabl
             line = obj.find("polyline")
             points = line.get("points", "").split() if line is not None else []
             if len(points) != 2:
-                raise ValueError("Lateral door must be a vertical 0x3-tile line: " + name)
+                raise ValueError("Lateral door must be a vertical grid-aligned line: " + name)
             try:
                 start_x, start_y = (float(value) for value in points[0].split(","))
                 end_x, end_y = (float(value) for value in points[1].split(","))
             except ValueError:
                 raise ValueError("Invalid lateral door line: " + name)
-            if (start_x, start_y, end_x, end_y) != (0, 0, 0, 3 * tile_size):
-                raise ValueError("Lateral door must be a vertical 0x3-tile line: " + name)
-            doors[name] = (float(obj.get("x", "0")), float(obj.get("y", "0")), 0, 3 * tile_size)
+            if (start_x, start_y, end_x, end_y) != (0, 0, 0, lateral_height * tile_size):
+                raise ValueError("Lateral door must be a vertical grid-aligned line: " + name)
+            doors[name] = (float(obj.get("x", "0")), float(obj.get("y", "0")), 0, lateral_height * tile_size)
         else:
             if obj.find("polyline") is not None:
-                raise ValueError("Front door must be a 2x3-tile rectangle: " + name)
+                raise ValueError("Front door must be a grid-aligned rectangle: " + name)
             doors[name] = tuple(float(obj.get(key, "0")) for key in ("x", "y", "width", "height"))
     result = []
     used_intervals = []
@@ -237,7 +242,7 @@ def read_connectors(map_root, footprint, width, height, tile_size, rows, playabl
         side = name[0]
         lateral = side in "WE"
         values = (x, y, door_w, door_h)
-        expected = (0, 3) if lateral else (2, 2 if standalone_room else 3)
+        expected = (0, lateral_height) if lateral else (front_width, front_height)
         if (door_w, door_h) != tuple(size * tile_size for size in expected) \
                 or any(abs(v / tile_size - round(v / tile_size)) > 0.001 for v in values):
             raise ValueError("Door dimensions must match its format and align to the grid: " + name)
@@ -255,10 +260,10 @@ def read_connectors(map_root, footprint, width, height, tile_size, rows, playabl
             outside = [(col, cy) for cy in range(row, row + rows_high)]
         elif side == "N":
             boundary = y
-            inside = [(cx, cy) for cy in range(row, row + rows_high) for cx in range(col, col + 2)]
+            inside = [(cx, cy) for cy in range(row, row + rows_high) for cx in range(col, col + front_width)]
         else:
             boundary = y + door_h
-            inside = [(cx, cy) for cy in range(row, row + rows_high) for cx in range(col, col + 2)]
+            inside = [(cx, cy) for cy in range(row, row + rows_high) for cx in range(col, col + front_width)]
         module = slots[name]
         if not inside or not all(0 <= cx < width and 0 <= cy < height
                                  and (not lateral or door_module(cx, cy) == module)
@@ -295,14 +300,14 @@ def read_portals(map_root, width, height, tile_size):
         raise ValueError("Room TMX may contain only one portals layer")
     result = []
     pairs = {}
-    size = 2 * tile_size
+    size = tile_size if tile_size == WORLD_TILE_PIXELS else 2 * tile_size
     for obj in groups[0].findall("object") if groups else []:
         name = obj.get("name", "")
         if (obj.get("type", obj.get("class")) != "portal"
                 or obj.get("gid") is not None or float(obj.get("rotation", "0")) != 0
                 or any(obj.find(shape) is not None for shape in ("polyline", "ellipse", "point", "polygon"))
                 or any(float(obj.get(key, "0")) != size for key in ("width", "height"))):
-            raise ValueError("Portal must be an unrotated 2x2-tile square: " + name)
+            raise ValueError("Portal must be an unrotated square of the required size: " + name)
         label = re.fullmatch(r"([NSEW])([0-9]+)", name)
         if label is None:
             raise ValueError("Portal name must be N/S/E/W followed by a pair number: " + name)
@@ -328,6 +333,7 @@ def read_bubble_emitters(map_root, width, height, tile_size):
     if len(groups) > 1:
         raise ValueError("Room TMX may contain only one bubbleEmitters layer")
     result = []
+    minimum_length = tile_size if tile_size == WORLD_TILE_PIXELS else 2 * tile_size
     for obj in groups[0].findall("object") if groups else []:
         name = obj.get("name", "")
         label = re.fullmatch(r"Bubble_(Empty|Spikes|Tornado)_(North|South|East|West)", name)
@@ -346,10 +352,10 @@ def read_bubble_emitters(map_root, width, height, tile_size):
         y = height * tile_size - float(obj.get("y", "0")) - max(y0, y1)
         length = abs(y1 - y0) if vertical else abs(x1 - x0)
         if (any(not math.isfinite(v) or abs(v / tile_size - round(v / tile_size)) > 0.001 for v in (x, y, length))
-                or length < 2 * tile_size or x < 0 or y < 0
+                or length < minimum_length or x < 0 or y < 0
                 or x + (0 if vertical else length) > width * tile_size
                 or y + (length if vertical else 0) > height * tile_size):
-            raise ValueError("Bubble emitter must fit the room grid and span at least two tiles: " + name)
+            raise ValueError("Bubble emitter must fit the room grid and meet the minimum length: " + name)
         x, y, length = (round(v / tile_size) * tile_size for v in (x, y, length))
         emitter = {"type": kind.upper(), "direction": direction.upper(), "x": x, "y": y, "length": length}
         properties = read_properties(obj)

@@ -94,7 +94,7 @@ public class RoomLoader {
                         || attractor.y < 0 || attractor.y > config.height) {
                     throw new IllegalArgumentException("Invalid bubble attractor in " + internalPath);
                 }
-                attractors.add(new RoomAttractor(attractor.x + 1, attractor.y + 1, 4, 4));
+                attractors.add(new RoomAttractor(attractor.x + 1, attractor.y + 1, 64f / config.tileSize, 64f / config.tileSize));
             }
         }
         Array<RoomModule> footprint = loadFootprint(config, internalPath);
@@ -107,12 +107,13 @@ public class RoomLoader {
     private Array<RoomBubbleEmitter> loadBubbleEmitters(RoomConfig config, String path) {
         Array<RoomBubbleEmitter> result = new Array<RoomBubbleEmitter>();
         if (config.bubbleEmitters == null) return result;
+        int minimumLength = config.tileSize == Constant.WORLD_PIXELS_PER_TILE ? config.tileSize : 2 * config.tileSize;
         for (RoomBubbleEmitterConfig emitter : config.bubbleEmitters) {
             if (emitter == null || emitter.type == null || emitter.direction == null
                     || !Float.isFinite(emitter.x) || !Float.isFinite(emitter.y) || !Float.isFinite(emitter.length)
                     || (emitter.intervalSeconds != null
                             && (!Float.isFinite(emitter.intervalSeconds) || emitter.intervalSeconds <= 0))
-                    || emitter.x < 0 || emitter.y < 0 || emitter.length < 2 * config.tileSize
+                    || emitter.x < 0 || emitter.y < 0 || emitter.length < minimumLength
                     || emitter.x % config.tileSize != 0 || emitter.y % config.tileSize != 0
                     || emitter.length % config.tileSize != 0
                     || emitter.x + (emitter.direction.x == 0 ? emitter.length : 0) > config.width * config.tileSize
@@ -128,13 +129,14 @@ public class RoomLoader {
         Array<RoomPortal> result = new Array<RoomPortal>();
         Map<String, Array<RoomPortal>> pairs = new HashMap<String, Array<RoomPortal>>();
         if (config.portals == null) return result;
+        int portalSize = config.tileSize == Constant.WORLD_PIXELS_PER_TILE ? config.tileSize : 2 * config.tileSize;
         for (RoomPortalConfig portal : config.portals) {
             if (portal == null || portal.pair == null || portal.pair.trim().isEmpty()
                     || portal.direction == null
                     || !Float.isFinite(portal.x) || !Float.isFinite(portal.y)
                     || !Float.isFinite(portal.length) || portal.length <= 0
                     || portal.x < 0 || portal.y < 0
-                    || !portal.square || portal.length != 2 * config.tileSize
+                    || !portal.square || portal.length != portalSize
                     || portal.x + portal.length > config.width * config.tileSize
                     || portal.y + portal.length > config.height * config.tileSize
                     || portal.x % config.tileSize != 0 || portal.y % config.tileSize != 0
@@ -205,7 +207,7 @@ public class RoomLoader {
         Array<RoomModule> result = new Array<RoomModule>();
         if (config.footprint == null) {
             if ((config.connectors != null && !((config.width == 18 && (config.height == 11 || config.height == 23))
-                    || config.width == 26 || config.width == Constant.WORLD_ROOM_TILES_WIDTH)) || config.playableCells != null) {
+                    || config.width == 26 || config.width == 30 || config.width == Constant.WORLD_ROOM_TILES_WIDTH)) || config.playableCells != null) {
                 throw new IllegalArgumentException("Connectors and playable area require a footprint: " + path);
             }
             int modules = 1;
@@ -213,6 +215,8 @@ public class RoomLoader {
                 modules = config.height / Constant.WORLD_ROOM_TILES_HEIGHT;
             } else if (config.width == 26) {
                 modules = config.height / 11;
+            } else if (config.width == 30) {
+                modules = config.height / 16;
             }
             for (int y = 0; y < modules; y++) result.add(new RoomModule(0, y));
             return result;
@@ -298,10 +302,13 @@ public class RoomLoader {
             }
             float limitX = config.width * config.tileSize;
             float limitY = config.height * config.tileSize;
-            float expectedWidth = (side == 'W' || side == 'E' ? 0 : 2) * config.tileSize;
-            boolean compactFrontDoor = (config.width == 26 || config.width == Constant.WORLD_ROOM_TILES_WIDTH)
-                    && (side == 'N' || side == 'S');
-            float expectedHeight = (compactFrontDoor ? 2 : 3) * config.tileSize;
+            boolean lateral = side == 'W' || side == 'E';
+            boolean worldRoom = config.width == Constant.WORLD_ROOM_TILES_WIDTH
+                    && config.tileSize == Constant.WORLD_PIXELS_PER_TILE;
+            boolean compactFrontDoor = config.width == 26 || config.width == 30;
+            float expectedWidth = (lateral ? 0 : worldRoom ? 1 : 2) * config.tileSize;
+            float expectedHeight = (worldRoom ? (lateral ? 2 : 1)
+                    : !lateral && compactFrontDoor ? 2 : 3) * config.tileSize;
             if (!Float.isFinite(connector.x) || !Float.isFinite(connector.y)
                     || !Float.isFinite(connector.width) || !Float.isFinite(connector.height)
                     || connector.width != expectedWidth || connector.height != expectedHeight

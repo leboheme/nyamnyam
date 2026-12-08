@@ -12,7 +12,7 @@ import com.badlogic.gdx.graphics.g2d.TextureRegion;
 
 /** Animates Boof's legacy poses from its current action and motion. */
 final class BoofRenderer implements RuntimeComponent, RuntimeRenderer {
-    private static final float SPRITE_SIZE = 2f;
+    private static final float SPRITE_SIZE = 1f;
     private final TextureRegion stand;
     private final Animation<TextureAtlas.AtlasRegion> walk;
     private final Animation<TextureAtlas.AtlasRegion> think;

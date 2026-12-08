@@ -12,7 +12,7 @@ La prioridad actual es comparar cómo se sienten los cambios de geometría y gam
 
 Usar los [controles del revamp](REMAKE_DIRECTION.md#controles-y-consola).
 
-- Intentar coronar la plataforma a cinco tiles desde ambos lados con una segunda pulsación de salto. Activar F10 para localizar los cantos de SOLID y comprobar que el lateral de PLATFORM no concede el salto.
+- Intentar coronar una plataforma a dos tiles de desnivel desde ambos lados con una segunda pulsación de salto. Activar F10 para localizar los cantos de SOLID y comprobar que el lateral de PLATFORM no concede el salto.
 - Pintar REBOUND en un hueco. Mantener salto al caer sobre la tile y comprobar que se atraviesa. Soltar y volver a pulsar al cruzarla para gastar el doble salto, repetir la pulsación antes de aterrizar y comprobar que la carga se recupera después de rebotar sobre una burbuja.
 - Probar disparo y movimiento durante el doble salto, plataformas finas desde abajo y sólidos en pasos estrechos.
 
@@ -20,7 +20,7 @@ Para comparar variantes, repetir la misma sala con `room <nombre>` y `restart`, 
 
 ## Dimensiones de sala
 
-En la comparación en móvil, la sala de 36×17 se sintió demasiado amplia y se prefirió la versión de 30×13. La [prueba actual](GAME_DESIGN.md#p6c--mapa-modular-y-salas-artesanales) conserva aquel ancho y aumenta la altura para evaluar el salto reducido.
+Con la cuadrícula anterior, la sala de 36×17 se sintió demasiado amplia en móvil y se prefirió la versión de 30×13. La [prueba actual](GAME_DESIGN.md#p6c--mapa-modular-y-salas-artesanales) usa celdas más gruesas y conserva el tamaño y movimiento de los actores en píxeles para evaluar el espacio de los pasillos.
 
 - Probar varias salas del catálogo con `room walkers`, `room hoppers` y recorridos con seed. Observar si hay margen para esquivar cargas, aterrizar tras rebotar y retomar el combate sin recorrer demasiado espacio vacío. Revisar la lectura de las puertas laterales al acercarse a los bordes.
 
@@ -55,8 +55,8 @@ En un paso bajo, usar F10 para comprobar que la caja física y la zona vulnerabl
 
 - Comprobar la animación de disparo y la conversión de Beam en burbuja vacía. Con F10, comprobar que el área vulnerable de Nyam se atenúa durante la invulnerabilidad y vuelve a activarse después.
 - En Intro, mantener salto para rebotar varias veces sobre una misma burbuja. Soltarlo en el aire y caer encima para reventarla. Probar también el estallido al saltar desde abajo y comprobar que las criaturas libres atraviesan las burbujas sin reventarlas. Empujar una burbuja de frente por el suelo libre, comprobar el estallido al empujarla contra una pared y probar a girarse mientras sigue en contacto lateral. Comprobar que varias burbujas solapadas estallan en cadena y que una pared interrumpe la propagación.
-- Abrir `room boofs` y comprobar que Boof alterna marcha y pausa, cruza los huecos de dos tiles con un salto bajo, se gira ante paredes y bordes sin destino, y hace daño por contacto. Capturarlo y rematarlo para comprobar que cuenta para resolver la sala.
-- Con F11 en el perfil de 2 tiles, comprobar que Boof sube a una plataforma atravesable a una o dos tiles de desnivel cuando puede aterrizar sobre ella. Comprobar que sigue merodeando si el desnivel es mayor o un sólido bloquea la trayectoria.
+- Abrir `room boofs` y comprobar que Boof alterna marcha y pausa, cruza los huecos de una tile con un salto bajo, se gira ante paredes y bordes sin destino, y hace daño por contacto. Capturarlo y rematarlo para comprobar que cuenta para resolver la sala.
+- Con F11 en el perfil de 1 tile, comprobar que Boof sube a una plataforma atravesable a una tile de desnivel cuando puede aterrizar sobre ella. Comprobar que sigue merodeando si el desnivel es mayor o un sólido bloquea la trayectoria.
 - Si el estallido de Walker alcanza a otro enemigo, comprobar que lo derrota.
 - En F10, leer la resistencia restante sobre la criatura. Disparar repetidamente al muñeco y a las criaturas para comprobar que la resistencia baja según el Desgaste de Nyam y que el impacto que la agota los encierra. En Intro, dejar caducar dos capturas seguidas y comprobar que el muñeco sale con 6 de resistencia cada vez. Reventar la burbuja para comprobar que el muñeco sale con 12. Probar `stats wear 4` y comprobar que el muñeco sin capturas previas pasa de cuatro impactos a tres. En una sala de combate, rematar una captura directamente o en cadena y comprobar que las puertas se abren al resolver el último enemigo. Usar `stunall` para comprobar el aturdimiento por separado. Con una criatura libre y otra capturada, usar `killall` y comprobar que la libre cae, que las burbujas revientan y que las puertas se abren al resolverse el último enemigo.
 - En Intro, dejar caducar la captura del muñeco y comprobar que el tinte, la marcha más rápida y la caja roja de contacto se mantienen durante el enfado. Tocar el muñeco antes y después de que se calme. Probar también a recapturarlo antes de que termine el efecto.

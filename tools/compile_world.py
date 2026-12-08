@@ -7,7 +7,7 @@ import re
 import xml.etree.ElementTree as ET
 
 from compile_stage import (DESIGN_DIR, JAVA_SOURCE, ROOT, WORLD_ROOM_HEIGHT,
-                           WORLD_ROOM_WIDTH, enum_values, read_room)
+                           WORLD_ROOM_WIDTH, WORLD_TILE_PIXELS, enum_values, read_room)
 
 
 CREATURE_TYPES = JAVA_SOURCE.parent.parent / "run" / "creatures" / "CreatureType.java"
@@ -28,7 +28,7 @@ def compile_definition(world):
             raise ValueError(f"{source.relative_to(ROOT)}: {error}") from error
         size = source.relative_to(DESIGN_DIR / world).parts[0]
         expected_height = WORLD_ROOM_HEIGHT * (1 if size == "1x1" else 2)
-        if (room["width"], room["height"], room["tileSize"]) != (WORLD_ROOM_WIDTH, expected_height, 16):
+        if (room["width"], room["height"], room["tileSize"]) != (WORLD_ROOM_WIDTH, expected_height, WORLD_TILE_PIXELS):
             raise ValueError(f"Unexpected dimensions for {piece}")
         for layout in room.get("layoutDefinitions", []):
             for enemy in layout["enemies"]:
