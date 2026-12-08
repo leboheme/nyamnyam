@@ -170,6 +170,8 @@ public class RoomInstance {
         refreshLedgeAt(x - 1, y);
         refreshLedgeAt(x + 1, y);
         refreshLedgeAt(x, y + 1);
+        refreshLedgeAt(x - 1, y + 1);
+        refreshLedgeAt(x + 1, y + 1);
     }
 
     private void refreshLedgeAt(int x, int y) {
@@ -187,8 +189,8 @@ public class RoomInstance {
         } else if (material == RoomMaterial.SLAB
                 || (material == RoomMaterial.SOLID && isEmptyPlayable(x, y - 1))) {
             float thickness = tileSize * VERTICAL_LEDGE_THICKNESS_IN_TILES;
-            boolean left = isEmptyPlayable(x - 1, y);
-            boolean right = isEmptyPlayable(x + 1, y);
+            boolean left = isOpenLedgeSide(material, x - 1, y);
+            boolean right = isOpenLedgeSide(material, x + 1, y);
             if (!left && !right) return;
             RoomLedge[] edges = new RoomLedge[left && right ? 2 : 1];
             if (left) edges[0] = new RoomLedge(RoomLedge.Side.LEFT,
@@ -197,6 +199,11 @@ public class RoomInstance {
                     tileLeft + tileSize, tileBottom, thickness, tileSize);
             ledges[y][x] = edges;
         }
+    }
+
+    private boolean isOpenLedgeSide(RoomMaterial material, int x, int y) {
+        return isEmptyPlayable(x, y)
+                && (material != RoomMaterial.SLAB || y == 0 || materials[y - 1][x] != RoomMaterial.SOLID);
     }
 
     private boolean isEmptyPlayable(int x, int y) {
