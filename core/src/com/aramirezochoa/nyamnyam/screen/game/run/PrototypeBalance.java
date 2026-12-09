@@ -122,6 +122,7 @@ public final class PrototypeBalance {
     public static final float NYAM_BITE_COOLDOWN_SECONDS = 0.24f;
     public static final float NYAM_BITE_REACH_BODY_WIDTHS = 0.55f;
 
+    public static final float NYAM_FULL_SHOT_RECOVERY_SECONDS = 0.32f;
     public static final float NYAM_FULL_CHARGE_SECONDS = 0.60f;
     public static final float NYAM_PARTIAL_SHOT_RANGE_TILES = 1.0f;
     public static final float NYAM_FULL_SHOT_RANGE_TILES = 2.0f;

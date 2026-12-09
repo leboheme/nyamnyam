@@ -23,6 +23,9 @@ public final class RuntimePlayerBiteController implements RuntimeComponent {
     private boolean wasHeld;
     private float heldSeconds;
     private float cooldown;
+    private float recoveryRemaining;
+    private float recoveryDuration;
+    private float pendingShotCharge;
 
     RuntimePlayerBiteController(RuntimeActor player, TextureAtlas atlas, MediaManager media) {
         this.player = player;
@@ -31,6 +34,7 @@ public final class RuntimePlayerBiteController implements RuntimeComponent {
     }
 
     boolean updateInput(float deltaTime, RuntimeIntent intent, PlayerInput input) {
+        recoveryRemaining = Math.max(0, recoveryRemaining - deltaTime);
         cooldown = Math.max(0, cooldown - deltaTime);
         gestureRemaining = Math.max(0, gestureRemaining - deltaTime);
         boolean held = input.action || input.shotDirection != null;
@@ -48,8 +52,11 @@ public final class RuntimePlayerBiteController implements RuntimeComponent {
             heldSeconds = Math.min(NYAM_FULL_CHARGE_SECONDS, heldSeconds + deltaTime);
         } else {
             if (wasHeld && heldSeconds > NYAM_BITE_TAP_SECONDS) {
-                pending = isFullyCharged() ? PendingAttack.FULL_SHOT : PendingAttack.PARTIAL_SHOT;
-            } else if (wasHeld && cooldown == 0) {
+                if (recoveryRemaining == 0) {
+                    pendingShotCharge = heldSeconds / NYAM_FULL_CHARGE_SECONDS;
+                    pending = isFullyCharged() ? PendingAttack.FULL_SHOT : PendingAttack.PARTIAL_SHOT;
+                }
+            } else if (wasHeld && cooldown == 0 && recoveryRemaining == 0) {
                 pending = PendingAttack.BITE;
             }
             heldSeconds = 0;
@@ -60,9 +67,15 @@ public final class RuntimePlayerBiteController implements RuntimeComponent {
         return true;
     }
 
-    boolean isCharging() { return wasHeld && heldSeconds > NYAM_BITE_TAP_SECONDS; }
+    float recoveryProgress() { return recoveryDuration > 0 ? recoveryRemaining / recoveryDuration : 0; }
 
-    float chargeProgress() { return heldSeconds / NYAM_FULL_CHARGE_SECONDS; }
+    float attackBarProgress() {
+        if (recoveryRemaining > 0) return recoveryProgress();
+        if (wasHeld && heldSeconds > NYAM_BITE_TAP_SECONDS) {
+            return heldSeconds / NYAM_FULL_CHARGE_SECONDS;
+        }
+        return 0;
+    }
 
     private boolean isFullyCharged() { return heldSeconds >= NYAM_FULL_CHARGE_SECONDS; }
 
@@ -76,6 +89,8 @@ public final class RuntimePlayerBiteController implements RuntimeComponent {
             float range = action == PendingAttack.FULL_SHOT
                     ? NYAM_FULL_SHOT_RANGE_TILES : NYAM_PARTIAL_SHOT_RANGE_TILES;
             fire.fire(player, facing, range);
+            recoveryDuration = NYAM_FULL_SHOT_RECOVERY_SECONDS * pendingShotCharge;
+            recoveryRemaining = recoveryDuration;
             return;
         }
 

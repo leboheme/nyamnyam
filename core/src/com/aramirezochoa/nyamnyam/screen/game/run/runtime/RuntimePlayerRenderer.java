@@ -92,16 +92,20 @@ public final class RuntimePlayerRenderer implements RuntimeRenderer, RuntimeComp
         RuntimeTransform transform = actor.getTransform();
         RuntimePlayerMotor motor = actor.getComponent(RuntimePlayerMotor.class);
         float heightScale = motor.isCrouched() ? 0.5f : 1f;
-        batch.draw(frame, transform.position.x - (SPRITE_SIZE - transform.size.x) / 2,
+        float recovery = bite == null ? 0 : bite.recoveryProgress();
+        float shake = !player.isDefeated() && recovery > 0
+                ? ((int) (presentationTime / 0.04f) % 2 == 0 ? 0.035f : -0.035f) : 0;
+        batch.draw(frame, transform.position.x - (SPRITE_SIZE - transform.size.x) / 2 + shake,
                 transform.position.y, SPRITE_SIZE, SPRITE_SIZE * heightScale);
-        if (!player.isDefeated() && bite != null && bite.isCharging()) {
+        float progress = bite == null ? 0 : bite.attackBarProgress();
+        if (!player.isDefeated() && progress > 0) {
             Rectangle body = actor.getCollision().bounds;
             float y = transform.position.y + SPRITE_SIZE * heightScale + 0.06f;
             float packedColor = batch.getPackedColor();
             batch.setColor(1f, 1f, 1f, 0.35f);
             batch.draw(bitePixel, body.x, y, body.width, 0.07f);
             batch.setPackedColor(packedColor);
-            batch.draw(bitePixel, body.x, y, body.width * bite.chargeProgress(), 0.07f);
+            batch.draw(bitePixel, body.x, y, body.width * progress, 0.07f);
         }
     }
 
