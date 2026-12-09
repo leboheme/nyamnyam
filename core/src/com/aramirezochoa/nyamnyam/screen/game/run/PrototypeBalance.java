@@ -111,28 +111,26 @@ public final class PrototypeBalance {
     public static final float NYAM_EDGE_JUMP_BUFFER_SECONDS = 0.06f;
     public static final float NYAM_EDGE_JUMP_COYOTE_SECONDS = 0.06f;
     public static final float NYAM_CROUCH_WALK_FACTOR = 0.5f;
-    public static final float BASE_ATTACK_RANGE_TILES = 1.0f;
-    // TODO: Apply character and item range bonuses through the same run stat calculation.
-    public static final float NYAM_ATTACK_RANGE_BONUS_TILES = 1.0f;
     // Nyam's shot origin, reflected horizontally with facing direction.
     public static final float NYAM_SHOT_FORWARD_FRACTION = 0.8f;
 
     public static final float NYAM_BITE_GESTURE_SECONDS = 0.08f;
     public static final float NYAM_BITE_TAP_SECONDS = 0.18f;
-    public static final float NYAM_BITE_COOLDOWN_SECONDS = 0.24f;
-    public static final float NYAM_BITE_REACH_BODY_WIDTHS = 0.55f;
+    public static final float NYAM_BITE_REACH_REFERENCE_TILES = 0.75f;
+    public static final float NYAM_BITE_RANGE_REFERENCE = 3f;
+    public static final float NYAM_BITE_RANGE_SCALE = 9f;
 
-    public static final float NYAM_BITE_WEAR = 3f;
-    public static final float NYAM_PARTIAL_SHOT_WEAR = 1f;
-    public static final float NYAM_FULL_SHOT_WEAR = 2f;
-
-    public static final float NYAM_FULL_SHOT_RECOVERY_SECONDS = 0.32f;
-    public static final float NYAM_FULL_CHARGE_SECONDS = 0.60f;
-    public static final float NYAM_PARTIAL_SHOT_RANGE_TILES = 1.0f;
-    public static final float NYAM_FULL_SHOT_RANGE_TILES = 2.0f;
+    public static final float ATTACK_FULL_CHARGE_REFERENCE_SECONDS = 4f;
+    public static final float ATTACK_CHARGE_CADENCE_EXPONENT = 1f / 3f;
+    public static final float NYAM_BEAM_MIN_RANGE_TILES = 1f;
+    public static final float NYAM_BEAM_MIN_DAMAGE_FACTOR = 0.5f;
+    public static final float NYAM_BEAM_BASE_SPEED = 7f;
+    public static final float NYAM_BEAM_POWER_REFERENCE = 1f;
+    public static final float NYAM_BEAM_POWER_SPEED_FACTOR = 0.2f;
+    public static final float NYAM_FULL_SHOT_RECOVERY_SECONDS = 1.5f;
+    public static final float NYAM_RECOVERY_POWER_FACTOR = 0.3f;
 
     // Beam body and local origin adjustments; the visual frame keeps its atlas size.
-    public static final int NYAM_BASE_WEAR = 3;
     public static final float BEAM_LOGICAL_HEIGHT = 0.5f;
     public static final float BEAM_TERRAIN_PROBE_WIDTH = 0.03125f;
     public static final float BEAM_ORIGIN_VERTICAL_ADJUSTMENT = 0.25f;

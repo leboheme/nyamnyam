@@ -20,6 +20,8 @@ public final class RuntimeBeamController implements ActorController<RuntimeActor
     private final MediaManager media;
     private final int direction;
     private final float range;
+    private final float damage;
+    private final float speed;
     private final boolean fullCharge;
     private final RuntimeBeamRenderer renderer;
     private final Vector2 bubblePosition = new Vector2();
@@ -33,13 +35,15 @@ public final class RuntimeBeamController implements ActorController<RuntimeActor
 
     public RuntimeBeamController(RuntimeWorld world, BubbleTerrain terrain,
                                  TextureAtlas atlas,
-                                 MediaManager media, int direction, float range, boolean fullCharge, RuntimeBeamRenderer renderer) {
+                                 MediaManager media, int direction, float range, float damage, float speed, boolean fullCharge, RuntimeBeamRenderer renderer) {
         this.world = world;
         this.terrain = terrain;
         this.atlas = atlas;
         this.media = media;
         this.direction = direction;
         this.range = range;
+        this.damage = damage;
+        this.speed = speed;
         this.fullCharge = fullCharge;
         this.renderer = renderer;
     }
@@ -70,7 +74,7 @@ public final class RuntimeBeamController implements ActorController<RuntimeActor
         }
 
         float remaining = Math.max(0, range - projectile.getTravelledDistance());
-        float dx = direction * Math.min(remaining, Constant.BEAM_VELOCITY * deltaTime);
+        float dx = direction * Math.min(remaining, speed * deltaTime);
         int steps = Math.max(1, (int) Math.ceil(Math.abs(dx) / ROOM_PHYSICS_MAX_MOVEMENT_STEP));
         float stepX = dx / steps;
         for (int i = 0; i < steps; i++) {
@@ -105,7 +109,7 @@ public final class RuntimeBeamController implements ActorController<RuntimeActor
         RuntimeActor source = shooter == null ? beam : shooter;
         if (fullCharge && RuntimeBubbleCapture.trap(target, source, atlas)) return true;
         RuntimeWearReceiver wear = target.getComponent(RuntimeWearReceiver.class);
-        if (wear != null) wear.receiveWear(target, source, fullCharge ? NYAM_FULL_SHOT_WEAR : NYAM_PARTIAL_SHOT_WEAR);
+        if (wear != null) wear.receiveWear(target, source, damage);
         return true;
     }
 

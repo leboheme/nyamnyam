@@ -8,16 +8,11 @@ public class RunState {
     private final Array<FloorState> floors = new Array<FloorState>();
     private int currentFloorIndex;
     private final ToothHealth toothHealth = new ToothHealth();
-    private int wear = PrototypeBalance.NYAM_BASE_WEAR;
+    private final CharacterStats characterStats = CharacterStats.nyam();
 
     public ToothHealth getToothHealth() { return toothHealth; }
 
-    public int getWear() { return wear; }
-
-    public void setWear(int wear) {
-        if (wear <= 0) throw new IllegalArgumentException("Wear must be positive");
-        this.wear = wear;
-    }
+    public CharacterStats getCharacterStats() { return characterStats; }
 
     public Array<FloorState> getFloors() {
         return floors;

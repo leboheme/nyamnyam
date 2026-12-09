@@ -1,13 +1,16 @@
 package com.aramirezochoa.nyamnyam.screen.game.debug;
 
-import com.aramirezochoa.nyamnyam.Constant;
+import com.aramirezochoa.nyamnyam.screen.game.run.CharacterStats;
+import com.aramirezochoa.nyamnyam.screen.game.run.CharacterStats.Stat;
 import com.aramirezochoa.nyamnyam.screen.game.run.RunState;
 
 import java.util.Locale;
 import java.util.function.Supplier;
 
-/** Displays attack stats and lets designers tune Wear for the current run. */
+/** Displays or edits the combat stats used by the current run. */
 public final class StatsCommand implements DebugCommand {
+    private static final String USAGE = "Usage: stats [damage|range|cadence|power <value>]";
+
     private final Supplier<RunState> runSupplier;
 
     public StatsCommand(Supplier<RunState> runSupplier) {
@@ -15,27 +18,33 @@ public final class StatsCommand implements DebugCommand {
     }
 
     @Override public String name() { return "stats"; }
-    @Override public String description() { return "Show attack stats or set Wear for this run"; }
+    @Override public String description() { return "Show or set combat stats for this run"; }
 
     @Override
     public String execute(String[] arguments) {
         RunState run = runSupplier.get();
         if (run == null) return "stats requires an active run";
-        if (arguments.length == 2 && arguments[0].equalsIgnoreCase("wear")) {
-            int wear;
+        CharacterStats stats = run.getCharacterStats();
+        if (arguments.length == 2) {
+            Stat stat;
             try {
-                wear = Integer.parseInt(arguments[1]);
-            } catch (NumberFormatException ignored) {
-                return "Usage: stats wear <positive integer>";
+                stat = Stat.valueOf(arguments[0].toUpperCase(Locale.ROOT));
+            } catch (IllegalArgumentException ignored) {
+                return USAGE;
             }
-            if (wear <= 0) return "Usage: stats wear <positive integer>";
-            run.setWear(wear);
+            try {
+                stats.set(stat, Float.parseFloat(arguments[1]));
+            } catch (NumberFormatException ignored) {
+                return USAGE;
+            } catch (IllegalArgumentException error) {
+                return error.getMessage();
+            }
         } else if (arguments.length != 0) {
-            return "Usage: stats [wear <positive integer>]";
+            return USAGE;
         }
 
-        float interval = Constant.MAIN_AVATAR_FIRE_TIME_LAPSE;
         return String.format(Locale.ROOT,
-                "Wear: %d | Cadence: %.2f attacks/s base (%.2fs interval)", run.getWear(), 1f / interval, interval);
+                "Damage: %.2f | Range: %.2f | Cadence: %.2f attacks/s | Power: %.2f",
+                stats.get(Stat.DAMAGE), stats.get(Stat.RANGE), stats.get(Stat.CADENCE), stats.get(Stat.POWER));
     }
 }

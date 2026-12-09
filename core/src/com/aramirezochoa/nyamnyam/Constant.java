@@ -132,7 +132,6 @@ public class Constant {
 
     // Projectiles
     public static final Vector2 BEAM_DIMENSION = new Vector2(1, 1);
-    public static final float BEAM_VELOCITY = 7.8125f;
     public static final Vector2 HORN_DIMENSION = VECTOR_16;
     public static final float HORN_VELOCITY = -100f;
     public static final Vector2 ROCK_DIMENSION = VECTOR_24;

@@ -78,7 +78,7 @@ final class RoomRuntime {
         survivalService = new RunSurvivalService(this, health);
         dropRewards = new RuntimeDropRewards(placement, runtimeWorld, collisionWorld, bubbleTerrain, health,
                 mediaManager, textureAtlas);
-        runtimePlayer = RuntimePlayerFactory.nyam(spawnX, spawnY, textureAtlas, mediaManager);
+        runtimePlayer = RuntimePlayerFactory.nyam(spawnX, spawnY, textureAtlas, mediaManager, runState.getCharacterStats());
         runtimeCombatSystem = new RuntimeCombatSystem(survivalService, defeated -> {
             RuntimeEffectFactory.addDefeatedBody(runtimeWorld, defeated, runtimePlayer, textureAtlas);
             RuntimeCreatureComponent creature = defeated.getComponent(RuntimeCreatureComponent.class);
