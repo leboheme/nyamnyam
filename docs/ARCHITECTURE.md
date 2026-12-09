@@ -11,6 +11,8 @@ Las reglas jugables viven en [GAME_DESIGN.md](GAME_DESIGN.md). La autoría, el c
 - El montaje de un actor de runtime vive en la factoría de su familia. La factoría instancia el actor, configura su transformada y compone sus componentes y su presentación. Los estados y componentes piden la creación a esa factoría cuando les toca generar un actor.
 - Cada clase declara su responsabilidad en un Javadoc breve junto a su definición. La guía recoge las fronteras entre piezas y los criterios para diseñarlas.
 
+La fábrica de criaturas compone el dibujo propio de cada especie con `CreaturePresentationRenderer`. La capa común lee el combate y el enfado, aplica el tinte y pasa un desplazamiento visual al dibujo. La posición del actor y sus cajas siguen siendo datos de simulación.
+
 ## Contexto de ejecución
 
 `RoomRuntime` abre `RuntimeExecutionContext` durante la simulación de su sala y restaura el contexto anterior en `finally`. Los accesos tipados a la sala activa, su geometría de colisión, su mundo de actores y su servicio de combate fallan fuera de ese tramo.

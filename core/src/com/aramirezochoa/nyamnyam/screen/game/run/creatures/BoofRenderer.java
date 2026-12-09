@@ -1,11 +1,8 @@
 package com.aramirezochoa.nyamnyam.screen.game.run.creatures;
 
-import static com.aramirezochoa.nyamnyam.screen.game.run.runtime.RuntimeSpriteRenderer.damageOffsetX;
-
 import com.aramirezochoa.nyamnyam.screen.game.run.actor.DirectionType;
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.RuntimeActor;
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.RuntimeComponent;
-import com.aramirezochoa.nyamnyam.screen.game.run.runtime.RuntimeRenderer;
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.RuntimeTransform;
 import com.badlogic.gdx.graphics.g2d.Animation;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
@@ -13,7 +10,7 @@ import com.badlogic.gdx.graphics.g2d.TextureAtlas;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
 
 /** Animates Boof's legacy poses from its current action and motion. */
-final class BoofRenderer implements RuntimeComponent, RuntimeRenderer {
+final class BoofRenderer implements RuntimeComponent, CreaturePresentationRenderer.Sprite {
     private static final float SPRITE_SIZE = 1f;
     private final TextureRegion stand;
     private final Animation<TextureAtlas.AtlasRegion> walk;
@@ -51,11 +48,11 @@ final class BoofRenderer implements RuntimeComponent, RuntimeRenderer {
         }
     }
 
-    @Override public void render(RuntimeActor actor, SpriteBatch batch) {
+    @Override public void render(RuntimeActor actor, SpriteBatch batch, float offsetX) {
         TextureRegion frame = current == null ? stand : current.getKeyFrame(elapsed);
         RuntimeTransform body = actor.getTransform();
         boolean left = actor.getIntentComponent().getIntent().facing == DirectionType.LEFT;
-        float x = body.position.x + damageOffsetX(actor) + (body.size.x - SPRITE_SIZE) / 2;
+        float x = body.position.x + offsetX + (body.size.x - SPRITE_SIZE) / 2;
         if (left) x += SPRITE_SIZE;
         batch.draw(frame, x, body.position.y, left ? -SPRITE_SIZE : SPRITE_SIZE, SPRITE_SIZE);
     }

@@ -13,7 +13,7 @@ import com.aramirezochoa.nyamnyam.screen.game.run.runtime.RuntimeIntentComponent
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.RuntimeResistanceComponent;
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.RuntimeWearReceiver;
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.RuntimeSpriteRenderer;
-import com.aramirezochoa.nyamnyam.screen.game.run.runtime.RuntimeRenderer;
+import com.badlogic.gdx.graphics.Color;
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.RuntimeVisionDebugComponent;
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.RuntimeWorld;
 import com.badlogic.gdx.graphics.g2d.TextureAtlas;
@@ -35,8 +35,8 @@ public final class RuntimeCreatureFactory {
         actor.addComponent(new RuntimeIntentComponent());
         actor.addComponent(new RuntimeResistanceComponent(type.getResistance()));
         actor.addComponent(new RuntimeWearReceiver());
-        RuntimeCombatComponent combat = actor.addComponent(new RuntimeCombatComponent(true));
-        RuntimeAngerComponent anger = actor.addComponent(new RuntimeAngerComponent());
+        actor.addComponent(new RuntimeCombatComponent(true));
+        actor.addComponent(new RuntimeAngerComponent());
         switch (type) {
             case DUMMY -> {
                 float zoneSize = actor.getTransform().size.x;
@@ -46,7 +46,7 @@ public final class RuntimeCreatureFactory {
                         new RuntimeDummyPatrol(terrain, facing)));
                 if (atlas != null) {
                     RuntimeSpriteRenderer sprite = new RuntimeSpriteRenderer(atlas.findRegion("WALKER_STAND"));
-                    setDamageRenderer(actor, combat, anger, sprite, true);
+                    actor.setRenderer(new CreaturePresentationRenderer(sprite::render, new Color(0.9f, 0.6f, 0.35f, 1f)));
                 }
             }
             case BOOF -> {
@@ -59,7 +59,7 @@ public final class RuntimeCreatureFactory {
                         new BoofBrain(attack)));
                 if (atlas != null) {
                     BoofRenderer renderer = actor.addComponent(new BoofRenderer(atlas));
-                    setDamageRenderer(actor, combat, anger, renderer, false);
+                    actor.setRenderer(new CreaturePresentationRenderer(renderer));
                 }
             }
             case WALKER, WALKER_B, WALKER_X, HOPPER -> {
@@ -83,28 +83,12 @@ public final class RuntimeCreatureFactory {
                 actor.addComponent(new RuntimeFSMCreatureController(actor, CreatureAction.PATROL, null, null, brain));
                 if (atlas != null) {
                     String region = type == CreatureType.HOPPER ? "HOPPER_STAND" : "WALKER_STAND";
-                    setDamageRenderer(actor, combat, anger, new RuntimeWalkerRenderer(atlas.findRegion(region), type), false);
+                    actor.setRenderer(new CreaturePresentationRenderer(new RuntimeWalkerRenderer(atlas.findRegion(region), type)));
                 }
             }
         }
         actor.syncCollisionBounds();
         return actor;
-    }
-
-    private static void setDamageRenderer(RuntimeActor actor, RuntimeCombatComponent combat, RuntimeAngerComponent anger,
-                                          RuntimeRenderer renderer, boolean dummy) {
-        actor.setRenderer((owner, batch) -> {
-            float elapsed = combat.getSecondsSinceDamage();
-            boolean flash = elapsed < CREATURE_HURT_SECONDS
-                    && ((int) (elapsed / CREATURE_DAMAGE_BLINK_SECONDS) & 1) == 0;
-            float previousColor = batch.getPackedColor();
-            if (flash) batch.setColor(1f, 0.9f, 0.4f, 1f);
-            else if (combat.isStunned()) batch.setColor(0.55f, 0.9f, 1f, 1f);
-            else if (anger.isAngry()) batch.setColor(1f, 0.45f, 0.75f, 1f);
-            else if (dummy) batch.setColor(0.9f, 0.6f, 0.35f, 1f);
-            renderer.render(owner, batch);
-            batch.setPackedColor(previousColor);
-        });
     }
 
     private static void addVision(RuntimeActor actor, CollisionWorld terrain, DirectionType facing,

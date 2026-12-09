@@ -1,16 +1,13 @@
 package com.aramirezochoa.nyamnyam.screen.game.run.creatures;
 
-import static com.aramirezochoa.nyamnyam.screen.game.run.runtime.RuntimeSpriteRenderer.damageOffsetX;
-
 import com.aramirezochoa.nyamnyam.screen.game.run.actor.DirectionType;
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.RuntimeActor;
-import com.aramirezochoa.nyamnyam.screen.game.run.runtime.RuntimeRenderer;
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.RuntimeTransform;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
 
 /** Draws a provisional creature sprite with a facing chevron and an optional symbol. */
-final class RuntimeWalkerRenderer implements RuntimeRenderer {
+final class RuntimeWalkerRenderer implements CreaturePresentationRenderer.Sprite {
     private static final String[] V = {"#...#", "#...#", ".#.#.", ".#.#.", "..#.."};
     private static final String[] X = {"#...#", ".#.#.", "..#..", ".#.#.", "#...#"};
     private static final String[] H = {"#...#", "#...#", "#####", "#...#", "#...#"};
@@ -30,9 +27,9 @@ final class RuntimeWalkerRenderer implements RuntimeRenderer {
         };
     }
 
-    @Override public void render(RuntimeActor actor, SpriteBatch batch) {
+    @Override public void render(RuntimeActor actor, SpriteBatch batch, float offsetX) {
         RuntimeTransform body = actor.getTransform();
-        float x = body.position.x + damageOffsetX(actor);
+        float x = body.position.x + offsetX;
         float center = x + body.size.x / 2;
         float y = body.position.y;
         batch.draw(sprite, x, y, body.size.x, body.size.y);
