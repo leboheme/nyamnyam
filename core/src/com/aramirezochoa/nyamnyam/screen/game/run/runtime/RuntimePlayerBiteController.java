@@ -2,7 +2,6 @@ package com.aramirezochoa.nyamnyam.screen.game.run.runtime;
 
 import com.aramirezochoa.nyamnyam.screen.game.run.actor.DirectionType;
 import com.aramirezochoa.nyamnyam.screen.game.run.actor.PlayerInput;
-import com.aramirezochoa.nyamnyam.screen.game.run.creatures.RuntimeCreatureComponent;
 import com.aramirezochoa.nyamnyam.media.MediaManager;
 import com.badlogic.gdx.graphics.g2d.TextureAtlas;
 import com.badlogic.gdx.math.Rectangle;
@@ -88,20 +87,28 @@ public final class RuntimePlayerBiteController implements RuntimeComponent {
         if (action != PendingAttack.BITE) {
             float range = action == PendingAttack.FULL_SHOT
                     ? NYAM_FULL_SHOT_RANGE_TILES : NYAM_PARTIAL_SHOT_RANGE_TILES;
-            fire.fire(player, facing, range);
+            fire.fire(player, facing, range, action == PendingAttack.FULL_SHOT);
             recoveryDuration = NYAM_FULL_SHOT_RECOVERY_SECONDS * pendingShotCharge;
             recoveryRemaining = recoveryDuration;
             return;
         }
 
         RuntimeCombatSystem combat = RuntimeExecutionContext.currentCombat();
-        attack.activate(box, facing, target -> target.getComponent(RuntimeCreatureComponent.class) != null,
-                1, (source, target) -> combat.hit(source, target, 0));
+        attack.activate(box, facing, target -> target.getComponent(RuntimeWearReceiver.class) != null
+                        || target.getComponent(RuntimeBubbleComponent.class) != null,
+                1, this::applyBite);
         combat.resolveAttack(player, attack);
         attack.close();
 
         gestureRemaining = NYAM_BITE_GESTURE_SECONDS;
         cooldown = NYAM_BITE_COOLDOWN_SECONDS;
+    }
+
+    private boolean applyBite(RuntimeActor source, RuntimeActor target) {
+        RuntimeBubbleComponent bubble = target.getComponent(RuntimeBubbleComponent.class);
+        if (bubble != null) return bubble.requestBurst(target, source, NYAM_BITE_WEAR);
+        RuntimeWearReceiver wear = target.getComponent(RuntimeWearReceiver.class);
+        return wear != null && wear.receiveWear(target, source, NYAM_BITE_WEAR);
     }
 
     boolean copyGestureBounds(Rectangle output) {

@@ -20,6 +20,7 @@ public final class RuntimeBeamController implements ActorController<RuntimeActor
     private final MediaManager media;
     private final int direction;
     private final float range;
+    private final boolean fullCharge;
     private final RuntimeBeamRenderer renderer;
     private final Vector2 bubblePosition = new Vector2();
     private RuntimeActor actor;
@@ -32,13 +33,14 @@ public final class RuntimeBeamController implements ActorController<RuntimeActor
 
     public RuntimeBeamController(RuntimeWorld world, BubbleTerrain terrain,
                                  TextureAtlas atlas,
-                                 MediaManager media, int direction, float range, RuntimeBeamRenderer renderer) {
+                                 MediaManager media, int direction, float range, boolean fullCharge, RuntimeBeamRenderer renderer) {
         this.world = world;
         this.terrain = terrain;
         this.atlas = atlas;
         this.media = media;
         this.direction = direction;
         this.range = range;
+        this.fullCharge = fullCharge;
         this.renderer = renderer;
     }
 
@@ -100,7 +102,11 @@ public final class RuntimeBeamController implements ActorController<RuntimeActor
 
     private boolean applyImpact(RuntimeActor beam, RuntimeActor target) {
         RuntimeActor shooter = projectile.getSource();
-        return RuntimeExecutionContext.currentCombat().hit(shooter == null ? beam : shooter, target, 0);
+        RuntimeActor source = shooter == null ? beam : shooter;
+        if (fullCharge && RuntimeBubbleCapture.trap(target, source, atlas)) return true;
+        RuntimeWearReceiver wear = target.getComponent(RuntimeWearReceiver.class);
+        if (wear != null) wear.receiveWear(target, source, fullCharge ? NYAM_FULL_SHOT_WEAR : NYAM_PARTIAL_SHOT_WEAR);
+        return true;
     }
 
     private void startTransform() {

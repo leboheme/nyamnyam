@@ -23,6 +23,7 @@ public final class RuntimeBubbleFactory {
         actor.getMotion().affectedByGravity = true;
         actor.addComponent(new RuntimeBubbleComponent(type, world, terrain));
         actor.addComponent(new RuntimeBubbleMotor(world));
+        actor.addComponent(RuntimeHurtboxes.body());
         if (atlas != null) actor.setRenderer(new RuntimeBubbleRenderer(atlas));
         actor.syncCollisionBounds();
         return actor;

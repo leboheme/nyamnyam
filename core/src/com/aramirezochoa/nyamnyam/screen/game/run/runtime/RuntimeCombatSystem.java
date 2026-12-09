@@ -110,7 +110,12 @@ public final class RuntimeCombatSystem {
             for (int i = 0; i < hurtboxes.size(); i++) {
                 hurtboxes.copyWorldBounds(target, i, burstZone);
                 if (reaches(x, y, radius, burstZone)) {
-                    hit(source, target, damageHalves, true);
+                    RuntimeBubbleComponent bubble = target.getComponent(RuntimeBubbleComponent.class);
+                    if (bubble != null && target.getCollision().active) {
+                        bubble.requestBurst(target, source, damageHalves);
+                    } else {
+                        hit(source, target, damageHalves, true);
+                    }
                     break;
                 }
             }

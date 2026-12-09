@@ -1,19 +1,10 @@
 package com.aramirezochoa.nyamnyam.screen.game.run.runtime;
 
-import com.badlogic.gdx.graphics.g2d.TextureAtlas;
-
 import java.util.function.ObjIntConsumer;
 
-/** Applies wear and attempts capture for actors that can be trapped in bubbles. */
+/** Applies wear and resolves depleted resistance. */
 public final class RuntimeWearReceiver implements RuntimeComponent {
-    private final TextureAtlas atlas;
-    private final boolean capturable;
     private ObjIntConsumer<RuntimeActor> wearReaction;
-
-    public RuntimeWearReceiver(TextureAtlas atlas, boolean capturable) {
-        this.atlas = atlas;
-        this.capturable = capturable;
-    }
 
     /** Receives the source and remaining resistance after wear leaves the actor free. */
     public void onWear(ObjIntConsumer<RuntimeActor> reaction) { wearReaction = reaction; }
@@ -24,10 +15,12 @@ public final class RuntimeWearReceiver implements RuntimeComponent {
 
         int previous = resistance.getRemaining();
         int remaining = resistance.wearDown(amount);
-        if (capturable && remaining == 0 && RuntimeBubbleCapture.trap(owner, source, atlas)) return true;
 
         boolean reduced = remaining < previous;
-        if (reduced && wearReaction != null) wearReaction.accept(source, remaining);
-        return reduced;
+        if (!reduced) return false;
+        if (wearReaction != null) wearReaction.accept(source, remaining);
+        RuntimeCombatComponent combat = owner.getComponent(RuntimeCombatComponent.class);
+        if (remaining == 0 && combat != null) combat.requestDefeat(source);
+        return true;
     }
 }

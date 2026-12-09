@@ -63,6 +63,11 @@ public final class RuntimeFSMCreatureController implements RuntimeComponent {
         if (is(CreatureAction.CAPTURED)) states.transitionTo(defaultAction, actor);
     }
 
+    /** Stops creature attacks during a nonlethal release from a burst bubble. */
+    public void onBurstReleased(RuntimeActor actor) {
+        states.restart(CreatureAction.HURT, actor);
+    }
+
     CreatureAction currentKey() { return states.currentKey(); }
 
     boolean is(CreatureAction action) { return states.is(action); }

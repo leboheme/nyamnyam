@@ -34,7 +34,7 @@ public final class RuntimeCreatureFactory {
         actor.addComponent(new RuntimeCreatureComponent(type, layoutSpawnIndex));
         actor.addComponent(new RuntimeIntentComponent());
         actor.addComponent(new RuntimeResistanceComponent(type.getResistance()));
-        actor.addComponent(new RuntimeWearReceiver(atlas, type != CreatureType.WALKER_X));
+        actor.addComponent(new RuntimeWearReceiver());
         RuntimeCombatComponent combat = actor.addComponent(new RuntimeCombatComponent(type != CreatureType.DUMMY));
         RuntimeAngerComponent anger = actor.addComponent(new RuntimeAngerComponent());
         switch (type) {

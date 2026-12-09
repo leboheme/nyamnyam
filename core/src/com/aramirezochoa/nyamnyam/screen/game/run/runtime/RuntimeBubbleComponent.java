@@ -20,6 +20,8 @@ public final class RuntimeBubbleComponent implements RuntimeContactHandler {
     private float elapsedLifetime;
     private boolean burstRequested;
     private boolean bursting;
+    private RuntimeActor burstSource;
+    private int burstDamage;
     private float burstElapsed;
 
     RuntimeBubbleComponent(RuntimeBubbleType type, RuntimeWorld world,
@@ -36,7 +38,7 @@ public final class RuntimeBubbleComponent implements RuntimeContactHandler {
             burstRequested = false;
             bursting = true;
             actor.getCollision().active = false;
-            if (capture != null) capture.resolve(actor, terrain, true);
+            if (capture != null) capture.resolve(actor, terrain, false, burstSource, burstDamage);
             return;
         }
 
@@ -51,7 +53,7 @@ public final class RuntimeBubbleComponent implements RuntimeContactHandler {
         } else {
             elapsedLifetime += elapsed;
             if (elapsedLifetime >= BUBBLE_BASE_LIFETIME_SECONDS) {
-                if (capture != null) capture.resolve(actor, terrain, false);
+                if (capture != null) capture.resolve(actor, terrain, true, null, 0);
                 actor.getLifecycle().requestRemoval();
             }
         }
@@ -122,9 +124,17 @@ public final class RuntimeBubbleComponent implements RuntimeContactHandler {
 
     /** Starts the normal burst sequence, including any contents and chain reaction. */
     public void requestBurst(RuntimeActor actor) {
-        if (burstRequested || bursting) return;
+        requestBurst(actor, null, 0);
+    }
+
+    boolean requestBurst(RuntimeActor actor, RuntimeActor source, int damage) {
+        if (bursting || !actor.getLifecycle().isActive()) return false;
+        if (burstRequested && damage <= burstDamage) return false;
         burstRequested = true;
+        burstSource = source;
+        burstDamage = damage;
         actor.getCollision().material = RoomMaterial.DEFAULT;
+        return true;
     }
 
     private void hitOverlappingBubbles(RuntimeActor actor) {
@@ -138,7 +148,7 @@ public final class RuntimeBubbleComponent implements RuntimeContactHandler {
             Rectangle bounds = target.getCollision().bounds;
             if (bubble != null && blast.overlaps(bounds)
                     && terrain.connects(x, y, bounds.x + bounds.width / 2, bounds.y + bounds.height / 2)) {
-                bubble.requestBurst(target);
+                bubble.requestBurst(target, burstSource, burstDamage);
             }
         }
     }

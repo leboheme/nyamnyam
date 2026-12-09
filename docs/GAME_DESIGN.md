@@ -165,11 +165,11 @@ La caída propia mantiene una velocidad terminal común del mundo, independiente
 
 ### P7.A · Ciclo básico de combate
 
-Beam se convierte en burbuja vacía al alcanzar su límite de distancia o topar con terreno. Al impactar una zona vulnerable de un actor con resistencia, Beam estalla y aplica el Desgaste del protagonista. Cuando se agota la resistencia de una criatura capturable, Beam la encierra en una burbuja donde queda suspendida y sigue contando para el encuentro. El aturdimiento se aplica mediante efectos explícitos y termina al expirar su duración o al recibir un golpe que provoque sobresalto o derrota. Las burbujas físicas sirven para rebotar y encadenar estallidos y no infligen daño. El contacto pasivo con ambos no daña a Nyam por defecto. Algunas criaturas tienen un ataque de contacto propio. Los valores de resistencia y los efectos de ataques concretos están en el [documento de criaturas](CREATURES.md#criaturas-implementadas).
+Beam se convierte en burbuja vacía al alcanzar su límite de distancia o topar con terreno. El mordisco y el Beam parcial aplican desgaste. El Beam a carga máxima captura al acertar a una criatura capturable, con la resistencia que tenga en ese momento. Si la captura no se puede completar, aplica desgaste. El cautivo queda suspendido y sigue contando para el encuentro. Agotar la resistencia de una criatura libre la derrota o activa su reacción de derrota propia. El aturdimiento se aplica mediante efectos explícitos y termina al expirar su duración o al recibir un golpe que provoque sobresalto o derrota. Las burbujas físicas sirven para rebotar y encadenar estallidos y no infligen daño. El contacto pasivo con ambos no daña a Nyam por defecto. Algunas criaturas tienen un ataque de contacto propio. Los valores de resistencia y los efectos de ataques concretos están en el [documento de criaturas](CREATURES.md#criaturas-implementadas).
 
 La autoría de emisores y el alcance de las variantes están en [REMAKE_DIRECTION.md](REMAKE_DIRECTION.md#emisores-de-burbujas).
 
-Reventar una burbuja ocupada derrota a la criatura. Si la burbuja caduca, el cautivo sale con la mitad de su resistencia original, redondeada hacia abajo. Sale enfadado durante 10 s, identificado con un tinte rosa. Durante ese tiempo se mueve un 25 % más rápido, puede quitar un diente por contacto y sus ataques que hacen daño a Nyam infligen al menos un diente. Volver a capturarlo termina el enfado. Al ser derrotada, la criatura sale despedida girando. Al tocar suelo queda en pose de derrota y se desvanece. El vuelo deja que aparezcan las recompensas y se resuelva la sala en el momento de la derrota.
+El mordisco puede reventar burbujas. Al reventar una burbuja ocupada, el cautivo sale y recibe el daño de la causa del estallido. Si sobrevive, cae en estado de golpe y durante ese estado no daña a Nyam por contacto. La caducidad libera sin daño y activa su reacción propia. En ese caso, el cautivo sale enfadado durante 10 s, identificado con un tinte rosa. Durante ese tiempo se mueve un 25 % más rápido, puede quitar un diente por contacto y sus ataques que hacen daño a Nyam infligen al menos un diente. Volver a capturarlo termina el enfado. Al ser derrotada, la criatura sale despedida girando. Al tocar suelo queda en pose de derrota y se desvanece. El vuelo deja que aparezcan las recompensas y se resuelva la sala en el momento de la derrota.
 
 Reglas de las burbujas físicas:
 
@@ -182,7 +182,7 @@ Cada área queda resuelta cuando no quedan enemigos vivos. La comida, los pickup
 
 ### P7.B · Ataque libre y comida común
 
-El ataque básico no consume salivación ni otro recurso. Mantener pulsado dispara conforme a la Cadence base. Las burbujas vacías pueden servir de apoyo en plataformas; no se recogen para recargar ataques.
+El ataque básico no consume salivación ni otro recurso. Un toque corto ejecuta el mordisco. Mantener y soltar ejecuta el Beam cargado y abre una recuperación proporcional a la carga. Las burbujas vacías pueden servir de apoyo en plataformas; no se recogen para recargar ataques.
 
 La recogida de comida se describe en [P9.A](#p9a--comida-bebidas-y-economía).
 
@@ -238,7 +238,7 @@ Los personajes comparten la física de burbujas, pero pueden tener ataques y for
 
 | Personaje | Ataque y generación | Rasgo propio |
 | --- | --- | --- |
-| Nyam | Beam, descrito en [P7.A](#p7a--ciclo-básico-de-combate). | Pendiente de conectar la captura con el estallido. |
+| Nyam | Mordisco y Beam cargado, descritos en [P7.A](#p7a--ciclo-básico-de-combate). | Captura a carga máxima y remata al morder la burbuja. |
 | Gluty | Lengüetazo. | Posible remate a distancia con lengua; reglas exactas pendientes. |
 | Tfly | Aleteo. | Posible empuje o remate de burbujas contra superficies; reglas exactas pendientes. |
 

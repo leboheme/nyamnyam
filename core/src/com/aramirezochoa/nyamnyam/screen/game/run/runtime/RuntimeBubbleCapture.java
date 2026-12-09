@@ -3,6 +3,8 @@ package com.aramirezochoa.nyamnyam.screen.game.run.runtime;
 import com.aramirezochoa.nyamnyam.Constant;
 import com.aramirezochoa.nyamnyam.screen.game.run.BubbleTerrain;
 import com.aramirezochoa.nyamnyam.screen.game.run.creatures.RuntimeFSMCreatureController;
+import com.aramirezochoa.nyamnyam.screen.game.run.creatures.CreatureType;
+import com.aramirezochoa.nyamnyam.screen.game.run.creatures.RuntimeCreatureComponent;
 import com.badlogic.gdx.graphics.g2d.TextureAtlas;
 import com.badlogic.gdx.math.Rectangle;
 import com.badlogic.gdx.math.Vector2;
@@ -21,6 +23,8 @@ final class RuntimeBubbleCapture implements RuntimeComponent {
     }
 
     static boolean trap(RuntimeActor target, RuntimeActor captor, TextureAtlas atlas) {
+        RuntimeCreatureComponent creature = target.getComponent(RuntimeCreatureComponent.class);
+        if (creature == null || creature.getType() == CreatureType.WALKER_X) return false;
         RuntimeCombatComponent combat = target.getComponent(RuntimeCombatComponent.class);
         if (combat != null && !combat.isActive()) return false;
 
@@ -60,7 +64,7 @@ final class RuntimeBubbleCapture implements RuntimeComponent {
         return true;
     }
 
-    void resolve(RuntimeActor bubble, BubbleTerrain terrain, boolean popped) {
+    void resolve(RuntimeActor bubble, BubbleTerrain terrain, boolean expired, RuntimeActor source, int damage) {
         if (captive.getLifecycle().isRemovalRequested()) return;
         RuntimeCombatComponent combat = captive.getComponent(RuntimeCombatComponent.class);
         if (combat != null && !combat.isActive()) return;
@@ -77,18 +81,18 @@ final class RuntimeBubbleCapture implements RuntimeComponent {
         }
         captive.syncCollisionBounds();
         captive.capturePreviousCollisionBounds();
-        if (popped && combat != null && combat.requestDefeat(captor)) return;
-
-        RuntimeResistanceComponent resistance = captive.getComponent(RuntimeResistanceComponent.class);
-        if (popped) resistance.restoreFull();
-        else {
-            resistance.restoreHalf();
-            RuntimeAngerComponent anger = captive.getComponent(RuntimeAngerComponent.class);
-            if (anger != null) anger.start(captive);
-        }
         captive.getCollision().active = true;
         captive.getLifecycle().reset();
         RuntimeFSMCreatureController controller = captive.getComponent(RuntimeFSMCreatureController.class);
-        if (controller != null) controller.onReleased(captive);
+        if (expired) {
+            RuntimeAngerComponent anger = captive.getComponent(RuntimeAngerComponent.class);
+            if (anger != null) anger.start(captive);
+            if (controller != null) controller.onReleased(captive);
+            return;
+        }
+
+        RuntimeWearReceiver wear = captive.getComponent(RuntimeWearReceiver.class);
+        if (wear != null) wear.receiveWear(captive, source == null ? captor : source, damage);
+        if (controller != null && (combat == null || combat.isActive())) controller.onBurstReleased(captive);
     }
 }

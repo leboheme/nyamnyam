@@ -21,7 +21,7 @@ final class RuntimePlayerFireController {
         this.media = media;
     }
 
-    void fire(RuntimeActor player, DirectionType direction, float range) {
+    void fire(RuntimeActor player, DirectionType direction, float range, boolean fullCharge) {
         RuntimeWorld world = RuntimeExecutionContext.currentWorld();
         BubbleTerrain terrain = new BubbleTerrain(RuntimeExecutionContext.currentTerrain());
         Rectangle body = player.getCollision().bounds;
@@ -38,7 +38,7 @@ final class RuntimePlayerFireController {
         RuntimeBeamRenderer renderer = new RuntimeBeamRenderer(atlas);
         beam.setRenderer(renderer);
         RuntimeActorBehavior.attach(beam, new RuntimeBeamController(world, terrain,
-                atlas, media, right ? 1 : -1, range, renderer));
+                atlas, media, right ? 1 : -1, range, fullCharge, renderer));
         world.add(beam);
         player.getComponent(RuntimePlayerRenderer.class).showShot();
         media.playSound(MediaManager.SOUND_SHOT);
