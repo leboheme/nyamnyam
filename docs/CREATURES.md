@@ -35,6 +35,9 @@ Los Walker reaccionan a los golpes y al desgaste que los deja libres. Los dispar
 
 Walker base y Hopper tienen 6 de resistencia. Walker respondón y Walker explosivo tienen 12. Walker base cuenta como enemigo a efectos del cierre de sala aunque huya de Nyam.
 
+El Dummy de práctica recibe desgaste y muestra el mismo destello y vibración que las demás criaturas. Al ser derrotado sale despedido y reaparece un Dummy nuevo en su punto de aparición original, con sus 12 de resistencia y su orientación inicial. Su derrota no genera recompensas.
+
+
 ### Boof — estado del prototipo
 
 El merodeo, el daño de contacto y ambos saltos están implementados. Las animaciones legacy distinguen marcha, pausa, ascenso y caída. La sala `boofs` sirve para observar el comportamiento en la [prueba de movilidad y terreno](PROTOTYPE.md#objetivo-actual--movilidad-y-terreno).

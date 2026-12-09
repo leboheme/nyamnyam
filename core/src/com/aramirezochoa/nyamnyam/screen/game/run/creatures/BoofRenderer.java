@@ -1,5 +1,7 @@
 package com.aramirezochoa.nyamnyam.screen.game.run.creatures;
 
+import static com.aramirezochoa.nyamnyam.screen.game.run.runtime.RuntimeSpriteRenderer.damageOffsetX;
+
 import com.aramirezochoa.nyamnyam.screen.game.run.actor.DirectionType;
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.RuntimeActor;
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.RuntimeComponent;
@@ -53,7 +55,7 @@ final class BoofRenderer implements RuntimeComponent, RuntimeRenderer {
         TextureRegion frame = current == null ? stand : current.getKeyFrame(elapsed);
         RuntimeTransform body = actor.getTransform();
         boolean left = actor.getIntentComponent().getIntent().facing == DirectionType.LEFT;
-        float x = body.position.x + (body.size.x - SPRITE_SIZE) / 2;
+        float x = body.position.x + damageOffsetX(actor) + (body.size.x - SPRITE_SIZE) / 2;
         if (left) x += SPRITE_SIZE;
         batch.draw(frame, x, body.position.y, left ? -SPRITE_SIZE : SPRITE_SIZE, SPRITE_SIZE);
     }

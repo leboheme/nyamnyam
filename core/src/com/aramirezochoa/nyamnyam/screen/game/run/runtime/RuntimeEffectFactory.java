@@ -2,6 +2,7 @@ package com.aramirezochoa.nyamnyam.screen.game.run.runtime;
 
 import com.aramirezochoa.nyamnyam.Constant;
 import com.aramirezochoa.nyamnyam.screen.game.run.actor.DirectionType;
+import com.aramirezochoa.nyamnyam.screen.game.run.creatures.CreatureType;
 import com.aramirezochoa.nyamnyam.screen.game.run.creatures.RuntimeCreatureComponent;
 import com.badlogic.gdx.graphics.g2d.TextureAtlas;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
@@ -42,7 +43,7 @@ public final class RuntimeEffectFactory {
         RuntimeCreatureComponent creature = defeated.getComponent(RuntimeCreatureComponent.class);
         if (creature == null) return;
 
-        String species = creature.getType().name();
+        String species = creature.getType() == CreatureType.DUMMY ? "WALKER" : creature.getType().name();
         TextureRegion airborne = atlas.findRegion(species + "_STAND");
         if (airborne == null) return;
         TextureRegion dead = atlas.findRegion(species + "_DEAD");

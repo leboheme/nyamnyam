@@ -35,7 +35,7 @@ public final class RuntimeCreatureFactory {
         actor.addComponent(new RuntimeIntentComponent());
         actor.addComponent(new RuntimeResistanceComponent(type.getResistance()));
         actor.addComponent(new RuntimeWearReceiver());
-        RuntimeCombatComponent combat = actor.addComponent(new RuntimeCombatComponent(type != CreatureType.DUMMY));
+        RuntimeCombatComponent combat = actor.addComponent(new RuntimeCombatComponent(true));
         RuntimeAngerComponent anger = actor.addComponent(new RuntimeAngerComponent());
         switch (type) {
             case DUMMY -> {
@@ -46,12 +46,7 @@ public final class RuntimeCreatureFactory {
                         new RuntimeDummyPatrol(terrain, facing)));
                 if (atlas != null) {
                     RuntimeSpriteRenderer sprite = new RuntimeSpriteRenderer(atlas.findRegion("WALKER_STAND"));
-                    setDamageRenderer(actor, combat, anger, (dummy, batch) -> {
-                        float previousColor = batch.getPackedColor();
-                        if (!anger.isAngry() && !combat.isStunned()) batch.setColor(0.9f, 0.6f, 0.35f, 1f);
-                        sprite.render(dummy, batch);
-                        batch.setPackedColor(previousColor);
-                    });
+                    setDamageRenderer(actor, combat, anger, sprite, true);
                 }
             }
             case BOOF -> {
@@ -64,7 +59,7 @@ public final class RuntimeCreatureFactory {
                         new BoofBrain(attack)));
                 if (atlas != null) {
                     BoofRenderer renderer = actor.addComponent(new BoofRenderer(atlas));
-                    setDamageRenderer(actor, combat, anger, renderer);
+                    setDamageRenderer(actor, combat, anger, renderer, false);
                 }
             }
             case WALKER, WALKER_B, WALKER_X, HOPPER -> {
@@ -88,7 +83,7 @@ public final class RuntimeCreatureFactory {
                 actor.addComponent(new RuntimeFSMCreatureController(actor, CreatureAction.PATROL, null, null, brain));
                 if (atlas != null) {
                     String region = type == CreatureType.HOPPER ? "HOPPER_STAND" : "WALKER_STAND";
-                    setDamageRenderer(actor, combat, anger, new RuntimeWalkerRenderer(atlas.findRegion(region), type));
+                    setDamageRenderer(actor, combat, anger, new RuntimeWalkerRenderer(atlas.findRegion(region), type), false);
                 }
             }
         }
@@ -97,17 +92,16 @@ public final class RuntimeCreatureFactory {
     }
 
     private static void setDamageRenderer(RuntimeActor actor, RuntimeCombatComponent combat, RuntimeAngerComponent anger,
-                                          RuntimeRenderer renderer) {
+                                          RuntimeRenderer renderer, boolean dummy) {
         actor.setRenderer((owner, batch) -> {
             float elapsed = combat.getSecondsSinceDamage();
-            if (elapsed < CREATURE_HURT_SECONDS && ((int) (elapsed / CREATURE_DAMAGE_BLINK_SECONDS) & 1) == 0) return;
-            if (!combat.isStunned() && !anger.isAngry()) {
-                renderer.render(owner, batch);
-                return;
-            }
+            boolean flash = elapsed < CREATURE_HURT_SECONDS
+                    && ((int) (elapsed / CREATURE_DAMAGE_BLINK_SECONDS) & 1) == 0;
             float previousColor = batch.getPackedColor();
-            if (combat.isStunned()) batch.setColor(0.55f, 0.9f, 1f, 1f);
-            else batch.setColor(1f, 0.45f, 0.75f, 1f);
+            if (flash) batch.setColor(1f, 0.9f, 0.4f, 1f);
+            else if (combat.isStunned()) batch.setColor(0.55f, 0.9f, 1f, 1f);
+            else if (anger.isAngry()) batch.setColor(1f, 0.45f, 0.75f, 1f);
+            else if (dummy) batch.setColor(0.9f, 0.6f, 0.35f, 1f);
             renderer.render(owner, batch);
             batch.setPackedColor(previousColor);
         });

@@ -59,10 +59,14 @@ public final class RuntimeCombatComponent implements RuntimeComponent {
         return isActive() && onStun != null && onStun.test(seconds);
     }
 
+    void recordWearImpact() {
+        secondsSinceDamage = 0;
+    }
+
     boolean receiveHit(RuntimeActor attacker) {
         if (!isActive()) return false;
         lastAttacker = attacker;
-        secondsSinceDamage = 0;
+        recordWearImpact();
         if (onHurt != null) onHurt.run();
         return true;
     }

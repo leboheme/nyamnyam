@@ -1,5 +1,7 @@
 package com.aramirezochoa.nyamnyam.screen.game.run.creatures;
 
+import static com.aramirezochoa.nyamnyam.screen.game.run.runtime.RuntimeSpriteRenderer.damageOffsetX;
+
 import com.aramirezochoa.nyamnyam.screen.game.run.actor.DirectionType;
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.RuntimeActor;
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.RuntimeRenderer;
@@ -30,9 +32,10 @@ final class RuntimeWalkerRenderer implements RuntimeRenderer {
 
     @Override public void render(RuntimeActor actor, SpriteBatch batch) {
         RuntimeTransform body = actor.getTransform();
-        float center = body.position.x + body.size.x / 2;
+        float x = body.position.x + damageOffsetX(actor);
+        float center = x + body.size.x / 2;
         float y = body.position.y;
-        batch.draw(sprite, body.position.x, y, body.size.x, body.size.y);
+        batch.draw(sprite, x, y, body.size.x, body.size.y);
 
         float labelY = y + body.size.y + 0.0625f;
         if (symbol != null) drawSymbol(batch, symbol, center, labelY);

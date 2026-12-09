@@ -8,6 +8,7 @@ import com.aramirezochoa.nyamnyam.screen.game.room.RoomEnemySpawn;
 import com.aramirezochoa.nyamnyam.screen.game.room.RoomInstance;
 import com.aramirezochoa.nyamnyam.screen.game.room.terrain.RoomPlatformMap;
 import com.aramirezochoa.nyamnyam.screen.game.run.actor.PlayerInput;
+import com.aramirezochoa.nyamnyam.screen.game.run.creatures.CreatureType;
 import com.aramirezochoa.nyamnyam.screen.game.run.creatures.RuntimeCreatureComponent;
 import com.aramirezochoa.nyamnyam.screen.game.run.creatures.RuntimeCreatureFactory;
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.*;
@@ -80,6 +81,12 @@ final class RoomRuntime {
         runtimePlayer = RuntimePlayerFactory.nyam(spawnX, spawnY, textureAtlas, mediaManager);
         runtimeCombatSystem = new RuntimeCombatSystem(survivalService, defeated -> {
             RuntimeEffectFactory.addDefeatedBody(runtimeWorld, defeated, runtimePlayer, textureAtlas);
+            RuntimeCreatureComponent creature = defeated.getComponent(RuntimeCreatureComponent.class);
+            if (creature != null && creature.getType() == CreatureType.DUMMY) {
+                int index = creature.getLayoutSpawnIndex();
+                spawnCreature(room.getLayout().getEnemies().get(index), index);
+                return;
+            }
             dropRewards.onDefeat(defeated, runtimePlayer);
         });
         executionContext = new RuntimeExecutionContext(room, collisionWorld, platformMap, runtimeWorld, runtimeCombatSystem,
@@ -167,14 +174,18 @@ final class RoomRuntime {
         if (room == null || room.getLayout() == null) {
             return;
         }
-        int tileSize = room.getTileSize();
         for (int i = 0; i < room.getLayout().getEnemies().size; i++) {
             RoomEnemySpawn spawn = room.getLayout().getEnemies().get(i);
             if (room.isCombatCleared() && spawn.getType().getRoomRole() == RoomRole.ENEMY) continue;
-            runtimeWorld.add(RuntimeCreatureFactory.create(spawn.getType(),
-                    (spawn.getX() + 1) * tileSize, (spawn.getY() + 1) * tileSize, i, spawn.getFacing(),
-                    collisionWorld, runtimeWorld, textureAtlas));
+            spawnCreature(spawn, i);
         }
+    }
+
+    private void spawnCreature(RoomEnemySpawn spawn, int layoutIndex) {
+        int tileSize = room.getTileSize();
+        runtimeWorld.add(RuntimeCreatureFactory.create(spawn.getType(),
+                (spawn.getX() + 1) * tileSize, (spawn.getY() + 1) * tileSize, layoutIndex, spawn.getFacing(),
+                collisionWorld, runtimeWorld, textureAtlas));
     }
 
     RoomInstance getCurrentRoom() { return room; }

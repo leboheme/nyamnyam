@@ -18,8 +18,9 @@ public final class RuntimeWearReceiver implements RuntimeComponent {
 
         boolean reduced = remaining < previous;
         if (!reduced) return false;
-        if (wearReaction != null) wearReaction.accept(source, remaining);
         RuntimeCombatComponent combat = owner.getComponent(RuntimeCombatComponent.class);
+        if (combat != null) combat.recordWearImpact();
+        if (wearReaction != null) wearReaction.accept(source, remaining);
         if (remaining == 0 && combat != null) combat.requestDefeat(source);
         return true;
     }
