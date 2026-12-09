@@ -2,9 +2,9 @@ package com.aramirezochoa.nyamnyam.screen.game.run;
 
 import java.util.EnumMap;
 
-/** Mutable combat stats shared by the player across rooms in a run. */
+/** Mutable character stats shared by the player across rooms in a run. */
 public final class CharacterStats {
-    public enum Stat { DAMAGE, RANGE, CADENCE, POWER }
+    public enum Stat { DAMAGE, RANGE, CADENCE, POWER, SPEED }
 
     private final EnumMap<Stat, Float> values = new EnumMap<>(Stat.class);
 
@@ -14,6 +14,7 @@ public final class CharacterStats {
         stats.set(Stat.RANGE, 3f);
         stats.set(Stat.CADENCE, 0.8f);
         stats.set(Stat.POWER, 1f);
+        stats.set(Stat.SPEED, 1f);
         return stats;
     }
 
@@ -27,6 +28,7 @@ public final class CharacterStats {
             case DAMAGE -> Math.max(0.5f, value);
             case RANGE -> Math.max(0f, value);
             case POWER -> Math.max(0.25f, value);
+            case SPEED -> Math.max(0.5f, Math.min(2f, value));
             case CADENCE -> {
                 if (value <= 0f || !Float.isFinite(1f / value)) {
                     throw new IllegalArgumentException("Cadence must be positive with a finite interval");

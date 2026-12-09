@@ -2,7 +2,7 @@
 
 Nyam, Gluty y Tfly comparten el gesto de ataque, pero resuelven el alcance, el control de enemigos y la movilidad con habilidades propias. El [GDD](GAME_DESIGN.md#p7a--ciclo-básico-de-combate) recoge las reglas de combate y de las burbujas. El [diseño histórico](LEGACY_GAME_DESIGN.md#playable-characters) describe sus versiones anteriores.
 
-> Este documento recoge el diseño de personajes. El prototipo prueba a Nyam. Ya usa Damage, Range, Cadence y Power en combate. Speed y el mínimo de salto al borde quedan para el siguiente corte. La integración vigente se describe en [REMAKE_DIRECTION.md](REMAKE_DIRECTION.md).
+> Este documento recoge el diseño de personajes. El prototipo prueba a Nyam. Ya usa los cinco stats acordados. El mínimo de salto al borde está implementado con un valor provisional pendiente de probar en juego. La integración vigente se describe en [REMAKE_DIRECTION.md](REMAKE_DIRECTION.md).
 
 ## Esquema común de ataque
 

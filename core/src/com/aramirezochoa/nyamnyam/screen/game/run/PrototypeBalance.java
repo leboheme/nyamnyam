@@ -111,6 +111,9 @@ public final class PrototypeBalance {
     public static final float NYAM_EDGE_JUMP_BUFFER_SECONDS = 0.06f;
     public static final float NYAM_EDGE_JUMP_COYOTE_SECONDS = 0.06f;
     public static final float NYAM_CROUCH_WALK_FACTOR = 0.5f;
+    public static final float NYAM_BASE_MOVE_TILES_PER_SECOND = 3.5f;
+    // Allow time to clear the last support tile as well as a three-tile gap.
+    public static final float NYAM_EDGE_TAKEOFF_MIN_TILES_PER_SECOND = 5.5f;
     // Nyam's shot origin, reflected horizontally with facing direction.
     public static final float NYAM_SHOT_FORWARD_FRACTION = 0.8f;
 

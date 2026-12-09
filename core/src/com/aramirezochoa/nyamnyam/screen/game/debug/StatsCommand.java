@@ -7,9 +7,9 @@ import com.aramirezochoa.nyamnyam.screen.game.run.RunState;
 import java.util.Locale;
 import java.util.function.Supplier;
 
-/** Displays or edits the combat stats used by the current run. */
+/** Displays or edits the character stats used by the current run. */
 public final class StatsCommand implements DebugCommand {
-    private static final String USAGE = "Usage: stats [damage|range|cadence|power <value>]";
+    private static final String USAGE = "Usage: stats [damage|range|cadence|power|speed <value>]";
 
     private final Supplier<RunState> runSupplier;
 
@@ -18,7 +18,7 @@ public final class StatsCommand implements DebugCommand {
     }
 
     @Override public String name() { return "stats"; }
-    @Override public String description() { return "Show or set combat stats for this run"; }
+    @Override public String description() { return "Show or set character stats for this run"; }
 
     @Override
     public String execute(String[] arguments) {
@@ -44,7 +44,8 @@ public final class StatsCommand implements DebugCommand {
         }
 
         return String.format(Locale.ROOT,
-                "Damage: %.2f | Range: %.2f | Cadence: %.2f attacks/s | Power: %.2f",
-                stats.get(Stat.DAMAGE), stats.get(Stat.RANGE), stats.get(Stat.CADENCE), stats.get(Stat.POWER));
+                "Damage: %.2f | Range: %.2f | Cadence: %.2f attacks/s | Power: %.2f | Speed: %.2f",
+                stats.get(Stat.DAMAGE), stats.get(Stat.RANGE), stats.get(Stat.CADENCE),
+                stats.get(Stat.POWER), stats.get(Stat.SPEED));
     }
 }

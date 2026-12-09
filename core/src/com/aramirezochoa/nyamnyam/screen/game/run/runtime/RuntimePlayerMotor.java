@@ -1,16 +1,20 @@
 package com.aramirezochoa.nyamnyam.screen.game.run.runtime;
 
-import com.aramirezochoa.nyamnyam.Constant;
 import com.aramirezochoa.nyamnyam.media.MediaManager;
 import com.aramirezochoa.nyamnyam.screen.game.room.RoomInstance;
 import com.aramirezochoa.nyamnyam.screen.game.room.RoomLedge;
 import com.aramirezochoa.nyamnyam.screen.game.room.TerrainQueries;
+import com.aramirezochoa.nyamnyam.screen.game.room.terrain.RoomPlatformMap;
+import com.aramirezochoa.nyamnyam.screen.game.run.CharacterStats;
+import com.aramirezochoa.nyamnyam.screen.game.run.CharacterStats.Stat;
 import com.aramirezochoa.nyamnyam.screen.game.run.actor.DirectionType;
 import com.badlogic.gdx.math.Rectangle;
 
+import static com.aramirezochoa.nyamnyam.screen.game.run.PrototypeBalance.NYAM_BASE_MOVE_TILES_PER_SECOND;
 import static com.aramirezochoa.nyamnyam.screen.game.run.PrototypeBalance.NYAM_CROUCH_WALK_FACTOR;
 import static com.aramirezochoa.nyamnyam.screen.game.run.PrototypeBalance.NYAM_EDGE_JUMP_BUFFER_SECONDS;
 import static com.aramirezochoa.nyamnyam.screen.game.run.PrototypeBalance.NYAM_EDGE_JUMP_COYOTE_SECONDS;
+import static com.aramirezochoa.nyamnyam.screen.game.run.PrototypeBalance.NYAM_EDGE_TAKEOFF_MIN_TILES_PER_SECOND;
 import static com.aramirezochoa.nyamnyam.screen.game.run.PrototypeBalance.NYAM_GROUND_JUMP_APEX_TILES;
 import static com.aramirezochoa.nyamnyam.screen.game.run.PrototypeBalance.NYAM_LOGICAL_HEIGHT;
 import static com.aramirezochoa.nyamnyam.screen.game.run.PrototypeBalance.NYAM_REBOUND_JUMP_APEX_TILES;
@@ -28,6 +32,8 @@ public final class RuntimePlayerMotor implements RuntimeRebound {
             (float) Math.sqrt(2 * ROOM_RUNTIME_GRAVITY * NYAM_REBOUND_JUMP_APEX_TILES);
 
     private final MediaManager media;
+    private final CharacterStats stats;
+    private int edgeTakeoffDirection;
     private boolean jumpHeld, airJumpReady;
     private boolean crouched;
     private RoomLedge reboundSlabEdge;
@@ -37,7 +43,10 @@ public final class RuntimePlayerMotor implements RuntimeRebound {
     private float edgeJumpBuffer, edgeJumpCoyote;
     private boolean dropJumpHeld;
 
-    RuntimePlayerMotor(MediaManager media) { this.media = media; }
+    RuntimePlayerMotor(MediaManager media, CharacterStats stats) {
+        this.media = media;
+        this.stats = stats;
+    }
 
     boolean isCrouched() { return crouched; }
 
@@ -49,6 +58,7 @@ public final class RuntimePlayerMotor implements RuntimeRebound {
     }
 
     @Override public void rebound(RuntimeActor actor) {
+        edgeTakeoffDirection = 0;
         reboundSlabEdge = null;
         reboundPose = new ReboundPose(ReboundKind.BOTTOM, null);
         actor.getMotion().droppedPlatformTop = Float.NaN;
@@ -60,10 +70,12 @@ public final class RuntimePlayerMotor implements RuntimeRebound {
     @Override public void update(float deltaTime, RuntimeActor actor) {
         if (actor.getComponent(RuntimePlayerComponent.class).isDefeated()) return;
         RuntimeIntent intent = actor.getIntentComponent().getIntent();
+        int horizontalDirection = (int) Math.signum(intent.horizontal);
         RuntimeMotion motion = actor.getMotion();
         RoomInstance room = RuntimeExecutionContext.currentRoom();
         boolean grounded = motion.grounded;
         if (edgeJumpRoom != room || grounded) {
+            edgeTakeoffDirection = 0;
             clearEdgeJumpWindow();
             reboundPose = null;
         }
@@ -78,6 +90,10 @@ public final class RuntimePlayerMotor implements RuntimeRebound {
         } else if (!crouched && intent.jump && !dropJumpHeld) {
             if (motion.grounded) {
                 reboundSlabEdge = null;
+                if (!jumpHeld && horizontalDirection != 0
+                        && isOnTakeoffEdge(actor.getCollision().bounds, horizontalDirection, room.getTileSize())) {
+                    edgeTakeoffDirection = horizontalDirection;
+                }
                 jump(motion, GROUND_JUMP_SPEED);
             }
         }
@@ -85,9 +101,23 @@ public final class RuntimePlayerMotor implements RuntimeRebound {
             updateEdgeJump(deltaTime, room, actor, intent);
         }
 
-        float walkSpeed = Constant.AVATAR_WALK_VELOCITY * (crouched ? NYAM_CROUCH_WALK_FACTOR : 1f);
-        motion.setMovementX(intent.horizontal * walkSpeed);
+        if (horizontalDirection != edgeTakeoffDirection) edgeTakeoffDirection = 0;
+        float speed = NYAM_BASE_MOVE_TILES_PER_SECOND * stats.get(Stat.SPEED);
+        if (crouched) speed *= NYAM_CROUCH_WALK_FACTOR;
+        if (edgeTakeoffDirection != 0) speed = Math.max(speed, NYAM_EDGE_TAKEOFF_MIN_TILES_PER_SECOND);
+        motion.setMovementX(intent.horizontal * speed * room.getTileSize());
         jumpHeld = intent.jump;
+    }
+
+    private boolean isOnTakeoffEdge(Rectangle body, int horizontal, int tileSize) {
+        float centerX = body.x + body.width / 2f;
+        RoomPlatformMap.Span support = RuntimeExecutionContext.currentPlatforms()
+                .spanAt(RoomPlatformMap.Profile.HEIGHT_1, centerX, body.y);
+        if (support == null) return false;
+        if (horizontal > 0) {
+            return support.rightEnd() == RoomPlatformMap.End.EDGE && centerX >= support.right() - tileSize;
+        }
+        return support.leftEnd() == RoomPlatformMap.End.EDGE && centerX < support.left() + tileSize;
     }
 
     private void updateEdgeJump(float deltaTime, RoomInstance room, RuntimeActor actor, RuntimeIntent intent) {
@@ -113,6 +143,7 @@ public final class RuntimePlayerMotor implements RuntimeRebound {
                 case RIGHT -> new ReboundPose(ReboundKind.SIDE, DirectionType.LEFT);
                 case TOP -> new ReboundPose(ReboundKind.TOP, null);
             };
+            edgeTakeoffDirection = 0;
             jump(actor.getMotion(), REBOUND_JUMP_SPEED);
             airJumpReady = false;
             clearEdgeJumpWindow();
