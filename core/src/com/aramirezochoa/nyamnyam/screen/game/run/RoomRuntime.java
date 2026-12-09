@@ -116,7 +116,7 @@ final class RoomRuntime {
         var playerBounds = runtimePlayer.getCollision().bounds;
         previousPlayerCenterX = playerBounds.x + playerBounds.width / 2f;
         runtimePhysicsSystem.update(deltaTime);
-        runtimePlayer.getComponent(RuntimePlayerBiteController.class).resolvePendingBite();
+        runtimePlayer.getComponent(RuntimePlayerBiteController.class).resolvePendingAttack();
         runtimeCombatSystem.update(runtimeWorld);
         runtimeWorld.cleanup();
         if (health.isDefeated()) return;

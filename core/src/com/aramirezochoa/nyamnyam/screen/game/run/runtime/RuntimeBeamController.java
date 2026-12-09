@@ -19,7 +19,7 @@ public final class RuntimeBeamController implements ActorController<RuntimeActor
     private final TextureAtlas atlas;
     private final MediaManager media;
     private final int direction;
-    private final int wear;
+    private final float range;
     private final RuntimeBeamRenderer renderer;
     private final Vector2 bubblePosition = new Vector2();
     private RuntimeActor actor;
@@ -32,13 +32,13 @@ public final class RuntimeBeamController implements ActorController<RuntimeActor
 
     public RuntimeBeamController(RuntimeWorld world, BubbleTerrain terrain,
                                  TextureAtlas atlas,
-                                 MediaManager media, int direction, int wear, RuntimeBeamRenderer renderer) {
+                                 MediaManager media, int direction, float range, RuntimeBeamRenderer renderer) {
         this.world = world;
         this.terrain = terrain;
         this.atlas = atlas;
         this.media = media;
         this.direction = direction;
-        this.wear = wear;
+        this.range = range;
         this.renderer = renderer;
     }
 
@@ -67,7 +67,8 @@ public final class RuntimeBeamController implements ActorController<RuntimeActor
             return;
         }
 
-        float dx = direction * Constant.BEAM_VELOCITY * deltaTime;
+        float remaining = Math.max(0, range - projectile.getTravelledDistance());
+        float dx = direction * Math.min(remaining, Constant.BEAM_VELOCITY * deltaTime);
         int steps = Math.max(1, (int) Math.ceil(Math.abs(dx) / ROOM_PHYSICS_MAX_MOVEMENT_STEP));
         float stepX = dx / steps;
         for (int i = 0; i < steps; i++) {
@@ -82,15 +83,11 @@ public final class RuntimeBeamController implements ActorController<RuntimeActor
             actor.syncCollisionBounds();
             projectile.advance(Math.abs(stepX), deltaTime / steps);
             if (contactTarget()) return;
-            if (projectile.getTravelledDistance() >= maxDistance()) {
+            if (projectile.getTravelledDistance() >= range - 0.0001f) {
                 startTransform();
                 return;
             }
         }
-    }
-
-    private float maxDistance() {
-        return BASE_ATTACK_RANGE_TILES + NYAM_ATTACK_RANGE_BONUS_TILES;
     }
 
     private boolean contactTarget() {
@@ -102,9 +99,8 @@ public final class RuntimeBeamController implements ActorController<RuntimeActor
     }
 
     private boolean applyImpact(RuntimeActor beam, RuntimeActor target) {
-        RuntimeWearReceiver receiver = target.getComponent(RuntimeWearReceiver.class);
         RuntimeActor shooter = projectile.getSource();
-        return receiver != null && receiver.receiveWear(target, shooter == null ? beam : shooter, wear);
+        return RuntimeExecutionContext.currentCombat().hit(shooter == null ? beam : shooter, target, 0);
     }
 
     private void startTransform() {
