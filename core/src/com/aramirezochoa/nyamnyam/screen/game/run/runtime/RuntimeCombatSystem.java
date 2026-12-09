@@ -12,8 +12,8 @@ import static com.aramirezochoa.nyamnyam.screen.game.run.PrototypeBalance.CREATU
 public final class RuntimeCombatSystem {
     private final RunSurvivalService survival;
     private final Consumer<RuntimeActor> rewardDefeat;
-    private final Rectangle attackBounds = new Rectangle();
-    private final Rectangle hurtBounds = new Rectangle();
+    private final CombatShape.Placed attackShape = new CombatShape.Placed();
+    private final CombatShape.Placed hurtShape = new CombatShape.Placed();
     private final Rectangle burstZone = new Rectangle();
 
     public RuntimeCombatSystem(RunSurvivalService survival, Consumer<RuntimeActor> rewardDefeat) {
@@ -30,8 +30,8 @@ public final class RuntimeCombatSystem {
 
     /** Resolves this activation at the source's current position and returns effects accepted. */
     public int resolveAttack(RuntimeActor source, RuntimeAttackComponent attack) {
-        if (!attack.hasContactsRemaining() || !source.getLifecycle().isActive() || !source.getCollision().active
-                || !attack.copyActiveBounds(source, attackBounds)) return 0;
+        if (!attack.hasContactsRemaining() || !source.getLifecycle().isActive() || !source.getCollision().active) return 0;
+        attack.placeShape(source, attackShape);
 
         Array<RuntimeActor> actors = RuntimeExecutionContext.currentWorld().getActors();
         int accepted = 0;
@@ -49,13 +49,8 @@ public final class RuntimeCombatSystem {
     private boolean overlapsHurtbox(RuntimeActor target, float minOverlap) {
         RuntimeHurtboxes hurtboxes = target.getComponent(RuntimeHurtboxes.class);
         for (int i = 0; i < hurtboxes.size(); i++) {
-            hurtboxes.copyWorldBounds(target, i, hurtBounds);
-            float width = Math.min(attackBounds.x + attackBounds.width, hurtBounds.x + hurtBounds.width)
-                    - Math.max(attackBounds.x, hurtBounds.x);
-            float height = Math.min(attackBounds.y + attackBounds.height, hurtBounds.y + hurtBounds.height)
-                    - Math.max(attackBounds.y, hurtBounds.y);
-            if (width > 0 && height > 0
-                    && width * height > minOverlap * Math.min(attackBounds.area(), hurtBounds.area())) return true;
+            hurtboxes.placeShape(target, i, hurtShape);
+            if (CombatOverlap.overlaps(attackShape, hurtShape, minOverlap)) return true;
         }
         return false;
     }

@@ -17,7 +17,8 @@ public final class RuntimePlayerRenderer implements RuntimeRenderer, RuntimeComp
     private static final float FIRE_SECONDS = 0.25f, EAT_SECONDS = 0.5f;
     private final Frames[] animations = new Frames[7];
     private final Texture bitePixel;
-    private final Rectangle biteFlash = new Rectangle();
+    private final Texture biteFill;
+    private final CombatShape.Placed biteFlash = new CombatShape.Placed();
     private int currentAnimation = -1;
     private float elapsed;
     private float presentationTime;
@@ -44,9 +45,29 @@ public final class RuntimePlayerRenderer implements RuntimeRenderer, RuntimeComp
         pixel.fill();
         bitePixel = new Texture(pixel);
         pixel.dispose();
+        biteFill = createBiteFill();
     }
 
-    @Override public void dispose() { bitePixel.dispose(); }
+    private Texture createBiteFill() {
+        int radius = 64;
+        Pixmap mask = new Pixmap(radius, radius * 2, Pixmap.Format.RGBA8888);
+        try {
+            mask.setColor(0xff982fff);
+            for (int row = 0; row < mask.getHeight(); row++) {
+                float y = (row + 0.5f - radius) / radius;
+                int width = Math.round(radius * (float) Math.sqrt(1f - y * y));
+                mask.drawLine(0, row, width - 1, row);
+            }
+            return new Texture(mask);
+        } finally {
+            mask.dispose();
+        }
+    }
+
+    @Override public void dispose() {
+        biteFill.dispose();
+        bitePixel.dispose();
+    }
 
     @Override public void update(float deltaTime, RuntimeActor actor) {
         elapsed += deltaTime;
@@ -70,10 +91,10 @@ public final class RuntimePlayerRenderer implements RuntimeRenderer, RuntimeComp
     @Override public void render(RuntimeActor actor, SpriteBatch batch) {
         RuntimePlayerComponent player = actor.getComponent(RuntimePlayerComponent.class);
         RuntimePlayerBiteController bite = actor.getComponent(RuntimePlayerBiteController.class);
-        if (!player.isDefeated() && bite != null && bite.copyGestureBounds(biteFlash)) {
-            float size = Math.min(biteFlash.width, biteFlash.height);
-            batch.draw(bitePixel, biteFlash.x + (biteFlash.width - size) / 2f,
-                    biteFlash.y + (biteFlash.height - size) / 2f, size, size);
+        if (!player.isDefeated() && bite != null && bite.placeBiteGesture(biteFlash)) {
+            Rectangle bounds = biteFlash.bounds;
+            batch.draw(biteFill, bounds.x, bounds.y, bounds.width, bounds.height,
+                    0, 0, biteFill.getWidth(), biteFill.getHeight(), biteFlash.left, false);
         }
         if (!player.isDefeated() && !player.canReceiveHit()
                 && ((int) (presentationTime / FRAME_SECONDS) & 1) != 0) return;

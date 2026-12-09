@@ -52,7 +52,7 @@ public final class RuntimeBeamController implements ActorController<RuntimeActor
         this.actor = actor;
         projectile = actor.getComponent(RuntimeProjectileComponent.class);
         contact = actor.addComponent(new RuntimeAttackComponent());
-        contact.activate(RuntimeAttackBox.body(), direction < 0 ? DirectionType.LEFT : DirectionType.RIGHT,
+        contact.activate(CombatShape.body(), direction < 0 ? DirectionType.LEFT : DirectionType.RIGHT,
                 target -> target != projectile.getSource()
                         && target.getComponent(RuntimeCreatureComponent.class) != null,
                 1, this::applyImpact);

@@ -7,7 +7,7 @@ import com.aramirezochoa.nyamnyam.screen.game.run.ai.AiMovementProjection;
 import com.aramirezochoa.nyamnyam.screen.game.run.ai.AiQueries;
 import com.aramirezochoa.nyamnyam.screen.game.run.ai.AiTerrainQueries;
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.RuntimeActor;
-import com.aramirezochoa.nyamnyam.screen.game.run.runtime.RuntimeAttackBox;
+import com.aramirezochoa.nyamnyam.screen.game.run.runtime.CombatShape;
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.RuntimeIntent;
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.RuntimeVisionDebugComponent;
 import com.badlogic.gdx.math.MathUtils;
@@ -22,7 +22,7 @@ final class HopperBrain implements CreatureBrain {
     private final WaitState windup = new WaitState(CreatureAction.BITE_WARNING, HOPPER_ATTACK_WINDUP_SECONDS);
     private final BiteChargeState charge = new BiteChargeState(
             new ChargeState(HOPPER_CHARGE_SPEED_FACTOR, HOPPER_CHARGE_SECONDS, false),
-            RuntimeAttackBox.againstHurtboxes(new Rectangle(0.5f, 0, 0.65f, 1), 0));
+            CombatShape.relativeRectangle(new Rectangle(0.5f, 0, 0.65f, 1), 0));
 
     @Override
     public void init(RuntimeActor actor, ActorStateMachine<RuntimeActor, CreatureAction> states) {

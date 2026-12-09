@@ -4,6 +4,7 @@ import com.aramirezochoa.nyamnyam.screen.game.room.CollisionWorld;
 import com.aramirezochoa.nyamnyam.screen.game.run.actor.DirectionType;
 import com.aramirezochoa.nyamnyam.screen.game.run.actor.VisionField;
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.CollisionLayer;
+import com.aramirezochoa.nyamnyam.screen.game.run.runtime.CombatShape;
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.RuntimeActor;
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.RuntimeAngerComponent;
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.RuntimeAttackComponent;
@@ -40,8 +41,9 @@ public final class RuntimeCreatureFactory {
         switch (type) {
             case DUMMY -> {
                 float zoneSize = actor.getTransform().size.x;
-                actor.addComponent(new RuntimeHurtboxes(new Rectangle(0, zoneSize / 4, zoneSize, zoneSize),
-                        new Rectangle(0, 7 * zoneSize / 4, zoneSize, zoneSize)));
+                actor.addComponent(new RuntimeHurtboxes(
+                        CombatShape.localRectangle(new Rectangle(0, zoneSize / 4, zoneSize, zoneSize)),
+                        CombatShape.localRectangle(new Rectangle(0, 7 * zoneSize / 4, zoneSize, zoneSize))));
                 actor.addComponent(new RuntimeFSMCreatureController(actor, CreatureAction.PATROL, null, null,
                         new RuntimeDummyPatrol(terrain, facing)));
                 if (atlas != null) {

@@ -3,7 +3,7 @@ package com.aramirezochoa.nyamnyam.screen.game.run.creatures;
 import com.aramirezochoa.nyamnyam.screen.game.run.actor.ActorBehaviorState;
 import com.aramirezochoa.nyamnyam.screen.game.run.actor.ActorStateSignal;
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.RuntimeActor;
-import com.aramirezochoa.nyamnyam.screen.game.run.runtime.RuntimeAttackBox;
+import com.aramirezochoa.nyamnyam.screen.game.run.runtime.CombatShape;
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.RuntimeAttackComponent;
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.RuntimeExecutionContext;
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.RuntimePlayerComponent;
@@ -13,11 +13,11 @@ import static com.aramirezochoa.nyamnyam.screen.game.run.PrototypeBalance.BASIC_
 /** Adds a single contact bite to a charge and closes it when the charge ends. */
 final class BiteChargeState implements ActorBehaviorState<RuntimeActor, CreatureAction> {
     private final ChargeState charge;
-    private final RuntimeAttackBox box;
+    private final CombatShape box;
     private RuntimeActor actor;
     private RuntimeAttackComponent attack;
 
-    BiteChargeState(ChargeState charge, RuntimeAttackBox box) {
+    BiteChargeState(ChargeState charge, CombatShape box) {
         this.charge = charge;
         this.box = box;
     }

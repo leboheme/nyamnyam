@@ -8,7 +8,7 @@ import com.aramirezochoa.nyamnyam.screen.game.run.ai.AiMovementProjection;
 import com.aramirezochoa.nyamnyam.screen.game.run.ai.AiQueries;
 import com.aramirezochoa.nyamnyam.screen.game.run.ai.AiTerrainQueries;
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.RuntimeActor;
-import com.aramirezochoa.nyamnyam.screen.game.run.runtime.RuntimeAttackBox;
+import com.aramirezochoa.nyamnyam.screen.game.run.runtime.CombatShape;
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.RuntimeAttackComponent;
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.RuntimeExecutionContext;
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.RuntimeIntent;
@@ -40,7 +40,7 @@ final class BoofBrain implements CreatureBrain {
     private final ThinkState think = new ThinkState(this::planPatrol);
     private final DropState drop = new DropState();
     private final HopState hop = new HopState(BOOF_GAP_JUMP_SPEED, BOOF_GAP_JUMP_X_FACTOR);
-    private final RuntimeAttackBox body = RuntimeAttackBox.body();
+    private final CombatShape body = CombatShape.body();
     private final RuntimeAttackComponent attack;
     private boolean contactActive;
     private CreatureAction plannedMove;

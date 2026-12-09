@@ -6,7 +6,6 @@ import com.aramirezochoa.nyamnyam.screen.game.run.actor.DirectionType;
 import com.aramirezochoa.nyamnyam.screen.game.run.actor.PlayerInput;
 import com.aramirezochoa.nyamnyam.media.MediaManager;
 import com.badlogic.gdx.graphics.g2d.TextureAtlas;
-import com.badlogic.gdx.math.Rectangle;
 
 import static com.aramirezochoa.nyamnyam.screen.game.run.PrototypeBalance.*;
 
@@ -14,7 +13,8 @@ public final class RuntimePlayerBiteController implements RuntimeComponent {
     private final RuntimeActor player;
     private final RuntimeAttackComponent attack;
     private final CharacterStats stats;
-    private RuntimeAttackBox gestureBox;
+    private CombatShape gestureShape;
+    private float gestureShapeRange;
     private DirectionType facing;
     private DirectionType gestureFacing;
     private enum PendingAttack { NONE, BITE, SHOT }
@@ -112,13 +112,15 @@ public final class RuntimePlayerBiteController implements RuntimeComponent {
             return;
         }
 
-        float reach = NYAM_BITE_REACH_REFERENCE_TILES * (1f + (range - NYAM_BITE_RANGE_REFERENCE)
-                / (range + NYAM_BITE_RANGE_SCALE));
-        gestureBox = RuntimeAttackBox.againstHurtboxes(
-                new Rectangle(1, 0, reach / player.getCollision().bounds.width, 1), 0);
+        if (gestureShape == null || gestureShapeRange != range) {
+            float reach = NYAM_BITE_REACH_REFERENCE_TILES * (1f + (range - NYAM_BITE_RANGE_REFERENCE)
+                    / (range + NYAM_BITE_RANGE_SCALE));
+            gestureShape = CombatShape.roundedFront(reach);
+            gestureShapeRange = range;
+        }
         gestureFacing = facing;
         RuntimeCombatSystem combat = RuntimeExecutionContext.currentCombat();
-        attack.activate(gestureBox, gestureFacing, target -> target.getComponent(RuntimeWearReceiver.class) != null
+        attack.activate(gestureShape, gestureFacing, target -> target.getComponent(RuntimeWearReceiver.class) != null
                         || target.getComponent(RuntimeBubbleComponent.class) != null,
                 1, (source, target) -> applyBite(source, target, damage));
         combat.resolveAttack(player, attack);
@@ -135,9 +137,9 @@ public final class RuntimePlayerBiteController implements RuntimeComponent {
         return wear != null && wear.receiveWear(target, source, damage);
     }
 
-    boolean copyGestureBounds(Rectangle output) {
+    boolean placeBiteGesture(CombatShape.Placed output) {
         if (gestureRemaining == 0) return false;
-        gestureBox.copyWorldBounds(player, gestureFacing, output);
+        gestureShape.place(player, gestureFacing, output);
         return true;
     }
 }

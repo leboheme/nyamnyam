@@ -2,7 +2,7 @@ package com.aramirezochoa.nyamnyam.screen.game.run.creatures;
 
 import com.aramirezochoa.nyamnyam.screen.game.run.actor.ActorStateMachine;
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.RuntimeActor;
-import com.aramirezochoa.nyamnyam.screen.game.run.runtime.RuntimeAttackBox;
+import com.aramirezochoa.nyamnyam.screen.game.run.runtime.CombatShape;
 
 import static com.aramirezochoa.nyamnyam.screen.game.run.PrototypeBalance.*;
 
@@ -11,7 +11,7 @@ final class WalkerBBrain implements CreatureBrain {
     private final PatrolState patrol = new PatrolState(WALKER_MOVE_MIN_SECONDS, WALKER_MOVE_MAX_SECONDS,
             WALKER_OBSERVE_SIDE_SECONDS);
     private final BiteChargeState charge = new BiteChargeState(
-            new ChargeState(WALKER_RUN_SPEED_FACTOR, Float.POSITIVE_INFINITY, true), RuntimeAttackBox.body());
+            new ChargeState(WALKER_RUN_SPEED_FACTOR, Float.POSITIVE_INFINITY, true), CombatShape.body());
 
     @Override public void init(RuntimeActor actor, ActorStateMachine<RuntimeActor, CreatureAction> states) {
         states.register(patrol.key(), patrol);

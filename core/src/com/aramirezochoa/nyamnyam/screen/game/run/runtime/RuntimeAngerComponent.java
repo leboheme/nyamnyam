@@ -10,7 +10,7 @@ import static com.aramirezochoa.nyamnyam.screen.game.run.PrototypeBalance.CREATU
 
 /** Temporary anger and its body-sized contact attack against the player. */
 public final class RuntimeAngerComponent implements RuntimeComponent {
-    private final RuntimeAttackBox box = RuntimeAttackBox.body();
+    private final CombatShape box = CombatShape.body();
     private final RuntimeAttackComponent contact = new RuntimeAttackComponent();
     private float remaining;
 
