@@ -12,6 +12,7 @@ Keep each fact in one source of truth. When a decision changes, update its owner
 | --- | --- |
 | [README.md](README.md) | Build, launch and distribution |
 | [GAME_DESIGN.md](docs/GAME_DESIGN.md) | Player-facing rules and agreed design |
+| [CHARACTERS.md](docs/CHARACTERS.md) | Playable characters, shared stats and character kits |
 | [CREATURES.md](docs/CREATURES.md) | Creature families, species behavior and legacy references |
 | [ARCHITECTURE.md](docs/ARCHITECTURE.md) | Module boundaries, simulation lifecycle and behavior ownership |
 | [REMAKE_DIRECTION.md](docs/REMAKE_DIRECTION.md) | Implemented authoring, content, gameplay integration and input contracts |

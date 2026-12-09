@@ -141,13 +141,7 @@ Nyam también puede rebotar en un canto al caer tras salir caminando de un apoyo
 
 Ataques enemigos con preparación/ejecución/recuperación quedan para una iteración posterior.
 
-La referencia de alcance ofensivo es una tile. Nyam tiene una bonificación innata de una tile y su BEAM recorre nominalmente dos tiles antes de convertirse en burbuja. Por ahora es una constante provisional del revamp.
-
-**Pendiente al incorporar a Gluty, Tfly y los items de alcance:**
-
-- Gluty: probar la lengua como extensión del cuerpo, con ataque de alcance cercano en lugar de un proyectil. Su alcance efectivo sigue abierto.
-- Tfly: partir de la tile de alcance ofensivo base y probar su doble salto innato como ventaja de movilidad. Ajustar cómo convive con el doble salto común apoyado en los cantos del terreno, sin permitir atravesar suelo sólido; la altura adicional queda por balancear.
-- Item de alcance +1 tile: incorporarlo junto con la bonificación innata de Nyam a un mismo cálculo de stats del juego. Definir entonces acumulación y límites de bonificaciones; no quedan fijados por la constante actual.
+El alcance ofensivo y las habilidades de movimiento de cada protagonista se definen en [CHARACTERS.md](CHARACTERS.md).
 
 ### P6.D · Portales dentro de una sala
 
@@ -216,33 +210,11 @@ Representación provisional: cuadrados con borde blanco, interior oscuro para co
 
 ### P7.D · Estadísticas y atributos
 
-**Desgaste** determina cuánta resistencia quita cada impacto de Beam. Nyam empieza con 3.
-
-| Stats candidatas universales (5) | Ámbito por definir |
-| --- | --- |
-| Speed | Movimiento |
-| Cadence | Frecuencia de ataque |
-| Shot Speed | Velocidad del proyectil de ataque |
-| Luck | Probabilidades |
-| Bubble Duration | Tiempo de vida de la burbuja, con mínimo jugable |
-
-No reintroducir Power, resistencia general ni salivación como stats del prototipo. Vida máxima/espacios de salud siguen siendo una capacidad distinta. Los efectos exactos de estas candidatas sobre Gluty y Tfly quedan abiertos.
-
-Size y Range dejan de ser stats universales. Tamaño de personaje/burbujas, longitud de la lengua, empuje y trayectorias especiales pueden cambiar mediante efectos concretos.
-
-La locomoción base se mantiene fija por personaje durante esta prueba; no incorporar mejoras o penalizaciones que invaliden los recorridos obligatorios. Se revisará el papel de Speed al retomar las mutaciones.
+Los valores base y las reglas de aplicación de los stats pertenecen a [CHARACTERS.md](CHARACTERS.md#stats-y-valores-iniciales). La vida máxima y los espacios de salud se describen en [Supervivencia](#p7c--supervivencia-cuatro-dientes).
 
 ## P8 · Personajes y uso compartido de burbujas
 
-Los personajes comparten la física de burbujas, pero pueden tener ataques y formas de remate diferentes; las salas obligatorias siguen siendo transitables con el movimiento base. Esta iteración solo prueba a Nyam.
-
-| Personaje | Ataque y generación | Rasgo propio |
-| --- | --- | --- |
-| Nyam | Mordisco y Beam cargado, descritos en [P7.A](#p7a--ciclo-básico-de-combate). | Captura a carga máxima y remata al morder la burbuja. |
-| Gluty | Lengüetazo. | Posible remate a distancia con lengua; reglas exactas pendientes. |
-| Tfly | Aleteo. | Posible empuje o remate de burbujas contra superficies; reglas exactas pendientes. |
-
-Gluty y Tfly son variantes futuras de ataque. Sus formas concretas de remate siguen abiertas.
+Los protagonistas comparten las reglas de [combate y burbujas](#p7a--ciclo-básico-de-combate). Sus ataques, remates y herramientas de movilidad se describen en [CHARACTERS.md](CHARACTERS.md). La prueba actual se centra en Nyam.
 
 Posibilidades futuras relacionadas: [IDEAS.md](IDEAS.md).
 
@@ -294,7 +266,7 @@ Posibilidades futuras relacionadas: [IDEAS.md](IDEAS.md).
 
 ### P9.C · Stats y mutaciones futuras
 
-Las cinco stats candidatas están en [P7.D](#p7d--estadísticas-y-atributos). El antiguo banco de 21 efectos dependía de Power y Salivation y queda descartado. No hay catálogo de mejoras aprobado para esta iteración.
+Las mejoras pueden modificar las [stats de los protagonistas](CHARACTERS.md#stats-y-valores-iniciales). El antiguo banco de 21 efectos queda como referencia histórica. No hay catálogo de mejoras aprobado para esta iteración.
 
 Una mutación cuantitativa modifica stats; una mecánica añade, elimina o reemplaza habilidades o reglas. Las antiguas mutaciones de debug Burbuja Gigante y Captura Prolongada se retiran de la build actual. Las futuras mutaciones de tamaño, rebote, empuje, velocidad o remate se diseñarán y probarán por separado, sin presuponer sus números ni efectos anteriores.
 
