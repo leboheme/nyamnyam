@@ -21,7 +21,7 @@ public final class RuntimeBubbleComponent implements RuntimeContactHandler {
     private boolean burstRequested;
     private boolean bursting;
     private RuntimeActor burstSource;
-    private int burstDamage;
+    private float burstDamage;
     private float burstElapsed;
 
     RuntimeBubbleComponent(RuntimeBubbleType type, RuntimeWorld world,
@@ -127,8 +127,8 @@ public final class RuntimeBubbleComponent implements RuntimeContactHandler {
         requestBurst(actor, null, 0);
     }
 
-    boolean requestBurst(RuntimeActor actor, RuntimeActor source, int damage) {
-        if (bursting || !actor.getLifecycle().isActive()) return false;
+    boolean requestBurst(RuntimeActor actor, RuntimeActor source, float damage) {
+        if (!Float.isFinite(damage) || damage < 0f || bursting || !actor.getLifecycle().isActive()) return false;
         if (burstRequested && damage <= burstDamage) return false;
         burstRequested = true;
         burstSource = source;

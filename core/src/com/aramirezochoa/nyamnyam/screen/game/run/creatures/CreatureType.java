@@ -21,9 +21,9 @@ public enum CreatureType {
     private final CreatureSize size;
     private final RoomRole roomRole;
     private final float walkSpeed;
-    private final int resistance;
+    private final float resistance;
 
-    CreatureType(float width, float height, CreatureSize size, RoomRole roomRole, float walkSpeed, int resistance) {
+    CreatureType(float width, float height, CreatureSize size, RoomRole roomRole, float walkSpeed, float resistance) {
         this.width = width;
         this.height = height;
         this.size = size;
@@ -35,7 +35,7 @@ public enum CreatureType {
     public Vector2 getDimension() { return new Vector2(width, height); }
     public CreatureSize getSize() { return size; }
     public RoomRole getRoomRole() { return roomRole; }
-    public int getResistance() { return resistance; }
+    public float getResistance() { return resistance; }
     public float getWalkSpeed() { return walkSpeed; }
     public EnemyDropConfig.Profile getDropProfile() { return EnemyDropConfig.DEFAULT; }
 

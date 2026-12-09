@@ -28,7 +28,7 @@ final class WalkerBrain implements CreatureBrain {
 
     @Override
     public void onWear(RuntimeActor actor, ActorStateMachine<RuntimeActor, CreatureAction> states,
-                       RuntimeActor source, int remaining) {
+                       RuntimeActor source, float remaining) {
         flee(actor, states, source);
     }
 

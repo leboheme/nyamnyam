@@ -210,7 +210,7 @@ final class NavigationDebugRenderer {
             if (!actor.getLifecycle().isActive() || !actor.getCollision().active) continue;
             RuntimeResistanceComponent resistance = actor.getComponent(RuntimeResistanceComponent.class);
             if (resistance == null) continue;
-            String label = Integer.toString(resistance.getRemaining());
+            String label = Float.toString(resistance.getRemaining());
             Rectangle body = actor.getCollision().bounds;
             font.draw(batch, label, body.x, body.y + body.height + font.getLineHeight(), body.width,
                     Align.center, false);

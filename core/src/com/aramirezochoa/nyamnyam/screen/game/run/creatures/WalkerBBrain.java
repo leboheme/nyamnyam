@@ -25,7 +25,7 @@ final class WalkerBBrain implements CreatureBrain {
     }
 
     @Override public void onWear(RuntimeActor actor, ActorStateMachine<RuntimeActor, CreatureAction> states,
-                                 RuntimeActor source, int remaining) {
+                                 RuntimeActor source, float remaining) {
         charge(actor, states, source);
     }
 

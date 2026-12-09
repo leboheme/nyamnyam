@@ -64,7 +64,7 @@ final class RuntimeBubbleCapture implements RuntimeComponent {
         return true;
     }
 
-    void resolve(RuntimeActor bubble, BubbleTerrain terrain, boolean expired, RuntimeActor source, int damage) {
+    void resolve(RuntimeActor bubble, BubbleTerrain terrain, boolean expired, RuntimeActor source, float damage) {
         if (captive.getLifecycle().isRemovalRequested()) return;
         RuntimeCombatComponent combat = captive.getComponent(RuntimeCombatComponent.class);
         if (combat != null && !combat.isActive()) return;

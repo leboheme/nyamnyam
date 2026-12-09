@@ -47,7 +47,7 @@ final class WalkerXBrain implements CreatureBrain {
 
     @Override
     public void onWear(RuntimeActor actor, ActorStateMachine<RuntimeActor, CreatureAction> states,
-                       RuntimeActor source, int remaining) {
+                       RuntimeActor source, float remaining) {
         if (remaining == 0) states.transitionTo(explosion.key(), actor);
         else charge(actor, states, source);
     }
