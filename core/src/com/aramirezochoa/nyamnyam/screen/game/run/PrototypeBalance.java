@@ -117,6 +117,11 @@ public final class PrototypeBalance {
     // Nyam's shot origin, reflected horizontally with facing direction.
     public static final float NYAM_SHOT_FORWARD_FRACTION = 0.8f;
 
+    public static final float NYAM_BITE_GESTURE_SECONDS = 0.08f;
+    public static final float NYAM_BITE_TAP_SECONDS = 0.18f;
+    public static final float NYAM_BITE_COOLDOWN_SECONDS = 0.24f;
+    public static final float NYAM_BITE_REACH_BODY_WIDTHS = 0.55f;
+
     // Beam body and local origin adjustments; the visual frame keeps its atlas size.
     public static final int NYAM_BASE_WEAR = 3;
     public static final float BEAM_LOGICAL_HEIGHT = 0.5f;

@@ -77,20 +77,19 @@ final class RoomRuntime {
         survivalService = new RunSurvivalService(this, health);
         dropRewards = new RuntimeDropRewards(placement, runtimeWorld, collisionWorld, bubbleTerrain, health,
                 mediaManager, textureAtlas);
-        runtimePlayer = RuntimePlayerFactory.nyam(spawnX, spawnY, playerInput, textureAtlas, mediaManager);
+        runtimePlayer = RuntimePlayerFactory.nyam(spawnX, spawnY, textureAtlas, mediaManager);
         runtimeCombatSystem = new RuntimeCombatSystem(survivalService, defeated -> {
             RuntimeEffectFactory.addDefeatedBody(runtimeWorld, defeated, runtimePlayer, textureAtlas);
             dropRewards.onDefeat(defeated, runtimePlayer);
         });
-        executionContext = new RuntimeExecutionContext(room, collisionWorld, platformMap, runtimeWorld, runtimeCombatSystem);
+        executionContext = new RuntimeExecutionContext(room, collisionWorld, platformMap, runtimeWorld, runtimeCombatSystem,
+                playerInput);
         for (RoomAttractor focus : room.getAttractors()) {
             RuntimeBubbleFactory.addFocus(runtimeWorld, focus);
         }
         for (RoomBubbleEmitter emitter : room.getBubbleEmitters()) {
             RuntimeBubbleFactory.addEmitter(runtimeWorld, emitter, bubbleTerrain, textureAtlas);
         }
-        RuntimeActorBehavior.attach(runtimePlayer, new RuntimePlayerFireController(playerInput, runtimeWorld,
-                bubbleTerrain, textureAtlas, mediaManager, runState::getWear));
         runtimeWorld.add(runtimePlayer);
         if (health.isDefeated()) survivalService.beginDefeat(runtimePlayer);
         loadEnemies();
@@ -117,6 +116,7 @@ final class RoomRuntime {
         var playerBounds = runtimePlayer.getCollision().bounds;
         previousPlayerCenterX = playerBounds.x + playerBounds.width / 2f;
         runtimePhysicsSystem.update(deltaTime);
+        runtimePlayer.getComponent(RuntimePlayerBiteController.class).resolvePendingBite();
         runtimeCombatSystem.update(runtimeWorld);
         runtimeWorld.cleanup();
         if (health.isDefeated()) return;

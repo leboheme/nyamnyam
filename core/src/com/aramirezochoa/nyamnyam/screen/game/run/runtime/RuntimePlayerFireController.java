@@ -16,7 +16,6 @@ import static com.aramirezochoa.nyamnyam.screen.game.run.PrototypeBalance.*;
 
 /** Nyam's own firing cadence and shot placement. */
 public final class RuntimePlayerFireController implements ActorController<RuntimeActor> {
-    private final PlayerInput input;
     private final RuntimeWorld world;
     private final BubbleTerrain terrain;
     private final TextureAtlas atlas;
@@ -26,10 +25,9 @@ public final class RuntimePlayerFireController implements ActorController<Runtim
     private RuntimeActor player;
     private float cooldown;
 
-    public RuntimePlayerFireController(PlayerInput input, RuntimeWorld world, BubbleTerrain terrain,
+    public RuntimePlayerFireController(RuntimeWorld world, BubbleTerrain terrain,
                                        TextureAtlas atlas,
                                        MediaManager media, IntSupplier wear) {
-        this.input = input;
         this.world = world;
         this.terrain = terrain;
         this.atlas = atlas;
@@ -40,6 +38,7 @@ public final class RuntimePlayerFireController implements ActorController<Runtim
     @Override public void init(RuntimeActor actor) { player = actor; }
 
     @Override public void update(float deltaTime) {
+        PlayerInput input = RuntimeExecutionContext.currentPlayerInput();
         cooldown = Math.max(0, cooldown - deltaTime);
         RuntimePlayerComponent state = player.getComponent(RuntimePlayerComponent.class);
         if (cooldown > 0 || state.isDefeated() || (input.shotDirection == null && !input.action)) return;

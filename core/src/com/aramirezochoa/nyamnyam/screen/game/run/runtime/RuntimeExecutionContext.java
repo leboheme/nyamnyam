@@ -3,6 +3,7 @@ package com.aramirezochoa.nyamnyam.screen.game.run.runtime;
 import com.aramirezochoa.nyamnyam.screen.game.room.CollisionWorld;
 import com.aramirezochoa.nyamnyam.screen.game.room.RoomInstance;
 import com.aramirezochoa.nyamnyam.screen.game.room.terrain.RoomPlatformMap;
+import com.aramirezochoa.nyamnyam.screen.game.run.actor.PlayerInput;
 
 /** Room-local simulation services scoped to the game thread. */
 public final class RuntimeExecutionContext {
@@ -13,14 +14,16 @@ public final class RuntimeExecutionContext {
     private final RoomPlatformMap platforms;
     private final RuntimeWorld world;
     private final RuntimeCombatSystem combat;
+    private final PlayerInput playerInput;
 
     public RuntimeExecutionContext(RoomInstance room, CollisionWorld terrain, RoomPlatformMap platforms, RuntimeWorld world,
-                                   RuntimeCombatSystem combat) {
+                                   RuntimeCombatSystem combat, PlayerInput playerInput) {
         this.room = room;
         this.terrain = terrain;
         this.platforms = platforms;
         this.world = world;
         this.combat = combat;
+        this.playerInput = playerInput;
     }
 
     public static RoomInstance currentRoom() { return requireCurrent().room; }
@@ -28,6 +31,8 @@ public final class RuntimeExecutionContext {
     public static RoomPlatformMap currentPlatforms() { return requireCurrent().platforms; }
     public static RuntimeWorld currentWorld() { return requireCurrent().world; }
     public static RuntimeCombatSystem currentCombat() { return requireCurrent().combat; }
+
+    public static PlayerInput currentPlayerInput() { return requireCurrent().playerInput; }
 
     public void runInRoom(Runnable simulation) {
         RuntimeExecutionContext previous = current;

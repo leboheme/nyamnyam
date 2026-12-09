@@ -19,6 +19,8 @@ Cuando una capacidad necesita uno de esos servicios durante la simulación, lo c
 
 La construcción y el render ocurren fuera del contexto. Por ejemplo, el overlay de depuración lee la caja activa del componente de ataque. Para incorporar otro servicio al contexto, comprueba que pertenezca a la sala activa y se necesite durante la simulación.
 
+`RunRuntime` muestrea los controles en `PlayerInput`. Durante la simulación, el controlador de Nyam lee esa muestra mediante `RuntimeExecutionContext.currentPlayerInput()`.
+
 ## Cuándo crear un sistema
 
 Empieza por montar el actor con sus componentes y registrarlo en el mundo. Si la decisión pertenece al actor, el componente puede tomarla incluso cuando necesita consultar a otros actores. Una burbuja puede detectar solapes, decidir cuándo estalla y avisar a sus vecinas. Cada vecina procesa el impacto según su propio estado.

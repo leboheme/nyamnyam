@@ -1,7 +1,6 @@
 package com.aramirezochoa.nyamnyam.screen.game.run.runtime;
 
 import com.aramirezochoa.nyamnyam.media.MediaManager;
-import com.aramirezochoa.nyamnyam.screen.game.run.actor.PlayerInput;
 import com.badlogic.gdx.graphics.g2d.TextureAtlas;
 import com.badlogic.gdx.math.Rectangle;
 
@@ -12,7 +11,7 @@ import static com.aramirezochoa.nyamnyam.screen.game.run.PrototypeBalance.NYAM_L
 public final class RuntimePlayerFactory {
     private RuntimePlayerFactory() { }
 
-    public static RuntimeActor nyam(float x, float y, PlayerInput input, TextureAtlas atlas, MediaManager media) {
+    public static RuntimeActor nyam(float x, float y, TextureAtlas atlas, MediaManager media) {
         RuntimeActor actor = new RuntimeActor();
         actor.getTransform().set(x, y, NYAM_LOGICAL_WIDTH, NYAM_LOGICAL_HEIGHT);
         actor.getCollision().layer = CollisionLayer.PLAYER;
@@ -22,7 +21,8 @@ public final class RuntimePlayerFactory {
         actor.addComponent(new RuntimeIntentComponent());
         actor.addComponent(new RuntimeBubbleInteraction(new Rectangle(0, 0, 1, 1),
                 RuntimeBubbleInteraction.Response.DIRECTIONAL));
-        RuntimeActorBehavior.attach(actor, new RuntimePlayerController(input));
+        RuntimePlayerBiteController bite = actor.addComponent(new RuntimePlayerBiteController(actor));
+        RuntimeActorBehavior.attach(actor, new RuntimePlayerController(bite));
         actor.addComponent(new RuntimePlayerMotor(media));
         RuntimePlayerRenderer renderer = actor.addComponent(new RuntimePlayerRenderer(atlas));
         actor.setRenderer(renderer);

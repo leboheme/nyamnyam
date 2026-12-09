@@ -1,10 +1,13 @@
 package com.aramirezochoa.nyamnyam.screen.game.run.runtime;
 
 import com.aramirezochoa.nyamnyam.screen.game.run.actor.DirectionType;
+import com.badlogic.gdx.graphics.Pixmap;
+import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.graphics.g2d.TextureAtlas;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.utils.Array;
+import com.badlogic.gdx.math.Rectangle;
 
 /** Nyam presentation derived from resolved motion, with no gameplay decisions. */
 public final class RuntimePlayerRenderer implements RuntimeRenderer, RuntimeComponent {
@@ -13,6 +16,8 @@ public final class RuntimePlayerRenderer implements RuntimeRenderer, RuntimeComp
     private static final int FIRE = 5, EAT = 6;
     private static final float FIRE_SECONDS = 0.25f, EAT_SECONDS = 0.5f;
     private final Frames[] animations = new Frames[7];
+    private final Texture bitePixel;
+    private final Rectangle biteFlash = new Rectangle();
     private int currentAnimation = -1;
     private float elapsed;
     private float presentationTime;
@@ -34,7 +39,14 @@ public final class RuntimePlayerRenderer implements RuntimeRenderer, RuntimeComp
                 frames.left.add(mirrored);
             }
         }
+        Pixmap pixel = new Pixmap(1, 1, Pixmap.Format.RGBA8888);
+        pixel.setColor(0xff982fff);
+        pixel.fill();
+        bitePixel = new Texture(pixel);
+        pixel.dispose();
     }
+
+    @Override public void dispose() { bitePixel.dispose(); }
 
     @Override public void update(float deltaTime, RuntimeActor actor) {
         elapsed += deltaTime;
@@ -57,6 +69,12 @@ public final class RuntimePlayerRenderer implements RuntimeRenderer, RuntimeComp
 
     @Override public void render(RuntimeActor actor, SpriteBatch batch) {
         RuntimePlayerComponent player = actor.getComponent(RuntimePlayerComponent.class);
+        RuntimePlayerBiteController bite = actor.getComponent(RuntimePlayerBiteController.class);
+        if (!player.isDefeated() && bite != null && bite.copyGestureBounds(biteFlash)) {
+            float size = Math.min(biteFlash.width, biteFlash.height);
+            batch.draw(bitePixel, biteFlash.x + (biteFlash.width - size) / 2f,
+                    biteFlash.y + (biteFlash.height - size) / 2f, size, size);
+        }
         if (!player.isDefeated() && !player.canReceiveHit()
                 && ((int) (presentationTime / FRAME_SECONDS) & 1) != 0) return;
         int animation = player.isDefeated() ? 4 : action >= 0 ? action : animationFor(actor.getMotion());
