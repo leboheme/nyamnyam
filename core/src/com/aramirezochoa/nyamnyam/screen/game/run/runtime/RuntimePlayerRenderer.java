@@ -16,7 +16,7 @@ public final class RuntimePlayerRenderer implements RuntimeRenderer, RuntimeComp
     private static final int FIRE = 5, EAT = 6;
     private static final float FIRE_SECONDS = 0.25f, EAT_SECONDS = 0.5f;
     private final Frames[] animations = new Frames[7];
-    private final Texture bitePixel;
+    private final Texture barPixel;
     private final Texture biteFill;
     private final CombatShape.Placed biteFlash = new CombatShape.Placed();
     private int currentAnimation = -1;
@@ -41,9 +41,9 @@ public final class RuntimePlayerRenderer implements RuntimeRenderer, RuntimeComp
             }
         }
         Pixmap pixel = new Pixmap(1, 1, Pixmap.Format.RGBA8888);
-        pixel.setColor(0xff982fff);
+        pixel.setColor(0xffffffff);
         pixel.fill();
-        bitePixel = new Texture(pixel);
+        barPixel = new Texture(pixel);
         pixel.dispose();
         biteFill = createBiteFill();
     }
@@ -66,7 +66,7 @@ public final class RuntimePlayerRenderer implements RuntimeRenderer, RuntimeComp
 
     @Override public void dispose() {
         biteFill.dispose();
-        bitePixel.dispose();
+        barPixel.dispose();
     }
 
     @Override public void update(float deltaTime, RuntimeActor actor) {
@@ -118,16 +118,25 @@ public final class RuntimePlayerRenderer implements RuntimeRenderer, RuntimeComp
                 ? ((int) (presentationTime / 0.04f) % 2 == 0 ? 0.035f : -0.035f) : 0;
         batch.draw(frame, transform.position.x - (SPRITE_SIZE - transform.size.x) / 2 + shake,
                 transform.position.y, SPRITE_SIZE, SPRITE_SIZE * heightScale);
-        float progress = bite == null ? 0 : bite.attackBarProgress();
-        if (!player.isDefeated() && progress > 0) {
+        if (!player.isDefeated() && bite != null) {
             Rectangle body = actor.getCollision().bounds;
             float y = transform.position.y + SPRITE_SIZE * heightScale + 0.06f;
-            float packedColor = batch.getPackedColor();
-            batch.setColor(1f, 1f, 1f, 0.35f);
-            batch.draw(bitePixel, body.x, y, body.width, 0.07f);
-            batch.setPackedColor(packedColor);
-            batch.draw(bitePixel, body.x, y, body.width * progress, 0.07f);
+            if (recovery > 0) drawTimerBar(batch, body, y, recovery, 1f, 0.6f, 0.18f);
+            float active = bite.activeCooldownProgress();
+            if (active < 1f) drawTimerBar(batch, body, y + 0.10f, active, 0.35f, 0.75f, 1f);
         }
+    }
+
+    private void drawTimerBar(SpriteBatch batch, Rectangle body, float y, float progress,
+                              float red, float green, float blue) {
+        float packedColor = batch.getPackedColor();
+        batch.setColor(red, green, blue, 0.35f);
+        batch.draw(barPixel, body.x, y, body.width, 0.07f);
+        if (progress > 0) {
+            batch.setColor(red, green, blue, 1f);
+            batch.draw(barPixel, body.x, y, body.width * progress, 0.07f);
+        }
+        batch.setPackedColor(packedColor);
     }
 
     private int animationFor(RuntimeMotion motion) {

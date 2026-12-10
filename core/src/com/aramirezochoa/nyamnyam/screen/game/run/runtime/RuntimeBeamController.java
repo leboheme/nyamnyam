@@ -22,7 +22,6 @@ public final class RuntimeBeamController implements ActorController<RuntimeActor
     private final float range;
     private final float damage;
     private final float speed;
-    private final boolean fullCharge;
     private final RuntimeBeamRenderer renderer;
     private final Vector2 bubblePosition = new Vector2();
     private RuntimeActor actor;
@@ -35,7 +34,7 @@ public final class RuntimeBeamController implements ActorController<RuntimeActor
 
     public RuntimeBeamController(RuntimeWorld world, BubbleTerrain terrain,
                                  TextureAtlas atlas,
-                                 MediaManager media, int direction, float range, float damage, float speed, boolean fullCharge, RuntimeBeamRenderer renderer) {
+                                 MediaManager media, int direction, float range, float damage, float speed, RuntimeBeamRenderer renderer) {
         this.world = world;
         this.terrain = terrain;
         this.atlas = atlas;
@@ -44,7 +43,6 @@ public final class RuntimeBeamController implements ActorController<RuntimeActor
         this.range = range;
         this.damage = damage;
         this.speed = speed;
-        this.fullCharge = fullCharge;
         this.renderer = renderer;
     }
 
@@ -107,7 +105,7 @@ public final class RuntimeBeamController implements ActorController<RuntimeActor
     private boolean applyImpact(RuntimeActor beam, RuntimeActor target) {
         RuntimeActor shooter = projectile.getSource();
         RuntimeActor source = shooter == null ? beam : shooter;
-        if (fullCharge && RuntimeBubbleCapture.trap(target, source, atlas)) return true;
+        if (RuntimeBubbleCapture.trap(target, source, atlas)) return true;
         RuntimeWearReceiver wear = target.getComponent(RuntimeWearReceiver.class);
         if (wear != null) wear.receiveWear(target, source, damage);
         return true;

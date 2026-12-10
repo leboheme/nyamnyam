@@ -159,7 +159,7 @@ La caída propia mantiene una velocidad terminal común del mundo, independiente
 
 ### P7.A · Ciclo básico de combate
 
-Beam se convierte en burbuja vacía al alcanzar su límite de distancia o topar con terreno. El mordisco y el Beam parcial aplican desgaste. El Beam a carga máxima captura al acertar a una criatura capturable, con la resistencia que tenga en ese momento. Si la captura no se puede completar, aplica desgaste. El cautivo queda suspendido y sigue contando para el encuentro. Agotar la resistencia de una criatura libre la derrota o activa su reacción de derrota propia. Una criatura vulnerable puede recibir un impacto por ataque a la cadencia del protagonista. El destello y la vibración son visuales. Cada especie conserva sus reacciones propias al desgaste. El aturdimiento se aplica mediante efectos explícitos y termina al expirar su duración o al recibir un golpe que provoque sobresalto o derrota. Las burbujas físicas sirven para rebotar y encadenar estallidos y no infligen daño. El contacto pasivo con ambos no daña a Nyam por defecto. Algunas criaturas tienen un ataque de contacto propio. Los valores de resistencia y los efectos de ataques concretos están en el [documento de criaturas](CREATURES.md#criaturas-implementadas).
+Beam se convierte en burbuja vacía al alcanzar su límite de distancia o topar con terreno. El mordisco aplica desgaste. El Beam intenta capturar al acertar a una criatura capturable, con la resistencia que tenga en ese momento. Si la captura no se puede completar, aplica desgaste. El cautivo queda suspendido y sigue contando para el encuentro. Agotar la resistencia de una criatura libre la derrota o activa su reacción de derrota propia. Una criatura vulnerable puede recibir un impacto por ataque a la cadencia del protagonista. El destello y la vibración son visuales. Cada especie conserva sus reacciones propias al desgaste. El aturdimiento se aplica mediante efectos explícitos y termina al expirar su duración o al recibir un golpe que provoque sobresalto o derrota. Las burbujas físicas sirven para rebotar y encadenar estallidos y no infligen daño. El contacto pasivo con ambos no daña a Nyam por defecto. Algunas criaturas tienen un ataque de contacto propio. Los valores de resistencia y los efectos de ataques concretos están en el [documento de criaturas](CREATURES.md#criaturas-implementadas).
 
 La autoría de emisores y el alcance de las variantes están en [REMAKE_DIRECTION.md](REMAKE_DIRECTION.md#emisores-de-burbujas).
 
@@ -176,7 +176,7 @@ Cada área queda resuelta cuando no quedan enemigos vivos. La comida, los pickup
 
 ### P7.B · Ataque libre y comida común
 
-El ataque básico no consume salivación ni otro recurso. Los protagonistas tienen controles separados de melee y activo. En Nyam, el activo ejecuta el Beam cargado y abre una recuperación proporcional a la carga. Los detalles del control están en [CHARACTERS.md](CHARACTERS.md#esquema-común-de-ataque). Las burbujas vacías pueden servir de apoyo en plataformas; no se recogen para recargar ataques.
+El ataque básico no consume salivación ni otro recurso. Los protagonistas tienen controles separados de melee y activo. En Nyam, pulsar el activo ejecuta el Beam si está listo. Al lanzarlo empieza el cooldown del activo y, en paralelo, la recuperación que bloquea el mordisco. Los detalles del control están en [CHARACTERS.md](CHARACTERS.md#esquema-común-de-ataque). Las burbujas vacías pueden servir de apoyo en plataformas; no se recogen para recargar ataques.
 
 La recogida de comida se describe en [P9.A](#p9a--comida-bebidas-y-economía).
 
@@ -272,7 +272,7 @@ Una mutación cuantitativa modifica stats; una mecánica añade, elimina o reemp
 
 ### P9.D · Activas futuras
 
-Se contempla una activa equipada, con recarga por salas y efectos excepcionalmente fuertes que manipulan el combate. Capturar a todos los enemigos, alterar burbujas existentes o reventarlas son ejemplos exploratorios, no un catálogo ni reglas de activación definitivas. No forman parte de esta iteración.
+El ataque a distancia es la habilidad activa de cada protagonista. Los futuros objetos activos podrán modificar o transformar esa habilidad. El kit inicial de Nyam y las reglas de cooldown están en [CHARACTERS.md](CHARACTERS.md#activo-beam). El catálogo de efectos queda por definir.
 
 ## P10 · Percepción y criaturas
 

@@ -8,12 +8,11 @@ public final class PlayerInput {
     public boolean crouch;
     public boolean action;
     public DirectionType meleeDirection;
-    public boolean rangedHeld;
-    public boolean rangedReleased;
+    public boolean activePressed;
 
     public void clear() {
         left = right = jump = crouch = action = false;
         meleeDirection = null;
-        rangedHeld = rangedReleased = false;
+        activePressed = false;
     }
 }

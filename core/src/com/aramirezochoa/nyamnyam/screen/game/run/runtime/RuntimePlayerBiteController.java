@@ -1,5 +1,6 @@
 package com.aramirezochoa.nyamnyam.screen.game.run.runtime;
 
+import com.aramirezochoa.nyamnyam.screen.game.run.ActiveCooldown;
 import com.aramirezochoa.nyamnyam.screen.game.run.CharacterStats;
 import com.aramirezochoa.nyamnyam.screen.game.run.CharacterStats.Stat;
 import com.aramirezochoa.nyamnyam.screen.game.run.actor.DirectionType;
@@ -22,34 +23,32 @@ public final class RuntimePlayerBiteController implements RuntimeComponent {
     private final RuntimePlayerFireController fire;
     private PendingAttack pending = PendingAttack.NONE;
     private float gestureRemaining;
-    private boolean wasRangedHeld;
-    private float heldSeconds;
-    private float fullChargeSeconds;
-    private float cooldown;
+    private final ActiveCooldown activeCooldown;
+    private float biteCooldown;
     private float recoveryRemaining;
     private float recoveryDuration;
-    private float pendingShotCharge;
 
-    RuntimePlayerBiteController(RuntimeActor player, TextureAtlas atlas, MediaManager media, CharacterStats stats) {
+    RuntimePlayerBiteController(RuntimeActor player, TextureAtlas atlas, MediaManager media, CharacterStats stats,
+                                ActiveCooldown activeCooldown) {
         this.player = player;
         this.stats = stats;
+        this.activeCooldown = activeCooldown;
         fire = new RuntimePlayerFireController(atlas, media);
         attack = player.addComponent(new RuntimeAttackComponent());
     }
 
     void updateInput(float deltaTime, RuntimeIntent intent, PlayerInput input) {
         recoveryRemaining = Math.max(0, recoveryRemaining - deltaTime);
-        cooldown = Math.max(0, cooldown - deltaTime);
+        biteCooldown = Math.max(0, biteCooldown - deltaTime);
+        activeCooldown.advance(deltaTime);
         gestureRemaining = Math.max(0, gestureRemaining - deltaTime);
         pending = PendingAttack.NONE;
         if (!player.getCollision().active || player.getComponent(RuntimePlayerComponent.class).isDefeated()) {
-            wasRangedHeld = false;
-            heldSeconds = 0;
             gestureRemaining = 0;
             return;
         }
 
-        boolean rangedHasPriority = input.rangedHeld || input.rangedReleased;
+        boolean rangedHasPriority = input.activePressed && activeCooldown.isReady();
         if (!rangedHasPriority && gestureRemaining > 0) {
             intent.facing = gestureFacing;
         } else if (!rangedHasPriority && input.meleeDirection != null) {
@@ -58,43 +57,18 @@ public final class RuntimePlayerBiteController implements RuntimeComponent {
             intent.facing = intent.horizontal > 0 ? DirectionType.RIGHT : DirectionType.LEFT;
         }
 
-        if (input.rangedHeld) {
-            gestureRemaining = 0;
-            if (!wasRangedHeld) {
-                float capacity = (ATTACK_FULL_CHARGE_REFERENCE_SECONDS - NYAM_SHOT_MIN_HOLD_SECONDS)
-                        / (float) Math.pow(stats.get(Stat.CADENCE), ATTACK_CHARGE_CADENCE_EXPONENT);
-                fullChargeSeconds = NYAM_SHOT_MIN_HOLD_SECONDS + capacity;
-            }
-            heldSeconds += deltaTime;
-        } else {
-            if (input.rangedReleased && wasRangedHeld
-                    && heldSeconds >= NYAM_SHOT_MIN_HOLD_SECONDS && recoveryRemaining == 0) {
-                pendingShotCharge = chargeProgress();
-                pending = PendingAttack.SHOT;
-            } else if (cooldown == 0 && recoveryRemaining == 0
-                    && (input.action || input.meleeDirection != null)) {
-                pending = PendingAttack.BITE;
-            }
-            heldSeconds = 0;
+        if (rangedHasPriority) {
+            pending = PendingAttack.SHOT;
+        } else if (biteCooldown == 0 && recoveryRemaining == 0
+                && (input.action || input.meleeDirection != null)) {
+            pending = PendingAttack.BITE;
         }
-        wasRangedHeld = input.rangedHeld;
         if (pending != PendingAttack.NONE) attackFacing = intent.facing;
     }
 
     float recoveryProgress() { return recoveryDuration > 0 ? recoveryRemaining / recoveryDuration : 0; }
 
-    float attackBarProgress() {
-        if (recoveryRemaining > 0) return recoveryProgress();
-        if (wasRangedHeld && heldSeconds > NYAM_SHOT_MIN_HOLD_SECONDS) {
-            return chargeProgress();
-        }
-        return 0;
-    }
-
-    private float chargeProgress() {
-        if (heldSeconds >= fullChargeSeconds) return 1f;
-        return Math.max(0f, (heldSeconds - NYAM_SHOT_MIN_HOLD_SECONDS) / (fullChargeSeconds - NYAM_SHOT_MIN_HOLD_SECONDS));
-    }
+    float activeCooldownProgress() { return activeCooldown.progress(); }
 
     public void resolvePendingAttack() {
         PendingAttack action = pending;
@@ -105,14 +79,17 @@ public final class RuntimePlayerBiteController implements RuntimeComponent {
         float range = stats.get(Stat.RANGE);
         float damage = stats.get(Stat.DAMAGE);
         if (action == PendingAttack.SHOT) {
-            float charge = pendingShotCharge;
             float power = stats.get(Stat.POWER);
-            float shotRange = NYAM_BEAM_MIN_RANGE_TILES + range * charge;
-            float shotDamage = damage * (NYAM_BEAM_MIN_DAMAGE_FACTOR + (1f - NYAM_BEAM_MIN_DAMAGE_FACTOR) * charge);
+            float shotRange = NYAM_BEAM_MIN_RANGE_TILES + range;
             float shotSpeed = NYAM_BEAM_BASE_SPEED * (1f + NYAM_BEAM_POWER_SPEED_FACTOR
                     * (power - NYAM_BEAM_POWER_REFERENCE));
-            fire.fire(player, attackFacing, shotRange, shotDamage, shotSpeed, charge >= 1f);
-            recoveryDuration = NYAM_FULL_SHOT_RECOVERY_SECONDS * charge / (1f + NYAM_RECOVERY_POWER_FACTOR * power);
+            fire.fire(player, attackFacing, shotRange, damage, shotSpeed);
+            float cooldown = ACTIVE_COOLDOWN_MIN_SECONDS
+                    + (ACTIVE_COOLDOWN_REFERENCE_SECONDS - ACTIVE_COOLDOWN_MIN_SECONDS)
+                    / (float) Math.pow(stats.get(Stat.CADENCE), ACTIVE_COOLDOWN_CADENCE_EXPONENT);
+            activeCooldown.start(cooldown);
+            gestureRemaining = 0;
+            recoveryDuration = NYAM_SHOT_RECOVERY_REFERENCE_SECONDS / (1f + NYAM_RECOVERY_POWER_FACTOR * power);
             recoveryRemaining = recoveryDuration;
             return;
         }
@@ -132,7 +109,7 @@ public final class RuntimePlayerBiteController implements RuntimeComponent {
         attack.close();
 
         gestureRemaining = NYAM_BITE_GESTURE_SECONDS;
-        cooldown = 1f / stats.get(Stat.CADENCE);
+        biteCooldown = 1f / stats.get(Stat.CADENCE);
     }
 
     private boolean applyBite(RuntimeActor source, RuntimeActor target, float damage) {

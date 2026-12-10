@@ -10,7 +10,7 @@ import com.badlogic.gdx.math.Vector2;
 
 import static com.aramirezochoa.nyamnyam.screen.game.run.PrototypeBalance.*;
 
-/** Places Nyam's charged shot at the front of the resolved player body. */
+/** Places Nyam's active shot at the front of the resolved player body. */
 final class RuntimePlayerFireController {
     private final TextureAtlas atlas;
     private final MediaManager media;
@@ -21,7 +21,7 @@ final class RuntimePlayerFireController {
         this.media = media;
     }
 
-    void fire(RuntimeActor player, DirectionType direction, float range, float damage, float speed, boolean fullCharge) {
+    void fire(RuntimeActor player, DirectionType direction, float range, float damage, float speed) {
         RuntimeWorld world = RuntimeExecutionContext.currentWorld();
         BubbleTerrain terrain = new BubbleTerrain(RuntimeExecutionContext.currentTerrain());
         Rectangle body = player.getCollision().bounds;
@@ -38,7 +38,7 @@ final class RuntimePlayerFireController {
         RuntimeBeamRenderer renderer = new RuntimeBeamRenderer(atlas);
         beam.setRenderer(renderer);
         RuntimeActorBehavior.attach(beam, new RuntimeBeamController(world, terrain,
-                atlas, media, right ? 1 : -1, range, damage, speed, fullCharge, renderer));
+                atlas, media, right ? 1 : -1, range, damage, speed, renderer));
         world.add(beam);
         player.getComponent(RuntimePlayerRenderer.class).showShot();
         media.playSound(MediaManager.SOUND_SHOT);

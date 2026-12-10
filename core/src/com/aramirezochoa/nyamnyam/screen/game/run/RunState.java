@@ -10,6 +10,10 @@ public class RunState {
     private final ToothHealth toothHealth = new ToothHealth();
     private final CharacterStats characterStats = CharacterStats.nyam();
 
+    private final ActiveCooldown activeCooldown = new ActiveCooldown();
+
+    public ActiveCooldown getActiveCooldown() { return activeCooldown; }
+
     public ToothHealth getToothHealth() { return toothHealth; }
 
     public CharacterStats getCharacterStats() { return characterStats; }
