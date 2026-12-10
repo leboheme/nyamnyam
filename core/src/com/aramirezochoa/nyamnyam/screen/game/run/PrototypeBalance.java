@@ -118,7 +118,7 @@ public final class PrototypeBalance {
     public static final float NYAM_SHOT_FORWARD_FRACTION = 0.8f;
 
     public static final float NYAM_BITE_GESTURE_SECONDS = 0.08f;
-    public static final float NYAM_BITE_TAP_SECONDS = 0.18f;
+    public static final float NYAM_SHOT_MIN_HOLD_SECONDS = 0.12f;
     public static final float NYAM_BITE_REACH_REFERENCE_TILES = 0.75f;
     public static final float NYAM_BITE_RANGE_REFERENCE = 3f;
     public static final float NYAM_BITE_RANGE_SCALE = 9f;

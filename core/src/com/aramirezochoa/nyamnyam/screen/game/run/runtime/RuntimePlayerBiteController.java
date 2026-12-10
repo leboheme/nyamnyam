@@ -54,19 +54,16 @@ public final class RuntimePlayerBiteController implements RuntimeComponent {
                 if (gestureRemaining == 0) {
                     facing = input.shotDirection == null ? intent.facing : input.shotDirection;
                 }
-                float capacity = (ATTACK_FULL_CHARGE_REFERENCE_SECONDS - NYAM_BITE_TAP_SECONDS)
+                float capacity = (ATTACK_FULL_CHARGE_REFERENCE_SECONDS - NYAM_SHOT_MIN_HOLD_SECONDS)
                         / (float) Math.pow(stats.get(Stat.CADENCE), ATTACK_CHARGE_CADENCE_EXPONENT);
-                fullChargeSeconds = NYAM_BITE_TAP_SECONDS + capacity;
+                fullChargeSeconds = NYAM_SHOT_MIN_HOLD_SECONDS + capacity;
+                if (cooldown == 0 && recoveryRemaining == 0) pending = PendingAttack.BITE;
             }
             heldSeconds += deltaTime;
         } else {
-            if (wasHeld && heldSeconds > NYAM_BITE_TAP_SECONDS) {
-                if (recoveryRemaining == 0) {
-                    pendingShotCharge = chargeProgress();
-                    pending = PendingAttack.SHOT;
-                }
-            } else if (wasHeld && cooldown == 0 && recoveryRemaining == 0) {
-                pending = PendingAttack.BITE;
+            if (wasHeld && heldSeconds >= NYAM_SHOT_MIN_HOLD_SECONDS && recoveryRemaining == 0) {
+                pendingShotCharge = chargeProgress();
+                pending = PendingAttack.SHOT;
             }
             heldSeconds = 0;
         }
@@ -80,7 +77,7 @@ public final class RuntimePlayerBiteController implements RuntimeComponent {
 
     float attackBarProgress() {
         if (recoveryRemaining > 0) return recoveryProgress();
-        if (wasHeld && heldSeconds > NYAM_BITE_TAP_SECONDS) {
+        if (wasHeld && heldSeconds > NYAM_SHOT_MIN_HOLD_SECONDS) {
             return chargeProgress();
         }
         return 0;
@@ -88,7 +85,7 @@ public final class RuntimePlayerBiteController implements RuntimeComponent {
 
     private float chargeProgress() {
         if (heldSeconds >= fullChargeSeconds) return 1f;
-        return Math.max(0f, (heldSeconds - NYAM_BITE_TAP_SECONDS) / (fullChargeSeconds - NYAM_BITE_TAP_SECONDS));
+        return Math.max(0f, (heldSeconds - NYAM_SHOT_MIN_HOLD_SECONDS) / (fullChargeSeconds - NYAM_SHOT_MIN_HOLD_SECONDS));
     }
 
     public void resolvePendingAttack() {
