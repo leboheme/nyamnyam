@@ -106,12 +106,13 @@ El [ciclo básico de combate](GAME_DESIGN.md#p7a--ciclo-básico-de-combate) fija
 | Interactuar con puertas frontales y portales | W |
 | Saltar y rebotar | ↑ |
 | Bajar por una plataforma fina | S (mantener) + ↑ (pulsar) |
-| Disparar a la izquierda | ← |
-| Disparar a la derecha | → |
+| Morder a la izquierda | ← (mantener para repetir) |
+| Morder a la derecha | → (mantener para repetir) |
+| Cargar y disparar el Beam | Espacio (mantener y soltar) |
 | Overlay de terreno, percepción y cajas de actores | F10 |
 | Tramos caminables y proyecciones de subida por perfil de 1, 2 y 3 tiles, y apagado | F11 (cíclico) |
 
-Las flechas de ataque orientan al protagonista mientras están pulsadas. La marcha puede seguir en sentido contrario. Si se mantienen las dos flechas, se cancelan entre sí. Al pulsar una flecha de ataque o el botón táctil, Nyam muerde en la dirección fijada si el mordisco está disponible. Mantener y soltar ejecuta el Beam en esa dirección cuando se alcanza el tiempo mínimo. Las acciones de juego mantenidas se procesan por separado de las acciones puntuales del menú. `GamePad` envía las cuatro acciones táctiles de movimiento, ataque y salto a `RunRuntime`. En Desktop, `DebugConsole` ofrece `seed`, `restart`, `killall`, `stunall`, `spawn` y `stats`. `killall` pide la derrota de las criaturas activas y el estallido normal de las burbujas de la sala. `stunall` usa a Nyam como origen para aturdir durante dos segundos a las criaturas vulnerables de la sala actual. `spawn list` muestra los IDs disponibles y `stats` muestra los stats activos de Nyam. `stats <damage|range|cadence|power|speed> <valor>` modifica el stat durante la run y conserva el cambio al cambiar de sala. Las pruebas están en [PROTOTYPE.md](PROTOTYPE.md).
+Las flechas orientan los mordiscos y se cancelan entre sí. El botón táctil de ataque repite el mordisco hacia donde mira Nyam. En esta prueba, Espacio tiene prioridad durante la carga. Nyam puede girar con el movimiento y el Beam sale según la orientación al soltar. Al terminar la recuperación, el mordisco se reanuda si se sigue manteniendo su control. Las acciones de juego mantenidas se procesan por separado de las acciones puntuales del menú. `GamePad` envía las cuatro acciones táctiles de movimiento, ataque y salto a `RunRuntime`. En Desktop, `DebugConsole` ofrece `seed`, `restart`, `killall`, `stunall`, `spawn` y `stats`. `killall` pide la derrota de las criaturas activas y el estallido normal de las burbujas de la sala. `stunall` usa a Nyam como origen para aturdir durante dos segundos a las criaturas vulnerables de la sala actual. `spawn list` muestra los IDs disponibles y `stats` muestra los stats activos de Nyam. `stats <damage|range|cadence|power|speed> <valor>` modifica el stat durante la run y conserva el cambio al cambiar de sala. Las pruebas están en [PROTOTYPE.md](PROTOTYPE.md).
 
 `room <nombre>` busca una pieza en todos los mundos compilados y abre una run de una sola sala con el primer layout del catálogo. Por ejemplo, `room hoppers`. Si el nombre coincide con varias piezas, usa la ruta completa, como `room world_01/1x1/hoppers`. `restart` recarga la misma pieza y `seed <número>` vuelve al recorrido generado.
 

@@ -1,14 +1,14 @@
 # Nyam Nyam — Personajes jugables
 
-Nyam, Gluty y Tfly comparten el gesto de ataque, pero resuelven el alcance, el control de enemigos y la movilidad con habilidades propias. El [GDD](GAME_DESIGN.md#p7a--ciclo-básico-de-combate) recoge las reglas de combate y de las burbujas. El [diseño histórico](LEGACY_GAME_DESIGN.md#playable-characters) describe sus versiones anteriores.
+Nyam, Gluty y Tfly comparten los controles de ataque, pero resuelven el alcance, el control de enemigos y la movilidad con habilidades propias. El [GDD](GAME_DESIGN.md#p7a--ciclo-básico-de-combate) recoge las reglas de combate y de las burbujas. El [diseño histórico](LEGACY_GAME_DESIGN.md#playable-characters) describe sus versiones anteriores.
 
 > Este documento recoge el diseño de personajes. El prototipo prueba a Nyam. Ya usa los cinco stats acordados. El mínimo de salto al borde está implementado con un valor provisional pendiente de probar en juego. La integración vigente se describe en [REMAKE_DIRECTION.md](REMAKE_DIRECTION.md).
 
 ## Esquema común de ataque
 
-- Al pulsar se ejecuta un ataque melee si está disponible, aunque se mantenga el botón para cargar. Cada golpe requiere su propia pulsación.
-- Mantener el botón durante al menos el tiempo mínimo y soltar ejecuta un ataque cargado. La proporción de barra llena va de 0 a 1 y el efecto especial se habilita con la barra llena.
-- Tras lanzar, el protagonista puede moverse mientras se recupera. Ambos ataques quedan bloqueados hasta que termine la recuperación. La misma barra que muestra la carga se vacía durante la espera. Cada personaje puede representar el esfuerzo con su propia animación.
+- El botón de melee ataca al pulsar y repite según Cadence mientras se mantiene.
+- El botón de activo carga el ataque a distancia y tiene prioridad sobre el melee. Soltar tras el tiempo mínimo ejecuta el ataque cargado. La proporción de barra llena va de 0 a 1 y el efecto especial se habilita con la barra llena.
+- Tras lanzar, el protagonista puede moverse mientras se recupera. Ambos ataques quedan bloqueados hasta que termine la recuperación. La misma barra que muestra la carga se vacía durante la espera. Cada personaje puede representar el esfuerzo con su propia animación. Si el jugador sigue manteniendo melee, el ataque se reanuda cuando está disponible.
 - El ataque cargado puede ser un proyectil, una extensión del cuerpo u otro gesto propio del personaje. Su ciclo se define en cada kit.
 
 ## Stats y valores iniciales
@@ -32,14 +32,14 @@ Nyam muerde de cerca y carga un Beam en la boca. Puede crear burbujas para apoya
 
 ### Mordisco
 
-El impacto se comprueba una sola vez al pulsar. El área tiene una base ancha en la cara delantera del cuerpo y un frente redondeado. La altura acompaña la postura de Nyam. El ataque aplica `Damage × 1` tanto a una criatura libre como al cautivo de una burbuja que reviente con el mordisco.
+El impacto se comprueba una sola vez por mordisco. El área tiene una base ancha en la cara delantera del cuerpo y un frente redondeado. La altura acompaña la postura de Nyam. El ataque aplica `Damage × 1` tanto a una criatura libre como al cautivo de una burbuja que reviente con el mordisco.
 
 - **Intervalo entre mordiscos** = `1 ÷ Cadence` segundos. Nyam empieza con **1,25 s**. La cadencia del mordisco no tiene un techo adicional.
 - **Alcance frontal** = `0,75 × (1 + (Range − 3) ÷ (Range + 9))` tiles, medido desde el borde del cuerpo. Son **0,75 tiles** al empezar, **0,5** en el mínimo y un alcance que se aproxima a **1,5 tiles** con valores extremos.
 
 ### Carga y Beam
 
-El Beam requiere mantener el botón al menos **0,12 s**. Ese umbral cubre el gesto de mordisco de **0,08 s** y un pequeño margen. Tras ese umbral, la barra acumula una unidad por segundo. La referencia común es **4 s desde la pulsación a Cadence 1**. La capacidad de llenado se divide por la raíz cúbica de Cadence.
+El Beam requiere mantener su botón al menos **0,12 s** y se lanza en la dirección hacia la que mira Nyam al soltar. Tras ese umbral, la barra acumula una unidad por segundo. La referencia común es **4 s desde la pulsación a Cadence 1**. La capacidad de llenado se divide por la raíz cúbica de Cadence.
 
 | Magnitud | Regla | Con los stats iniciales |
 | --- | --- | --- |

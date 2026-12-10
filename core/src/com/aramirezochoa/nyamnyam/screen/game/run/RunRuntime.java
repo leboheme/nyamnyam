@@ -59,9 +59,12 @@ public class RunRuntime {
         input.crouch = keyboardEnabled && Gdx.input.isKeyPressed(Input.Keys.S);
         input.jump = touchInput.jump || keyboardEnabled && Gdx.input.isKeyPressed(Input.Keys.UP);
         input.action = touchInput.action;
-        boolean shootLeft = keyboardEnabled && Gdx.input.isKeyPressed(Input.Keys.LEFT);
-        boolean shootRight = keyboardEnabled && Gdx.input.isKeyPressed(Input.Keys.RIGHT);
-        input.shotDirection = shootLeft == shootRight ? null : shootLeft ? DirectionType.LEFT : DirectionType.RIGHT;
+        boolean meleeLeft = keyboardEnabled && Gdx.input.isKeyPressed(Input.Keys.LEFT);
+        boolean meleeRight = keyboardEnabled && Gdx.input.isKeyPressed(Input.Keys.RIGHT);
+        input.meleeDirection = meleeLeft == meleeRight ? null : meleeLeft ? DirectionType.LEFT : DirectionType.RIGHT;
+        boolean rangedHeld = keyboardEnabled && Gdx.input.isKeyPressed(Input.Keys.SPACE);
+        input.rangedReleased = keyboardEnabled && input.rangedHeld && !rangedHeld;
+        input.rangedHeld = rangedHeld;
         if (keyboardEnabled && Gdx.input.isKeyJustPressed(Input.Keys.W)) roomRuntime.interact();
         if (!roomRuntime.getRuntimePlayer().getCollision().active) input.clear();
         roomRuntime.update(deltaTime);

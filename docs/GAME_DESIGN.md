@@ -176,7 +176,7 @@ Cada área queda resuelta cuando no quedan enemigos vivos. La comida, los pickup
 
 ### P7.B · Ataque libre y comida común
 
-El ataque básico no consume salivación ni otro recurso. La pulsación ejecuta el mordisco si está disponible. Si Nyam mantiene el botón el tiempo mínimo, también puede lanzar el Beam al soltar. El lanzamiento abre una recuperación proporcional a la carga. Las burbujas vacías pueden servir de apoyo en plataformas; no se recogen para recargar ataques.
+El ataque básico no consume salivación ni otro recurso. Los protagonistas tienen controles separados de melee y activo. En Nyam, el activo ejecuta el Beam cargado y abre una recuperación proporcional a la carga. Los detalles del control están en [CHARACTERS.md](CHARACTERS.md#esquema-común-de-ataque). Las burbujas vacías pueden servir de apoyo en plataformas; no se recogen para recargar ataques.
 
 La recogida de comida se describe en [P9.A](#p9a--comida-bebidas-y-economía).
 

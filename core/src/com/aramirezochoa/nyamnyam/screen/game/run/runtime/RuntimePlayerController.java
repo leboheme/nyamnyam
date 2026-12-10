@@ -23,11 +23,6 @@ public final class RuntimePlayerController implements ActorController<RuntimeAct
         intent.horizontal = (input.right ? 1 : 0) - (input.left ? 1 : 0);
         intent.jump = input.jump;
         intent.crouch = input.crouch;
-        if (bite.updateInput(deltaTime, intent, input)) return;
-        if (input.shotDirection != null) {
-            intent.facing = input.shotDirection;
-        } else if (intent.horizontal != 0) {
-            intent.facing = intent.horizontal > 0 ? DirectionType.RIGHT : DirectionType.LEFT;
-        }
+        bite.updateInput(deltaTime, intent, input);
     }
 }

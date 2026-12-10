@@ -15,14 +15,14 @@ public final class RuntimePlayerBiteController implements RuntimeComponent {
     private final CharacterStats stats;
     private CombatShape gestureShape;
     private float gestureShapeRange;
-    private DirectionType facing;
+    private DirectionType attackFacing;
     private DirectionType gestureFacing;
     private enum PendingAttack { NONE, BITE, SHOT }
 
     private final RuntimePlayerFireController fire;
     private PendingAttack pending = PendingAttack.NONE;
     private float gestureRemaining;
-    private boolean wasHeld;
+    private boolean wasRangedHeld;
     private float heldSeconds;
     private float fullChargeSeconds;
     private float cooldown;
@@ -37,47 +37,55 @@ public final class RuntimePlayerBiteController implements RuntimeComponent {
         attack = player.addComponent(new RuntimeAttackComponent());
     }
 
-    boolean updateInput(float deltaTime, RuntimeIntent intent, PlayerInput input) {
+    void updateInput(float deltaTime, RuntimeIntent intent, PlayerInput input) {
         recoveryRemaining = Math.max(0, recoveryRemaining - deltaTime);
         cooldown = Math.max(0, cooldown - deltaTime);
         gestureRemaining = Math.max(0, gestureRemaining - deltaTime);
-        boolean held = input.action || input.shotDirection != null;
         pending = PendingAttack.NONE;
         if (!player.getCollision().active || player.getComponent(RuntimePlayerComponent.class).isDefeated()) {
-            wasHeld = false;
+            wasRangedHeld = false;
             heldSeconds = 0;
             gestureRemaining = 0;
-            return false;
+            return;
         }
-        if (held) {
-            if (!wasHeld) {
-                if (gestureRemaining == 0) {
-                    facing = input.shotDirection == null ? intent.facing : input.shotDirection;
-                }
+
+        boolean rangedHasPriority = input.rangedHeld || input.rangedReleased;
+        if (!rangedHasPriority && gestureRemaining > 0) {
+            intent.facing = gestureFacing;
+        } else if (!rangedHasPriority && input.meleeDirection != null) {
+            intent.facing = input.meleeDirection;
+        } else if (intent.horizontal != 0) {
+            intent.facing = intent.horizontal > 0 ? DirectionType.RIGHT : DirectionType.LEFT;
+        }
+
+        if (input.rangedHeld) {
+            gestureRemaining = 0;
+            if (!wasRangedHeld) {
                 float capacity = (ATTACK_FULL_CHARGE_REFERENCE_SECONDS - NYAM_SHOT_MIN_HOLD_SECONDS)
                         / (float) Math.pow(stats.get(Stat.CADENCE), ATTACK_CHARGE_CADENCE_EXPONENT);
                 fullChargeSeconds = NYAM_SHOT_MIN_HOLD_SECONDS + capacity;
-                if (cooldown == 0 && recoveryRemaining == 0) pending = PendingAttack.BITE;
             }
             heldSeconds += deltaTime;
         } else {
-            if (wasHeld && heldSeconds >= NYAM_SHOT_MIN_HOLD_SECONDS && recoveryRemaining == 0) {
+            if (input.rangedReleased && wasRangedHeld
+                    && heldSeconds >= NYAM_SHOT_MIN_HOLD_SECONDS && recoveryRemaining == 0) {
                 pendingShotCharge = chargeProgress();
                 pending = PendingAttack.SHOT;
+            } else if (cooldown == 0 && recoveryRemaining == 0
+                    && (input.action || input.meleeDirection != null)) {
+                pending = PendingAttack.BITE;
             }
             heldSeconds = 0;
         }
-        wasHeld = held;
-        if (!held && pending == PendingAttack.NONE && gestureRemaining == 0) return false;
-        intent.facing = facing;
-        return true;
+        wasRangedHeld = input.rangedHeld;
+        if (pending != PendingAttack.NONE) attackFacing = intent.facing;
     }
 
     float recoveryProgress() { return recoveryDuration > 0 ? recoveryRemaining / recoveryDuration : 0; }
 
     float attackBarProgress() {
         if (recoveryRemaining > 0) return recoveryProgress();
-        if (wasHeld && heldSeconds > NYAM_SHOT_MIN_HOLD_SECONDS) {
+        if (wasRangedHeld && heldSeconds > NYAM_SHOT_MIN_HOLD_SECONDS) {
             return chargeProgress();
         }
         return 0;
@@ -103,7 +111,7 @@ public final class RuntimePlayerBiteController implements RuntimeComponent {
             float shotDamage = damage * (NYAM_BEAM_MIN_DAMAGE_FACTOR + (1f - NYAM_BEAM_MIN_DAMAGE_FACTOR) * charge);
             float shotSpeed = NYAM_BEAM_BASE_SPEED * (1f + NYAM_BEAM_POWER_SPEED_FACTOR
                     * (power - NYAM_BEAM_POWER_REFERENCE));
-            fire.fire(player, facing, shotRange, shotDamage, shotSpeed, charge >= 1f);
+            fire.fire(player, attackFacing, shotRange, shotDamage, shotSpeed, charge >= 1f);
             recoveryDuration = NYAM_FULL_SHOT_RECOVERY_SECONDS * charge / (1f + NYAM_RECOVERY_POWER_FACTOR * power);
             recoveryRemaining = recoveryDuration;
             return;
@@ -115,7 +123,7 @@ public final class RuntimePlayerBiteController implements RuntimeComponent {
             gestureShape = CombatShape.roundedFront(reach);
             gestureShapeRange = range;
         }
-        gestureFacing = facing;
+        gestureFacing = attackFacing;
         RuntimeCombatSystem combat = RuntimeExecutionContext.currentCombat();
         attack.activate(gestureShape, gestureFacing, target -> target.getComponent(RuntimeWearReceiver.class) != null
                         || target.getComponent(RuntimeBubbleComponent.class) != null,
