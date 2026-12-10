@@ -4,10 +4,13 @@ import com.aramirezochoa.nyamnyam.screen.game.run.actor.ActorController;
 import com.aramirezochoa.nyamnyam.screen.game.run.actor.DirectionType;
 import com.aramirezochoa.nyamnyam.screen.game.run.actor.PlayerInput;
 
+import static com.aramirezochoa.nyamnyam.screen.game.run.PrototypeBalance.NYAM_MELEE_FACING_GRACE_SECONDS;
+
 /** Copies sampled player controls into the actor's current-frame intention. */
 public final class RuntimePlayerController implements ActorController<RuntimeActor> {
     private final RuntimePlayerBiteController bite;
     private RuntimeIntent intent;
+    private float meleeFacingGrace;
 
     RuntimePlayerController(RuntimePlayerBiteController bite) {
         this.bite = bite;
@@ -23,6 +26,19 @@ public final class RuntimePlayerController implements ActorController<RuntimeAct
         intent.horizontal = (input.right ? 1 : 0) - (input.left ? 1 : 0);
         intent.jump = input.jump;
         intent.crouch = input.crouch;
-        bite.updateInput(deltaTime, intent, input);
+        updateFacing(deltaTime, input);
+        bite.updateInput(deltaTime, intent.facing, input);
+    }
+
+    private void updateFacing(float deltaTime, PlayerInput input) {
+        if (input.meleeAimHeld) {
+            meleeFacingGrace = NYAM_MELEE_FACING_GRACE_SECONDS;
+            if (input.meleeDirection != null) intent.facing = input.meleeDirection;
+            return;
+        }
+        meleeFacingGrace = Math.max(0, meleeFacingGrace - deltaTime);
+        if (meleeFacingGrace == 0 && intent.horizontal != 0) {
+            intent.facing = intent.horizontal > 0 ? DirectionType.RIGHT : DirectionType.LEFT;
+        }
     }
 }

@@ -117,6 +117,7 @@ public final class PrototypeBalance {
     // Nyam's shot origin, reflected horizontally with facing direction.
     public static final float NYAM_SHOT_FORWARD_FRACTION = 0.8f;
 
+    public static final float NYAM_MELEE_FACING_GRACE_SECONDS = 1f;
     public static final float NYAM_BITE_GESTURE_SECONDS = 0.08f;
     public static final float NYAM_BITE_REACH_REFERENCE_TILES = 0.75f;
     public static final float NYAM_BITE_RANGE_REFERENCE = 3f;

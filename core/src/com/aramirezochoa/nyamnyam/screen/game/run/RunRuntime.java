@@ -61,6 +61,7 @@ public class RunRuntime {
         input.action = touchInput.action;
         boolean meleeLeft = keyboardEnabled && Gdx.input.isKeyPressed(Input.Keys.LEFT);
         boolean meleeRight = keyboardEnabled && Gdx.input.isKeyPressed(Input.Keys.RIGHT);
+        input.meleeAimHeld = meleeLeft || meleeRight;
         input.meleeDirection = meleeLeft == meleeRight ? null : meleeLeft ? DirectionType.LEFT : DirectionType.RIGHT;
         input.activePressed = keyboardEnabled && Gdx.input.isKeyJustPressed(Input.Keys.SPACE);
         if (keyboardEnabled && Gdx.input.isKeyJustPressed(Input.Keys.W)) roomRuntime.interact();

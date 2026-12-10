@@ -37,7 +37,7 @@ public final class RuntimePlayerBiteController implements RuntimeComponent {
         attack = player.addComponent(new RuntimeAttackComponent());
     }
 
-    void updateInput(float deltaTime, RuntimeIntent intent, PlayerInput input) {
+    void updateInput(float deltaTime, DirectionType facing, PlayerInput input) {
         recoveryRemaining = Math.max(0, recoveryRemaining - deltaTime);
         biteCooldown = Math.max(0, biteCooldown - deltaTime);
         activeCooldown.advance(deltaTime);
@@ -48,22 +48,13 @@ public final class RuntimePlayerBiteController implements RuntimeComponent {
             return;
         }
 
-        boolean rangedHasPriority = input.activePressed && activeCooldown.isReady();
-        if (!rangedHasPriority && gestureRemaining > 0) {
-            intent.facing = gestureFacing;
-        } else if (!rangedHasPriority && input.meleeDirection != null) {
-            intent.facing = input.meleeDirection;
-        } else if (intent.horizontal != 0) {
-            intent.facing = intent.horizontal > 0 ? DirectionType.RIGHT : DirectionType.LEFT;
-        }
-
-        if (rangedHasPriority) {
+        if (input.activePressed && activeCooldown.isReady()) {
             pending = PendingAttack.SHOT;
         } else if (biteCooldown == 0 && recoveryRemaining == 0
                 && (input.action || input.meleeDirection != null)) {
             pending = PendingAttack.BITE;
         }
-        if (pending != PendingAttack.NONE) attackFacing = intent.facing;
+        if (pending != PendingAttack.NONE) attackFacing = facing;
     }
 
     float recoveryProgress() { return recoveryDuration > 0 ? recoveryRemaining / recoveryDuration : 0; }
