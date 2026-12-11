@@ -30,7 +30,7 @@ final class BoofRenderer implements RuntimeComponent, CreaturePresentationRender
 
     @Override public void update(float deltaTime, RuntimeActor actor) {
         Animation<TextureAtlas.AtlasRegion> next = null;
-        CreatureAction action = actor.getComponent(RuntimeFSMCreatureController.class).currentKey();
+        CreatureAction action = actor.getComponent(CreatureBehaviorComponent.class).currentAction();
         if (action == CreatureAction.HOP) {
             next = actor.getMotion().velocity.y > 0 ? jump : fall;
         } else if (action == CreatureAction.DROP) {

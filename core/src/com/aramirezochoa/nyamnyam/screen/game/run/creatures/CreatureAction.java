@@ -1,6 +1,6 @@
 package com.aramirezochoa.nyamnyam.screen.game.run.creatures;
 
-/** Semantic action exposed by a creature brain to movement and presentation. */
+/** Semantic action exposed by a creature strategy to movement and presentation. */
 public enum CreatureAction {
     ADVANCE,
     PANIC,
@@ -15,6 +15,5 @@ public enum CreatureAction {
     BITE_WARNING,
     STUNNED,
     HURT,
-    CAPTURED,
     DEFEATED
 }

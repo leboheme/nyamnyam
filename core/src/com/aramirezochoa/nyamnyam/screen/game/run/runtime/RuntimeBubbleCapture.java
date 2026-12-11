@@ -2,8 +2,7 @@ package com.aramirezochoa.nyamnyam.screen.game.run.runtime;
 
 import com.aramirezochoa.nyamnyam.Constant;
 import com.aramirezochoa.nyamnyam.screen.game.run.BubbleTerrain;
-import com.aramirezochoa.nyamnyam.screen.game.run.creatures.RuntimeFSMCreatureController;
-import com.aramirezochoa.nyamnyam.screen.game.run.creatures.CreatureType;
+import com.aramirezochoa.nyamnyam.screen.game.run.creatures.CreatureBehaviorComponent;
 import com.aramirezochoa.nyamnyam.screen.game.run.creatures.RuntimeCreatureComponent;
 import com.badlogic.gdx.graphics.g2d.TextureAtlas;
 import com.badlogic.gdx.math.Rectangle;
@@ -23,8 +22,7 @@ final class RuntimeBubbleCapture implements RuntimeComponent {
     }
 
     static boolean trap(RuntimeActor target, RuntimeActor captor, TextureAtlas atlas) {
-        RuntimeCreatureComponent creature = target.getComponent(RuntimeCreatureComponent.class);
-        if (creature == null || creature.getType() == CreatureType.WALKER_X) return false;
+        if (target.getComponent(RuntimeCreatureComponent.class) == null) return false;
         RuntimeCombatComponent combat = target.getComponent(RuntimeCombatComponent.class);
         if (combat != null && !combat.isActive()) return false;
 
@@ -59,8 +57,8 @@ final class RuntimeBubbleCapture implements RuntimeComponent {
         target.getCollision().active = false;
         target.getLifecycle().deactivate();
         world.add(bubble);
-        RuntimeFSMCreatureController controller = target.getComponent(RuntimeFSMCreatureController.class);
-        if (controller != null) controller.onCaptured(target);
+        CreatureBehaviorComponent behavior = target.getComponent(CreatureBehaviorComponent.class);
+        if (behavior != null) behavior.resetBehavior(target);
         return true;
     }
 
@@ -83,16 +81,16 @@ final class RuntimeBubbleCapture implements RuntimeComponent {
         captive.capturePreviousCollisionBounds();
         captive.getCollision().active = true;
         captive.getLifecycle().reset();
-        RuntimeFSMCreatureController controller = captive.getComponent(RuntimeFSMCreatureController.class);
+        CreatureBehaviorComponent behavior = captive.getComponent(CreatureBehaviorComponent.class);
         if (expired) {
             RuntimeAngerComponent anger = captive.getComponent(RuntimeAngerComponent.class);
             if (anger != null) anger.start(captive);
-            if (controller != null) controller.onReleased(captive);
+            if (behavior != null) behavior.resetBehavior(captive);
             return;
         }
 
         RuntimeWearReceiver wear = captive.getComponent(RuntimeWearReceiver.class);
         if (wear != null) wear.receiveWear(captive, source == null ? captor : source, damage);
-        if (controller != null && (combat == null || combat.isActive())) controller.onBurstReleased(captive);
+        if (behavior != null && (combat == null || combat.isActive())) behavior.onBurstReleased(captive);
     }
 }

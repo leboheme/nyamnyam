@@ -44,8 +44,8 @@ public final class RuntimeCreatureFactory {
                 actor.addComponent(new RuntimeHurtboxes(
                         CombatShape.localRectangle(new Rectangle(0, zoneSize / 4, zoneSize, zoneSize)),
                         CombatShape.localRectangle(new Rectangle(0, 7 * zoneSize / 4, zoneSize, zoneSize))));
-                actor.addComponent(new RuntimeFSMCreatureController(actor, CreatureAction.PATROL, null, null,
-                        new RuntimeDummyPatrol(terrain, facing)));
+                actor.addComponent(new CreatureBehaviorComponent(new FSMCreature(actor, CreatureAction.PATROL, null, null,
+                        new RuntimeDummyPatrol(terrain, facing))));
                 if (atlas != null) {
                     RuntimeSpriteRenderer sprite = new RuntimeSpriteRenderer(atlas.findRegion("WALKER_STAND"));
                     actor.setRenderer(new CreaturePresentationRenderer(sprite::render, new Color(0.9f, 0.6f, 0.35f, 1f)));
@@ -57,8 +57,8 @@ public final class RuntimeCreatureFactory {
                         BOOF_VISION_HALF_ANGLE_DEGREES, BOOF_VISIBLE_SAMPLES);
                 actor.getIntentComponent().getIntent().facing = facing;
                 RuntimeAttackComponent attack = actor.addComponent(new RuntimeAttackComponent());
-                actor.addComponent(new RuntimeFSMCreatureController(actor, CreatureAction.PATROL, null, null,
-                        new BoofBrain(attack)));
+                actor.addComponent(new CreatureBehaviorComponent(new FSMCreature(actor, CreatureAction.PATROL, null, null,
+                        new BoofBrain(attack))));
                 if (atlas != null) {
                     BoofRenderer renderer = actor.addComponent(new BoofRenderer(atlas));
                     actor.setRenderer(new CreaturePresentationRenderer(renderer));
@@ -82,7 +82,8 @@ public final class RuntimeCreatureFactory {
                     }
                     default -> throw new IllegalStateException("Expected a Walker variant or Hopper");
                 };
-                actor.addComponent(new RuntimeFSMCreatureController(actor, CreatureAction.PATROL, null, null, brain));
+                actor.addComponent(new CreatureBehaviorComponent(
+                        new FSMCreature(actor, CreatureAction.PATROL, null, null, brain)));
                 if (atlas != null) {
                     String region = type == CreatureType.HOPPER ? "HOPPER_STAND" : "WALKER_STAND";
                     actor.setRenderer(new CreaturePresentationRenderer(new RuntimeWalkerRenderer(atlas.findRegion(region), type)));

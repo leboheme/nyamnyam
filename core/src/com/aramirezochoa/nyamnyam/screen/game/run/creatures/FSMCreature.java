@@ -3,19 +3,18 @@ package com.aramirezochoa.nyamnyam.screen.game.run.creatures;
 import com.aramirezochoa.nyamnyam.screen.game.run.actor.ActorStateMachine;
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.RuntimeActor;
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.RuntimeCombatComponent;
-import com.aramirezochoa.nyamnyam.screen.game.run.runtime.RuntimeComponent;
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.RuntimeWearReceiver;
 
 import static com.aramirezochoa.nyamnyam.screen.game.run.PrototypeBalance.CREATURE_HURT_SECONDS;
 
-/** Owns a creature’s state machine and runs its brain alongside common combat reactions. */
-public final class RuntimeFSMCreatureController implements RuntimeComponent {
+/** FSM-backed creature strategy with shared combat reactions. */
+public final class FSMCreature implements CreatureStrategy {
     private final ActorStateMachine<RuntimeActor, CreatureAction> states = new ActorStateMachine<>();
     private final CreatureAction defaultAction;
     private final CreatureBrain brain;
 
-    RuntimeFSMCreatureController(RuntimeActor actor, CreatureAction defaultAction, CreatureAction afterHurt,
-                                 CreatureAction afterStun, CreatureBrain brain) {
+    FSMCreature(RuntimeActor actor, CreatureAction defaultAction, CreatureAction afterHurt,
+                CreatureAction afterStun, CreatureBrain brain) {
         this.defaultAction = defaultAction;
         this.brain = brain;
         states.register(CreatureAction.HURT, new CreatureReactionState(CreatureAction.HURT, CREATURE_HURT_SECONDS));
@@ -23,7 +22,6 @@ public final class RuntimeFSMCreatureController implements RuntimeComponent {
         CreatureAction recover = afterHurt == null ? defaultAction : afterHurt;
         CreatureReactionState stunned = new CreatureReactionState(CreatureAction.STUNNED, 0);
         states.register(CreatureAction.STUNNED, stunned);
-        states.register(CreatureAction.CAPTURED, new CreatureReactionState(CreatureAction.CAPTURED, 0));
         brain.init(actor, states);
         states.onEnd(CreatureAction.HURT, recover);
         states.onEnd(CreatureAction.STUNNED, afterStun == null ? recover : afterStun);
@@ -48,27 +46,19 @@ public final class RuntimeFSMCreatureController implements RuntimeComponent {
     @Override public void update(float deltaTime, RuntimeActor owner) {
         switch (states.currentKey()) {
             case HURT, STUNNED -> states.update(owner, deltaTime);
-            case CAPTURED, DEFEATED -> { }
+            case DEFEATED -> { }
             default -> brain.update(owner, states, deltaTime);
         }
     }
 
-    /** Cancels the current action after a successful capture. */
-    public void onCaptured(RuntimeActor actor) {
-        states.transitionTo(CreatureAction.CAPTURED, actor);
-    }
-
-    /** Restarts the creature's normal behavior when it leaves a bubble alive. */
-    public void onReleased(RuntimeActor actor) {
-        if (is(CreatureAction.CAPTURED)) states.transitionTo(defaultAction, actor);
-    }
-
     /** Stops creature attacks during a nonlethal release from a burst bubble. */
-    public void onBurstReleased(RuntimeActor actor) {
+    @Override public void onBurstReleased(RuntimeActor actor) {
         states.restart(CreatureAction.HURT, actor);
     }
 
-    CreatureAction currentKey() { return states.currentKey(); }
+    @Override public void resetBehavior(RuntimeActor actor) {
+        if (!states.is(defaultAction)) states.transitionTo(defaultAction, actor);
+    }
 
-    boolean is(CreatureAction action) { return states.is(action); }
+    @Override public CreatureAction currentAction() { return states.currentKey(); }
 }
