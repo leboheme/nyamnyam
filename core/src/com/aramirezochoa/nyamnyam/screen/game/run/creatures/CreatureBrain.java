@@ -19,7 +19,4 @@ interface CreatureBrain {
 
     default void onWear(RuntimeActor actor, ActorStateMachine<RuntimeActor, CreatureAction> states,
                         RuntimeActor source, float remaining) { }
-
-    default void onDisturbed(RuntimeActor actor, ActorStateMachine<RuntimeActor, CreatureAction> states,
-                             RuntimeActor source) { }
 }

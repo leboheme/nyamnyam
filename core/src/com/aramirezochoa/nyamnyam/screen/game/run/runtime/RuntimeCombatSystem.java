@@ -60,13 +60,6 @@ public final class RuntimeCombatSystem {
         return hit(attacker, target, damageHalves, false);
     }
 
-    /** Records a disturbance without applying damage or requesting a state transition. */
-    public boolean disturb(RuntimeActor source, RuntimeActor target) {
-        if (!canReceiveImpact(source, target)) return false;
-        RuntimeCombatComponent combat = target.getComponent(RuntimeCombatComponent.class);
-        return combat != null && combat.receiveDisturbance(source);
-    }
-
     private boolean hit(RuntimeActor attacker, RuntimeActor target, int damageHalves, boolean lethalToCreatures) {
         if (damageHalves < 0 || !canReceiveImpact(attacker, target)) return false;
         if (target.getComponent(RuntimePlayerComponent.class) != null) {
