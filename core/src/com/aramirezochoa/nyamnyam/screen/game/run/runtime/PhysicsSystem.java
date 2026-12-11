@@ -367,7 +367,10 @@ public final class PhysicsSystem {
         int lastRow = (int) Math.floor((y + height - COLLISION_EPSILON) / tile);
         for (int row = firstRow; row <= lastRow; row++) {
             for (int column = firstColumn; column <= lastColumn; column++) {
-                if (materialAt(column, row).blocksOccupancy()
+                RoomMaterial material = materialAt(column, row);
+                if (material.blocksOccupancy()
+                        && y + height > (row + material.getCollisionType().solidBottomFraction()) * tile
+                                + COLLISION_EPSILON
                         && !containment.allowsBlockingCellOverlap(actor, x, y, width, height, column, row)) return false;
             }
         }

@@ -73,8 +73,12 @@ public final class RoomEntryResolver {
         int lastY = (int) Math.floor((y + height - EDGE_INSET / 2f) / tile);
         for (int row = firstY; row <= lastY; row++) {
             for (int col = firstX; col <= lastX; col++) {
-                if (world.hasTile(col, row) && (world.getTileType(col, row) != TileType.SLAB
-                        || y + height > (row + 1) * tile + COLLISION_EPSILON)) return false;
+                if (!world.hasTile(col, row)) continue;
+                TileType type = world.getTileType(col, row);
+                if (type == TileType.SLAB) {
+                    if (y + height > (row + 1) * tile + COLLISION_EPSILON) return false;
+                } else if (type != TileType.UPPER_HALF || y + height >
+                        (row + type.solidBottomFraction()) * tile + COLLISION_EPSILON) return false;
             }
         }
         return true;

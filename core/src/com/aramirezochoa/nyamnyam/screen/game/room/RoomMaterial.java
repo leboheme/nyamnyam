@@ -4,6 +4,7 @@ package com.aramirezochoa.nyamnyam.screen.game.room;
 public enum RoomMaterial {
     DEFAULT(TileType.NO_BLOCK),
     SOLID(TileType.SOLID),
+    UPPER_HALF(TileType.UPPER_HALF),
     SLAB(TileType.SLAB),
     PLATFORM(TileType.PLATFORM),
     REBOUND(TileType.NO_BLOCK); // Actor surfaces such as bubbles.
@@ -15,7 +16,7 @@ public enum RoomMaterial {
     }
 
     /** Optical occlusion is independent of directional collision faces. */
-    public boolean blocksSight() { return this == SOLID || this == SLAB || this == PLATFORM; }
+    public boolean blocksSight() { return this == SOLID || this == UPPER_HALF || this == SLAB || this == PLATFORM; }
 
     public boolean supportsTop() { return collisionType.supportsTop(); }
     public boolean blocksOccupancy() { return collisionType.blocksFromLeft(); }

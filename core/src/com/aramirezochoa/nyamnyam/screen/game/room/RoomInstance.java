@@ -190,16 +190,19 @@ public class RoomInstance {
                             tileLeft, tileBottom + tileSize - thickness, tileSize, thickness)
             };
         } else if (material == RoomMaterial.SLAB
-                || (material == RoomMaterial.SOLID && isEmptyPlayable(x, y - 1))) {
+                || ((material == RoomMaterial.SOLID || material == RoomMaterial.UPPER_HALF)
+                        && isEmptyPlayable(x, y - 1))) {
             float thickness = tileSize * VERTICAL_LEDGE_THICKNESS_IN_TILES;
+            float edgeBottom = material == RoomMaterial.UPPER_HALF ? tileBottom + tileSize / 2f : tileBottom;
+            float edgeHeight = material == RoomMaterial.UPPER_HALF ? tileSize / 2f : tileSize;
             boolean left = isOpenLedgeSide(material, x - 1, y);
             boolean right = isOpenLedgeSide(material, x + 1, y);
             if (!left && !right) return;
             RoomLedge[] edges = new RoomLedge[left && right ? 2 : 1];
             if (left) edges[0] = new RoomLedge(RoomLedge.Side.LEFT,
-                    tileLeft - thickness, tileBottom, thickness, tileSize);
+                    tileLeft - thickness, edgeBottom, thickness, edgeHeight);
             if (right) edges[edges.length - 1] = new RoomLedge(RoomLedge.Side.RIGHT,
-                    tileLeft + tileSize, tileBottom, thickness, tileSize);
+                    tileLeft + tileSize, edgeBottom, thickness, edgeHeight);
             ledges[y][x] = edges;
         }
     }

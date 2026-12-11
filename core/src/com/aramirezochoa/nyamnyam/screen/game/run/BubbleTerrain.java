@@ -29,8 +29,12 @@ public class BubbleTerrain {
         int top = (int) Math.floor((y + height - BUBBLE_TERRAIN_EDGE_EPSILON) / tileSize);
         for (int tx = left; tx <= right; tx++) {
             for (int ty = bottom; ty <= top; ty++) {
-                if (world.hasTile(tx, ty) && (world.getTileType(tx, ty) != TileType.SLAB
-                        || y + height > (ty + 1) * tileSize + BUBBLE_TERRAIN_EDGE_EPSILON)) return false;
+                if (!world.hasTile(tx, ty)) continue;
+                TileType type = world.getTileType(tx, ty);
+                if (type == TileType.SLAB) {
+                    if (y + height > (ty + 1) * tileSize + BUBBLE_TERRAIN_EDGE_EPSILON) return false;
+                } else if (type != TileType.UPPER_HALF || y + height >
+                        (ty + type.solidBottomFraction()) * tileSize + BUBBLE_TERRAIN_EDGE_EPSILON) return false;
             }
         }
         return true;
@@ -64,7 +68,9 @@ public class BubbleTerrain {
                 if (!world.hasTile(col, row) && world.containsBounds(tx, ty, tile, tile)) continue;
                 addPlacement(placementXs, tx - width, x, maxOffsetX);
                 addPlacement(placementXs, tx + tile, x, maxOffsetX);
-                float underside = world.getTileType(col, row) == TileType.SLAB ? ty + tile : ty;
+                TileType type = world.getTileType(col, row);
+                float underside = ty + (type == TileType.SLAB || type == TileType.UPPER_HALF
+                        ? type.solidBottomFraction() * tile : 0);
                 addPlacement(placementYs, underside - height, y, maxOffsetY);
                 addPlacement(placementYs, ty + tile, y, maxOffsetY);
             }
@@ -110,15 +116,20 @@ public class BubbleTerrain {
         for (int tx = left; tx <= right; tx++) {
             for (int ty = bottom; ty <= top; ty++) {
                 if (!world.hasTile(tx, ty)) continue;
-                boolean slab = world.getTileType(tx, ty) == TileType.SLAB;
+                TileType type = world.getTileType(tx, ty);
+                boolean slab = type == TileType.SLAB;
+                float bottomFraction = type == TileType.UPPER_HALF ? type.solidBottomFraction()
+                        : slab ? 1f : 0f;
                 if (intersectsTile(x0, y0, x1 - x0, y1 - y0, tx * tileSize,
-                        (ty + (slab ? 1 : 0)) * tileSize, tileSize, slab ? 0 : tileSize)) return false;
+                        (ty + bottomFraction) * tileSize,
+                        tileSize, slab ? 0 : (1f - bottomFraction) * tileSize)) return false;
             }
         }
         return true;
     }
 
-    private boolean intersectsTile(float x, float y, float dx, float dy, float left, float bottom, int width, int height) {
+    private boolean intersectsTile(float x, float y, float dx, float dy, float left, float bottom,
+                                   float width, float height) {
         float enter = 0;
         float exit = 1;
         if (dx == 0) {

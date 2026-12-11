@@ -124,7 +124,8 @@ final class NavigationDebugRenderer {
 
         batch.begin();
         for (RoomPlatformMap.Span span : map.spans(profile)) {
-            font.draw(batch, Integer.toString(profile.height), span.left(), span.footY() + font.getLineHeight() + 0.125f,
+            String height = profile.height == 0.5f ? "0.5" : Integer.toString((int) profile.height);
+            font.draw(batch, height, span.left(), span.footY() + font.getLineHeight() + 0.125f,
                     span.right() - span.left(), Align.center, false);
         }
         for (RoomPlatformMap.VerticalLink link : map.verticalLinks(profile)) {

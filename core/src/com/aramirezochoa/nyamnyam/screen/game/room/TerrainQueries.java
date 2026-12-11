@@ -78,7 +78,9 @@ public final class TerrainQueries {
             for (int row = bottom; row <= top; row++) {
                 if (!world.hasTile(col, row)) continue;
                 TileType type = world.getTileType(col, row);
-                if (right ? type.blocksFromLeft() : type.blocksFromRight()) return true;
+                if ((right ? type.blocksFromLeft() : type.blocksFromRight())
+                        && body.y + body.height > (row + type.solidBottomFraction()) * tile
+                                + COLLISION_EPSILON) return true;
             }
         }
         return false;
@@ -101,7 +103,9 @@ public final class TerrainQueries {
         for (int col = first; right ? col <= last : col >= last; col += step) {
             if (!world.hasTile(col, row)) continue;
             TileType type = world.getTileType(col, row);
-            if (right ? type.blocksFromLeft() : type.blocksFromRight()) {
+            if ((right ? type.blocksFromLeft() : type.blocksFromRight())
+                    && body.y + body.height > (row + type.solidBottomFraction()) * tile
+                            + COLLISION_EPSILON) {
                 wallCol = col;
                 break;
             }
@@ -142,8 +146,12 @@ public final class TerrainQueries {
         int top = (int) Math.floor((y + height - COLLISION_EPSILON) / tile);
         for (int col = left; col <= right; col++) {
             for (int row = bottom; row <= top; row++) {
-                if (world.hasTile(col, row) && (world.getTileType(col, row) != TileType.SLAB
-                        || y + height > (row + 1) * tile + COLLISION_EPSILON)) return false;
+                if (!world.hasTile(col, row)) continue;
+                TileType type = world.getTileType(col, row);
+                if (type == TileType.SLAB) {
+                    if (y + height > (row + 1) * tile + COLLISION_EPSILON) return false;
+                } else if (type != TileType.UPPER_HALF || y + height > (row + type.solidBottomFraction()) * tile
+                        + COLLISION_EPSILON) return false;
             }
         }
         return true;
@@ -252,7 +260,9 @@ public final class TerrainQueries {
         for (int row = (int) (body.y / tile); row < Math.ceil(top / tile); row++) {
             for (int col = (int) (left / tile); col < Math.ceil(right / tile); col++) {
                 TileType type = world.getTileType(col, row);
-                if (type == TileType.SOLID || (type == TileType.SLAB
+                if (type == TileType.SOLID || (type == TileType.UPPER_HALF
+                        && top > (row + type.solidBottomFraction()) * tile + COLLISION_EPSILON)
+                        || (type == TileType.SLAB
                         && top > (row + 1) * tile + COLLISION_EPSILON)) return false;
             }
         }
@@ -284,7 +294,8 @@ public final class TerrainQueries {
     }
 
     private static RoomPlatformMap.Profile walkingProfile(float height) {
-        return height <= 1 ? RoomPlatformMap.Profile.HEIGHT_1
+        return height <= 0.5f ? RoomPlatformMap.Profile.HEIGHT_HALF
+                : height <= 1 ? RoomPlatformMap.Profile.HEIGHT_1
                 : height <= 2 ? RoomPlatformMap.Profile.HEIGHT_2 : RoomPlatformMap.Profile.HEIGHT_3;
     }
 
@@ -337,8 +348,26 @@ public final class TerrainQueries {
     private static boolean blocksSight(CollisionWorld world, int col, int row,
                                        float x, float y, float dx, float dy) {
         if (!world.blocksSight(col, row)) return false;
-        if (world.getTileType(col, row) != TileType.SLAB) return true;
+        TileType type = world.getTileType(col, row);
+        if (type != TileType.SLAB && type != TileType.UPPER_HALF) return true;
         int tile = world.getTileSize();
+        if (type == TileType.UPPER_HALF) {
+            float left = col * tile, right = left + tile;
+            float bottom = (row + type.solidBottomFraction()) * tile;
+            float enter = 0, exit = 1;
+            if (dx == 0) {
+                if (x < left || x > right) return false;
+            } else {
+                float a = (left - x) / dx, b = (right - x) / dx;
+                enter = Math.max(enter, Math.min(a, b));
+                exit = Math.min(exit, Math.max(a, b));
+            }
+            if (dy == 0) return y >= bottom && y <= (row + 1) * tile && enter <= exit;
+            float a = (bottom - y) / dy, b = ((row + 1) * tile - y) / dy;
+            enter = Math.max(enter, Math.min(a, b));
+            exit = Math.min(exit, Math.max(a, b));
+            return enter <= exit;
+        }
         float line = (row + 1) * tile;
         float left = col * tile, right = left + tile;
         if (dy == 0) return y == line && Math.max(x, x + dx) >= left && Math.min(x, x + dx) <= right;

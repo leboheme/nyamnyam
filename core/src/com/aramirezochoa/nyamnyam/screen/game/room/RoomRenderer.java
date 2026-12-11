@@ -28,6 +28,7 @@ public class RoomRenderer {
                 float thickness = tile * SURFACE_HEIGHT;
                 switch (material) {
                     case SOLID -> shapes.rect(x, top - tile, tile, tile);
+                    case UPPER_HALF -> shapes.rect(x, top - tile / 2f, tile, tile / 2f);
                     case SLAB -> shapes.rect(x, top - thickness, tile, thickness);
                     case PLATFORM -> {
                         float pitch = tile / (float) DASHES_PER_TILE;

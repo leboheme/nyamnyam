@@ -129,7 +129,7 @@ El salto desde el suelo conserva la agilidad horizontal y el control aéreo. En 
 
 Nyam puede agacharse con apoyo para avanzar por huecos bajos. La postura reduce su altura a la mitad con los pies fijos y limita su marcha al 50 % de la velocidad normal. Al soltar el control, saltar o perder el apoyo, se incorpora cuando hay espacio suficiente.
 
-SOLID ocupa toda la celda y bloquea por todas sus caras. SLAB tiene una superficie en el borde superior de la celda que sostiene al caer y bloquea al saltar desde abajo. La plataforma fina permite pasar desde abajo o de lado y sostiene al caer.
+SOLID ocupa toda la celda y bloquea por todas sus caras. UPPER_HALF ocupa la mitad superior de la celda: sostiene desde arriba y bloquea por debajo y por los lados de esa mitad, mientras deja un hueco de media tile bajo ella. SLAB tiene una superficie en el borde superior de la celda que sostiene al caer y bloquea al saltar desde abajo. La plataforma fina permite pasar desde abajo o de lado y sostiene al caer.
 
 Sobre PLATFORM, Nyam puede mantener abajo y pulsar salto para dejarse caer. Atraviesa el apoyo actual y puede aterrizar en la plataforma de debajo con la misma pulsación.
 
