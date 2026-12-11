@@ -42,6 +42,7 @@ public final class PrototypeBalance {
     public static final float BOOF_RISE_CHANCE = 0.40f;
     public static final float BOOF_DROP_CHANCE = 0.30f;
     public static final float BOOF_ABANDON_CHASE_CHANCE = 0.15f;
+    public static final float CREATURE_INSTINCT_CHANCE_ADJUSTMENT = 0.15f;
     public static final float BOOF_VISION_RANGE_TILES = 10f;
     public static final float BOOF_VISION_HALF_ANGLE_DEGREES = 8f;
     public static final int BOOF_VISIBLE_SAMPLES = 1;
@@ -51,8 +52,7 @@ public final class PrototypeBalance {
     public static final float HOPPER_LANDING_RECOVER_SECONDS = 0.15f;
     public static final float HOPPER_PATROL_JUMP_SPEED = 6.25f;
     public static final float HOPPER_PATROL_JUMP_CHANCE = 0.30f;
-    public static final float HOPPER_PATROL_JUMP_TOWARD_PLAYER_CHANCE = 0.45f;
-    public static final float HOPPER_JUMP_TOWARD_VISIBLE_PLAYER_CHANCE = 0.65f;
+    public static final float HOPPER_VISIBLE_JUMP_CHANCE_BONUS = 0.20f;
     public static final float HOPPER_VISION_RANGE_TILES = 5.0f;
     public static final float HOPPER_VISION_HALF_ANGLE_DEGREES = 60f;
     public static final int HOPPER_VISIBLE_SAMPLES = 1;
@@ -153,7 +153,6 @@ public final class PrototypeBalance {
     public static final float BUBBLE_HOT_SECONDS = 2f;
     public static final float BUBBLE_BASE_LIFETIME_SECONDS = BUBBLE_COLD_SECONDS + BUBBLE_WARM_SECONDS + BUBBLE_HOT_SECONDS;
     public static final float CREATURE_ANGER_SECONDS = BUBBLE_BASE_LIFETIME_SECONDS;
-    public static final int CREATURE_ANGER_DAMAGE_CAP_HALVES = 2;
     public static final float BUBBLE_CHAIN_DELAY_SECONDS = 0.08f;
     // Bubble movement: speeds in tiles/s; damping removes this fraction of impulse per second.
     public static final float BUBBLE_ATTRACTION_SPEED = 1.25f;

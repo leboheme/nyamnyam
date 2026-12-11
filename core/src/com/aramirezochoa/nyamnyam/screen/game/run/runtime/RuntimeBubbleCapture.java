@@ -51,8 +51,10 @@ final class RuntimeBubbleCapture implements RuntimeComponent {
         bubble.syncCollisionBounds();
         bubble.addComponent(new RuntimeBubbleCapture(target, captor));
         bubble.getComponent(RuntimeBubbleMotor.class).getImpulse().y = BUBBLE_ATTRACTION_SPEED;
-        RuntimeAngerComponent anger = target.getComponent(RuntimeAngerComponent.class);
-        if (anger != null && anger.isAngry()) anger.stop();
+        RuntimeCreatureComponent creature = target.getComponent(RuntimeCreatureComponent.class);
+        if (creature != null && creature.getMood() == RuntimeCreatureComponent.Mood.ANGRY) {
+            creature.setMood(RuntimeCreatureComponent.Mood.NEUTRAL, 0);
+        }
         target.getMotion().clear();
         target.getCollision().active = false;
         target.getLifecycle().deactivate();
@@ -83,10 +85,7 @@ final class RuntimeBubbleCapture implements RuntimeComponent {
         captive.getLifecycle().reset();
         CreatureBehaviorComponent behavior = captive.getComponent(CreatureBehaviorComponent.class);
         if (expired) {
-            RuntimeAngerComponent anger = captive.getComponent(RuntimeAngerComponent.class);
-            if (anger != null) anger.start();
-            if (behavior != null) behavior.resetBehavior(captive);
-            return;
+            if (behavior != null) behavior.angry(captive);
         }
 
         RuntimeWearReceiver wear = captive.getComponent(RuntimeWearReceiver.class);

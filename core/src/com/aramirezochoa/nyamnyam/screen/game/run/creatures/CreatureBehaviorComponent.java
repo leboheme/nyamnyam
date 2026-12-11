@@ -25,4 +25,8 @@ public final class CreatureBehaviorComponent implements RuntimeComponent {
     public void onBurstReleased(RuntimeActor actor) {
         strategy.onBurstReleased(actor);
     }
+
+    public void angry(RuntimeActor actor) {
+        strategy.angry(actor);
+    }
 }

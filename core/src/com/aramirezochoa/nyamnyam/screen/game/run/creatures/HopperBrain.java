@@ -67,7 +67,7 @@ final class HopperBrain implements CreatureBrain {
         if (AiTerrainQueries.hasWallAhead(actor, intent.facing, speed * dt)) {
             if (visible) return;
         } else if (AiTerrainQueries.gapWidthAtSpanEnd(actor, intent.facing) == 1
-                && shouldHop(actor, player, visible, intent.facing, speed)) {
+                && shouldHop(actor, visible, intent.facing, speed)) {
             states.transitionTo(hop.key(), actor);
             return;
         }
@@ -75,8 +75,7 @@ final class HopperBrain implements CreatureBrain {
         states.transitionTo(patrol.key(), actor);
     }
 
-    private boolean shouldHop(RuntimeActor actor, RuntimeActor player, boolean visible, DirectionType direction,
-                              float speed) {
+    private boolean shouldHop(RuntimeActor actor, boolean visible, DirectionType direction, float speed) {
         int sign = direction == DirectionType.RIGHT ? 1 : -1;
         Rectangle body = actor.getCollision().bounds;
         float halfWidth = body.width / 2;
@@ -87,13 +86,8 @@ final class HopperBrain implements CreatureBrain {
         if ((landing - center) * sign <= body.width
                 || !AiTerrainQueries.hasSupportAt(landing - halfWidth, landing + halfWidth, body.y)) return false;
 
-        float chance = HOPPER_PATROL_JUMP_CHANCE;
-        if (visible) {
-            chance = HOPPER_JUMP_TOWARD_VISIBLE_PLAYER_CHANCE;
-        } else if (player != null) {
-            Rectangle target = player.getCollision().bounds;
-            if ((target.x + target.width / 2 - center) * sign > 0) chance = HOPPER_PATROL_JUMP_TOWARD_PLAYER_CHANCE;
-        }
+        float chance = HOPPER_PATROL_JUMP_CHANCE + (visible ? HOPPER_VISIBLE_JUMP_CHANCE_BONUS : 0f)
+                + AiQueries.sense(actor, direction, CREATURE_INSTINCT_CHANCE_ADJUSTMENT);
         return MathUtils.random() < chance;
     }
 }

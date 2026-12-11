@@ -108,7 +108,8 @@ final class BoofBrain implements CreatureBrain {
         boolean behind = facing == DirectionType.RIGHT ? offset < -COLLISION_EPSILON : offset > COLLISION_EPSILON;
         boolean justMovedBehind = behind && !playerWasBehind;
         playerWasBehind = behind;
-        return justMovedBehind && MathUtils.random() < BOOF_ABANDON_CHASE_CHANCE;
+        float stayChance = AiQueries.sense(actor, facing.flip(), 1f - BOOF_ABANDON_CHASE_CHANCE);
+        return justMovedBehind && MathUtils.random() >= stayChance;
     }
 
     private void chase(RuntimeActor actor, ActorStateMachine<RuntimeActor, CreatureAction> states,

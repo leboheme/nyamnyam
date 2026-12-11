@@ -6,8 +6,11 @@ import com.aramirezochoa.nyamnyam.screen.game.run.actor.VisionField;
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.RuntimeActor;
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.RuntimeExecutionContext;
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.RuntimePlayerComponent;
+import com.aramirezochoa.nyamnyam.screen.game.run.creatures.RuntimeCreatureComponent;
 import com.badlogic.gdx.math.Rectangle;
 import com.badlogic.gdx.utils.Array;
+
+import static com.aramirezochoa.nyamnyam.screen.game.run.PrototypeBalance.CREATURE_INSTINCT_CHANCE_ADJUSTMENT;
 
 /** Actor lookup and perception queries for the active room. */
 public final class AiQueries {
@@ -31,5 +34,31 @@ public final class AiQueries {
         Rectangle body = observer.getCollision().bounds;
         return VisionQueries.canSee(terrain, body.x + body.width / 2, body.y + body.height * eyeHeightFraction,
                 direction, field, target.getCollision().bounds);
+    }
+
+    /**
+     * Returns the probability that the observer senses the active player in a horizontal direction.
+     * The instinct adjusts the supplied chance only when the player is on that side.
+     */
+    public static float sense(RuntimeActor observer, DirectionType direction, float baseChance) {
+        float chance = Math.max(0f, Math.min(1f, baseChance));
+        RuntimeActor player = findPlayer();
+        if (player == null || !isPlayerInDirection(observer, player, direction)) return 0f;
+
+        RuntimeCreatureComponent creature = observer.getComponent(RuntimeCreatureComponent.class);
+        if (creature == null) return chance;
+        switch (creature.getMood()) {
+            case ANGRY -> chance += CREATURE_INSTINCT_CHANCE_ADJUSTMENT;
+            case SCARED -> chance -= CREATURE_INSTINCT_CHANCE_ADJUSTMENT;
+            default -> { }
+        }
+        return Math.max(0f, Math.min(1f, chance));
+    }
+
+    private static boolean isPlayerInDirection(RuntimeActor observer, RuntimeActor player, DirectionType direction) {
+        Rectangle observerBody = observer.getCollision().bounds;
+        Rectangle playerBody = player.getCollision().bounds;
+        float offset = playerBody.x + playerBody.width / 2f - (observerBody.x + observerBody.width / 2f);
+        return direction == DirectionType.RIGHT ? offset > 0 : offset < 0;
     }
 }

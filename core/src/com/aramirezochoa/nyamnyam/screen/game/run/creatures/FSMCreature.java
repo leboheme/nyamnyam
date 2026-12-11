@@ -6,6 +6,7 @@ import com.aramirezochoa.nyamnyam.screen.game.run.runtime.RuntimeCombatComponent
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.RuntimeWearReceiver;
 
 import static com.aramirezochoa.nyamnyam.screen.game.run.PrototypeBalance.CREATURE_HURT_SECONDS;
+import static com.aramirezochoa.nyamnyam.screen.game.run.PrototypeBalance.CREATURE_ANGER_SECONDS;
 
 /** FSM-backed creature strategy with shared combat reactions. */
 public final class FSMCreature implements CreatureStrategy {
@@ -49,4 +50,9 @@ public final class FSMCreature implements CreatureStrategy {
     }
 
     @Override public CreatureAction currentAction() { return states.currentKey(); }
+
+    @Override public void angry(RuntimeActor actor) {
+        RuntimeCreatureComponent creature = actor.getComponent(RuntimeCreatureComponent.class);
+        if (creature != null) creature.setMood(RuntimeCreatureComponent.Mood.ANGRY, CREATURE_ANGER_SECONDS);
+    }
 }

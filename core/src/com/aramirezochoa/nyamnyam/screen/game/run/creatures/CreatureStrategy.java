@@ -14,4 +14,7 @@ public interface CreatureStrategy {
 
     /** Stops attacks after a creature survives a burst bubble. */
     void onBurstReleased(RuntimeActor actor);
+
+    /** Creature gets angry temporary */
+    void angry(RuntimeActor actor);
 }

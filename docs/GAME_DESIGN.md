@@ -163,7 +163,7 @@ Beam se convierte en burbuja vacía al alcanzar su límite de distancia o topar 
 
 La autoría de emisores y el alcance de las variantes están en [REMAKE_DIRECTION.md](REMAKE_DIRECTION.md#emisores-de-burbujas).
 
-El mordisco puede reventar burbujas. Al reventar una burbuja ocupada, el cautivo sale y recibe el daño de la causa del estallido. Si sobrevive, cae en estado de golpe y durante ese estado no daña a Nyam por contacto. La caducidad libera sin daño y activa su reacción propia. En ese caso, el cautivo sale enfadado durante 10 s, identificado con un tinte rosa. Durante ese tiempo, sus ataques que dañan a Nyam duplican su daño hasta un máximo de un diente; el contacto enfadado parte de medio diente. Volver a capturarlo termina el enfado. Al ser derrotada, la criatura sale despedida girando. Al tocar suelo queda en pose de derrota y se desvanece. El vuelo deja que aparezcan las recompensas y se resuelva la sala en el momento de la derrota.
+El mordisco puede reventar burbujas. Al reventar una burbuja ocupada, el cautivo sale y recibe el daño de la causa del estallido. Si sobrevive, cae en estado de golpe y durante ese estado no daña a Nyam por contacto. La caducidad libera sin daño y activa su reacción propia. En ese caso, el cautivo sale enfadado durante 10 s, identificado con un tinte rosa. El enfado modifica su instinto: aumenta en 0,15 la probabilidad direccional de sus decisiones. No cambia el daño ni añade ataques. Volver a capturarlo termina el enfado. Al ser derrotada, la criatura sale despedida girando. Al tocar suelo queda en pose de derrota y se desvanece. El vuelo deja que aparezcan las recompensas y se resuelva la sala en el momento de la derrota.
 
 Reglas de las burbujas físicas:
 

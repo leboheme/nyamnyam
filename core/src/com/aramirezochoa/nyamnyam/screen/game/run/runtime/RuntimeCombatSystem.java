@@ -6,7 +6,6 @@ import com.badlogic.gdx.math.Rectangle;
 import com.badlogic.gdx.utils.Array;
 import java.util.function.Consumer;
 
-import static com.aramirezochoa.nyamnyam.screen.game.run.PrototypeBalance.CREATURE_ANGER_DAMAGE_CAP_HALVES;
 
 /** Resolves attacks between actors belonging to one area. */
 public final class RuntimeCombatSystem {
@@ -64,10 +63,6 @@ public final class RuntimeCombatSystem {
         if (damageHalves < 0 || !canReceiveImpact(attacker, target)) return false;
         if (target.getComponent(RuntimePlayerComponent.class) != null) {
             if (damageHalves == 0) return false;
-            RuntimeAngerComponent anger = attacker.getComponent(RuntimeAngerComponent.class);
-            if (anger != null && anger.isAngry()) {
-                damageHalves = (int) Math.min((long) damageHalves * 2, CREATURE_ANGER_DAMAGE_CAP_HALVES);
-            }
             return survival.hit(target, damageHalves);
         }
         RuntimeCombatComponent combat = target.getComponent(RuntimeCombatComponent.class);

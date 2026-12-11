@@ -1,7 +1,6 @@
 package com.aramirezochoa.nyamnyam.screen.game.run.creatures;
 
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.RuntimeActor;
-import com.aramirezochoa.nyamnyam.screen.game.run.runtime.RuntimeAngerComponent;
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.RuntimeCombatComponent;
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.RuntimeRenderer;
 import com.badlogic.gdx.graphics.Color;
@@ -32,14 +31,16 @@ final class CreaturePresentationRenderer implements RuntimeRenderer {
 
     @Override public void render(RuntimeActor actor, SpriteBatch batch) {
         RuntimeCombatComponent combat = actor.getComponent(RuntimeCombatComponent.class);
-        RuntimeAngerComponent anger = actor.getComponent(RuntimeAngerComponent.class);
+        RuntimeCreatureComponent creature = actor.getComponent(RuntimeCreatureComponent.class);
         float elapsed = combat.getSecondsSinceDamage();
         boolean flash = elapsed < CREATURE_HURT_SECONDS
                 && ((int) (elapsed / CREATURE_DAMAGE_BLINK_SECONDS) & 1) == 0;
         float previousColor = batch.getPackedColor();
         try {
             if (flash) batch.setColor(1f, 0.9f, 0.4f, 1f);
-            else if (anger.isAngry()) batch.setColor(1f, 0.45f, 0.75f, 1f);
+            else if (creature != null && creature.getMood() == RuntimeCreatureComponent.Mood.ANGRY) {
+                batch.setColor(1f, 0.45f, 0.75f, 1f);
+            }
             else if (baseTint != null) batch.setColor(baseTint);
             sprite.render(actor, batch, damageOffsetX(elapsed));
         } finally {

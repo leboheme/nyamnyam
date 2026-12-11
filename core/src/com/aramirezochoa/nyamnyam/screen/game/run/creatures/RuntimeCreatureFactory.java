@@ -6,7 +6,6 @@ import com.aramirezochoa.nyamnyam.screen.game.run.actor.VisionField;
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.CollisionLayer;
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.CombatShape;
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.RuntimeActor;
-import com.aramirezochoa.nyamnyam.screen.game.run.runtime.RuntimeAngerComponent;
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.RuntimeAttackComponent;
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.RuntimeCombatComponent;
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.RuntimeHurtboxes;
@@ -37,7 +36,6 @@ public final class RuntimeCreatureFactory {
         actor.addComponent(new RuntimeResistanceComponent(type.getResistance()));
         actor.addComponent(new RuntimeWearReceiver());
         actor.addComponent(new RuntimeCombatComponent(true));
-        actor.addComponent(new RuntimeAngerComponent());
         switch (type) {
             case DUMMY -> {
                 float zoneSize = actor.getTransform().size.x;
