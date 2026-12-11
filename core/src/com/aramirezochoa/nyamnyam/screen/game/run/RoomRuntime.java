@@ -143,14 +143,6 @@ final class RoomRuntime {
 
     int spawnPickup(int id) { return dropRewards.spawnPickup(id, runtimePlayer); }
 
-    int stunAllCreatures() {
-        int stunned = 0;
-        for (RuntimeActor actor : runtimeWorld.getActors()) {
-            if (runtimeCombatSystem.stun(runtimePlayer, actor, PrototypeBalance.DEBUG_STUN_SECONDS)) stunned++;
-        }
-        return stunned;
-    }
-
     int killAll() {
         int defeated = 0;
         for (RuntimeActor actor : runtimeWorld.getActors()) {

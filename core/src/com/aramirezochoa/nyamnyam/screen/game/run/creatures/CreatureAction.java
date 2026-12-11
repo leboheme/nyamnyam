@@ -13,7 +13,6 @@ public enum CreatureAction {
     HOP,
     FOLLOW,
     BITE_WARNING,
-    STUNNED,
     HURT,
     DEFEATED
 }

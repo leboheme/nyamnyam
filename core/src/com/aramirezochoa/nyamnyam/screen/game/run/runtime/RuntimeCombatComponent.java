@@ -1,8 +1,6 @@
 package com.aramirezochoa.nyamnyam.screen.game.run.runtime;
 
-import java.util.function.BooleanSupplier;
 import java.util.function.Consumer;
-import java.util.function.DoublePredicate;
 
 /** Tracks a creature’s combat reactions, impact sources and defeat. */
 public final class RuntimeCombatComponent implements RuntimeComponent {
@@ -12,8 +10,6 @@ public final class RuntimeCombatComponent implements RuntimeComponent {
     private RuntimeActor lastAttacker;
     private RuntimeActor lastDisturber;
     private Consumer<RuntimeActor> onDisturbed;
-    private DoublePredicate onStun;
-    private BooleanSupplier stunned;
     private Runnable onHurt;
     private Runnable onDefeat;
     private float secondsSinceDamage = Float.POSITIVE_INFINITY;
@@ -45,18 +41,6 @@ public final class RuntimeCombatComponent implements RuntimeComponent {
         lastDisturber = source;
         if (onDisturbed != null) onDisturbed.accept(source);
         return true;
-    }
-
-    /** Binds the FSM transition and state query for explicit stun effects. */
-    public void setStunReaction(DoublePredicate onStun, BooleanSupplier stunned) {
-        this.onStun = onStun;
-        this.stunned = stunned;
-    }
-
-    public boolean isStunned() { return stunned != null && stunned.getAsBoolean(); }
-
-    boolean receiveStun(float seconds) {
-        return isActive() && onStun != null && onStun.test(seconds);
     }
 
     void recordWearImpact() {
@@ -91,8 +75,6 @@ public final class RuntimeCombatComponent implements RuntimeComponent {
         lastAttacker = null;
         lastDisturber = null;
         onDisturbed = null;
-        onStun = null;
-        stunned = null;
         onHurt = null;
         onDefeat = null;
         defeatRequested = false;

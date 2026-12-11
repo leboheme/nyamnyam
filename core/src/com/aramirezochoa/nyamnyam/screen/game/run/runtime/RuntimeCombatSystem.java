@@ -67,13 +67,6 @@ public final class RuntimeCombatSystem {
         return combat != null && combat.receiveDisturbance(source);
     }
 
-    /** Attempts to stun a vulnerable target for a duration in seconds. */
-    public boolean stun(RuntimeActor source, RuntimeActor target, float seconds) {
-        if (!Float.isFinite(seconds) || seconds <= 0 || !canReceiveImpact(source, target)) return false;
-        RuntimeCombatComponent combat = target.getComponent(RuntimeCombatComponent.class);
-        return combat != null && combat.receiveStun(seconds);
-    }
-
     private boolean hit(RuntimeActor attacker, RuntimeActor target, int damageHalves, boolean lethalToCreatures) {
         if (damageHalves < 0 || !canReceiveImpact(attacker, target)) return false;
         if (target.getComponent(RuntimePlayerComponent.class) != null) {

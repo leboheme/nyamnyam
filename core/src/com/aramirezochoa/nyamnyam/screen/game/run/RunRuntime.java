@@ -131,7 +131,6 @@ public class RunRuntime {
 
     public String getCurrentLayoutName() { return placement.getRoom().getLayout().getName(); }
     public int spawnPickup(int id) { return roomRuntime.spawnPickup(id); }
-    public int stunAllCreatures() { return roomRuntime.stunAllCreatures(); }
     public int killAll() { return roomRuntime.killAll(); }
     public void saveRoomState() { roomRuntime.saveRoomState(); }
     public RoomLink findNavigationTransition() { return roomRuntime.findNavigationTransition(); }

@@ -13,26 +13,17 @@ public final class FSMCreature implements CreatureStrategy {
     private final CreatureAction defaultAction;
     private final CreatureBrain brain;
 
-    FSMCreature(RuntimeActor actor, CreatureAction defaultAction, CreatureAction afterHurt,
-                CreatureAction afterStun, CreatureBrain brain) {
+    FSMCreature(RuntimeActor actor, CreatureAction defaultAction, CreatureAction afterHurt, CreatureBrain brain) {
         this.defaultAction = defaultAction;
         this.brain = brain;
         states.register(CreatureAction.HURT, new CreatureReactionState(CreatureAction.HURT, CREATURE_HURT_SECONDS));
         states.register(CreatureAction.DEFEATED, new CreatureReactionState(CreatureAction.DEFEATED, 0));
         CreatureAction recover = afterHurt == null ? defaultAction : afterHurt;
-        CreatureReactionState stunned = new CreatureReactionState(CreatureAction.STUNNED, 0);
-        states.register(CreatureAction.STUNNED, stunned);
         brain.init(actor, states);
         states.onEnd(CreatureAction.HURT, recover);
-        states.onEnd(CreatureAction.STUNNED, afterStun == null ? recover : afterStun);
         states.start(defaultAction, actor);
 
         RuntimeCombatComponent health = actor.getComponent(RuntimeCombatComponent.class);
-        health.setStunReaction(seconds -> {
-            if (!states.transitionTo(CreatureAction.STUNNED, actor)) return false;
-            stunned.setRemaining((float) seconds);
-            return true;
-        }, () -> states.is(CreatureAction.STUNNED));
         health.setReactions(() -> {
             if (!brain.onHit(actor, states, health.getLastAttacker())) states.restart(CreatureAction.HURT, actor);
         }, () -> states.transitionTo(CreatureAction.DEFEATED, actor));
@@ -45,7 +36,7 @@ public final class FSMCreature implements CreatureStrategy {
 
     @Override public void update(float deltaTime, RuntimeActor owner) {
         switch (states.currentKey()) {
-            case HURT, STUNNED -> states.update(owner, deltaTime);
+            case HURT -> states.update(owner, deltaTime);
             case DEFEATED -> { }
             default -> brain.update(owner, states, deltaTime);
         }

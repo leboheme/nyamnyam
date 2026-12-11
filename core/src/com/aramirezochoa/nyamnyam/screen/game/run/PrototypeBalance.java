@@ -27,7 +27,6 @@ public final class PrototypeBalance {
     public static final float WALKER_BURST_VISUAL_SECONDS = 0.25f;
 
     public static final float DUMMY_PATROL_SPEED = 1.0f;
-    public static final float DEBUG_STUN_SECONDS = 2f;
     public static final float CREATURE_HURT_SECONDS = 0.18f;
     public static final float CREATURE_DAMAGE_BLINK_SECONDS = 0.06f;
 

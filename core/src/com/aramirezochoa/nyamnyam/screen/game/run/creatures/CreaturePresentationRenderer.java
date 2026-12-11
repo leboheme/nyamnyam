@@ -39,7 +39,6 @@ final class CreaturePresentationRenderer implements RuntimeRenderer {
         float previousColor = batch.getPackedColor();
         try {
             if (flash) batch.setColor(1f, 0.9f, 0.4f, 1f);
-            else if (combat.isStunned()) batch.setColor(0.55f, 0.9f, 1f, 1f);
             else if (anger.isAngry()) batch.setColor(1f, 0.45f, 0.75f, 1f);
             else if (baseTint != null) batch.setColor(baseTint);
             sprite.render(actor, batch, damageOffsetX(elapsed));
