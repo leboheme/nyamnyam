@@ -23,9 +23,9 @@ Para comparar variantes, repetir la misma sala con `room <nombre>` y `restart`, 
 
 ## Dimensiones de sala
 
-Con la cuadrícula anterior, la sala de 36×17 se sintió demasiado amplia en móvil y se prefirió la versión de 30×13. La [prueba actual](GAME_DESIGN.md#p6c--mapa-modular-y-salas-artesanales) usa celdas más gruesas y conserva el tamaño y movimiento de los actores en píxeles para evaluar el espacio de los pasillos.
+Con la cuadrícula anterior, la sala de 36×17 se sintió demasiado amplia en móvil y se prefirió la versión de 30×13. La [prueba actual](GAME_DESIGN.md#p6c--mapa-modular-y-salas-artesanales) usa celdas más gruesas y conserva el tamaño y movimiento de los actores en píxeles. Tras probar 19×9 de interior, se ensaya 15×6 para evaluar encuentros compactos con espacio opcional para dos alturas.
 
-- Probar varias salas del catálogo con `room walkers`, `room hoppers` y recorridos con seed. Observar si hay margen para esquivar cargas, aterrizar tras rebotar y retomar el combate sin recorrer demasiado espacio vacío. Revisar la lectura de las puertas laterales al acercarse a los bordes.
+- Probar varias salas del catálogo con `room walkers`, `room hoppers` y recorridos con seed. Comparar si 15×6 deja margen para esquivar cargas, aterrizar tras rebotar y retomar el combate sin recorrer demasiado espacio vacío. Revisar la lectura de las puertas laterales al acercarse a los bordes y comprobar si una segunda altura aporta algo a cada encuentro.
 
 ## Recorridos con seed y persistencia
 
