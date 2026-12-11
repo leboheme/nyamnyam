@@ -8,7 +8,7 @@ import com.aramirezochoa.nyamnyam.screen.game.run.runtime.RuntimeComponent;
 public final class RuntimeCreatureComponent implements RuntimeComponent {
     private final CreatureType type;
     private final int layoutSpawnIndex;
-    private float walkSpeed;
+    private final float walkSpeed;
 
     public RuntimeCreatureComponent(CreatureType type, int layoutSpawnIndex) {
         if (type == null) throw new IllegalArgumentException("Creature type is required");
@@ -18,11 +18,6 @@ public final class RuntimeCreatureComponent implements RuntimeComponent {
     }
 
     public float getWalkSpeed() { return walkSpeed; }
-
-    /** Updates the effective speed from the species baseline when a modifier changes. */
-    public void setWalkSpeedFactor(float factor) {
-        walkSpeed = type.getWalkSpeed() * factor;
-    }
 
     public int getLayoutSpawnIndex() { return layoutSpawnIndex; }
     public CreatureType getType() { return type; }

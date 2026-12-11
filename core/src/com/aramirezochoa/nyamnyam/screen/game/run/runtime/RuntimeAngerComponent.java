@@ -1,12 +1,10 @@
 package com.aramirezochoa.nyamnyam.screen.game.run.runtime;
 
 import com.aramirezochoa.nyamnyam.screen.game.run.actor.DirectionType;
-import com.aramirezochoa.nyamnyam.screen.game.run.creatures.RuntimeCreatureComponent;
 import com.badlogic.gdx.math.Rectangle;
 
-import static com.aramirezochoa.nyamnyam.screen.game.run.PrototypeBalance.CREATURE_ANGER_DAMAGE_HALVES;
+import static com.aramirezochoa.nyamnyam.screen.game.run.PrototypeBalance.BASIC_ENEMY_DAMAGE_HALVES;
 import static com.aramirezochoa.nyamnyam.screen.game.run.PrototypeBalance.CREATURE_ANGER_SECONDS;
-import static com.aramirezochoa.nyamnyam.screen.game.run.PrototypeBalance.CREATURE_ANGER_SPEED_FACTOR;
 
 /** Temporary anger and its body-sized contact attack against the player. */
 public final class RuntimeAngerComponent implements RuntimeComponent {
@@ -14,14 +12,12 @@ public final class RuntimeAngerComponent implements RuntimeComponent {
     private final RuntimeAttackComponent contact = new RuntimeAttackComponent();
     private float remaining;
 
-    void start(RuntimeActor actor) {
-        if (!isAngry()) actor.getComponent(RuntimeCreatureComponent.class).setWalkSpeedFactor(CREATURE_ANGER_SPEED_FACTOR);
+    void start() {
         remaining = CREATURE_ANGER_SECONDS;
         activateContact();
     }
 
-    void stop(RuntimeActor actor) {
-        actor.getComponent(RuntimeCreatureComponent.class).setWalkSpeedFactor(1f);
+    void stop() {
         remaining = 0;
         contact.close();
     }
@@ -37,7 +33,7 @@ public final class RuntimeAngerComponent implements RuntimeComponent {
         remaining -= deltaTime;
         RuntimeCombatComponent combat = actor.getComponent(RuntimeCombatComponent.class);
         if (!isAngry() || (combat != null && !combat.isActive())) {
-            stop(actor);
+            stop();
             return;
         }
 
@@ -48,6 +44,6 @@ public final class RuntimeAngerComponent implements RuntimeComponent {
 
     private void activateContact() {
         contact.activate(box, DirectionType.RIGHT, target -> target.getComponent(RuntimePlayerComponent.class) != null,
-                1, CREATURE_ANGER_DAMAGE_HALVES);
+                1, BASIC_ENEMY_DAMAGE_HALVES);
     }
 }
