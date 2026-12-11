@@ -12,6 +12,7 @@ import com.badlogic.gdx.utils.Array;
 
 import static com.aramirezochoa.nyamnyam.Constant.COLLISION_EPSILON;
 import static com.aramirezochoa.nyamnyam.screen.game.run.PrototypeBalance.CREATURE_INSTINCT_CHANCE_ADJUSTMENT;
+import static com.aramirezochoa.nyamnyam.screen.game.run.PrototypeBalance.LUCK_SENSE_CHANCE_ADJUSTMENT;
 
 /** Actor lookup and perception queries for the active room. */
 public final class AiQueries {
@@ -47,12 +48,15 @@ public final class AiQueries {
         if (player == null || !isPlayerInDirection(observer, player, direction)) return 0f;
 
         RuntimeCreatureComponent creature = observer.getComponent(RuntimeCreatureComponent.class);
-        if (creature == null) return chance;
-        switch (creature.getMood()) {
-            case ANGRY -> chance += CREATURE_INSTINCT_CHANCE_ADJUSTMENT;
-            case SCARED -> chance -= CREATURE_INSTINCT_CHANCE_ADJUSTMENT;
-            default -> { }
+        if (creature != null) {
+            switch (creature.getMood()) {
+                case ANGRY -> chance += CREATURE_INSTINCT_CHANCE_ADJUSTMENT;
+                case SCARED -> chance -= CREATURE_INSTINCT_CHANCE_ADJUSTMENT;
+                default -> { }
+            }
         }
+        chance += LUCK_SENSE_CHANCE_ADJUSTMENT
+                * (1f - player.getComponent(RuntimePlayerComponent.class).getLuck());
         return Math.max(0f, Math.min(1f, chance));
     }
 

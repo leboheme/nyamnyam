@@ -2,7 +2,7 @@
 
 Nyam, Gluty y Tfly comparten los controles de ataque, pero resuelven el alcance, el control de enemigos y la movilidad con habilidades propias. El [GDD](GAME_DESIGN.md#p7a--ciclo-básico-de-combate) recoge las reglas de combate y de las burbujas. El [diseño histórico](LEGACY_GAME_DESIGN.md#playable-characters) describe sus versiones anteriores.
 
-> Este documento recoge el diseño de personajes. El prototipo prueba a Nyam. Ya usa los cinco stats acordados. El mínimo de salto al borde está implementado con un valor provisional pendiente de probar en juego. La integración vigente se describe en [REMAKE_DIRECTION.md](REMAKE_DIRECTION.md).
+> Este documento recoge el diseño de personajes. El prototipo prueba a Nyam. Ya usa los seis stats acordados. El mínimo de salto al borde está implementado con un valor provisional pendiente de probar en juego. La integración vigente se describe en [REMAKE_DIRECTION.md](REMAKE_DIRECTION.md).
 
 ## Esquema común de ataque
 
@@ -23,9 +23,11 @@ Los stats pueden cambiar durante una run. Los tiempos de referencia, los coefici
 | `Cadence` | Ataques melee por segundo y cooldown del activo. | **0,8** | Por definir | Por definir |
 | `Power` | Recuperación tras lanzar y velocidad de la ejecución a distancia. | **1**, mínimo **0,25** | Por definir | Por definir |
 | `Speed` | Factor de velocidad horizontal. | **1**, entre **0,5 y 2** | Por definir | Por definir |
-| `Luck` | TODO. Se definirá cuando exista una tirada concreta que pueda modificar. | Pendiente | Pendiente | Pendiente |
+| `Luck` | Reduce o aumenta el instinto direccional de las criaturas. | **1**, entre **0 y 2** | Por definir | Por definir |
 
 Los mínimos y máximos se aplican al valor efectivo antes de calcular sus efectos. La salud del protagonista tiene su propia escala de [dientes](GAME_DESIGN.md#p7c--supervivencia-cuatro-dientes).
+
+En las consultas `sense` de las criaturas, Luck añade `0,10 × (1 − Luck)` a la probabilidad direccional. Luck **0** suma **10 puntos porcentuales**, Luck **1** es neutro y Luck **2** resta **10 puntos porcentuales**. Se suma al modificador de mood y el resultado se limita a 0–1. Si Nyam no está en la dirección consultada, la probabilidad sigue siendo cero. Este efecto no cambia las probabilidades de drops.
 
 ## Nyam
 

@@ -163,7 +163,7 @@ Beam se convierte en burbuja vacía al alcanzar su límite de distancia o topar 
 
 La autoría de emisores y el alcance de las variantes están en [REMAKE_DIRECTION.md](REMAKE_DIRECTION.md#emisores-de-burbujas).
 
-El mordisco puede reventar burbujas. Al reventar una burbuja ocupada, el cautivo sale y recibe el daño de la causa del estallido. Si sobrevive, cae en estado de golpe y durante ese estado no daña a Nyam por contacto. La caducidad libera sin daño y activa su reacción propia. En ese caso, el cautivo sale enfadado durante 10 s, identificado con un tinte rosa. El enfado modifica su instinto: aumenta en 0,15 la probabilidad direccional de sus decisiones. No cambia el daño ni añade ataques. Volver a capturarlo termina el enfado. Al ser derrotada, la criatura sale despedida girando. Al tocar suelo queda en pose de derrota y se desvanece. El vuelo deja que aparezcan las recompensas y se resuelva la sala en el momento de la derrota.
+El mordisco puede reventar burbujas. Al reventar una burbuja ocupada, el cautivo sale y recibe el daño de la causa del estallido. Si sobrevive, cae en estado de golpe y durante ese estado no daña a Nyam por contacto. La caducidad libera sin daño y activa su reacción propia. En ese caso, el cautivo sale enfadado durante 10 s, identificado con un tinte rosa. El enfado modifica su instinto: aumenta en 0,15 la probabilidad direccional de sus decisiones. El [Luck de Nyam](CHARACTERS.md#stats-y-valores-iniciales) también modifica esa probabilidad. El enfado no cambia el daño ni añade ataques. Volver a capturarlo termina el enfado. Al ser derrotada, la criatura sale despedida girando. Al tocar suelo queda en pose de derrota y se desvanece. El vuelo deja que aparezcan las recompensas y se resuelva la sala en el momento de la derrota.
 
 Reglas de las burbujas físicas:
 
@@ -236,7 +236,7 @@ Presentación de recompensas acordada para el prototipo: al rematar, el cuerpo d
 
 Los drops sorteados salen simultáneamente, cada uno con su propia parábola y giro, más exagerados que el cuerpo. Rebotan en los límites exteriores, atraviesan la geometría interior al subir y aterrizan sobre la primera superficie cruzada al caer. Durante el vuelo inicial no se recogen, no chocan con entidades, igual que los cuerpos rematados. Al aterrizar se convierten en comida o pickups físicos: desde entonces pueden recogerse también en el aire. Si no hay recompensa, solo sale el cuerpo: no se transforma más tarde en comida.
 
-La recompensa de un actor con rol de enemigo se evalúa al confirmar su muerte, cualquiera que sea la causa. Los perfiles de drops pueden variar por tipo de enemigo, con un perfil común de respaldo. El efecto de la familia recogida es independiente del enemigo de procedencia. Dificultad, Luck y otros criterios futuros no tienen reglas implementadas todavía; disponer de perfiles no autoriza a inventarlas.
+La recompensa de un actor con rol de enemigo se evalúa al confirmar su muerte, cualquiera que sea la causa. Los perfiles de drops pueden variar por tipo de enemigo, con un perfil común de respaldo. El efecto de la familia recogida es independiente del enemigo de procedencia. Dificultad, Luck y otros criterios futuros no tienen reglas implementadas para los drops todavía; disponer de perfiles no autoriza a inventarlas.
 
 Refrescos: propuesta de explosión circular de 1,5 tiles, bloqueada por obstáculos; rompe tiles destructibles y accesos/cofres específicos. Una explosión no atraviesa los tiles que acaba de destruir.
 

@@ -43,6 +43,7 @@ public final class PrototypeBalance {
     public static final float BOOF_DROP_CHANCE = 0.30f;
     public static final float BOOF_ABANDON_CHASE_CHANCE = 0.15f;
     public static final float CREATURE_INSTINCT_CHANCE_ADJUSTMENT = 0.15f;
+    public static final float LUCK_SENSE_CHANCE_ADJUSTMENT = 0.10f;
     public static final float BOOF_VISION_RANGE_TILES = 10f;
     public static final float BOOF_VISION_HALF_ANGLE_DEGREES = 8f;
     public static final int BOOF_VISIBLE_SAMPLES = 1;

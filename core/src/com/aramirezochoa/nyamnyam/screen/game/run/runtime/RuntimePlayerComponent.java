@@ -1,9 +1,17 @@
 package com.aramirezochoa.nyamnyam.screen.game.run.runtime;
 
+import com.aramirezochoa.nyamnyam.screen.game.run.CharacterStats;
+import com.aramirezochoa.nyamnyam.screen.game.run.CharacterStats.Stat;
+
 /** Marks the player actor in an area. */
 public final class RuntimePlayerComponent implements RuntimeComponent {
+    private final CharacterStats stats;
     private float invulnerability;
     private boolean defeated;
+
+    public RuntimePlayerComponent(CharacterStats stats) {
+        this.stats = stats;
+    }
 
     @Override public void update(float deltaTime, RuntimeActor actor) {
         invulnerability = Math.max(0, invulnerability - deltaTime);
@@ -13,4 +21,5 @@ public final class RuntimePlayerComponent implements RuntimeComponent {
     public void protect(float seconds) { invulnerability = seconds; }
     public boolean isDefeated() { return defeated; }
     public void defeat() { defeated = true; }
+    public float getLuck() { return stats.get(Stat.LUCK); }
 }

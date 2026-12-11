@@ -4,7 +4,7 @@ import java.util.EnumMap;
 
 /** Mutable character stats shared by the player across rooms in a run. */
 public final class CharacterStats {
-    public enum Stat { DAMAGE, RANGE, CADENCE, POWER, SPEED }
+    public enum Stat { DAMAGE, RANGE, CADENCE, POWER, SPEED, LUCK }
 
     private final EnumMap<Stat, Float> values = new EnumMap<>(Stat.class);
 
@@ -15,6 +15,7 @@ public final class CharacterStats {
         stats.set(Stat.CADENCE, 0.8f);
         stats.set(Stat.POWER, 1f);
         stats.set(Stat.SPEED, 1f);
+        stats.set(Stat.LUCK, 1f);
         return stats;
     }
 
@@ -29,6 +30,7 @@ public final class CharacterStats {
             case RANGE -> Math.max(0f, value);
             case POWER -> Math.max(0.25f, value);
             case SPEED -> Math.max(0.5f, Math.min(2f, value));
+            case LUCK -> Math.max(0f, Math.min(2f, value));
             case CADENCE -> {
                 if (value <= 0f || !Float.isFinite(1f / value)) {
                     throw new IllegalArgumentException("Cadence must be positive with a finite interval");
