@@ -1,7 +1,6 @@
 package com.aramirezochoa.nyamnyam.screen.game.run.runtime;
 
 import com.aramirezochoa.nyamnyam.screen.game.run.ActiveCooldown;
-import com.aramirezochoa.nyamnyam.screen.game.run.CharacterStats;
 import com.aramirezochoa.nyamnyam.screen.game.run.CharacterStats.Stat;
 import com.aramirezochoa.nyamnyam.screen.game.run.actor.DirectionType;
 import com.aramirezochoa.nyamnyam.screen.game.run.actor.PlayerInput;
@@ -13,7 +12,6 @@ import static com.aramirezochoa.nyamnyam.screen.game.run.PrototypeBalance.*;
 public final class RuntimePlayerBiteController implements RuntimeComponent {
     private final RuntimeActor player;
     private final RuntimeAttackComponent attack;
-    private final CharacterStats stats;
     private CombatShape gestureShape;
     private float gestureShapeRange;
     private DirectionType attackFacing;
@@ -28,10 +26,9 @@ public final class RuntimePlayerBiteController implements RuntimeComponent {
     private float recoveryRemaining;
     private float recoveryDuration;
 
-    RuntimePlayerBiteController(RuntimeActor player, TextureAtlas atlas, MediaManager media, CharacterStats stats,
+    RuntimePlayerBiteController(RuntimeActor player, TextureAtlas atlas, MediaManager media,
                                 ActiveCooldown activeCooldown) {
         this.player = player;
-        this.stats = stats;
         this.activeCooldown = activeCooldown;
         fire = new RuntimePlayerFireController(atlas, media);
         attack = player.addComponent(new RuntimeAttackComponent());
@@ -67,17 +64,18 @@ public final class RuntimePlayerBiteController implements RuntimeComponent {
         pending = PendingAttack.NONE;
         if (!player.getCollision().active || player.getComponent(RuntimePlayerComponent.class).isDefeated()) return;
 
-        float range = stats.get(Stat.RANGE);
-        float damage = stats.get(Stat.DAMAGE);
+        RuntimePlayerComponent playerState = player.getComponent(RuntimePlayerComponent.class);
+        float range = playerState.getStat(Stat.RANGE);
+        float damage = playerState.getStat(Stat.DAMAGE);
         if (action == PendingAttack.SHOT) {
-            float power = stats.get(Stat.POWER);
+            float power = playerState.getStat(Stat.POWER);
             float shotRange = NYAM_BEAM_MIN_RANGE_TILES + range;
             float shotSpeed = NYAM_BEAM_BASE_SPEED * (1f + NYAM_BEAM_POWER_SPEED_FACTOR
                     * (power - NYAM_BEAM_POWER_REFERENCE));
             fire.fire(player, attackFacing, shotRange, damage, shotSpeed);
             float cooldown = ACTIVE_COOLDOWN_MIN_SECONDS
                     + (ACTIVE_COOLDOWN_REFERENCE_SECONDS - ACTIVE_COOLDOWN_MIN_SECONDS)
-                    / (float) Math.pow(stats.get(Stat.CADENCE), ACTIVE_COOLDOWN_CADENCE_EXPONENT);
+                    / (float) Math.pow(playerState.getStat(Stat.CADENCE), ACTIVE_COOLDOWN_CADENCE_EXPONENT);
             activeCooldown.start(cooldown);
             gestureRemaining = 0;
             recoveryDuration = NYAM_SHOT_RECOVERY_REFERENCE_SECONDS / (1f + NYAM_RECOVERY_POWER_FACTOR * power);
@@ -100,7 +98,7 @@ public final class RuntimePlayerBiteController implements RuntimeComponent {
         attack.close();
 
         gestureRemaining = NYAM_BITE_GESTURE_SECONDS;
-        biteCooldown = 1f / stats.get(Stat.CADENCE);
+        biteCooldown = 1f / playerState.getStat(Stat.CADENCE);
     }
 
     private boolean applyBite(RuntimeActor source, RuntimeActor target, float damage) {

@@ -90,7 +90,7 @@ final class RoomRuntime {
             dropRewards.onDefeat(defeated, runtimePlayer);
         });
         executionContext = new RuntimeExecutionContext(room, collisionWorld, platformMap, runtimeWorld, runtimeCombatSystem,
-                playerInput);
+                runtimePlayer, playerInput);
         for (RoomAttractor focus : room.getAttractors()) {
             RuntimeBubbleFactory.addFocus(runtimeWorld, focus);
         }

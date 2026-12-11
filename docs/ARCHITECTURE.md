@@ -17,11 +17,13 @@ La fábrica de criaturas compone el dibujo propio de cada especie con `CreatureP
 
 `RoomRuntime` abre `RuntimeExecutionContext` durante la simulación de su sala y restaura el contexto anterior en `finally`. Los accesos tipados a la sala activa, su geometría de colisión, su mundo de actores y su servicio de combate fallan fuera de ese tramo.
 
-Cuando una capacidad necesita uno de esos servicios durante la simulación, lo consulta en el punto de uso. Por ejemplo, un ataque consulta el mundo para buscar objetivos y el servicio de combate para entregar los impactos. La room conserva la propiedad de las instancias y los constructores reciben los datos de configuración propios de cada capacidad.
+Cuando una capacidad necesita uno de esos servicios durante la simulación, lo consulta en el punto de uso. Por ejemplo, un ataque consulta el mundo para buscar objetivos y el servicio de combate para entregar los impactos. `RuntimeExecutionContext.currentPlayer()` da acceso directo al actor del protagonista de la sala, incluso durante una suspensión temporal de su colisión. La room conserva la propiedad de las instancias y los constructores reciben los datos de configuración propios de cada capacidad.
 
 La construcción y el render ocurren fuera del contexto. Por ejemplo, el overlay de depuración lee la caja activa del componente de ataque. Para incorporar otro servicio al contexto, comprueba que pertenezca a la sala activa y se necesite durante la simulación.
 
 `RunRuntime` muestrea los controles en `PlayerInput`. Durante la simulación, el controlador de Nyam lee esa muestra mediante `RuntimeExecutionContext.currentPlayerInput()`.
+
+`RunState` conserva una sola instancia mutable de `CharacterStats` durante la run. `RuntimePlayerComponent` la referencia y expone `getStat(Stat)` a las capacidades del actor y a las consultas de IA; el motor y el ataque no retienen otra referencia a las stats.
 
 ## Cuándo crear un sistema
 
@@ -41,7 +43,7 @@ Los enemigos toman sus decisiones en sus controladores y las expresan como inten
 
 El cerebro decide cuándo actuar y cómo encadenar acciones. Los estados reutilizables ejecutan acciones configurables y gestionan su entrada, actualización y salida. Al añadir una acción que pueden compartir varios cerebros, se implementa en un estado independiente. Los umbrales, probabilidades y decisiones de transición propios de cada criatura quedan en su cerebro.
 
-Los cerebros y los estados de IA consultan el terreno mediante `AiTerrainQueries` y la percepción y búsqueda de actores mediante `AiQueries`. Esas clases encapsulan el acceso a la geometría y los actores de la sala. `AiMovementProjection` estima el movimiento con velocidades y gravedad explícitas, sin consultar la sala. El cerebro decide cuándo consultar, aplica los límites de locomoción de la criatura y elige su acción. Por ejemplo, Boof busca apoyos superiores, proyecta el salto y usa las consultas de terreno para comprobar el espacio y el aterrizaje.
+Los cerebros y los estados de IA consultan el terreno mediante `AiTerrainQueries` y la percepción y posición del protagonista mediante `AiQueries`. Estas consultas no entregan el actor del protagonista a los cerebros y filtran su actividad. `AiMovementProjection` estima el movimiento con velocidades y gravedad explícitas, sin consultar la sala. El cerebro decide cuándo consultar, aplica los límites de locomoción de la criatura y elige su acción. Por ejemplo, Boof busca apoyos superiores, proyecta el salto y usa las consultas de terreno para comprobar el espacio y el aterrizaje.
 
 `RuntimeCreatureComponent` posee el mood temporal y su duración. El mood solo modifica las consultas de instinto; la presentación puede mostrarlo con un tinte, pero no cambia el daño ni añade ataques. `AiQueries.sense(observer, direction, baseChance)` recibe una `SenseDirection` (`LEFT`, `RIGHT`, `UP` o `DOWN`) y devuelve una probabilidad sin hacer la tirada. Compara los centros horizontales para izquierda/derecha y la altura de los pies para arriba/abajo. Devuelve cero si Nyam no está en el lado indicado; si sí está, ajusta `baseChance` según el mood de la criatura y el [Luck vigente de Nyam](CHARACTERS.md#stats-y-valores-iniciales), y limita el resultado a 0–1. `NEUTRAL` no cambia la base, `ANGRY` suma 0,15 y `SCARED` resta 0,15. Cada cerebro combina esa aportación con sus otras condiciones y realiza una sola tirada para decidir la acción.
 

@@ -34,11 +34,13 @@ public final class AiTerrainQueries {
         return TerrainQueries.hasSupportAt(RuntimeExecutionContext.currentTerrain(), leftX, rightX, footY);
     }
 
-    /** Horizontal gap in tiles, or -1 without shared ground on the first actor's walking profile. */
-    public static float platformBodyGap(RuntimeActor first, RuntimeActor second) {
-        if (!first.getMotion().grounded || !second.getMotion().grounded) return -1;
-        Rectangle body = first.getCollision().bounds;
-        Rectangle target = second.getCollision().bounds;
+    /** Horizontal gap to the active player in tiles, or -1 without shared ground on the observer's walking profile. */
+    public static float platformBodyGapToPlayer(RuntimeActor observer) {
+        RuntimeActor player = RuntimeExecutionContext.currentPlayer();
+        if (!player.getLifecycle().isActive() || !player.getCollision().active
+                || !observer.getMotion().grounded || !player.getMotion().grounded) return -1;
+        Rectangle body = observer.getCollision().bounds;
+        Rectangle target = player.getCollision().bounds;
         if (body.height > RoomPlatformMap.Profile.HEIGHT_3.height) return -1;
         RoomPlatformMap.Profile profile = walkingProfile(body.height);
         RoomPlatformMap map = RuntimeExecutionContext.currentPlatforms();

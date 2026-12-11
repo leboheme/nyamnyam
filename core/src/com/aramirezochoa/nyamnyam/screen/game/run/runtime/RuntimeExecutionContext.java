@@ -14,15 +14,17 @@ public final class RuntimeExecutionContext {
     private final RoomPlatformMap platforms;
     private final RuntimeWorld world;
     private final RuntimeCombatSystem combat;
+    private final RuntimeActor player;
     private final PlayerInput playerInput;
 
     public RuntimeExecutionContext(RoomInstance room, CollisionWorld terrain, RoomPlatformMap platforms, RuntimeWorld world,
-                                   RuntimeCombatSystem combat, PlayerInput playerInput) {
+                                   RuntimeCombatSystem combat, RuntimeActor player, PlayerInput playerInput) {
         this.room = room;
         this.terrain = terrain;
         this.platforms = platforms;
         this.world = world;
         this.combat = combat;
+        this.player = player;
         this.playerInput = playerInput;
     }
 
@@ -31,6 +33,8 @@ public final class RuntimeExecutionContext {
     public static RoomPlatformMap currentPlatforms() { return requireCurrent().platforms; }
     public static RuntimeWorld currentWorld() { return requireCurrent().world; }
     public static RuntimeCombatSystem currentCombat() { return requireCurrent().combat; }
+    /** Returns the room's player actor, including while its collision is suspended. */
+    public static RuntimeActor currentPlayer() { return requireCurrent().player; }
 
     public static PlayerInput currentPlayerInput() { return requireCurrent().playerInput; }
 

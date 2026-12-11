@@ -5,7 +5,6 @@ import com.aramirezochoa.nyamnyam.screen.game.room.RoomInstance;
 import com.aramirezochoa.nyamnyam.screen.game.room.RoomLedge;
 import com.aramirezochoa.nyamnyam.screen.game.room.TerrainQueries;
 import com.aramirezochoa.nyamnyam.screen.game.room.terrain.RoomPlatformMap;
-import com.aramirezochoa.nyamnyam.screen.game.run.CharacterStats;
 import com.aramirezochoa.nyamnyam.screen.game.run.CharacterStats.Stat;
 import com.aramirezochoa.nyamnyam.screen.game.run.actor.DirectionType;
 import com.badlogic.gdx.math.Rectangle;
@@ -32,7 +31,6 @@ public final class RuntimePlayerMotor implements RuntimeRebound {
             (float) Math.sqrt(2 * ROOM_RUNTIME_GRAVITY * NYAM_REBOUND_JUMP_APEX_TILES);
 
     private final MediaManager media;
-    private final CharacterStats stats;
     private int edgeTakeoffDirection;
     private boolean jumpHeld, airJumpReady;
     private boolean crouched;
@@ -43,9 +41,8 @@ public final class RuntimePlayerMotor implements RuntimeRebound {
     private float edgeJumpBuffer, edgeJumpCoyote;
     private boolean dropJumpHeld;
 
-    RuntimePlayerMotor(MediaManager media, CharacterStats stats) {
+    RuntimePlayerMotor(MediaManager media) {
         this.media = media;
-        this.stats = stats;
     }
 
     boolean isCrouched() { return crouched; }
@@ -102,7 +99,8 @@ public final class RuntimePlayerMotor implements RuntimeRebound {
         }
 
         if (horizontalDirection != edgeTakeoffDirection) edgeTakeoffDirection = 0;
-        float speed = NYAM_BASE_MOVE_TILES_PER_SECOND * stats.get(Stat.SPEED);
+        float speed = NYAM_BASE_MOVE_TILES_PER_SECOND
+                * actor.getComponent(RuntimePlayerComponent.class).getStat(Stat.SPEED);
         if (crouched) speed *= NYAM_CROUCH_WALK_FACTOR;
         if (edgeTakeoffDirection != 0) speed = Math.max(speed, NYAM_EDGE_TAKEOFF_MIN_TILES_PER_SECOND);
         motion.setMovementX(intent.horizontal * speed * room.getTileSize());

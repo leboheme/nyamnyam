@@ -25,9 +25,9 @@ public final class RuntimePlayerFactory {
         actor.addComponent(new RuntimeIntentComponent());
         actor.addComponent(new RuntimeBubbleInteraction(new Rectangle(0, 0, 1, 1),
                 RuntimeBubbleInteraction.Response.DIRECTIONAL));
-        RuntimePlayerBiteController bite = actor.addComponent(new RuntimePlayerBiteController(actor, atlas, media, stats, runState.getActiveCooldown()));
+        RuntimePlayerBiteController bite = actor.addComponent(new RuntimePlayerBiteController(actor, atlas, media, runState.getActiveCooldown()));
         RuntimeActorBehavior.attach(actor, new RuntimePlayerController(bite));
-        actor.addComponent(new RuntimePlayerMotor(media, stats));
+        actor.addComponent(new RuntimePlayerMotor(media));
         RuntimePlayerRenderer renderer = actor.addComponent(new RuntimePlayerRenderer(atlas));
         actor.setRenderer(renderer);
         actor.syncCollisionBounds();

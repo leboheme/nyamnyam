@@ -51,11 +51,10 @@ final class HopperBrain implements CreatureBrain {
     private void advance(RuntimeActor actor, ActorStateMachine<RuntimeActor, CreatureAction> states,
                          RuntimeVisionDebugComponent vision, float dt) {
         RuntimeIntent intent = actor.getIntentComponent().getIntent();
-        RuntimeActor player = AiQueries.findPlayer();
-        boolean visible = player != null && AiQueries.canSee(actor, player, intent.facing,
+        boolean visible = AiQueries.canSeePlayer(actor, intent.facing,
                 vision.getField(), vision.getEyeHeightFraction());
         if (visible) {
-            float gap = AiTerrainQueries.platformBodyGap(actor, player);
+            float gap = AiTerrainQueries.platformBodyGapToPlayer(actor);
             if (gap >= 0 && gap < HOPPER_ATTACK_RANGE_TILES) {
                 states.transitionTo(windup.key(), actor);
                 return;

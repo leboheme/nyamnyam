@@ -21,5 +21,5 @@ public final class RuntimePlayerComponent implements RuntimeComponent {
     public void protect(float seconds) { invulnerability = seconds; }
     public boolean isDefeated() { return defeated; }
     public void defeat() { defeated = true; }
-    public float getLuck() { return stats.get(Stat.LUCK); }
+    public float getStat(Stat stat) { return stats.get(stat); }
 }

@@ -17,6 +17,7 @@ import com.aramirezochoa.nyamnyam.screen.game.run.runtime.RuntimePlayerComponent
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.RuntimeVisionDebugComponent;
 import com.badlogic.gdx.math.MathUtils;
 import com.badlogic.gdx.math.Rectangle;
+import com.badlogic.gdx.math.Vector2;
 
 import static com.aramirezochoa.nyamnyam.Constant.COLLISION_EPSILON;
 import static com.aramirezochoa.nyamnyam.Constant.GAME_MAX_LAG;
@@ -50,6 +51,7 @@ final class BoofBrain implements CreatureBrain {
     private boolean playerWasBehind;
     private float walkRemaining;
     private float lastSeenX = Float.NaN;
+    private final Vector2 playerPosition = new Vector2();
 
     BoofBrain(RuntimeAttackComponent attack) {
         this.attack = attack;
@@ -75,14 +77,14 @@ final class BoofBrain implements CreatureBrain {
         boolean visible = false;
         if (actor.getMotion().grounded
                 && (states.is(patrol.key()) || states.is(think.key()) || states.is(chase.key()))) {
-            RuntimeActor player = AiQueries.findPlayer();
-            visible = player != null && AiQueries.canSee(actor, player, intent.facing,
+            visible = AiQueries.canSeePlayer(actor, intent.facing,
                     vision.getField(), vision.getEyeHeightFraction());
             if (visible) {
                 playerWasBehind = false;
-                lastSeenX = centerX(player);
+                AiQueries.playerPosition(playerPosition);
+                lastSeenX = playerPosition.x;
                 if (states.transitionTo(chase.key(), actor)) plannedMove = null;
-            } else if (states.is(chase.key()) && shouldAbandonChase(actor, player, intent.facing)) {
+            } else if (states.is(chase.key()) && shouldAbandonChase(actor, intent.facing)) {
                 states.transitionTo(think.key(), actor);
             }
         }
@@ -105,8 +107,8 @@ final class BoofBrain implements CreatureBrain {
         resolveContact(actor);
     }
 
-    private boolean shouldAbandonChase(RuntimeActor actor, RuntimeActor player, DirectionType facing) {
-        float offset = player == null ? 0 : centerX(player) - centerX(actor);
+    private boolean shouldAbandonChase(RuntimeActor actor, DirectionType facing) {
+        float offset = AiQueries.playerPosition(playerPosition) ? playerPosition.x - centerX(actor) : 0;
         boolean behind = facing == DirectionType.RIGHT ? offset < -COLLISION_EPSILON : offset > COLLISION_EPSILON;
         boolean justMovedBehind = behind && !playerWasBehind;
         playerWasBehind = behind;
@@ -174,14 +176,12 @@ final class BoofBrain implements CreatureBrain {
         lastSeenX = Float.NaN;
         playerWasBehind = false;
         resetWalk();
-        RuntimeActor player = AiQueries.findPlayer();
         float rightChance = 0.5f;
         float height = 0;
-        if (player != null) {
+        if (AiQueries.playerPosition(playerPosition)) {
             Rectangle body = actor.getCollision().bounds;
-            Rectangle target = player.getCollision().bounds;
-            rightChance += 0.05f * Math.signum((target.x + target.width / 2) - (body.x + body.width / 2));
-            height = target.y - body.y;
+            rightChance += 0.05f * Math.signum(playerPosition.x - (body.x + body.width / 2));
+            height = playerPosition.y - body.y;
         }
         plannedFacing = MathUtils.random() < rightChance ? DirectionType.RIGHT : DirectionType.LEFT;
         if (height < 0) {
