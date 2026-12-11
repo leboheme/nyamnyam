@@ -2,9 +2,9 @@ package com.aramirezochoa.nyamnyam.screen.game.run.creatures;
 
 import com.aramirezochoa.nyamnyam.screen.game.run.actor.ActorBehaviorState;
 import com.aramirezochoa.nyamnyam.screen.game.run.actor.ActorStateSignal;
-import com.aramirezochoa.nyamnyam.screen.game.run.runtime.RuntimeActor;
+import com.aramirezochoa.nyamnyam.screen.game.run.runtime.Actor;
 
-final class WaitState implements ActorBehaviorState<RuntimeActor, CreatureAction> {
+final class WaitState implements ActorBehaviorState<Actor, CreatureAction> {
     private final CreatureAction key;
     private final float duration;
     private float remaining;
@@ -15,7 +15,7 @@ final class WaitState implements ActorBehaviorState<RuntimeActor, CreatureAction
     }
 
     @Override public CreatureAction key() { return key; }
-    @Override public void enter(RuntimeActor actor) { remaining = duration; }
+    @Override public void enter(Actor actor) { remaining = duration; }
     @Override public int movementSign() { return 0; }
 
     @Override

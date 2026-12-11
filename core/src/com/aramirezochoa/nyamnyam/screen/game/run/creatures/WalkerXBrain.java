@@ -1,9 +1,9 @@
 package com.aramirezochoa.nyamnyam.screen.game.run.creatures;
 
 import com.aramirezochoa.nyamnyam.screen.game.run.actor.ActorStateMachine;
-import com.aramirezochoa.nyamnyam.screen.game.run.runtime.RuntimeActor;
-import com.aramirezochoa.nyamnyam.screen.game.run.runtime.RuntimeContactHandler;
-import com.aramirezochoa.nyamnyam.screen.game.run.runtime.RuntimePlayerComponent;
+import com.aramirezochoa.nyamnyam.screen.game.run.runtime.Actor;
+import com.aramirezochoa.nyamnyam.screen.game.run.runtime.ContactHandler;
+import com.aramirezochoa.nyamnyam.screen.game.run.runtime.player.PlayerComponent;
 import com.badlogic.gdx.math.Rectangle;
 
 import static com.aramirezochoa.nyamnyam.screen.game.run.PrototypeBalance.*;
@@ -18,20 +18,20 @@ final class WalkerXBrain implements CreatureBrain {
     private final WalkerExplosionState explosion = new WalkerExplosionState();
 
     @Override
-    public void init(RuntimeActor actor, ActorStateMachine<RuntimeActor, CreatureAction> states) {
+    public void init(Actor actor, ActorStateMachine<Actor, CreatureAction> states) {
         states.register(patrol.key(), patrol);
         states.register(charge.key(), charge);
         states.register(explosion.key(), explosion);
         states.onEnd(charge.key(), patrol.key());
-        actor.addComponent(new RuntimeContactHandler() {
+        actor.addComponent(new ContactHandler() {
             @Override
-            public boolean copyOtherContactBounds(RuntimeActor other, Rectangle before, Rectangle now) {
+            public boolean copyOtherContactBounds(Actor other, Rectangle before, Rectangle now) {
                 return states.is(charge.key()) && isPlayer(other)
-                        && RuntimeContactHandler.super.copyOtherContactBounds(other, before, now);
+                        && ContactHandler.super.copyOtherContactBounds(other, before, now);
             }
 
             @Override
-            public void onContact(RuntimeActor owner, RuntimeActor other, boolean otherRebounded) {
+            public void onContact(Actor owner, Actor other, boolean otherRebounded) {
                 if (states.is(charge.key()) && owner.getMotion().grounded && isPlayer(other)) {
                     states.transitionTo(explosion.key(), owner);
                 }
@@ -40,26 +40,26 @@ final class WalkerXBrain implements CreatureBrain {
     }
 
     @Override
-    public boolean onHit(RuntimeActor actor, ActorStateMachine<RuntimeActor, CreatureAction> states,
-                         RuntimeActor source) {
+    public boolean onHit(Actor actor, ActorStateMachine<Actor, CreatureAction> states,
+                         Actor source) {
         return states.is(charge.key()) || charge(actor, states, source);
     }
 
     @Override
-    public void onWear(RuntimeActor actor, ActorStateMachine<RuntimeActor, CreatureAction> states,
-                       RuntimeActor source, float remaining) {
+    public void onWear(Actor actor, ActorStateMachine<Actor, CreatureAction> states,
+                       Actor source, float remaining) {
         if (remaining == 0) states.transitionTo(explosion.key(), actor);
         else charge(actor, states, source);
     }
 
-    private boolean charge(RuntimeActor actor, ActorStateMachine<RuntimeActor, CreatureAction> states,
-                           RuntimeActor source) {
+    private boolean charge(Actor actor, ActorStateMachine<Actor, CreatureAction> states,
+                           Actor source) {
         if (source == null || !states.is(patrol.key())) return false;
         charge.aimAt(source);
         return states.transitionTo(charge.key(), actor);
     }
 
-    private static boolean isPlayer(RuntimeActor actor) {
-        return actor.getComponent(RuntimePlayerComponent.class) != null;
+    private static boolean isPlayer(Actor actor) {
+        return actor.getComponent(PlayerComponent.class) != null;
     }
 }

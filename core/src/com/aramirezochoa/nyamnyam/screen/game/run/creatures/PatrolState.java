@@ -4,16 +4,16 @@ import com.aramirezochoa.nyamnyam.screen.game.run.actor.ActorBehaviorState;
 import com.aramirezochoa.nyamnyam.screen.game.run.actor.ActorStateSignal;
 import com.aramirezochoa.nyamnyam.screen.game.run.actor.DirectionType;
 import com.aramirezochoa.nyamnyam.screen.game.run.ai.AiQueries;
-import com.aramirezochoa.nyamnyam.screen.game.run.runtime.RuntimeActor;
-import com.aramirezochoa.nyamnyam.screen.game.run.runtime.RuntimeIntent;
+import com.aramirezochoa.nyamnyam.screen.game.run.runtime.Actor;
+import com.aramirezochoa.nyamnyam.screen.game.run.runtime.Intent;
 import com.badlogic.gdx.math.MathUtils;
 
 /** Walks on supported terrain with pauses and turns at obstacles. */
-final class PatrolState implements ActorBehaviorState<RuntimeActor, CreatureAction> {
+final class PatrolState implements ActorBehaviorState<Actor, CreatureAction> {
     private final float minWalkSeconds;
     private final float maxWalkSeconds;
     private final float pauseSeconds;
-    private RuntimeActor actor;
+    private Actor actor;
     private float remaining;
     private boolean paused;
 
@@ -25,7 +25,7 @@ final class PatrolState implements ActorBehaviorState<RuntimeActor, CreatureActi
 
     @Override public CreatureAction key() { return CreatureAction.PATROL; }
 
-    @Override public void enter(RuntimeActor actor) {
+    @Override public void enter(Actor actor) {
         this.actor = actor;
         startWalking();
     }
@@ -40,8 +40,8 @@ final class PatrolState implements ActorBehaviorState<RuntimeActor, CreatureActi
             startWalking();
         }
 
-        RuntimeIntent intent = actor.getIntentComponent().getIntent();
-        float step = actor.getComponent(RuntimeCreatureComponent.class).getWalkSpeed() * dt;
+        Intent intent = actor.getIntentComponent().getIntent();
+        float step = actor.getComponent(CreatureComponent.class).getWalkSpeed() * dt;
         if (remaining <= 0 || AiQueries.hasWallAhead(actor, intent.facing, step) || !AiQueries.hasGroundAhead(actor, intent.facing, step)) {
             intent.facing = intent.facing.flip();
             paused = true;

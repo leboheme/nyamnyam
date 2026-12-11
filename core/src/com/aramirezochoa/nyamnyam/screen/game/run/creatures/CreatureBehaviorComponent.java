@@ -1,10 +1,10 @@
 package com.aramirezochoa.nyamnyam.screen.game.run.creatures;
 
-import com.aramirezochoa.nyamnyam.screen.game.run.runtime.RuntimeActor;
-import com.aramirezochoa.nyamnyam.screen.game.run.runtime.RuntimeComponent;
+import com.aramirezochoa.nyamnyam.screen.game.run.runtime.Actor;
+import com.aramirezochoa.nyamnyam.screen.game.run.runtime.ActorComponent;
 
 /** Shared runtime API for a creature's composed behavior strategy. */
-public final class CreatureBehaviorComponent implements RuntimeComponent {
+public final class CreatureBehaviorComponent implements ActorComponent {
     private final CreatureStrategy strategy;
 
     public CreatureBehaviorComponent(CreatureStrategy strategy) {
@@ -12,21 +12,21 @@ public final class CreatureBehaviorComponent implements RuntimeComponent {
         this.strategy = strategy;
     }
 
-    @Override public void update(float deltaTime, RuntimeActor actor) {
+    @Override public void update(float deltaTime, Actor actor) {
         strategy.update(deltaTime, actor);
     }
 
-    public void resetBehavior(RuntimeActor actor) {
+    public void resetBehavior(Actor actor) {
         strategy.resetBehavior(actor);
     }
 
     public CreatureAction currentAction() { return strategy.currentAction(); }
 
-    public void onBurstReleased(RuntimeActor actor) {
+    public void onBurstReleased(Actor actor) {
         strategy.onBurstReleased(actor);
     }
 
-    public void angry(RuntimeActor actor) {
+    public void angry(Actor actor) {
         strategy.angry(actor);
     }
 }

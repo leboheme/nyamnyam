@@ -6,13 +6,13 @@ import com.aramirezochoa.nyamnyam.screen.game.run.actor.ActorStateSignal;
 import com.aramirezochoa.nyamnyam.screen.game.run.actor.DirectionType;
 import com.aramirezochoa.nyamnyam.screen.game.run.ai.AiQueries;
 import com.aramirezochoa.nyamnyam.screen.game.run.ai.SenseDirection;
-import com.aramirezochoa.nyamnyam.screen.game.run.runtime.RuntimeActor;
+import com.aramirezochoa.nyamnyam.screen.game.run.runtime.Actor;
+import com.aramirezochoa.nyamnyam.screen.game.run.runtime.AttackComponent;
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.CombatShape;
-import com.aramirezochoa.nyamnyam.screen.game.run.runtime.RuntimeAttackComponent;
-import com.aramirezochoa.nyamnyam.screen.game.run.runtime.RuntimeExecutionContext;
-import com.aramirezochoa.nyamnyam.screen.game.run.runtime.RuntimeIntent;
-import com.aramirezochoa.nyamnyam.screen.game.run.runtime.RuntimePlayerComponent;
-import com.aramirezochoa.nyamnyam.screen.game.run.runtime.RuntimeVisionDebugComponent;
+import com.aramirezochoa.nyamnyam.screen.game.run.runtime.Intent;
+import com.aramirezochoa.nyamnyam.screen.game.run.runtime.RoomSimulationContext;
+import com.aramirezochoa.nyamnyam.screen.game.run.runtime.VisionDebugComponent;
+import com.aramirezochoa.nyamnyam.screen.game.run.runtime.player.PlayerComponent;
 import com.badlogic.gdx.math.MathUtils;
 import com.badlogic.gdx.math.Rectangle;
 import com.badlogic.gdx.math.Vector2;
@@ -21,16 +21,16 @@ import static com.aramirezochoa.nyamnyam.Constant.COLLISION_EPSILON;
 import static com.aramirezochoa.nyamnyam.Constant.GAME_MAX_LAG;
 import static com.aramirezochoa.nyamnyam.screen.game.run.PrototypeBalance.BOOF_ABANDON_CHASE_CHANCE;
 import static com.aramirezochoa.nyamnyam.screen.game.run.PrototypeBalance.BOOF_CONTACT_DAMAGE_HALVES;
+import static com.aramirezochoa.nyamnyam.screen.game.run.PrototypeBalance.BOOF_DROP_CHANCE;
+import static com.aramirezochoa.nyamnyam.screen.game.run.PrototypeBalance.BOOF_GAP_JUMP_CHANCE;
 import static com.aramirezochoa.nyamnyam.screen.game.run.PrototypeBalance.BOOF_GAP_JUMP_SPEED;
 import static com.aramirezochoa.nyamnyam.screen.game.run.PrototypeBalance.BOOF_GAP_JUMP_X_FACTOR;
 import static com.aramirezochoa.nyamnyam.screen.game.run.PrototypeBalance.BOOF_MAX_GAP_TILES;
 import static com.aramirezochoa.nyamnyam.screen.game.run.PrototypeBalance.BOOF_MAX_RISE_TILES;
 import static com.aramirezochoa.nyamnyam.screen.game.run.PrototypeBalance.BOOF_RISE_APEX_MARGIN_TILES;
+import static com.aramirezochoa.nyamnyam.screen.game.run.PrototypeBalance.BOOF_RISE_CHANCE;
 import static com.aramirezochoa.nyamnyam.screen.game.run.PrototypeBalance.BOOF_WALK_MAX_SECONDS;
 import static com.aramirezochoa.nyamnyam.screen.game.run.PrototypeBalance.BOOF_WALK_MIN_SECONDS;
-import static com.aramirezochoa.nyamnyam.screen.game.run.PrototypeBalance.BOOF_GAP_JUMP_CHANCE;
-import static com.aramirezochoa.nyamnyam.screen.game.run.PrototypeBalance.BOOF_RISE_CHANCE;
-import static com.aramirezochoa.nyamnyam.screen.game.run.PrototypeBalance.BOOF_DROP_CHANCE;
 import static com.aramirezochoa.nyamnyam.screen.game.run.PrototypeBalance.CREATURE_INSTINCT_CHANCE_ADJUSTMENT;
 import static com.aramirezochoa.nyamnyam.screen.game.run.PrototypeBalance.ROOM_RUNTIME_GRAVITY;
 
@@ -42,7 +42,7 @@ final class BoofBrain implements CreatureBrain {
     private final DropState drop = new DropState();
     private final HopState hop = new HopState(BOOF_GAP_JUMP_SPEED, BOOF_GAP_JUMP_X_FACTOR);
     private final CombatShape body = CombatShape.body();
-    private final RuntimeAttackComponent attack;
+    private final AttackComponent attack;
     private boolean contactActive;
     private CreatureAction plannedMove;
     private DirectionType plannedFacing;
@@ -51,11 +51,11 @@ final class BoofBrain implements CreatureBrain {
     private float lastSeenX = Float.NaN;
     private final Vector2 playerPosition = new Vector2();
 
-    BoofBrain(RuntimeAttackComponent attack) {
+    BoofBrain(AttackComponent attack) {
         this.attack = attack;
     }
 
-    @Override public void init(RuntimeActor actor, ActorStateMachine<RuntimeActor, CreatureAction> states) {
+    @Override public void init(Actor actor, ActorStateMachine<Actor, CreatureAction> states) {
         states.register(patrol.key(), patrol);
         states.register(think.key(), think);
         states.register(chase.key(), chase);
@@ -68,10 +68,10 @@ final class BoofBrain implements CreatureBrain {
         resetWalk();
     }
 
-    @Override public void update(RuntimeActor actor, ActorStateMachine<RuntimeActor, CreatureAction> states,
+    @Override public void update(Actor actor, ActorStateMachine<Actor, CreatureAction> states,
                                  float deltaTime) {
-        RuntimeIntent intent = actor.getIntentComponent().getIntent();
-        RuntimeVisionDebugComponent vision = actor.getComponent(RuntimeVisionDebugComponent.class);
+        Intent intent = actor.getIntentComponent().getIntent();
+        VisionDebugComponent vision = actor.getComponent(VisionDebugComponent.class);
         boolean visible = false;
         if (actor.getMotion().grounded
                 && (states.is(patrol.key()) || states.is(think.key()) || states.is(chase.key()))) {
@@ -105,7 +105,7 @@ final class BoofBrain implements CreatureBrain {
         resolveContact(actor);
     }
 
-    private boolean shouldAbandonChase(RuntimeActor actor, DirectionType facing) {
+    private boolean shouldAbandonChase(Actor actor, DirectionType facing) {
         float offset = AiQueries.playerPosition(playerPosition) ? playerPosition.x - centerX(actor) : 0;
         boolean behind = facing == DirectionType.RIGHT ? offset < -COLLISION_EPSILON : offset > COLLISION_EPSILON;
         boolean justMovedBehind = behind && !playerWasBehind;
@@ -115,7 +115,7 @@ final class BoofBrain implements CreatureBrain {
         return justMovedBehind && MathUtils.random() >= stayChance;
     }
 
-    private void chase(RuntimeActor actor, ActorStateMachine<RuntimeActor, CreatureAction> states,
+    private void chase(Actor actor, ActorStateMachine<Actor, CreatureAction> states,
                        float dt, boolean visible) {
         if (!actor.getMotion().grounded) return;
         float offset = lastSeenX - centerX(actor);
@@ -124,9 +124,9 @@ final class BoofBrain implements CreatureBrain {
             return;
         }
 
-        RuntimeIntent intent = actor.getIntentComponent().getIntent();
+        Intent intent = actor.getIntentComponent().getIntent();
         intent.facing = offset > 0 ? DirectionType.RIGHT : DirectionType.LEFT;
-        float speed = actor.getComponent(RuntimeCreatureComponent.class).getWalkSpeed();
+        float speed = actor.getComponent(CreatureComponent.class).getWalkSpeed();
         float step = speed * dt;
         // Limit the final step to the remembered point, including its support check.
         float travel = Math.min(Math.abs(offset), step);
@@ -143,19 +143,19 @@ final class BoofBrain implements CreatureBrain {
         }
     }
 
-    private float centerX(RuntimeActor actor) {
+    private float centerX(Actor actor) {
         Rectangle bounds = actor.getCollision().bounds;
         return bounds.x + bounds.width / 2;
     }
 
-    private void patrol(RuntimeActor actor, ActorStateMachine<RuntimeActor, CreatureAction> states, float dt) {
+    private void patrol(Actor actor, ActorStateMachine<Actor, CreatureAction> states, float dt) {
         ActorStateSignal signal = states.update(actor, dt);
         if (!actor.getMotion().grounded) return;
         walkRemaining -= dt;
         if (walkRemaining > 0) {
             if (signal != ActorStateSignal.COMPLETE) return;
-            RuntimeIntent intent = actor.getIntentComponent().getIntent();
-            float speed = actor.getComponent(RuntimeCreatureComponent.class).getWalkSpeed();
+            Intent intent = actor.getIntentComponent().getIntent();
+            float speed = actor.getComponent(CreatureComponent.class).getWalkSpeed();
             if (!AiQueries.hasWallAhead(actor, intent.facing, speed * dt)
                     && canCrossGap(actor, intent.facing, speed, BOOF_MAX_GAP_TILES)
                     && MathUtils.random() < BOOF_GAP_JUMP_CHANCE
@@ -170,7 +170,7 @@ final class BoofBrain implements CreatureBrain {
         states.transitionTo(think.key(), actor);
     }
 
-    private void planPatrol(RuntimeActor actor) {
+    private void planPatrol(Actor actor) {
         lastSeenX = Float.NaN;
         playerWasBehind = false;
         resetWalk();
@@ -191,19 +191,19 @@ final class BoofBrain implements CreatureBrain {
         }
     }
 
-    private CreatureAction planRise(RuntimeActor actor, float chance) {
+    private CreatureAction planRise(Actor actor, float chance) {
         if (findRise(actor) == null) return null;
         float instinct = AiQueries.sense(actor, SenseDirection.UP, CREATURE_INSTINCT_CHANCE_ADJUSTMENT);
         return MathUtils.random() < chance + instinct ? hop.key() : null;
     }
 
-    private CreatureAction planDrop(RuntimeActor actor, float chance) {
+    private CreatureAction planDrop(Actor actor, float chance) {
         if (AiQueries.findPlatformDrop(actor, 0.5f) == null) return null;
         float instinct = AiQueries.sense(actor, SenseDirection.DOWN, CREATURE_INSTINCT_CHANCE_ADJUSTMENT);
         return MathUtils.random() < chance + instinct ? drop.key() : null;
     }
 
-    private void executePlannedMove(RuntimeActor actor, ActorStateMachine<RuntimeActor, CreatureAction> states) {
+    private void executePlannedMove(Actor actor, ActorStateMachine<Actor, CreatureAction> states) {
         CreatureAction move = plannedMove;
         plannedMove = null;
         if (actor.getMotion().inertia.x != 0) return;
@@ -217,11 +217,11 @@ final class BoofBrain implements CreatureBrain {
         }
     }
 
-    private Span findRise(RuntimeActor actor) {
+    private Span findRise(Actor actor) {
         return AiQueries.findPlatformRise(actor, BOOF_MAX_RISE_TILES, BOOF_RISE_APEX_MARGIN_TILES, 0.5f);
     }
 
-    private boolean canCrossGap(RuntimeActor actor, DirectionType direction, float speed, int maxGap) {
+    private boolean canCrossGap(Actor actor, DirectionType direction, float speed, int maxGap) {
         int gap = AiQueries.gapWidthAtSpanEnd(actor, direction);
         if (gap <= 0 || gap > maxGap) return false;
 
@@ -245,13 +245,13 @@ final class BoofBrain implements CreatureBrain {
         contactActive = false;
     }
 
-    private void resolveContact(RuntimeActor actor) {
+    private void resolveContact(Actor actor) {
         // A rejected impact also consumes the activation's contact.
         if (!contactActive || attack.contactCount() > 0) {
-            attack.activate(body, DirectionType.RIGHT, target -> target.getComponent(RuntimePlayerComponent.class) != null,
+            attack.activate(body, DirectionType.RIGHT, target -> target.getComponent(PlayerComponent.class) != null,
                     1, BOOF_CONTACT_DAMAGE_HALVES);
             contactActive = true;
         }
-        RuntimeExecutionContext.currentCombat().resolveAttack(actor, attack);
+        RoomSimulationContext.currentCombat().resolveAttack(actor, attack);
     }
 }

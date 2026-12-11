@@ -8,10 +8,10 @@ public final class CombatShape {
     private enum Placement { BODY_RELATIVE, ACTOR_LOCAL, ROUNDED_FRONT }
     enum Kind { RECTANGLE, ROUNDED_FRONT }
 
-    static final class Placed {
-        final Rectangle bounds = new Rectangle();
+    public static final class Placed {
+        public final Rectangle bounds = new Rectangle();
         Kind kind;
-        boolean left;
+        public boolean left;
 
         float frontBaseX() { return left ? bounds.x + bounds.width : bounds.x; }
         float centerY() { return bounds.y + bounds.height / 2f; }
@@ -44,13 +44,13 @@ public final class CombatShape {
 
     float minOverlap() { return minOverlap; }
 
-    void place(RuntimeActor actor, DirectionType direction, Placed output) {
+    public void place(Actor actor, DirectionType direction, Placed output) {
         output.kind = placement == Placement.ROUNDED_FRONT ? Kind.ROUNDED_FRONT : Kind.RECTANGLE;
         output.left = direction == DirectionType.LEFT;
         copyWorldBounds(actor, direction, output.bounds);
     }
 
-    void copyWorldBounds(RuntimeActor actor, DirectionType direction, Rectangle output) {
+    void copyWorldBounds(Actor actor, DirectionType direction, Rectangle output) {
         Rectangle body = actor.getCollision().bounds;
         boolean left = direction == DirectionType.LEFT;
         switch (placement) {

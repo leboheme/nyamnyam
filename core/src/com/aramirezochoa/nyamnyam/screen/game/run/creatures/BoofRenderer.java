@@ -1,16 +1,16 @@
 package com.aramirezochoa.nyamnyam.screen.game.run.creatures;
 
 import com.aramirezochoa.nyamnyam.screen.game.run.actor.DirectionType;
-import com.aramirezochoa.nyamnyam.screen.game.run.runtime.RuntimeActor;
-import com.aramirezochoa.nyamnyam.screen.game.run.runtime.RuntimeComponent;
-import com.aramirezochoa.nyamnyam.screen.game.run.runtime.RuntimeTransform;
+import com.aramirezochoa.nyamnyam.screen.game.run.runtime.Actor;
+import com.aramirezochoa.nyamnyam.screen.game.run.runtime.ActorComponent;
+import com.aramirezochoa.nyamnyam.screen.game.run.runtime.Transform;
 import com.badlogic.gdx.graphics.g2d.Animation;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.graphics.g2d.TextureAtlas;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
 
 /** Animates Boof's legacy poses from its current action and motion. */
-final class BoofRenderer implements RuntimeComponent, CreaturePresentationRenderer.Sprite {
+final class BoofRenderer implements ActorComponent, CreaturePresentationRenderer.Sprite {
     private static final float SPRITE_SIZE = 1f;
     private final TextureRegion stand;
     private final Animation<TextureAtlas.AtlasRegion> walk;
@@ -28,7 +28,7 @@ final class BoofRenderer implements RuntimeComponent, CreaturePresentationRender
         fall = new Animation<>(0.075f, atlas.findRegions("BOOF_FALL"));
     }
 
-    @Override public void update(float deltaTime, RuntimeActor actor) {
+    @Override public void update(float deltaTime, Actor actor) {
         Animation<TextureAtlas.AtlasRegion> next = null;
         CreatureAction action = actor.getComponent(CreatureBehaviorComponent.class).currentAction();
         if (action == CreatureAction.HOP) {
@@ -48,9 +48,9 @@ final class BoofRenderer implements RuntimeComponent, CreaturePresentationRender
         }
     }
 
-    @Override public void render(RuntimeActor actor, SpriteBatch batch, float offsetX) {
+    @Override public void render(Actor actor, SpriteBatch batch, float offsetX) {
         TextureRegion frame = current == null ? stand : current.getKeyFrame(elapsed);
-        RuntimeTransform body = actor.getTransform();
+        Transform body = actor.getTransform();
         boolean left = actor.getIntentComponent().getIntent().facing == DirectionType.LEFT;
         float x = body.position.x + offsetX + (body.size.x - SPRITE_SIZE) / 2;
         if (left) x += SPRITE_SIZE;

@@ -3,11 +3,11 @@ package com.aramirezochoa.nyamnyam.screen.game.run.creatures;
 import com.aramirezochoa.nyamnyam.screen.game.run.actor.ActorBehaviorState;
 import com.aramirezochoa.nyamnyam.screen.game.run.actor.ActorStateSignal;
 import com.aramirezochoa.nyamnyam.screen.game.run.actor.DirectionType;
-import com.aramirezochoa.nyamnyam.screen.game.run.runtime.RuntimeActor;
+import com.aramirezochoa.nyamnyam.screen.game.run.runtime.Actor;
 
-final class ForwardJumpState implements ActorBehaviorState<RuntimeActor, CreatureAction> {
+final class ForwardJumpState implements ActorBehaviorState<Actor, CreatureAction> {
     private final float jumpSpeed;
-    private RuntimeActor actor;
+    private Actor actor;
     private int direction;
 
     ForwardJumpState(float jumpSpeed) { this.jumpSpeed = jumpSpeed; }
@@ -16,7 +16,7 @@ final class ForwardJumpState implements ActorBehaviorState<RuntimeActor, Creatur
     @Override public int movementSign() { return actor == null ? 0 : direction; }
 
     @Override
-    public void enter(RuntimeActor actor) {
+    public void enter(Actor actor) {
         this.actor = actor;
         direction = actor.getIntentComponent().getIntent().facing == DirectionType.RIGHT ? 1 : -1;
         actor.getIntentComponent().getIntent().horizontal = direction;

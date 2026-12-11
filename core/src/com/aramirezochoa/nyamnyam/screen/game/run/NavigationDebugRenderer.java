@@ -1,24 +1,24 @@
 package com.aramirezochoa.nyamnyam.screen.game.run;
 
-import com.aramirezochoa.nyamnyam.screen.game.room.RoomConnector;
-import com.aramirezochoa.nyamnyam.screen.game.run.actor.DirectionType;
-import com.aramirezochoa.nyamnyam.screen.game.run.actor.VisionField;
-import com.aramirezochoa.nyamnyam.screen.game.run.runtime.RuntimeActor;
-import com.aramirezochoa.nyamnyam.screen.game.run.runtime.RuntimeResistanceComponent;
-import com.aramirezochoa.nyamnyam.screen.game.run.runtime.RuntimeVisionDebugComponent;
-import com.aramirezochoa.nyamnyam.screen.game.run.runtime.RuntimeWorld;
-import com.badlogic.gdx.math.Rectangle;
 import com.aramirezochoa.nyamnyam.screen.game.room.RoomBubbleEmitter;
+import com.aramirezochoa.nyamnyam.screen.game.room.RoomConnector;
 import com.aramirezochoa.nyamnyam.screen.game.room.RoomInstance;
 import com.aramirezochoa.nyamnyam.screen.game.room.RoomLedge;
 import com.aramirezochoa.nyamnyam.screen.game.room.RoomPortal;
 import com.aramirezochoa.nyamnyam.screen.game.room.terrain.RoomPlatformMap;
-import com.aramirezochoa.nyamnyam.screen.game.run.runtime.RuntimeHurtboxes;
-import com.aramirezochoa.nyamnyam.screen.game.run.runtime.RuntimeAttackComponent;
+import com.aramirezochoa.nyamnyam.screen.game.run.actor.DirectionType;
+import com.aramirezochoa.nyamnyam.screen.game.run.actor.VisionField;
+import com.aramirezochoa.nyamnyam.screen.game.run.runtime.Actor;
+import com.aramirezochoa.nyamnyam.screen.game.run.runtime.ActorWorld;
+import com.aramirezochoa.nyamnyam.screen.game.run.runtime.AttackComponent;
+import com.aramirezochoa.nyamnyam.screen.game.run.runtime.Hurtboxes;
+import com.aramirezochoa.nyamnyam.screen.game.run.runtime.ResistanceComponent;
+import com.aramirezochoa.nyamnyam.screen.game.run.runtime.VisionDebugComponent;
 import com.badlogic.gdx.graphics.g2d.BitmapFont;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
 import com.badlogic.gdx.math.Matrix4;
+import com.badlogic.gdx.math.Rectangle;
 import com.badlogic.gdx.utils.Align;
 
 /** Temporary world overlay for reviewing room boundaries and available portals. */
@@ -156,10 +156,10 @@ final class NavigationDebugRenderer {
         renderer.end();
     }
 
-    void renderRuntimeActors(RuntimeWorld world, Matrix4 projection) {
+    void renderActors(ActorWorld world, Matrix4 projection) {
         renderer.setProjectionMatrix(projection);
         renderer.begin(ShapeRenderer.ShapeType.Line);
-        for (RuntimeActor actor : world.getActors()) {
+        for (Actor actor : world.getActors()) {
             if (!actor.getLifecycle().isActive() || !actor.getCollision().active) continue;
             Rectangle body = actor.getCollision().bounds;
             if (body.width > 0 && body.height > 0) {
@@ -170,7 +170,7 @@ final class NavigationDebugRenderer {
                 }
                 renderer.rect(body.x, body.y, body.width, body.height);
             }
-            RuntimeHurtboxes hurtboxes = actor.getComponent(RuntimeHurtboxes.class);
+            Hurtboxes hurtboxes = actor.getComponent(Hurtboxes.class);
             if (hurtboxes != null) {
                 renderer.setColor(1f, 0.45f, 0.85f, hurtboxes.isEnabled(actor) ? 1f : 0.3f);
                 for (int i = 0; i < hurtboxes.size(); i++) {
@@ -178,12 +178,12 @@ final class NavigationDebugRenderer {
                     renderer.rect(combatBounds.x, combatBounds.y, combatBounds.width, combatBounds.height);
                 }
             }
-            RuntimeAttackComponent attack = actor.getComponent(RuntimeAttackComponent.class);
+            AttackComponent attack = actor.getComponent(AttackComponent.class);
             if (attack != null && attack.copyActiveBounds(actor, combatBounds)) {
                 renderer.setColor(1f, 0.25f, 0.15f, 1f);
                 renderer.rect(combatBounds.x, combatBounds.y, combatBounds.width, combatBounds.height);
             }
-            RuntimeVisionDebugComponent vision = actor.getComponent(RuntimeVisionDebugComponent.class);
+            VisionDebugComponent vision = actor.getComponent(VisionDebugComponent.class);
             if (vision == null) continue;
             float x = body.x + body.width / 2;
             float y = body.y + body.height * vision.getEyeHeightFraction();
@@ -198,11 +198,11 @@ final class NavigationDebugRenderer {
         renderer.end();
     }
 
-    void renderResistance(RuntimeWorld world, SpriteBatch batch, BitmapFont font) {
+    void renderResistance(ActorWorld world, SpriteBatch batch, BitmapFont font) {
         batch.begin();
-        for (RuntimeActor actor : world.getActors()) {
+        for (Actor actor : world.getActors()) {
             if (!actor.getLifecycle().isActive() || !actor.getCollision().active) continue;
-            RuntimeResistanceComponent resistance = actor.getComponent(RuntimeResistanceComponent.class);
+            ResistanceComponent resistance = actor.getComponent(ResistanceComponent.class);
             if (resistance == null) continue;
             String label = Float.toString(resistance.getRemaining());
             Rectangle body = actor.getCollision().bounds;

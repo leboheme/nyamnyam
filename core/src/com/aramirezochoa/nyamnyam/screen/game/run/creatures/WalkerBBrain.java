@@ -1,7 +1,7 @@
 package com.aramirezochoa.nyamnyam.screen.game.run.creatures;
 
 import com.aramirezochoa.nyamnyam.screen.game.run.actor.ActorStateMachine;
-import com.aramirezochoa.nyamnyam.screen.game.run.runtime.RuntimeActor;
+import com.aramirezochoa.nyamnyam.screen.game.run.runtime.Actor;
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.CombatShape;
 
 import static com.aramirezochoa.nyamnyam.screen.game.run.PrototypeBalance.*;
@@ -13,24 +13,24 @@ final class WalkerBBrain implements CreatureBrain {
     private final BiteChargeState charge = new BiteChargeState(
             new ChargeState(WALKER_RUN_SPEED_FACTOR, Float.POSITIVE_INFINITY, true), CombatShape.body());
 
-    @Override public void init(RuntimeActor actor, ActorStateMachine<RuntimeActor, CreatureAction> states) {
+    @Override public void init(Actor actor, ActorStateMachine<Actor, CreatureAction> states) {
         states.register(patrol.key(), patrol);
         states.register(charge.key(), charge);
         states.onEnd(charge.key(), patrol.key());
     }
 
-    @Override public boolean onHit(RuntimeActor actor, ActorStateMachine<RuntimeActor, CreatureAction> states,
-                                   RuntimeActor source) {
+    @Override public boolean onHit(Actor actor, ActorStateMachine<Actor, CreatureAction> states,
+                                   Actor source) {
         return states.is(charge.key()) || charge(actor, states, source);
     }
 
-    @Override public void onWear(RuntimeActor actor, ActorStateMachine<RuntimeActor, CreatureAction> states,
-                                 RuntimeActor source, float remaining) {
+    @Override public void onWear(Actor actor, ActorStateMachine<Actor, CreatureAction> states,
+                                 Actor source, float remaining) {
         charge(actor, states, source);
     }
 
-    private boolean charge(RuntimeActor actor, ActorStateMachine<RuntimeActor, CreatureAction> states,
-                           RuntimeActor source) {
+    private boolean charge(Actor actor, ActorStateMachine<Actor, CreatureAction> states,
+                           Actor source) {
         if (source == null || !states.is(patrol.key())) return false;
         charge.aimAt(source);
         return states.transitionTo(charge.key(), actor);

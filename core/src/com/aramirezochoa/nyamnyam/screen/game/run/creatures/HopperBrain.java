@@ -5,10 +5,10 @@ import com.aramirezochoa.nyamnyam.screen.game.run.actor.ActorStateSignal;
 import com.aramirezochoa.nyamnyam.screen.game.run.actor.DirectionType;
 import com.aramirezochoa.nyamnyam.screen.game.run.ai.AiQueries;
 import com.aramirezochoa.nyamnyam.screen.game.run.ai.SenseDirection;
-import com.aramirezochoa.nyamnyam.screen.game.run.runtime.RuntimeActor;
+import com.aramirezochoa.nyamnyam.screen.game.run.runtime.Actor;
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.CombatShape;
-import com.aramirezochoa.nyamnyam.screen.game.run.runtime.RuntimeIntent;
-import com.aramirezochoa.nyamnyam.screen.game.run.runtime.RuntimeVisionDebugComponent;
+import com.aramirezochoa.nyamnyam.screen.game.run.runtime.Intent;
+import com.aramirezochoa.nyamnyam.screen.game.run.runtime.VisionDebugComponent;
 import com.badlogic.gdx.math.MathUtils;
 import com.badlogic.gdx.math.Rectangle;
 
@@ -24,7 +24,7 @@ final class HopperBrain implements CreatureBrain {
             CombatShape.relativeRectangle(new Rectangle(0.5f, 0, 0.65f, 1), 0));
 
     @Override
-    public void init(RuntimeActor actor, ActorStateMachine<RuntimeActor, CreatureAction> states) {
+    public void init(Actor actor, ActorStateMachine<Actor, CreatureAction> states) {
         states.register(patrol.key(), patrol);
         states.register(follow.key(), follow);
         states.register(hop.key(), hop);
@@ -36,8 +36,8 @@ final class HopperBrain implements CreatureBrain {
     }
 
     @Override
-    public void update(RuntimeActor actor, ActorStateMachine<RuntimeActor, CreatureAction> states, float dt) {
-        RuntimeVisionDebugComponent vision = actor.getComponent(RuntimeVisionDebugComponent.class);
+    public void update(Actor actor, ActorStateMachine<Actor, CreatureAction> states, float dt) {
+        VisionDebugComponent vision = actor.getComponent(VisionDebugComponent.class);
         if (actor.getMotion().grounded && (states.is(patrol.key()) || states.is(follow.key()))) {
             advance(actor, states, vision, dt);
         } else {
@@ -46,9 +46,9 @@ final class HopperBrain implements CreatureBrain {
         vision.setDirection(actor.getIntentComponent().getIntent().facing);
     }
 
-    private void advance(RuntimeActor actor, ActorStateMachine<RuntimeActor, CreatureAction> states,
-                         RuntimeVisionDebugComponent vision, float dt) {
-        RuntimeIntent intent = actor.getIntentComponent().getIntent();
+    private void advance(Actor actor, ActorStateMachine<Actor, CreatureAction> states,
+                         VisionDebugComponent vision, float dt) {
+        Intent intent = actor.getIntentComponent().getIntent();
         boolean visible = AiQueries.canSeePlayer(actor, intent.facing,
                 vision.getField(), vision.getEyeHeightFraction());
         if (visible) {
@@ -61,7 +61,7 @@ final class HopperBrain implements CreatureBrain {
         states.transitionTo(visible ? follow.key() : patrol.key(), actor);
         if (states.update(actor, dt) != ActorStateSignal.COMPLETE) return;
 
-        float speed = actor.getComponent(RuntimeCreatureComponent.class).getWalkSpeed();
+        float speed = actor.getComponent(CreatureComponent.class).getWalkSpeed();
         if (AiQueries.hasWallAhead(actor, intent.facing, speed * dt)) {
             if (visible) return;
         } else if (AiQueries.gapWidthAtSpanEnd(actor, intent.facing) == 1
@@ -73,7 +73,7 @@ final class HopperBrain implements CreatureBrain {
         states.transitionTo(patrol.key(), actor);
     }
 
-    private boolean shouldHop(RuntimeActor actor, boolean visible, DirectionType direction, float speed) {
+    private boolean shouldHop(Actor actor, boolean visible, DirectionType direction, float speed) {
         int sign = direction == DirectionType.RIGHT ? 1 : -1;
         Rectangle body = actor.getCollision().bounds;
         float halfWidth = body.width / 2;

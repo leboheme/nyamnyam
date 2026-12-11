@@ -1,8 +1,8 @@
 package com.aramirezochoa.nyamnyam.screen.game.run.creatures;
 
-import com.aramirezochoa.nyamnyam.screen.game.run.runtime.RuntimeActor;
-import com.aramirezochoa.nyamnyam.screen.game.run.runtime.RuntimeCombatComponent;
-import com.aramirezochoa.nyamnyam.screen.game.run.runtime.RuntimeRenderer;
+import com.aramirezochoa.nyamnyam.screen.game.run.runtime.Actor;
+import com.aramirezochoa.nyamnyam.screen.game.run.runtime.CombatComponent;
+import com.aramirezochoa.nyamnyam.screen.game.run.runtime.Renderer;
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.math.MathUtils;
@@ -11,10 +11,10 @@ import static com.aramirezochoa.nyamnyam.screen.game.run.PrototypeBalance.CREATU
 import static com.aramirezochoa.nyamnyam.screen.game.run.PrototypeBalance.CREATURE_HURT_SECONDS;
 
 /** Applies shared creature effects around a species-specific sprite renderer. */
-final class CreaturePresentationRenderer implements RuntimeRenderer {
+final class CreaturePresentationRenderer implements Renderer {
     @FunctionalInterface
     interface Sprite {
-        void render(RuntimeActor actor, SpriteBatch batch, float offsetX);
+        void render(Actor actor, SpriteBatch batch, float offsetX);
     }
 
     private final Sprite sprite;
@@ -29,16 +29,16 @@ final class CreaturePresentationRenderer implements RuntimeRenderer {
         this.baseTint = baseTint;
     }
 
-    @Override public void render(RuntimeActor actor, SpriteBatch batch) {
-        RuntimeCombatComponent combat = actor.getComponent(RuntimeCombatComponent.class);
-        RuntimeCreatureComponent creature = actor.getComponent(RuntimeCreatureComponent.class);
+    @Override public void render(Actor actor, SpriteBatch batch) {
+        CombatComponent combat = actor.getComponent(CombatComponent.class);
+        CreatureComponent creature = actor.getComponent(CreatureComponent.class);
         float elapsed = combat.getSecondsSinceDamage();
         boolean flash = elapsed < CREATURE_HURT_SECONDS
                 && ((int) (elapsed / CREATURE_DAMAGE_BLINK_SECONDS) & 1) == 0;
         float previousColor = batch.getPackedColor();
         try {
             if (flash) batch.setColor(1f, 0.9f, 0.4f, 1f);
-            else if (creature != null && creature.getMood() == RuntimeCreatureComponent.Mood.ANGRY) {
+            else if (creature != null && creature.getMood() == CreatureComponent.Mood.ANGRY) {
                 batch.setColor(1f, 0.45f, 0.75f, 1f);
             }
             else if (baseTint != null) batch.setColor(baseTint);

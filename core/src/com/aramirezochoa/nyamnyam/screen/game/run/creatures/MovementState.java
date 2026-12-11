@@ -2,16 +2,16 @@ package com.aramirezochoa.nyamnyam.screen.game.run.creatures;
 
 import com.aramirezochoa.nyamnyam.screen.game.run.actor.ActorBehaviorState;
 import com.aramirezochoa.nyamnyam.screen.game.run.actor.ActorStateSignal;
-import com.aramirezochoa.nyamnyam.screen.game.run.runtime.RuntimeActor;
+import com.aramirezochoa.nyamnyam.screen.game.run.runtime.Actor;
 import com.badlogic.gdx.math.MathUtils;
 
 /** Supplies a movement sign or pause, optionally with a timer that runs while grounded. */
-final class MovementState<A> implements ActorBehaviorState<RuntimeActor, A> {
+final class MovementState<A> implements ActorBehaviorState<Actor, A> {
     private final A action;
     private final int movementSign;
     private final float minSeconds;
     private final float maxSeconds;
-    private RuntimeActor actor;
+    private Actor actor;
     private float remaining;
 
     MovementState(A action, int movementSign) {
@@ -25,7 +25,7 @@ final class MovementState<A> implements ActorBehaviorState<RuntimeActor, A> {
         this.maxSeconds = maxSeconds;
     }
 
-    @Override public void enter(RuntimeActor actor) {
+    @Override public void enter(Actor actor) {
         this.actor = actor;
         remaining = maxSeconds > 0 ? MathUtils.random(minSeconds, maxSeconds) : 0;
     }

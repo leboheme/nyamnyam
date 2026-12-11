@@ -2,16 +2,16 @@ package com.aramirezochoa.nyamnyam.screen.game.run.creatures;
 
 import com.aramirezochoa.nyamnyam.screen.game.run.actor.ActorBehaviorState;
 import com.aramirezochoa.nyamnyam.screen.game.run.actor.ActorStateSignal;
-import com.aramirezochoa.nyamnyam.screen.game.run.runtime.RuntimeActor;
+import com.aramirezochoa.nyamnyam.screen.game.run.runtime.Actor;
 
 /** Releases a one-way platform and waits for the actor to land. */
-final class DropState implements ActorBehaviorState<RuntimeActor, CreatureAction> {
-    private RuntimeActor actor;
+final class DropState implements ActorBehaviorState<Actor, CreatureAction> {
+    private Actor actor;
     private boolean started;
 
     @Override public CreatureAction key() { return CreatureAction.DROP; }
 
-    @Override public void enter(RuntimeActor actor) {
+    @Override public void enter(Actor actor) {
         this.actor = actor;
         actor.getIntentComponent().getIntent().horizontal = 0;
         started = actor.tryDropThroughPlatform();

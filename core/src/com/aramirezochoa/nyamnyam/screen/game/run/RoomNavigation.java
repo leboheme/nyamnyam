@@ -1,8 +1,8 @@
 package com.aramirezochoa.nyamnyam.screen.game.run;
 
 import com.aramirezochoa.nyamnyam.screen.game.room.RoomConnector;
+import com.aramirezochoa.nyamnyam.screen.game.run.runtime.PortalSystem;
 import com.badlogic.gdx.math.Rectangle;
-import com.aramirezochoa.nyamnyam.screen.game.run.runtime.RuntimePortalSystem;
 
 /** Resolves linked doors after the current room combat has cleared. */
 final class RoomNavigation {
@@ -47,7 +47,7 @@ final class RoomNavigation {
         for (RoomConnector door : placement.getRoom().getConnectors()) {
             RoomLink link = placement.getLink(door.getSlot());
             if (link != null && door.getWidth() > 0
-                    && RuntimePortalSystem.overlapsMostOfBody(player, door.getX() + tileSize,
+                    && PortalSystem.overlapsMostOfBody(player, door.getX() + tileSize,
                             door.getY() + tileSize, door.getWidth(), door.getHeight())) return link;
         }
         return null;

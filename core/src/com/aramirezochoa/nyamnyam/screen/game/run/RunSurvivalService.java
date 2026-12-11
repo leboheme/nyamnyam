@@ -2,8 +2,9 @@ package com.aramirezochoa.nyamnyam.screen.game.run;
 
 import com.aramirezochoa.nyamnyam.media.MediaManager;
 import com.aramirezochoa.nyamnyam.screen.game.GameState;
-import com.aramirezochoa.nyamnyam.screen.game.run.runtime.RuntimeActor;
-import com.aramirezochoa.nyamnyam.screen.game.run.runtime.RuntimePlayerComponent;
+import com.aramirezochoa.nyamnyam.screen.game.run.runtime.Actor;
+import com.aramirezochoa.nyamnyam.screen.game.run.runtime.player.PlayerComponent;
+
 import static com.aramirezochoa.nyamnyam.screen.game.run.PrototypeBalance.*;
 
 /** Tracks player damage and defeat for the current run. */
@@ -18,9 +19,9 @@ public class RunSurvivalService {
     }
 
     /** Applies a deliberate attack to the current player, once per protection window. */
-    public boolean hit(RuntimeActor player, int damageHalves) {
+    public boolean hit(Actor player, int damageHalves) {
         if (player == null || !player.getLifecycle().isActive() || health.isDefeated()) return false;
-        RuntimePlayerComponent component = player.getComponent(RuntimePlayerComponent.class);
+        PlayerComponent component = player.getComponent(PlayerComponent.class);
         if (component == null || !component.canReceiveHit()) return false;
         health.damage(damageHalves);
         runtime.getMediaManager().playSound(MediaManager.SOUND_NYAM_HIT);
@@ -29,9 +30,9 @@ public class RunSurvivalService {
         return true;
     }
 
-    public void beginDefeat(RuntimeActor player) {
+    public void beginDefeat(Actor player) {
         defeatElapsed = 0;
-        player.getComponent(RuntimePlayerComponent.class).defeat();
+        player.getComponent(PlayerComponent.class).defeat();
         player.getMotion().clear();
         player.getCollision().active = false;
     }

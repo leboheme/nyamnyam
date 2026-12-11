@@ -1,0 +1,66 @@
+package com.aramirezochoa.nyamnyam.screen.game.run.runtime;
+
+import com.aramirezochoa.nyamnyam.screen.game.run.actor.DirectionType;
+import com.badlogic.gdx.math.Rectangle;
+import com.badlogic.gdx.utils.ObjectSet;
+import java.util.function.BiPredicate;
+import java.util.function.Predicate;
+
+/** Owns an attack activation, including the targets it has already contacted. */
+public final class AttackComponent implements ActorComponent {
+    private final ObjectSet<Actor> contacted = new ObjectSet<>();
+    private CombatShape shape;
+    private DirectionType direction;
+    private Predicate<Actor> filter;
+    private int maxContacts;
+    private BiPredicate<Actor, Actor> deliver;
+
+    public void activate(CombatShape shape, DirectionType direction, Predicate<Actor> filter,
+                         int maxContacts, int damageHalves) {
+        activate(shape, direction, filter, maxContacts, (attacker, target) ->
+                RoomSimulationContext.currentCombat().hit(attacker, target, damageHalves));
+    }
+
+    public void activate(CombatShape shape, DirectionType direction, Predicate<Actor> filter,
+                  int maxContacts, BiPredicate<Actor, Actor> deliver) {
+        contacted.clear();
+        this.shape = shape;
+        this.direction = direction;
+        this.filter = filter;
+        this.maxContacts = maxContacts;
+        this.deliver = deliver;
+    }
+
+    boolean hasContactsRemaining() { return shape != null && contacted.size < maxContacts; }
+
+    boolean canContact(Actor target) { return !contacted.contains(target) && filter.test(target); }
+
+    float minOverlap() { return shape.minOverlap(); }
+
+    boolean deliverContact(Actor source, Actor target) {
+        contacted.add(target);
+        return deliver.test(source, target);
+    }
+
+    public int contactCount() { return contacted.size; }
+
+    /** Copies the world-space rectangle enclosing the active attack. */
+    public boolean copyActiveBounds(Actor source, Rectangle output) {
+        if (shape == null) return false;
+        shape.copyWorldBounds(source, direction, output);
+        return true;
+    }
+
+    void placeShape(Actor source, CombatShape.Placed output) {
+        shape.place(source, direction, output);
+    }
+
+    public void close() {
+        shape = null;
+        filter = null;
+        deliver = null;
+        contacted.clear();
+    }
+
+    @Override public void dispose() { close(); }
+}

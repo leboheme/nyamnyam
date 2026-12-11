@@ -15,15 +15,17 @@ La fábrica de criaturas compone el dibujo propio de cada especie con `CreatureP
 
 ## Contexto de ejecución
 
-`RoomRuntime` abre `RuntimeExecutionContext` durante la simulación de su sala y restaura el contexto anterior en `finally`. Los accesos tipados a la sala activa, su geometría de colisión, su mundo de actores y su servicio de combate fallan fuera de ese tramo.
+`RoomRuntime` abre `RoomSimulationContext` durante la simulación de su sala y restaura el contexto anterior en `finally`. Los accesos tipados a la sala activa, su geometría de colisión, su mundo de actores y su servicio de combate fallan fuera de ese tramo.
 
-Cuando una capacidad necesita uno de esos servicios durante la simulación, lo consulta en el punto de uso. Por ejemplo, un ataque consulta el mundo para buscar objetivos y el servicio de combate para entregar los impactos. `RuntimeExecutionContext.currentPlayer()` da acceso directo al actor del protagonista de la sala, incluso durante una suspensión temporal de su colisión. La room conserva la propiedad de las instancias y los constructores reciben los datos de configuración propios de cada capacidad.
+Cuando una capacidad necesita uno de esos servicios durante la simulación, lo consulta en el punto de uso. Por ejemplo, un ataque consulta el mundo para buscar objetivos y el servicio de combate para entregar los impactos. `RoomSimulationContext.currentPlayer()` da acceso directo al actor del protagonista de la sala, incluso durante una suspensión temporal de su colisión. La room conserva la propiedad de las instancias y los constructores reciben los datos de configuración propios de cada capacidad.
 
 La construcción y el render ocurren fuera del contexto. Por ejemplo, el overlay de depuración lee la caja activa del componente de ataque. Para incorporar otro servicio al contexto, comprueba que pertenezca a la sala activa y se necesite durante la simulación.
 
-`RunRuntime` muestrea los controles en `PlayerInput`. Durante la simulación, el controlador de Nyam lee esa muestra mediante `RuntimeExecutionContext.currentPlayerInput()`.
+El paquete `run/runtime` contiene las piezas compartidas de los actores y los sistemas de simulación. Sus subpaquetes `bubble`, `drop`, `effect`, `player` y `projectile` agrupan las capacidades propias de cada familia. Las definiciones y la geometría de salas viven en `room`; los cerebros y estados de criaturas viven en `run/creatures`. Los nombres de las clases de actor omiten el prefijo `Runtime` porque su paquete ya establece ese contexto.
 
-`RunState` conserva una sola instancia mutable de `CharacterStats` durante la run. `RuntimePlayerComponent` la referencia y expone `getStat(Stat)` a las capacidades del actor y a las consultas de IA; el motor y el ataque no retienen otra referencia a las stats.
+`RunRuntime` muestrea los controles en `PlayerInput`. Durante la simulación, el controlador de Nyam lee esa muestra mediante `RoomSimulationContext.currentPlayerInput()`.
+
+`RunState` conserva una sola instancia mutable de `CharacterStats` durante la run. `PlayerComponent` la referencia y expone `getStat(Stat)` a las capacidades del actor y a las consultas de IA; el motor y el ataque no retienen otra referencia a las stats.
 
 ## Cuándo crear un sistema
 
@@ -45,9 +47,9 @@ El cerebro decide cuándo actuar y cómo encadenar acciones. Los estados reutili
 
 Los cerebros y los estados de criatura usan `AiQueries` como entrada única para percepción, terreno, escala de sala y proyección de movimiento. Esta fachada obtiene los datos de la sala y delega los cálculos en `VisionQueries`, `TerrainQueries` y `MovementProjectionQueries`. No entrega el actor del protagonista a los cerebros y filtra su actividad. `TerrainQueries` recibe geometría explícita y también sirve a otros sistemas sin depender de la run; `MovementProjectionQueries` calcula con velocidades y gravedad explícitas. El cerebro decide cuándo consultar, aplica los límites de locomoción de la criatura y elige su acción. Por ejemplo, Boof busca apoyos superiores, proyecta el salto y comprueba el espacio y el aterrizaje mediante `AiQueries`.
 
-`RuntimeCreatureComponent` posee el mood temporal y su duración. El mood solo modifica las consultas de instinto; la presentación puede mostrarlo con un tinte, pero no cambia el daño ni añade ataques. `AiQueries.sense(observer, direction, baseChance)` recibe una `SenseDirection` (`LEFT`, `RIGHT`, `UP` o `DOWN`) y devuelve una probabilidad sin hacer la tirada. Compara los centros horizontales para izquierda/derecha y la altura de los pies para arriba/abajo. Devuelve cero si Nyam no está en el lado indicado; si sí está, ajusta `baseChance` según el mood de la criatura y el [Luck vigente de Nyam](CHARACTERS.md#stats-y-valores-iniciales), y limita el resultado a 0–1. `NEUTRAL` no cambia la base, `ANGRY` suma 0,15 y `SCARED` resta 0,15. Cada cerebro combina esa aportación con sus otras condiciones y realiza una sola tirada para decidir la acción.
+`CreatureComponent` posee el mood temporal y su duración. El mood solo modifica las consultas de instinto; la presentación puede mostrarlo con un tinte, pero no cambia el daño ni añade ataques. `AiQueries.sense(observer, direction, baseChance)` recibe una `SenseDirection` (`LEFT`, `RIGHT`, `UP` o `DOWN`) y devuelve una probabilidad sin hacer la tirada. Compara los centros horizontales para izquierda/derecha y la altura de los pies para arriba/abajo. Devuelve cero si Nyam no está en el lado indicado; si sí está, ajusta `baseChance` según el mood de la criatura y el [Luck vigente de Nyam](CHARACTERS.md#stats-y-valores-iniciales), y limita el resultado a 0–1. `NEUTRAL` no cambia la base, `ANGRY` suma 0,15 y `SCARED` resta 0,15. Cada cerebro combina esa aportación con sus otras condiciones y realiza una sola tirada para decidir la acción.
 
-La regla de percepción también se aplica al acceso indirecto. Un estado que lee geometría mediante `RuntimeExecutionContext.currentTerrain()` está consultando terreno. Entregar un ataque al servicio de combate mediante `currentCombat()` forma parte de la resolución de impactos.
+La regla de percepción también se aplica al acceso indirecto. Un estado que lee geometría mediante `RoomSimulationContext.currentTerrain()` está consultando terreno. Entregar un ataque al servicio de combate mediante `currentCombat()` forma parte de la resolución de impactos.
 
 La física, la construcción de la sala y los overlays que visualizan el precálculo pueden acceder directamente a la geometría. El [contrato técnico](REMAKE_DIRECTION.md#consultas-de-terreno-y-capacidades-compartidas) describe las consultas disponibles.
 

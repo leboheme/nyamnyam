@@ -2,14 +2,12 @@ package com.aramirezochoa.nyamnyam.screen.game.run;
 
 import com.aramirezochoa.nyamnyam.Constant;
 import com.aramirezochoa.nyamnyam.media.MediaManager;
+import com.aramirezochoa.nyamnyam.screen.game.room.RoomInstance;
+import com.aramirezochoa.nyamnyam.screen.game.room.RoomRenderer;
+import com.aramirezochoa.nyamnyam.screen.game.room.terrain.RoomPlatformMap.Profile;
 import com.aramirezochoa.nyamnyam.screen.game.run.actor.DirectionType;
 import com.aramirezochoa.nyamnyam.screen.game.run.actor.PlayerInput;
-import com.aramirezochoa.nyamnyam.screen.game.run.runtime.RuntimeActor;
-import com.aramirezochoa.nyamnyam.screen.game.room.RoomInstance;
-import com.aramirezochoa.nyamnyam.screen.game.room.terrain.RoomPlatformMap.Profile;
-import com.badlogic.gdx.math.Matrix4;
-import com.badlogic.gdx.math.Vector2;
-import com.aramirezochoa.nyamnyam.screen.game.room.RoomRenderer;
+import com.aramirezochoa.nyamnyam.screen.game.run.runtime.Actor;
 import com.aramirezochoa.nyamnyam.screen.game.status.GameStatus;
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Input;
@@ -17,6 +15,8 @@ import com.badlogic.gdx.graphics.g2d.BitmapFont;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.graphics.g2d.TextureAtlas;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
+import com.badlogic.gdx.math.Matrix4;
+import com.badlogic.gdx.math.Vector2;
 
 /** Coordinates input and presentation for the visible room; gameplay belongs to its area. */
 public class RunRuntime {
@@ -65,7 +65,7 @@ public class RunRuntime {
         input.meleeDirection = meleeLeft == meleeRight ? null : meleeLeft ? DirectionType.LEFT : DirectionType.RIGHT;
         input.activePressed = keyboardEnabled && Gdx.input.isKeyJustPressed(Input.Keys.SPACE);
         if (keyboardEnabled && Gdx.input.isKeyJustPressed(Input.Keys.W)) roomRuntime.interact();
-        if (!roomRuntime.getRuntimePlayer().getCollision().active) input.clear();
+        if (!roomRuntime.getPlayer().getCollision().active) input.clear();
         roomRuntime.update(deltaTime);
         touchInput.clear();
     }
@@ -79,11 +79,11 @@ public class RunRuntime {
         RoomInstance room = placement.getRoom();
         float worldWidth = (room.getWidth() + 2) * room.getTileSize();
         float worldHeight = (room.getHeight() + 2) * room.getTileSize();
-        RuntimeActor player = roomRuntime.getRuntimePlayer();
+        Actor player = roomRuntime.getPlayer();
         float targetX = player.getTransform().position.x + player.getTransform().size.x / 2;
         float targetY = player.getTransform().position.y + player.getTransform().size.y / 2;
         float speed = Math.max(Constant.AVATAR_WALK_VELOCITY, player.getMotion().velocity.len());
-        var portals = roomRuntime.getRuntimePhysicsSystem().getPortals();
+        var portals = roomRuntime.getPhysicsSystem().getPortals();
         float transitProgress = portals.readPlayerTransit(portalDestination);
         if (transitProgress >= 0f) {
             camera.followTransit(portalDestination.x, portalDestination.y, worldWidth, worldHeight, transitProgress);
@@ -117,9 +117,9 @@ public class RunRuntime {
                         platformProfiles[platformProfileIndex], projection, entityBatch, debugResistanceFont);
             }
             if (actorDebug) {
-                navigationDebugRenderer.renderRuntimeActors(roomRuntime.getRuntimeWorld(), projection);
+                navigationDebugRenderer.renderActors(roomRuntime.getWorld(), projection);
                 navigationDebugRenderer.renderLedges(room, projection);
-                navigationDebugRenderer.renderResistance(roomRuntime.getRuntimeWorld(), entityBatch, debugResistanceFont);
+                navigationDebugRenderer.renderResistance(roomRuntime.getWorld(), entityBatch, debugResistanceFont);
             }
         } finally {
             debugResistanceFont.setUseIntegerPositions(integerPositions);

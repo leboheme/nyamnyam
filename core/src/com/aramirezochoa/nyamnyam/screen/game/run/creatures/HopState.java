@@ -3,13 +3,13 @@ package com.aramirezochoa.nyamnyam.screen.game.run.creatures;
 import com.aramirezochoa.nyamnyam.screen.game.run.actor.ActorBehaviorState;
 import com.aramirezochoa.nyamnyam.screen.game.run.actor.ActorStateMachine;
 import com.aramirezochoa.nyamnyam.screen.game.run.actor.ActorStateSignal;
-import com.aramirezochoa.nyamnyam.screen.game.run.runtime.RuntimeActor;
+import com.aramirezochoa.nyamnyam.screen.game.run.runtime.Actor;
 
 /** Executes a forward gap jump or a vertical jump until landing. */
-final class HopState implements ActorBehaviorState<RuntimeActor, CreatureAction> {
+final class HopState implements ActorBehaviorState<Actor, CreatureAction> {
     private final ForwardJumpState gapJump;
     private final float gapHorizontalFactor;
-    private RuntimeActor actor;
+    private Actor actor;
     private float riseSpeed;
 
     HopState(float gapJumpSpeed, float gapHorizontalFactor) {
@@ -17,8 +17,8 @@ final class HopState implements ActorBehaviorState<RuntimeActor, CreatureAction>
         this.gapHorizontalFactor = gapHorizontalFactor;
     }
 
-    boolean startVerticalJump(ActorStateMachine<RuntimeActor, CreatureAction> states,
-                              RuntimeActor actor, float jumpSpeed) {
+    boolean startVerticalJump(ActorStateMachine<Actor, CreatureAction> states,
+                              Actor actor, float jumpSpeed) {
         if (states.is(key())) return false;
         riseSpeed = jumpSpeed;
         if (states.transitionTo(key(), actor)) return true;
@@ -28,7 +28,7 @@ final class HopState implements ActorBehaviorState<RuntimeActor, CreatureAction>
 
     @Override public CreatureAction key() { return CreatureAction.HOP; }
 
-    @Override public void enter(RuntimeActor actor) {
+    @Override public void enter(Actor actor) {
         this.actor = actor;
         if (riseSpeed > 0) {
             actor.getIntentComponent().getIntent().horizontal = 0;

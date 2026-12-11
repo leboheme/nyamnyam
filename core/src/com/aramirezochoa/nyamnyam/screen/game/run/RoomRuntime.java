@@ -8,10 +8,24 @@ import com.aramirezochoa.nyamnyam.screen.game.room.RoomEnemySpawn;
 import com.aramirezochoa.nyamnyam.screen.game.room.RoomInstance;
 import com.aramirezochoa.nyamnyam.screen.game.room.terrain.RoomPlatformMap;
 import com.aramirezochoa.nyamnyam.screen.game.run.actor.PlayerInput;
+import com.aramirezochoa.nyamnyam.screen.game.run.creatures.CreatureComponent;
+import com.aramirezochoa.nyamnyam.screen.game.run.creatures.CreatureFactory;
 import com.aramirezochoa.nyamnyam.screen.game.run.creatures.CreatureType;
-import com.aramirezochoa.nyamnyam.screen.game.run.creatures.RuntimeCreatureComponent;
-import com.aramirezochoa.nyamnyam.screen.game.run.creatures.RuntimeCreatureFactory;
-import com.aramirezochoa.nyamnyam.screen.game.run.runtime.*;
+import com.aramirezochoa.nyamnyam.screen.game.run.runtime.Actor;
+import com.aramirezochoa.nyamnyam.screen.game.run.runtime.ActorContainment;
+import com.aramirezochoa.nyamnyam.screen.game.run.runtime.ActorWorld;
+import com.aramirezochoa.nyamnyam.screen.game.run.runtime.CombatComponent;
+import com.aramirezochoa.nyamnyam.screen.game.run.runtime.CombatSystem;
+import com.aramirezochoa.nyamnyam.screen.game.run.runtime.IntentSystem;
+import com.aramirezochoa.nyamnyam.screen.game.run.runtime.PhysicsSystem;
+import com.aramirezochoa.nyamnyam.screen.game.run.runtime.RoomSimulationContext;
+import com.aramirezochoa.nyamnyam.screen.game.run.runtime.bubble.BubbleComponent;
+import com.aramirezochoa.nyamnyam.screen.game.run.runtime.bubble.BubbleFactory;
+import com.aramirezochoa.nyamnyam.screen.game.run.runtime.effect.EffectFactory;
+import com.aramirezochoa.nyamnyam.screen.game.run.runtime.player.PlayerBiteController;
+import com.aramirezochoa.nyamnyam.screen.game.run.runtime.player.PlayerComponent;
+import com.aramirezochoa.nyamnyam.screen.game.run.runtime.player.PlayerFactory;
+import com.aramirezochoa.nyamnyam.screen.game.run.runtime.player.PlayerRenderer;
 import com.aramirezochoa.nyamnyam.screen.game.status.GameStatus;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.graphics.g2d.TextureAtlas;
@@ -31,13 +45,13 @@ final class RoomRuntime {
     private final BubbleTerrain bubbleTerrain;
     private final RunSurvivalService survivalService;
     private final RoomNavigation navigation;
-    private final RuntimeWorld runtimeWorld = new RuntimeWorld();
-    private final RuntimeActor runtimePlayer;
-    private final RuntimePhysicsSystem runtimePhysicsSystem;
-    private final RuntimeIntentSystem runtimeIntentSystem = new RuntimeIntentSystem();
-    private final RuntimeCombatSystem runtimeCombatSystem;
-    private final RuntimeExecutionContext executionContext;
-    private final RuntimeDropRewards dropRewards;
+    private final ActorWorld world = new ActorWorld();
+    private final Actor player;
+    private final PhysicsSystem physicsSystem;
+    private final IntentSystem intentSystem = new IntentSystem();
+    private final CombatSystem combatSystem;
+    private final RoomSimulationContext executionContext;
+    private final DropRewards dropRewards;
     private float lastIntendedX;
     private float previousPlayerCenterX;
     private RoomLink requestedFrontTransition;
@@ -55,10 +69,10 @@ final class RoomRuntime {
         collisionWorld = navigation == null ? new RoomCollisionWorld(room)
                 : new NavigationCollisionWorld(placement);
         platformMap = new RoomPlatformMap(collisionWorld);
-        runtimePhysicsSystem = new RuntimePhysicsSystem(collisionWorld, new RuntimeContainment() {
+        physicsSystem = new PhysicsSystem(collisionWorld, new ActorContainment() {
             @Override
-            public boolean contains(RuntimeActor actor, float x, float y, float width, float height) {
-                if (actor.getComponent(RuntimePlayerComponent.class) != null
+            public boolean contains(Actor actor, float x, float y, float width, float height) {
+                if (actor.getComponent(PlayerComponent.class) != null
                         && collisionWorld instanceof NavigationCollisionWorld navigationWorld) {
                     return navigationWorld.containsRuntimePlayerBounds(x, y, width, height);
                 }
@@ -66,39 +80,39 @@ final class RoomRuntime {
             }
 
             @Override
-            public boolean allowsBlockingCellOverlap(RuntimeActor actor, float x, float y, float width, float height,
+            public boolean allowsBlockingCellOverlap(Actor actor, float x, float y, float width, float height,
                                                      int column, int row) {
-                return actor.getComponent(RuntimePlayerComponent.class) != null
+                return actor.getComponent(PlayerComponent.class) != null
                         && collisionWorld instanceof NavigationCollisionWorld navigationWorld
                         && navigationWorld.allowsPlayerDoorCellOverlap(x, y, width, height, column, row);
             }
-        }, runtimeWorld);
+        }, world);
         bubbleTerrain = new BubbleTerrain(collisionWorld);
-        roomCompletionService = new RoomCompletionService(room, runtimeWorld);
+        roomCompletionService = new RoomCompletionService(room, world);
         survivalService = new RunSurvivalService(this, health);
-        dropRewards = new RuntimeDropRewards(placement, runtimeWorld, collisionWorld, bubbleTerrain, health,
+        dropRewards = new DropRewards(placement, world, collisionWorld, bubbleTerrain, health,
                 mediaManager, textureAtlas);
-        runtimePlayer = RuntimePlayerFactory.nyam(spawnX, spawnY, textureAtlas, mediaManager, runState);
-        runtimeCombatSystem = new RuntimeCombatSystem(survivalService, defeated -> {
-            RuntimeEffectFactory.addDefeatedBody(runtimeWorld, defeated, runtimePlayer, textureAtlas);
-            RuntimeCreatureComponent creature = defeated.getComponent(RuntimeCreatureComponent.class);
+        player = PlayerFactory.nyam(spawnX, spawnY, textureAtlas, mediaManager, runState);
+        combatSystem = new CombatSystem(survivalService, defeated -> {
+            EffectFactory.addDefeatedBody(world, defeated, player, textureAtlas);
+            CreatureComponent creature = defeated.getComponent(CreatureComponent.class);
             if (creature != null && creature.getType() == CreatureType.DUMMY) {
                 int index = creature.getLayoutSpawnIndex();
                 spawnCreature(room.getLayout().getEnemies().get(index), index);
                 return;
             }
-            dropRewards.onDefeat(defeated, runtimePlayer);
+            dropRewards.onDefeat(defeated, player);
         });
-        executionContext = new RuntimeExecutionContext(room, collisionWorld, platformMap, runtimeWorld, runtimeCombatSystem,
-                runtimePlayer, playerInput);
+        executionContext = new RoomSimulationContext(room, collisionWorld, platformMap, world, combatSystem,
+                player, playerInput);
         for (RoomAttractor focus : room.getAttractors()) {
-            RuntimeBubbleFactory.addFocus(runtimeWorld, focus);
+            BubbleFactory.addFocus(world, focus);
         }
         for (RoomBubbleEmitter emitter : room.getBubbleEmitters()) {
-            RuntimeBubbleFactory.addEmitter(runtimeWorld, emitter, bubbleTerrain, textureAtlas);
+            BubbleFactory.addEmitter(world, emitter, bubbleTerrain, textureAtlas);
         }
-        runtimeWorld.add(runtimePlayer);
-        if (health.isDefeated()) survivalService.beginDefeat(runtimePlayer);
+        world.add(player);
+        if (health.isDefeated()) survivalService.beginDefeat(player);
         loadEnemies();
         dropRewards.restore(placement.getState());
         roomCompletionService.update();
@@ -110,55 +124,55 @@ final class RoomRuntime {
 
     private void simulate(float deltaTime) {
         if (health.isDefeated()) {
-            RuntimePlayerRenderer renderer = runtimePlayer.getComponent(RuntimePlayerRenderer.class);
-            if (renderer != null) renderer.update(deltaTime, runtimePlayer);
-            runtimeCombatSystem.update(runtimeWorld);
-            runtimeWorld.cleanup();
+            PlayerRenderer renderer = player.getComponent(PlayerRenderer.class);
+            if (renderer != null) renderer.update(deltaTime, player);
+            combatSystem.update(world);
+            world.cleanup();
             survivalService.updateDefeat(deltaTime);
             return;
         }
-        runtimeWorld.update(deltaTime);
-        runtimeIntentSystem.apply(runtimeWorld);
-        lastIntendedX = runtimePlayer.getIntentComponent().getIntent().horizontal;
-        var playerBounds = runtimePlayer.getCollision().bounds;
+        world.update(deltaTime);
+        intentSystem.apply(world);
+        lastIntendedX = player.getIntentComponent().getIntent().horizontal;
+        var playerBounds = player.getCollision().bounds;
         previousPlayerCenterX = playerBounds.x + playerBounds.width / 2f;
-        runtimePhysicsSystem.update(deltaTime);
-        runtimePlayer.getComponent(RuntimePlayerBiteController.class).resolvePendingAttack();
-        runtimeCombatSystem.update(runtimeWorld);
-        runtimeWorld.cleanup();
+        physicsSystem.update(deltaTime);
+        player.getComponent(PlayerBiteController.class).resolvePendingAttack();
+        combatSystem.update(world);
+        world.cleanup();
         if (health.isDefeated()) return;
         roomCompletionService.update();
     }
 
     void renderEntities(SpriteBatch batch) {
-        runtimeWorld.render(batch, runtimePhysicsSystem.getPortals());
+        world.render(batch, physicsSystem.getPortals());
     }
 
     RoomPlatformMap getPlatformMap() { return platformMap; }
 
     boolean hasNavigation() { return navigation != null; }
-    RuntimeWorld getRuntimeWorld() { return runtimeWorld; }
-    RuntimePhysicsSystem getRuntimePhysicsSystem() { return runtimePhysicsSystem; }
-    RuntimeActor getRuntimePlayer() { return runtimePlayer; }
+    ActorWorld getWorld() { return world; }
+    PhysicsSystem getPhysicsSystem() { return physicsSystem; }
+    Actor getPlayer() { return player; }
 
-    int spawnPickup(int id) { return dropRewards.spawnPickup(id, runtimePlayer); }
+    int spawnPickup(int id) { return dropRewards.spawnPickup(id, player); }
 
     int killAll() {
         int defeated = 0;
-        for (RuntimeActor actor : runtimeWorld.getActors()) {
+        for (Actor actor : world.getActors()) {
             if (!actor.getLifecycle().isActive()) continue;
-            if (actor.getComponent(RuntimeCreatureComponent.class) != null) {
-                RuntimeCombatComponent combat = actor.getComponent(RuntimeCombatComponent.class);
+            if (actor.getComponent(CreatureComponent.class) != null) {
+                CombatComponent combat = actor.getComponent(CombatComponent.class);
                 if (combat != null && combat.requestDefeat(null)) defeated++;
             }
-            RuntimeBubbleComponent bubble = actor.getComponent(RuntimeBubbleComponent.class);
+            BubbleComponent bubble = actor.getComponent(BubbleComponent.class);
             if (bubble != null) bubble.requestBurst(actor);
         }
         return defeated;
     }
 
     public void dispose() {
-        runtimeWorld.clear();
+        world.clear();
         dropRewards.dispose();
     }
 
@@ -175,9 +189,9 @@ final class RoomRuntime {
 
     private void spawnCreature(RoomEnemySpawn spawn, int layoutIndex) {
         int tileSize = room.getTileSize();
-        runtimeWorld.add(RuntimeCreatureFactory.create(spawn.getType(),
+        world.add(CreatureFactory.create(spawn.getType(),
                 (spawn.getX() + 1) * tileSize, (spawn.getY() + 1) * tileSize, layoutIndex, spawn.getFacing(),
-                collisionWorld, runtimeWorld, textureAtlas));
+                collisionWorld, world, textureAtlas));
     }
 
     RoomInstance getCurrentRoom() { return room; }
@@ -185,15 +199,15 @@ final class RoomRuntime {
     GameStatus getGameStatus() { return gameStatus; }
 
     public void saveRoomState() {
-        runtimePhysicsSystem.getPortals().finishForSave();
+        physicsSystem.getPortals().finishForSave();
         placement.setState(dropRewards.snapshot());
     }
 
     void interact() {
-        if (health.isDefeated() || !runtimePlayer.getCollision().active) return;
-        if (runtimePhysicsSystem.getPortals().tryInteract(runtimePlayer)) return;
+        if (health.isDefeated() || !player.getCollision().active) return;
+        if (physicsSystem.getPortals().tryInteract(player)) return;
         if (navigation != null) {
-            requestedFrontTransition = navigation.findFrontTransition(runtimePlayer.getCollision().bounds);
+            requestedFrontTransition = navigation.findFrontTransition(player.getCollision().bounds);
         }
     }
 
@@ -201,8 +215,8 @@ final class RoomRuntime {
         RoomLink front = requestedFrontTransition;
         requestedFrontTransition = null;
         if (navigation == null || health.isDefeated()
-                || runtimePhysicsSystem.getPortals().isInTransit(runtimePlayer)) return null;
+                || physicsSystem.getPortals().isInTransit(player)) return null;
         return front != null ? front
-                : navigation.findLateralTransition(runtimePlayer.getCollision().bounds, previousPlayerCenterX, lastIntendedX);
+                : navigation.findLateralTransition(player.getCollision().bounds, previousPlayerCenterX, lastIntendedX);
     }
 }
