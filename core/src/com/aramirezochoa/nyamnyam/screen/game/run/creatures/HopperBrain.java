@@ -3,9 +3,7 @@ package com.aramirezochoa.nyamnyam.screen.game.run.creatures;
 import com.aramirezochoa.nyamnyam.screen.game.run.actor.ActorStateMachine;
 import com.aramirezochoa.nyamnyam.screen.game.run.actor.ActorStateSignal;
 import com.aramirezochoa.nyamnyam.screen.game.run.actor.DirectionType;
-import com.aramirezochoa.nyamnyam.screen.game.run.ai.AiMovementProjection;
 import com.aramirezochoa.nyamnyam.screen.game.run.ai.AiQueries;
-import com.aramirezochoa.nyamnyam.screen.game.run.ai.AiTerrainQueries;
 import com.aramirezochoa.nyamnyam.screen.game.run.ai.SenseDirection;
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.RuntimeActor;
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.CombatShape;
@@ -54,7 +52,7 @@ final class HopperBrain implements CreatureBrain {
         boolean visible = AiQueries.canSeePlayer(actor, intent.facing,
                 vision.getField(), vision.getEyeHeightFraction());
         if (visible) {
-            float gap = AiTerrainQueries.platformBodyGapToPlayer(actor);
+            float gap = AiQueries.platformBodyGapToPlayer(actor);
             if (gap >= 0 && gap < HOPPER_ATTACK_RANGE_TILES) {
                 states.transitionTo(windup.key(), actor);
                 return;
@@ -64,9 +62,9 @@ final class HopperBrain implements CreatureBrain {
         if (states.update(actor, dt) != ActorStateSignal.COMPLETE) return;
 
         float speed = actor.getComponent(RuntimeCreatureComponent.class).getWalkSpeed();
-        if (AiTerrainQueries.hasWallAhead(actor, intent.facing, speed * dt)) {
+        if (AiQueries.hasWallAhead(actor, intent.facing, speed * dt)) {
             if (visible) return;
-        } else if (AiTerrainQueries.gapWidthAtSpanEnd(actor, intent.facing) == 1
+        } else if (AiQueries.gapWidthAtSpanEnd(actor, intent.facing) == 1
                 && shouldHop(actor, visible, intent.facing, speed)) {
             states.transitionTo(hop.key(), actor);
             return;
@@ -80,11 +78,11 @@ final class HopperBrain implements CreatureBrain {
         Rectangle body = actor.getCollision().bounds;
         float halfWidth = body.width / 2;
         float center = body.x + halfWidth;
-        float landing = AiMovementProjection.projectLandingX(center, sign * speed + actor.getMotion().inertia.x,
+        float landing = AiQueries.projectLandingX(center, sign * speed + actor.getMotion().inertia.x,
                 HOPPER_PATROL_JUMP_SPEED, ROOM_RUNTIME_GRAVITY);
         // Keep the projected feet beyond the takeoff feet before looking for support.
         if ((landing - center) * sign <= body.width
-                || !AiTerrainQueries.hasSupportAt(landing - halfWidth, landing + halfWidth, body.y)) return false;
+                || !AiQueries.hasSupportAt(landing - halfWidth, landing + halfWidth, body.y)) return false;
 
         float chance = HOPPER_PATROL_JUMP_CHANCE + (visible ? HOPPER_VISIBLE_JUMP_CHANCE_BONUS : 0f)
                 + AiQueries.sense(actor, SenseDirection.horizontal(direction), CREATURE_INSTINCT_CHANCE_ADJUSTMENT);

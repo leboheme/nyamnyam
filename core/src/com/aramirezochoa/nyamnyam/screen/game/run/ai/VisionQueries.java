@@ -1,42 +1,16 @@
 package com.aramirezochoa.nyamnyam.screen.game.run.ai;
 
-import com.aramirezochoa.nyamnyam.screen.game.run.actor.DirectionType;
-import com.aramirezochoa.nyamnyam.screen.game.run.actor.VisionField;
-
 import com.aramirezochoa.nyamnyam.screen.game.room.CollisionWorld;
 import com.aramirezochoa.nyamnyam.screen.game.room.TerrainQueries;
+import com.aramirezochoa.nyamnyam.screen.game.run.actor.DirectionType;
+import com.aramirezochoa.nyamnyam.screen.game.run.actor.VisionField;
 import com.badlogic.gdx.math.Rectangle;
-import com.badlogic.gdx.utils.Array;
-import com.aramirezochoa.nyamnyam.screen.game.run.runtime.RuntimeActor;
-import com.aramirezochoa.nyamnyam.screen.game.run.runtime.RuntimeWorld;
 
-/** Local visual observations; interpreting visible bodies belongs to the observer. */
-public final class VisionQueries {
+/** Geometry of visibility from an observer's eye to a target body. */
+final class VisionQueries {
     private VisionQueries() { }
 
-    /**
-     * Finds active runtime actors visible from the observer's eye in the current area. The
-     * result excludes the observer and replaces the contents of {@code output}; callers decide
-     * which actors matter and must not treat this snapshot as lasting perception or memory.
-     *
-     * Reuse the same output array across observations. Each candidate can require several
-     * terrain line checks, so schedule observations at a behavior-specific sensing interval
-     * or when the situation changes instead of polling unconditionally every frame.
-     */
-    public static void observe(CollisionWorld terrain, RuntimeWorld world, RuntimeActor observer,
-                               float eyeX, float eyeY, DirectionType direction, VisionField field,
-                               Array<RuntimeActor> output) {
-        output.clear();
-        for (RuntimeActor candidate : world.getActors()) {
-            if (candidate == observer || !candidate.getLifecycle().isActive()
-                    || !candidate.getCollision().participatesInActorContacts()) continue;
-            if (canSee(terrain, eyeX, eyeY, direction, field, candidate.getCollision().bounds)) {
-                output.add(candidate);
-            }
-        }
-    }
-
-    public static boolean canSee(CollisionWorld world, float eyeX, float eyeY, DirectionType direction,
+    static boolean canSee(CollisionWorld world, float eyeX, float eyeY, DirectionType direction,
                                   VisionField field, Rectangle target) {
         float sign = direction == DirectionType.RIGHT ? 1 : -1;
         float near = direction == DirectionType.RIGHT ? target.x - eyeX : eyeX - target.x - target.width;

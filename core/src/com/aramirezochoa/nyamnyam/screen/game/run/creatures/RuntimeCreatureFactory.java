@@ -43,7 +43,7 @@ public final class RuntimeCreatureFactory {
                         CombatShape.localRectangle(new Rectangle(0, zoneSize / 4, zoneSize, zoneSize)),
                         CombatShape.localRectangle(new Rectangle(0, 7 * zoneSize / 4, zoneSize, zoneSize))));
                 actor.addComponent(new CreatureBehaviorComponent(new FSMCreature(actor, CreatureAction.PATROL, null,
-                        new RuntimeDummyPatrol(terrain, facing))));
+                        new RuntimeDummyPatrol(facing))));
                 if (atlas != null) {
                     RuntimeSpriteRenderer sprite = new RuntimeSpriteRenderer(atlas.findRegion("WALKER_STAND"));
                     actor.setRenderer(new CreaturePresentationRenderer(sprite::render, new Color(0.9f, 0.6f, 0.35f, 1f)));

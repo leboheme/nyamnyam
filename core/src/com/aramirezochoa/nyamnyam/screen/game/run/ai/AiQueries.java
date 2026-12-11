@@ -1,6 +1,8 @@
 package com.aramirezochoa.nyamnyam.screen.game.run.ai;
 
 import com.aramirezochoa.nyamnyam.screen.game.room.CollisionWorld;
+import com.aramirezochoa.nyamnyam.screen.game.room.TerrainQueries;
+import com.aramirezochoa.nyamnyam.screen.game.room.terrain.RoomPlatformMap;
 import com.aramirezochoa.nyamnyam.screen.game.run.CharacterStats.Stat;
 import com.aramirezochoa.nyamnyam.screen.game.run.actor.DirectionType;
 import com.aramirezochoa.nyamnyam.screen.game.run.actor.VisionField;
@@ -15,7 +17,7 @@ import static com.aramirezochoa.nyamnyam.Constant.COLLISION_EPSILON;
 import static com.aramirezochoa.nyamnyam.screen.game.run.PrototypeBalance.CREATURE_INSTINCT_CHANCE_ADJUSTMENT;
 import static com.aramirezochoa.nyamnyam.screen.game.run.PrototypeBalance.LUCK_SENSE_CHANCE_ADJUSTMENT;
 
-/** Player perception queries for the active room. */
+/** Single query entry point for creature brains and states in the active room. */
 public final class AiQueries {
     private AiQueries() { }
 
@@ -38,6 +40,58 @@ public final class AiQueries {
         return VisionQueries.canSee(terrain, body.x + body.width / 2, body.y + body.height * eyeHeightFraction,
                 direction, field, player.getCollision().bounds);
     }
+
+    public static boolean hasWallAhead(RuntimeActor actor, DirectionType direction, float distance) {
+        return TerrainQueries.hasWallAhead(RuntimeExecutionContext.currentTerrain(),
+                actor.getCollision().bounds, direction, distance);
+    }
+
+    public static boolean hasGroundAhead(RuntimeActor actor, DirectionType direction, float distance) {
+        return TerrainQueries.hasGroundAhead(RuntimeExecutionContext.currentTerrain(),
+                actor.getCollision().bounds, direction, distance, 0);
+    }
+
+    public static boolean hasSupportAt(float leftX, float rightX, float footY) {
+        return TerrainQueries.hasSupportAt(RuntimeExecutionContext.currentTerrain(), leftX, rightX, footY);
+    }
+
+    public static float platformBodyGapToPlayer(RuntimeActor observer) {
+        RuntimeActor player = activePlayer();
+        if (player == null) return -1;
+        return TerrainQueries.platformBodyGap(RuntimeExecutionContext.currentPlatforms(),
+                observer.getCollision().bounds, observer.getMotion().grounded,
+                player.getCollision().bounds, player.getMotion().grounded);
+    }
+
+    public static int gapWidthAtSpanEnd(RuntimeActor actor, DirectionType direction) {
+        return TerrainQueries.gapWidthAtSpanEnd(RuntimeExecutionContext.currentPlatforms(),
+                actor.getCollision().bounds, actor.getMotion().grounded, direction);
+    }
+
+    public static RoomPlatformMap.Span findPlatformRise(RuntimeActor actor, float maxRise,
+                                                        float apexMargin, float minBodyFraction) {
+        return TerrainQueries.findPlatformRise(RuntimeExecutionContext.currentTerrain(),
+                RuntimeExecutionContext.currentPlatforms(), actor.getCollision().bounds,
+                actor.getMotion().grounded, maxRise, apexMargin, minBodyFraction);
+    }
+
+    public static RoomPlatformMap.Span findPlatformDrop(RuntimeActor actor, float minBodyFraction) {
+        return TerrainQueries.findPlatformDrop(RuntimeExecutionContext.currentTerrain(),
+                RuntimeExecutionContext.currentPlatforms(), actor.getCollision().bounds,
+                actor.getMotion().grounded, minBodyFraction);
+    }
+
+    public static boolean hasLandingSupport(RuntimeActor actor, float minOffsetX, float maxOffsetX,
+                                            float minBodyFraction) {
+        return TerrainQueries.hasLandingSupport(RuntimeExecutionContext.currentPlatforms(),
+                actor.getCollision().bounds, minOffsetX, maxOffsetX, minBodyFraction);
+    }
+
+    public static float projectLandingX(float startX, float horizontalSpeed, float jumpSpeed, float gravity) {
+        return MovementProjectionQueries.projectLandingX(startX, horizontalSpeed, jumpSpeed, gravity);
+    }
+
+    public static int roomTileSize() { return RuntimeExecutionContext.currentTerrain().getTileSize(); }
 
     /**
      * Returns the probability that the observer senses the active player in the specified direction.

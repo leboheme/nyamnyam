@@ -4,9 +4,7 @@ import com.aramirezochoa.nyamnyam.screen.game.room.terrain.RoomPlatformMap.Span;
 import com.aramirezochoa.nyamnyam.screen.game.run.actor.ActorStateMachine;
 import com.aramirezochoa.nyamnyam.screen.game.run.actor.ActorStateSignal;
 import com.aramirezochoa.nyamnyam.screen.game.run.actor.DirectionType;
-import com.aramirezochoa.nyamnyam.screen.game.run.ai.AiMovementProjection;
 import com.aramirezochoa.nyamnyam.screen.game.run.ai.AiQueries;
-import com.aramirezochoa.nyamnyam.screen.game.run.ai.AiTerrainQueries;
 import com.aramirezochoa.nyamnyam.screen.game.run.ai.SenseDirection;
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.RuntimeActor;
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.CombatShape;
@@ -137,7 +135,7 @@ final class BoofBrain implements CreatureBrain {
             intent.horizontal *= travel / step;
             return;
         }
-        if (!AiTerrainQueries.hasWallAhead(actor, intent.facing, travel)
+        if (!AiQueries.hasWallAhead(actor, intent.facing, travel)
                 && canCrossGap(actor, intent.facing, speed, 3)) {
             states.transitionTo(hop.key(), actor);
         } else if (!visible) {
@@ -158,7 +156,7 @@ final class BoofBrain implements CreatureBrain {
             if (signal != ActorStateSignal.COMPLETE) return;
             RuntimeIntent intent = actor.getIntentComponent().getIntent();
             float speed = actor.getComponent(RuntimeCreatureComponent.class).getWalkSpeed();
-            if (!AiTerrainQueries.hasWallAhead(actor, intent.facing, speed * dt)
+            if (!AiQueries.hasWallAhead(actor, intent.facing, speed * dt)
                     && canCrossGap(actor, intent.facing, speed, BOOF_MAX_GAP_TILES)
                     && MathUtils.random() < BOOF_GAP_JUMP_CHANCE
                             + AiQueries.sense(actor, SenseDirection.horizontal(intent.facing),
@@ -200,7 +198,7 @@ final class BoofBrain implements CreatureBrain {
     }
 
     private CreatureAction planDrop(RuntimeActor actor, float chance) {
-        if (AiTerrainQueries.findPlatformDrop(actor, 0.5f) == null) return null;
+        if (AiQueries.findPlatformDrop(actor, 0.5f) == null) return null;
         float instinct = AiQueries.sense(actor, SenseDirection.DOWN, CREATURE_INSTINCT_CHANCE_ADJUSTMENT);
         return MathUtils.random() < chance + instinct ? drop.key() : null;
     }
@@ -214,27 +212,27 @@ final class BoofBrain implements CreatureBrain {
             if (rise == null) return;
             float apex = rise.footY() - actor.getCollision().bounds.y + BOOF_RISE_APEX_MARGIN_TILES;
             hop.startVerticalJump(states, actor, (float) Math.sqrt(2 * ROOM_RUNTIME_GRAVITY * apex));
-        } else if (move == drop.key() && AiTerrainQueries.findPlatformDrop(actor, 0.5f) != null) {
+        } else if (move == drop.key() && AiQueries.findPlatformDrop(actor, 0.5f) != null) {
             states.transitionTo(drop.key(), actor);
         }
     }
 
     private Span findRise(RuntimeActor actor) {
-        return AiTerrainQueries.findPlatformRise(actor, BOOF_MAX_RISE_TILES, BOOF_RISE_APEX_MARGIN_TILES, 0.5f);
+        return AiQueries.findPlatformRise(actor, BOOF_MAX_RISE_TILES, BOOF_RISE_APEX_MARGIN_TILES, 0.5f);
     }
 
     private boolean canCrossGap(RuntimeActor actor, DirectionType direction, float speed, int maxGap) {
-        int gap = AiTerrainQueries.gapWidthAtSpanEnd(actor, direction);
+        int gap = AiQueries.gapWidthAtSpanEnd(actor, direction);
         if (gap <= 0 || gap > maxGap) return false;
 
         int sign = direction == DirectionType.RIGHT ? 1 : -1;
         float velocity = sign * speed * BOOF_GAP_JUMP_X_FACTOR + actor.getMotion().inertia.x;
-        float landing = AiMovementProjection.projectLandingX(0, velocity, BOOF_GAP_JUMP_SPEED, ROOM_RUNTIME_GRAVITY);
+        float landing = AiQueries.projectLandingX(0, velocity, BOOF_GAP_JUMP_SPEED, ROOM_RUNTIME_GRAVITY);
         if (landing * sign <= gap) return false;
 
         // Gravity is applied before movement, so physics can land up to one tick earlier than the projection.
         float earliestLanding = landing - velocity * GAME_MAX_LAG;
-        return AiTerrainQueries.hasLandingSupport(actor, Math.min(earliestLanding, landing),
+        return AiQueries.hasLandingSupport(actor, Math.min(earliestLanding, landing),
                 Math.max(earliestLanding, landing), 0.5f);
     }
 

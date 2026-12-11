@@ -5,7 +5,7 @@ import com.aramirezochoa.nyamnyam.screen.game.run.actor.ActorStateSignal;
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.RuntimeActor;
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.RuntimeCombatComponent;
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.RuntimeEffectFactory;
-import com.aramirezochoa.nyamnyam.screen.game.run.runtime.RuntimeExecutionContext;
+import com.aramirezochoa.nyamnyam.screen.game.run.ai.AiQueries;
 
 import static com.aramirezochoa.nyamnyam.screen.game.run.PrototypeBalance.*;
 
@@ -13,7 +13,7 @@ import static com.aramirezochoa.nyamnyam.screen.game.run.PrototypeBalance.*;
 final class WalkerExplosionState implements ActorBehaviorState<RuntimeActor, CreatureAction> {
     @Override public void enter(RuntimeActor actor) {
         actor.getIntentComponent().getIntent().horizontal = 0;
-        float radius = WALKER_BURST_RADIUS_TILES * RuntimeExecutionContext.currentTerrain().getTileSize();
+        float radius = WALKER_BURST_RADIUS_TILES * AiQueries.roomTileSize();
         RuntimeEffectFactory.detonate(actor, radius, BASIC_ENEMY_DAMAGE_HALVES, WALKER_BURST_VISUAL_SECONDS);
         actor.getComponent(RuntimeCombatComponent.class).requestDefeat(actor);
     }
