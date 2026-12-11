@@ -6,6 +6,7 @@ import com.aramirezochoa.nyamnyam.screen.game.run.actor.DirectionType;
 import com.aramirezochoa.nyamnyam.screen.game.run.ai.AiMovementProjection;
 import com.aramirezochoa.nyamnyam.screen.game.run.ai.AiQueries;
 import com.aramirezochoa.nyamnyam.screen.game.run.ai.AiTerrainQueries;
+import com.aramirezochoa.nyamnyam.screen.game.run.ai.SenseDirection;
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.RuntimeActor;
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.CombatShape;
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.RuntimeIntent;
@@ -87,7 +88,7 @@ final class HopperBrain implements CreatureBrain {
                 || !AiTerrainQueries.hasSupportAt(landing - halfWidth, landing + halfWidth, body.y)) return false;
 
         float chance = HOPPER_PATROL_JUMP_CHANCE + (visible ? HOPPER_VISIBLE_JUMP_CHANCE_BONUS : 0f)
-                + AiQueries.sense(actor, direction, CREATURE_INSTINCT_CHANCE_ADJUSTMENT);
+                + AiQueries.sense(actor, SenseDirection.horizontal(direction), CREATURE_INSTINCT_CHANCE_ADJUSTMENT);
         return MathUtils.random() < chance;
     }
 }

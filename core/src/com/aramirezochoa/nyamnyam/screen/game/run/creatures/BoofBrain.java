@@ -7,6 +7,7 @@ import com.aramirezochoa.nyamnyam.screen.game.run.actor.DirectionType;
 import com.aramirezochoa.nyamnyam.screen.game.run.ai.AiMovementProjection;
 import com.aramirezochoa.nyamnyam.screen.game.run.ai.AiQueries;
 import com.aramirezochoa.nyamnyam.screen.game.run.ai.AiTerrainQueries;
+import com.aramirezochoa.nyamnyam.screen.game.run.ai.SenseDirection;
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.RuntimeActor;
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.CombatShape;
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.RuntimeAttackComponent;
@@ -31,6 +32,7 @@ import static com.aramirezochoa.nyamnyam.screen.game.run.PrototypeBalance.BOOF_W
 import static com.aramirezochoa.nyamnyam.screen.game.run.PrototypeBalance.BOOF_GAP_JUMP_CHANCE;
 import static com.aramirezochoa.nyamnyam.screen.game.run.PrototypeBalance.BOOF_RISE_CHANCE;
 import static com.aramirezochoa.nyamnyam.screen.game.run.PrototypeBalance.BOOF_DROP_CHANCE;
+import static com.aramirezochoa.nyamnyam.screen.game.run.PrototypeBalance.CREATURE_INSTINCT_CHANCE_ADJUSTMENT;
 import static com.aramirezochoa.nyamnyam.screen.game.run.PrototypeBalance.ROOM_RUNTIME_GRAVITY;
 
 /** Coordinates Boof's patrol and its body contact attack. */
@@ -108,7 +110,8 @@ final class BoofBrain implements CreatureBrain {
         boolean behind = facing == DirectionType.RIGHT ? offset < -COLLISION_EPSILON : offset > COLLISION_EPSILON;
         boolean justMovedBehind = behind && !playerWasBehind;
         playerWasBehind = behind;
-        float stayChance = AiQueries.sense(actor, facing.flip(), 1f - BOOF_ABANDON_CHASE_CHANCE);
+        float stayChance = AiQueries.sense(actor, SenseDirection.horizontal(facing.flip()),
+                1f - BOOF_ABANDON_CHASE_CHANCE);
         return justMovedBehind && MathUtils.random() >= stayChance;
     }
 
@@ -155,7 +158,9 @@ final class BoofBrain implements CreatureBrain {
             float speed = actor.getComponent(RuntimeCreatureComponent.class).getWalkSpeed();
             if (!AiTerrainQueries.hasWallAhead(actor, intent.facing, speed * dt)
                     && canCrossGap(actor, intent.facing, speed, BOOF_MAX_GAP_TILES)
-                    && MathUtils.random() < BOOF_GAP_JUMP_CHANCE) {
+                    && MathUtils.random() < BOOF_GAP_JUMP_CHANCE
+                            + AiQueries.sense(actor, SenseDirection.horizontal(intent.facing),
+                                    CREATURE_INSTINCT_CHANCE_ADJUSTMENT)) {
                 intent.horizontal = 0;
                 states.transitionTo(hop.key(), actor);
                 return;
@@ -189,11 +194,15 @@ final class BoofBrain implements CreatureBrain {
     }
 
     private CreatureAction planRise(RuntimeActor actor, float chance) {
-        return MathUtils.random() < chance && findRise(actor) != null ? hop.key() : null;
+        if (findRise(actor) == null) return null;
+        float instinct = AiQueries.sense(actor, SenseDirection.UP, CREATURE_INSTINCT_CHANCE_ADJUSTMENT);
+        return MathUtils.random() < chance + instinct ? hop.key() : null;
     }
 
     private CreatureAction planDrop(RuntimeActor actor, float chance) {
-        return MathUtils.random() < chance && AiTerrainQueries.findPlatformDrop(actor, 0.5f) != null ? drop.key() : null;
+        if (AiTerrainQueries.findPlatformDrop(actor, 0.5f) == null) return null;
+        float instinct = AiQueries.sense(actor, SenseDirection.DOWN, CREATURE_INSTINCT_CHANCE_ADJUSTMENT);
+        return MathUtils.random() < chance + instinct ? drop.key() : null;
     }
 
     private void executePlannedMove(RuntimeActor actor, ActorStateMachine<RuntimeActor, CreatureAction> states) {

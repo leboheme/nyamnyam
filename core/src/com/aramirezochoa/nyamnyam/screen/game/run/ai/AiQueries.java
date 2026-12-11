@@ -10,6 +10,7 @@ import com.aramirezochoa.nyamnyam.screen.game.run.creatures.RuntimeCreatureCompo
 import com.badlogic.gdx.math.Rectangle;
 import com.badlogic.gdx.utils.Array;
 
+import static com.aramirezochoa.nyamnyam.Constant.COLLISION_EPSILON;
 import static com.aramirezochoa.nyamnyam.screen.game.run.PrototypeBalance.CREATURE_INSTINCT_CHANCE_ADJUSTMENT;
 
 /** Actor lookup and perception queries for the active room. */
@@ -37,10 +38,10 @@ public final class AiQueries {
     }
 
     /**
-     * Returns the probability that the observer senses the active player in a horizontal direction.
-     * The instinct adjusts the supplied chance only when the player is on that side.
+     * Returns the probability that the observer senses the active player in the specified direction.
+     * Horizontal queries compare body centers; vertical queries compare feet. No random draw is made.
      */
-    public static float sense(RuntimeActor observer, DirectionType direction, float baseChance) {
+    public static float sense(RuntimeActor observer, SenseDirection direction, float baseChance) {
         float chance = Math.max(0f, Math.min(1f, baseChance));
         RuntimeActor player = findPlayer();
         if (player == null || !isPlayerInDirection(observer, player, direction)) return 0f;
@@ -55,10 +56,16 @@ public final class AiQueries {
         return Math.max(0f, Math.min(1f, chance));
     }
 
-    private static boolean isPlayerInDirection(RuntimeActor observer, RuntimeActor player, DirectionType direction) {
+    private static boolean isPlayerInDirection(RuntimeActor observer, RuntimeActor player, SenseDirection direction) {
         Rectangle observerBody = observer.getCollision().bounds;
         Rectangle playerBody = player.getCollision().bounds;
-        float offset = playerBody.x + playerBody.width / 2f - (observerBody.x + observerBody.width / 2f);
-        return direction == DirectionType.RIGHT ? offset > 0 : offset < 0;
+        float horizontal = playerBody.x + playerBody.width / 2f - (observerBody.x + observerBody.width / 2f);
+        float vertical = playerBody.y - observerBody.y;
+        return switch (direction) {
+            case RIGHT -> horizontal > COLLISION_EPSILON;
+            case LEFT -> horizontal < -COLLISION_EPSILON;
+            case UP -> vertical > COLLISION_EPSILON;
+            case DOWN -> vertical < -COLLISION_EPSILON;
+        };
     }
 }
