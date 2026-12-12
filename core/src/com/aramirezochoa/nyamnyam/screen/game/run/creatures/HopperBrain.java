@@ -6,7 +6,6 @@ import com.aramirezochoa.nyamnyam.screen.game.run.actor.DirectionType;
 import com.aramirezochoa.nyamnyam.screen.game.run.ai.AiQueries;
 import com.aramirezochoa.nyamnyam.screen.game.run.ai.SenseDirection;
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.Actor;
-import com.aramirezochoa.nyamnyam.screen.game.run.runtime.CombatShape;
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.Intent;
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.VisionDebugComponent;
 import com.badlogic.gdx.math.MathUtils;
@@ -20,9 +19,7 @@ final class HopperBrain implements CreatureBrain {
     private final ForwardJumpState hop = new ForwardJumpState(HOPPER_PATROL_JUMP_SPEED);
     private final WaitState windup = new WaitState(CreatureAction.BITE_WARNING, HOPPER_ATTACK_WINDUP_SECONDS);
     private final WaitState recovery = new WaitState(CreatureAction.RECOVER, HOPPER_ATTACK_RECOVERY_SECONDS);
-    private final BiteChargeState charge = new BiteChargeState(
-            new ChargeState(HOPPER_CHARGE_SPEED_FACTOR, HOPPER_CHARGE_SECONDS, false),
-            CombatShape.relativeRectangle(new Rectangle(0.5f, 0, 0.65f, 1), 0));
+    private final ChargeState charge = new ChargeState(HOPPER_CHARGE_SPEED_FACTOR, HOPPER_CHARGE_SECONDS, false);
 
     @Override
     public void init(Actor actor, ActorStateMachine<Actor, CreatureAction> states) {

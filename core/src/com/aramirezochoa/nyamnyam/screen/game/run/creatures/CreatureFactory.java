@@ -5,7 +5,6 @@ import com.aramirezochoa.nyamnyam.screen.game.run.actor.DirectionType;
 import com.aramirezochoa.nyamnyam.screen.game.run.actor.VisionField;
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.Actor;
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.ActorWorld;
-import com.aramirezochoa.nyamnyam.screen.game.run.runtime.AttackComponent;
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.CollisionLayer;
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.CombatComponent;
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.CombatShape;
@@ -57,9 +56,9 @@ public final class CreatureFactory {
                 addVision(actor, terrain, facing, BOOF_VISION_RANGE_TILES,
                         BOOF_VISION_HALF_ANGLE_DEGREES, BOOF_VISIBLE_SAMPLES);
                 actor.getIntentComponent().getIntent().facing = facing;
-                AttackComponent attack = actor.addComponent(new AttackComponent());
                 actor.addComponent(new CreatureBehaviorComponent(new FSMCreature(actor, CreatureAction.PATROL, null,
-                        new BoofBrain(attack))));
+                        new BoofBrain())));
+                actor.addComponent(new ContactDamageComponent(BOOF_CONTACT_DAMAGE_HALVES));
                 if (atlas != null) {
                     BoofRenderer renderer = actor.addComponent(new BoofRenderer(atlas));
                     actor.setRenderer(new CreaturePresentationRenderer(renderer));
@@ -70,13 +69,9 @@ public final class CreatureFactory {
                 actor.getIntentComponent().getIntent().facing = facing;
                 CreatureBrain brain = switch (type) {
                     case WALKER -> new WalkerBrain();
-                    case WALKER_B -> {
-                        actor.addComponent(new AttackComponent());
-                        yield new WalkerBBrain();
-                    }
+                    case WALKER_B -> new WalkerBBrain();
                     case WALKER_X -> new WalkerXBrain();
                     case HOPPER -> {
-                        actor.addComponent(new AttackComponent());
                         addVision(actor, terrain, facing, HOPPER_VISION_RANGE_TILES,
                                 HOPPER_VISION_HALF_ANGLE_DEGREES, HOPPER_VISIBLE_SAMPLES);
                         yield new HopperBrain();
@@ -85,6 +80,7 @@ public final class CreatureFactory {
                 };
                 actor.addComponent(new CreatureBehaviorComponent(
                         new FSMCreature(actor, CreatureAction.PATROL, null, brain)));
+                actor.addComponent(new ContactDamageComponent(BASIC_ENEMY_DAMAGE_HALVES));
                 if (atlas != null) {
                     String region = type == CreatureType.HOPPER ? "HOPPER_STAND" : "WALKER_STAND";
                     actor.setRenderer(new CreaturePresentationRenderer(new WalkerRenderer(atlas.findRegion(region), type)));

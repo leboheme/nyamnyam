@@ -7,12 +7,8 @@ import com.aramirezochoa.nyamnyam.screen.game.run.actor.DirectionType;
 import com.aramirezochoa.nyamnyam.screen.game.run.ai.AiQueries;
 import com.aramirezochoa.nyamnyam.screen.game.run.ai.SenseDirection;
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.Actor;
-import com.aramirezochoa.nyamnyam.screen.game.run.runtime.AttackComponent;
-import com.aramirezochoa.nyamnyam.screen.game.run.runtime.CombatShape;
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.Intent;
-import com.aramirezochoa.nyamnyam.screen.game.run.runtime.RoomSimulationContext;
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.VisionDebugComponent;
-import com.aramirezochoa.nyamnyam.screen.game.run.runtime.player.PlayerComponent;
 import com.badlogic.gdx.math.MathUtils;
 import com.badlogic.gdx.math.Rectangle;
 import com.badlogic.gdx.math.Vector2;
@@ -21,7 +17,6 @@ import static com.aramirezochoa.nyamnyam.Constant.COLLISION_EPSILON;
 import static com.aramirezochoa.nyamnyam.Constant.GAME_MAX_LAG;
 import static com.aramirezochoa.nyamnyam.screen.game.run.PrototypeBalance.BOOF_ABANDON_CHASE_CHANCE;
 import static com.aramirezochoa.nyamnyam.screen.game.run.PrototypeBalance.BOOF_CHASE_SPEED;
-import static com.aramirezochoa.nyamnyam.screen.game.run.PrototypeBalance.BOOF_CONTACT_DAMAGE_HALVES;
 import static com.aramirezochoa.nyamnyam.screen.game.run.PrototypeBalance.BOOF_DROP_CHANCE;
 import static com.aramirezochoa.nyamnyam.screen.game.run.PrototypeBalance.BOOF_GAP_JUMP_CHANCE;
 import static com.aramirezochoa.nyamnyam.screen.game.run.PrototypeBalance.BOOF_GAP_JUMP_SPEED;
@@ -36,7 +31,7 @@ import static com.aramirezochoa.nyamnyam.screen.game.run.PrototypeBalance.BOOF_W
 import static com.aramirezochoa.nyamnyam.screen.game.run.PrototypeBalance.CREATURE_INSTINCT_CHANCE_ADJUSTMENT;
 import static com.aramirezochoa.nyamnyam.screen.game.run.PrototypeBalance.ROOM_RUNTIME_GRAVITY;
 
-/** Coordinates Boof's patrol and its body contact attack. */
+/** Coordinates Boof's patrol, pursuit and jumps. */
 final class BoofBrain implements CreatureBrain {
     private final SupportedAdvanceState patrol = new SupportedAdvanceState(CreatureAction.PATROL, 1);
     private final SupportedAdvanceState chase = new SupportedAdvanceState(
@@ -44,19 +39,12 @@ final class BoofBrain implements CreatureBrain {
     private final ThinkState think = new ThinkState(this::planPatrol);
     private final DropState drop = new DropState();
     private final HopState hop = new HopState(BOOF_GAP_JUMP_SPEED, BOOF_GAP_JUMP_X_FACTOR);
-    private final CombatShape body = CombatShape.body();
-    private final AttackComponent attack;
-    private boolean contactActive;
     private CreatureAction plannedMove;
     private DirectionType plannedFacing;
     private boolean playerWasBehind;
     private float walkRemaining;
     private float lastSeenX = Float.NaN;
     private final Vector2 playerPosition = new Vector2();
-
-    BoofBrain(AttackComponent attack) {
-        this.attack = attack;
-    }
 
     @Override public void init(Actor actor, ActorStateMachine<Actor, CreatureAction> states) {
         states.register(patrol.key(), patrol);
@@ -65,9 +53,6 @@ final class BoofBrain implements CreatureBrain {
         states.register(hop.key(), hop);
         states.register(drop.key(), drop);
         states.onEnd(drop.key(), patrol.key());
-        states.onExit(patrol.key(), owner -> closeContact());
-        states.onExit(hop.key(), owner -> closeContact());
-        states.onExit(drop.key(), owner -> closeContact());
         resetWalk();
     }
 
@@ -105,7 +90,6 @@ final class BoofBrain implements CreatureBrain {
             }
         }
         vision.setDirection(intent.facing);
-        resolveContact(actor);
     }
 
     private boolean shouldAbandonChase(Actor actor, DirectionType facing) {
@@ -240,20 +224,5 @@ final class BoofBrain implements CreatureBrain {
 
     private void resetWalk() {
         walkRemaining = MathUtils.random(BOOF_WALK_MIN_SECONDS, BOOF_WALK_MAX_SECONDS);
-    }
-
-    private void closeContact() {
-        attack.close();
-        contactActive = false;
-    }
-
-    private void resolveContact(Actor actor) {
-        // A rejected impact also consumes the activation's contact.
-        if (!contactActive || attack.contactCount() > 0) {
-            attack.activate(body, DirectionType.RIGHT, target -> target.getComponent(PlayerComponent.class) != null,
-                    1, BOOF_CONTACT_DAMAGE_HALVES);
-            contactActive = true;
-        }
-        RoomSimulationContext.currentCombat().resolveAttack(actor, attack);
     }
 }

@@ -1,6 +1,7 @@
 package com.aramirezochoa.nyamnyam.screen.game.run.runtime;
 
 import com.aramirezochoa.nyamnyam.screen.game.run.RunSurvivalService;
+import com.aramirezochoa.nyamnyam.screen.game.run.actor.DirectionType;
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.bubble.BubbleComponent;
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.player.PlayerComponent;
 import com.badlogic.gdx.math.MathUtils;
@@ -44,6 +45,13 @@ public final class CombatSystem {
             }
         }
         return accepted;
+    }
+
+    /** Resolves body contact at the current position using the target's active hurtboxes. */
+    public void resolveBodyContact(Actor source, Actor target, int damageHalves) {
+        if (!source.getCollision().active || !canReceiveImpact(source, target)) return;
+        CombatShape.body().place(source, DirectionType.RIGHT, attackShape);
+        if (overlapsHurtbox(target, 0)) hit(source, target, damageHalves);
     }
 
     private boolean overlapsHurtbox(Actor target, float minOverlap) {
