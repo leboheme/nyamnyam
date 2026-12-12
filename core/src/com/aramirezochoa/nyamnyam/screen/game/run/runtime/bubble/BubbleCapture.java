@@ -4,6 +4,7 @@ import com.aramirezochoa.nyamnyam.Constant;
 import com.aramirezochoa.nyamnyam.screen.game.run.BubbleTerrain;
 import com.aramirezochoa.nyamnyam.screen.game.run.creatures.CreatureBehaviorComponent;
 import com.aramirezochoa.nyamnyam.screen.game.run.creatures.CreatureComponent;
+import com.aramirezochoa.nyamnyam.screen.game.run.creatures.CreatureType;
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.Actor;
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.ActorComponent;
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.ActorWorld;
@@ -26,6 +27,11 @@ public final class BubbleCapture implements ActorComponent {
     private BubbleCapture(Actor captive, Actor captor) {
         this.captive = captive;
         this.captor = captor;
+    }
+
+    /** Species used to select the suspended creature's presentation. */
+    public CreatureType getCreatureType() {
+        return captive.getComponent(CreatureComponent.class).getType();
     }
 
     public static boolean trap(Actor target, Actor captor, TextureAtlas atlas) {

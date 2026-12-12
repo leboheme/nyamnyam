@@ -90,14 +90,24 @@ La [comparativa estática](../art_files/actors/creatures/comparison.png) y la [c
 
 | Especie | Canvas Aseprite | Altura visible de reposo | Frames |
 | --- | --- | --- | --- |
-| Walker | 32×32 px | 18 px, equivalentes a 0,5625 m | 15 |
-| Walker B | 32×32 px | 18 px | 20 |
-| Walker X | 32×32 px | 18 px, incluyendo la mecha | 20 |
-| Hopper | 40×40 px | 27 px, la altura de Nyam | 30 |
-| Boof | 52×52 px | 32 px, equivalentes a 1 m | 23 |
+| Walker | 32×32 px | 18 px, equivalentes a 0,5625 m | 17 |
+| Walker B | 32×32 px | 18 px | 22 |
+| Walker X | 32×32 px | 18 px, incluyendo la mecha | 22 |
+| Hopper | 40×40 px | 27 px, la altura de Nyam | 32 |
+| Boof | 52×52 px | 32 px, equivalentes a 1 m | 25 |
 
 Los canvas incluyen margen para las orejas, la lengua y los avisos. El tamaño visible lo determina la silueta. Todos los frames usan 32 px por metro y apoyo en el borde inferior del canvas. Las [dimensiones físicas](REMAKE_DIRECTION.md#materiales-y-doble-salto) pertenecen a la simulación.
 
-Las [fuentes editables](../art_files/actors/creatures) conservan los tags de comportamiento existentes. Todas incluyen `idle`, `walk`, `hurt` y `dead`. Walker añade `rush`. Sus variantes añaden `warn`, `charge` y `recover`. Hopper y Boof tienen poses de ascenso y caída. Boof conserva ocho poses de reposo con respiración y movimiento de lengua. La pose `dead` es el cuerpo ya derrotado que usa el efecto de remate al aterrizar. La cadencia visual es de 100 ms por frame.
+Las [fuentes editables](../art_files/actors/creatures) conservan los tags de comportamiento existentes. Todas incluyen `idle`, `walk`, `hurt`, `dead` y dos poses `trapped`. Walker añade `rush`. Sus variantes añaden `warn`, `charge` y `recover`. Hopper y Boof tienen poses de ascenso y caída. Boof conserva ocho poses de reposo con respiración y movimiento de lengua. La pose `dead` es el cuerpo ya derrotado que usa el efecto de remate al aterrizar. La cadencia visual es de 100 ms por frame.
 
-Después de editar las fuentes, ejecutar `python3 tools/export_creatures.py` con Aseprite en PATH. El exportador valida los cinco sprites antes de escribir los PNG y las regiones `CREATURE_*` del atlas. Comparte el compilador de atlas con `tools/export_nyam.py`. El Dummy conserva su fuente y su página de atlas propias.
+Después de editar las fuentes, ejecutar `python3 tools/export_creatures.py` con Aseprite en PATH. El exportador valida las cinco especies y el Dummy antes de escribir los PNG y las regiones `CREATURE_*` del atlas. Las regiones `trapped` se recortan a su contenido visible para que el renderer de burbujas las centre sin depender de los márgenes del canvas. Comparte el compilador de atlas con `tools/export_nyam.py`. El Dummy conserva su canvas de 22×48 px y sus nueve poses normales, y añade dos poses compactas de captura.
+
+## Burbujas y poses de captura
+
+La [referencia](../art_files/actors/bubbles/reference/design-reference.png) define el cristal lavanda, los brillos blancos y las poses compactas de los cautivos. La [fuente Aseprite](../art_files/actors/bubbles/bubbles.aseprite) tiene 24 frames de 48×48 px con un círculo de reposo de 32 px de diámetro. El margen restante permite dibujar gotas y destellos del estallido. Los tags `cold`, `warm`, `hot` y `pressed` tienen tres poses cada uno. `burst` y `expire` tienen seis poses cada uno.
+
+La [hoja nativa](../art_files/actors/bubbles/poses.png) permite revisar las fases. El interior queda transparente con un lavado de cristal tenue para leer el cautivo dibujado por debajo. El render centra el círculo sobre la caja de la burbuja y adapta toda la composición cuando la captura ocupa un cuerpo más pequeño. La selección y duración de las fases en juego siguen el [contrato de presentación](REMAKE_DIRECTION.md#presentación-de-burbujas-y-cautivos).
+
+Las [poses de captura generadas](../art_files/actors/creatures/reference/trapped.png) se importaron al tag `trapped` de cada fuente de criatura. Cada tag contiene una pose encogida y otra de forcejeo. El renderer las reproduce a 200 ms por frame y ajusta las poses al interior del aro. La [comparativa estática](../art_files/actors/bubbles/captures.png) y la [animada](../art_files/actors/bubbles/captures.gif) muestran Walker, Walker B, Walker X, Hopper, Boof y Dummy, de izquierda a derecha.
+
+Después de editar el cristal, ejecutar `python3 tools/export_bubbles.py`. Después de editar cautivos, ejecutar `python3 tools/export_creatures.py`. Ambos actualizan las regiones del atlas desde las fuentes Aseprite. La hoja inicial y los prompts de ImageGen se conservan en [reference](../art_files/actors/bubbles/reference) y en el [prompt de captura](../art_files/actors/creatures/reference/trapped.prompt.txt).

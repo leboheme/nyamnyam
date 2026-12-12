@@ -28,6 +28,9 @@ public final class BubbleMotor implements ActorComponent {
 
     public Vector2 getImpulse() { return impulse; }
 
+    /** Presentation of pressure uses the existing lateral push state. */
+    public boolean isBeingPushed() { return pendingPush != 0 || appliedPush != 0; }
+
     /** Queues the next horizontal push and reports whether the current push burst the bubble. */
     boolean push(Actor actor, float speed) {
         pendingPush = MathUtils.clamp(speed, -BUBBLE_MAX_PUSH_SPEED, BUBBLE_MAX_PUSH_SPEED);

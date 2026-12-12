@@ -91,4 +91,12 @@ Pendiente de prueba manual la legibilidad de Nyam y Walker, el encuadre completo
 
 Las cinco especies actuales usan las fuentes y proporciones de la [guía de arte](ART_GUIDE.md#criaturas-redondas-en-aseprite). Probar `room walkers`, `room hoppers` y `room boofs`. Con F10, comprobar que las cajas siguen las proporciones acordadas y que los walkers pequeños reciben el beam al disparar desde el suelo. Revisar aviso, carga, recuperación, salto, captura y remate, incluyendo la pose final del cuerpo al aterrizar. Validar en juego la lectura de las especies pequeñas y la lengua de Boof.
 
-Validación estática completada con 108 regiones de criatura únicas, las páginas del atlas presentes y los 15 spawns de los layouts actuales despejados para las nuevas cajas. Las fuentes Aseprite tienen los pies alineados y margen superior y lateral en todas las poses. La exportación repetida conserva idénticos el atlas y los PNG. El build completo pasa. La validación en juego queda pendiente.
+Validación estática completada con 108 regiones normales de las cinco especies redondas, las páginas del atlas presentes y los 15 spawns de los layouts actuales despejados para las nuevas cajas. Las fuentes Aseprite tienen los pies alineados y margen superior y lateral en todas las poses. La exportación repetida conserva idénticos el atlas y los PNG. El build completo pasa. La validación en juego queda pendiente.
+
+## Burbujas rediseñadas y cautivos
+
+En Intro, capturar el Dummy y comprobar su pose de dianas compactas dentro del cristal. En `room walkers`, `room hoppers` y `room boofs`, capturar cada especie y comprobar las dos poses de forcejeo, el centrado y la lectura de la cara bajo los brillos. Probar capturas en pasos estrechos para comprobar que el dibujo cabe en una burbuja reducida.
+
+Dejar envejecer burbujas vacías y ocupadas para revisar reposo, aviso, destellos y expiración. Empujarlas desde ambos lados para comprobar la deformación. Reventar una captura directamente y en cadena, y revisar las gotas del estallido. Dejar caducar otra captura y comprobar la liberación, la media resistencia y el enfado. La prueba visual dentro del juego queda pendiente.
+
+Validación estática completada con 24 frames de burbuja y 12 poses de captura presentes, únicas y dentro de sus PNG. Se compararon los 117 frames normales anteriores píxel a píxel. Los tres exportadores producen idénticos PNG y contenido del atlas al repetirse. El build completo pasa.

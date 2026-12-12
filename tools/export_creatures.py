@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Export the five round creature sources and refresh their game atlas pages."""
+"""Export creature sources and their trapped poses into the game atlas."""
 
 from pathlib import Path
 import shutil
@@ -9,13 +9,14 @@ from actor_atlas import compile_actor_page, replace_actor_page
 
 ROOT = Path(__file__).resolve().parents[1]
 ATLAS = ROOT / "assets/data/game/game.atlas"
-COMMON = {"idle", "walk", "hurt", "dead"}
+COMMON = {"idle", "walk", "hurt", "dead", "trapped"}
 SPECIES = {
     "walker": (32, COMMON | {"rush"}),
     "walker_b": (32, COMMON | {"warn", "charge", "recover"}),
     "walker_x": (32, COMMON | {"warn", "charge", "recover"}),
     "hopper": (40, COMMON | {"rush", "rise", "fall", "warn", "charge", "recover"}),
     "boof": (52, COMMON | {"rush", "rise", "fall"}),
+    "dummy": ((22, 48), COMMON),
 }
 
 
@@ -30,7 +31,7 @@ def main():
         name = "creature-" + species + ".png"
         page, image, count = compile_actor_page(aseprite, source, name,
                                                "CREATURE_" + species.upper() + "_",
-                                               animations, canvas)
+                                               animations, canvas, trim_animations={"trapped"})
         atlas = replace_actor_page(atlas, name, page)
         exports.append((name, image, count))
 

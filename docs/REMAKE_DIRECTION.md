@@ -145,8 +145,7 @@ attractors siguen resolviendo su movimiento.
 
 Las bocas `EMPTY` generan burbujas del tipo runtime `NORMAL`. `SPIKES` y `TORNADO`
 quedan pendientes de diseño. El tipo de burbuja y la captura son independientes.
-El componente de captura representa al cautivo y aporta el marcador de burbuja
-ocupada.
+El componente de captura representa al cautivo y expone su especie mediante `BubbleCapture.getCreatureType()` para elegir las poses `CREATURE_<TYPE>_TRAPPED`.
 La burbuja detecta el contacto de los actores que componen una caja de interacción
 con burbujas. La caja se expresa en fracciones del cuerpo y se barre entre la
 posición anterior y la actual. El protagonista usa una caja de la misma huella
@@ -187,3 +186,9 @@ El mapa de plataformas proyecta cada columna de `PLATFORM` hacia abajo hasta el 
 `AiQueries.gapWidthAtSpanEnd(actor, direction)` y `TerrainQueries.gapWidthAtSpanEnd(map, body, grounded, direction)` devuelven un `float` en metros, o `-1` cuando falta un hueco válido. Los anchos de `RoomPlatformMap.Span` también usan metros y admiten medios metros.
 
 `AiQueries.platformBodyGapToPlayer(observer)` mide en metros la separación horizontal entre el observador y Nyam apoyados en el mismo tramo caminable según el perfil de altura del observador. Devuelve cero si las cajas se tocan o se solapan en X, y `-1` si Nyam está inactivo, falta apoyo o el tramo es distinto.
+
+## Presentación de burbujas y cautivos
+
+`BubbleRenderer` compone la pose `trapped` de la especie bajo la textura translúcida de la burbuja. Las regiones de captura se exportan recortadas a su contenido visible. El cautivo se dibuja a escala nativa o se reduce para caber en el 76 % del diámetro menor de la burbuja. Así la presentación también admite la caja reducida usada cuando una captura se forma en un paso estrecho.
+
+Las regiones `BUBBLE_COLD`, `BUBBLE_WARM` y `BUBBLE_HOT` siguen las fases de vida existentes. `BubbleMotor.isBeingPushed()` consulta el empuje lateral pendiente o aplicado para seleccionar `BUBBLE_PRESSED`, orientada hacia el lado de presión. `BUBBLE_BURST` sigue `getBurstElapsed()` y la duración de estallido existente. `BUBBLE_EXPIRE` ocupa los últimos 0,3 s antes de la caducidad. Durante la expiración el cautivo sigue visible hasta que la captura se resuelve. Las texturas se cargan desde `game.atlas` en el grupo GAME de `MediaManager`.
