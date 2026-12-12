@@ -23,11 +23,11 @@ public final class PlayerRenderer implements Renderer, ActorComponent {
     private static final float SPRITE_SIZE = 1f;
     private static final float FRAME_SECONDS = 0.1f;
     private static final int IDLE = 0, RUN = 1, JUMP = 2, FALL = 3, DEAD = 4, FIRE = 5, EAT = 6,
-            BITE = 7, HURT = 8, CROUCH = 9, CRAWL = 10;
+            BITE = 7, HURT = 8, CROUCH = 9, CRAWL = 10, SIDE = 11, TOP = 12, BOTTOM = 13;
     private static final float FIRE_SECONDS = 0.25f, EAT_SECONDS = 0.5f;
-    private final Frames[] animations = new Frames[CRAWL + 1];
+    private final Frames[] animations = new Frames[BOTTOM + 1];
     private final Texture barPixel;
-    private final Texture biteTeeth;
+    private final TextureRegion biteTeeth;
     private final Texture bitePuff;
     private final CombatShape.Placed biteFlash = new CombatShape.Placed();
     private int currentAnimation = -1;
@@ -37,7 +37,8 @@ public final class PlayerRenderer implements Renderer, ActorComponent {
     private int action = -1;
 
     public PlayerRenderer(TextureAtlas atlas) {
-        String[] names = { "IDLE", "RUN", "JUMP", "FALL", "DEAD", "FIRE", "EAT", "BITE", "HURT", "CROUCH", "CRAWL" };
+        String[] names = { "IDLE", "RUN", "JUMP", "FALL", "DEAD", "FIRE", "EAT", "BITE", "HURT", "CROUCH", "CRAWL",
+                "SIDE", "TOP", "BOTTOM" };
         for (int i = 0; i < names.length; i++) {
             Array<TextureAtlas.AtlasRegion> regions = atlas.findRegions("NYAM_BIPED_" + names[i]);
             if (regions.size == 0) throw new IllegalStateException("Missing player animation: " + names[i]);
@@ -57,21 +58,7 @@ public final class PlayerRenderer implements Renderer, ActorComponent {
         pixel.dispose();
         Pixmap effect = new Pixmap(64, 24, Pixmap.Format.RGBA8888);
         try {
-            effect.setColor(0x9bdde77f);
-            effect.fillCircle(13, 9, 8);
-            effect.fillCircle(27, 8, 8);
-            effect.fillCircle(42, 8, 7);
-            effect.fillCircle(55, 9, 6);
-            effect.setColor(0xe5faffee);
-            effect.fillTriangle(3, 10, 17, 10, 11, 23);
-            effect.fillTriangle(17, 10, 32, 10, 25, 23);
-            effect.fillTriangle(32, 10, 47, 10, 40, 22);
-            effect.fillTriangle(47, 10, 63, 10, 55, 21);
-            biteTeeth = new Texture(effect);
-
-            effect.setBlending(Pixmap.Blending.None);
-            effect.setColor(0);
-            effect.fill();
+            biteTeeth = atlas.findRegion("NYAM_BITE_TEETH");
             effect.setColor(0xe5faffc0);
             effect.fillCircle(16, 13, 7);
             effect.fillCircle(29, 10, 9);
@@ -84,7 +71,6 @@ public final class PlayerRenderer implements Renderer, ActorComponent {
     }
 
     @Override public void dispose() {
-        biteTeeth.dispose();
         bitePuff.dispose();
         barPixel.dispose();
     }
@@ -120,6 +106,14 @@ public final class PlayerRenderer implements Renderer, ActorComponent {
                 && ((int) (presentationTime / FRAME_SECONDS) & 1) != 0) return;
         PlayerMotor motor = actor.getComponent(PlayerMotor.class);
         int animation = animationFor(actor.getMotion());
+        PlayerMotor.ReboundPose rebound = motor.getReboundPose();
+        if (rebound != null && !actor.getMotion().grounded && (actor.getMotion().velocity.y >= 0 || !actor.getMotion().affectedByGravity)) {
+            animation = switch (rebound.kind()) {
+                case SIDE -> SIDE;
+                case TOP -> TOP;
+                case BOTTOM -> BOTTOM;
+            };
+        }
         if (motor.isCrouched()) animation = motor.isEnteringLowGap() || animation == RUN ? CRAWL : CROUCH;
         if (!player.canReceiveHit()) animation = HURT;
         if (biting) animation = BITE;
@@ -131,10 +125,13 @@ public final class PlayerRenderer implements Renderer, ActorComponent {
         }
         Frames selected = animations[animation];
         DirectionType facing = actor.getIntentComponent().getIntent().facing;
+        if (animation == SIDE) facing = rebound.supportDirection();
+        if (animation == BITE) facing = biteFlash.left ? DirectionType.LEFT : DirectionType.RIGHT;
         Array<TextureRegion> frames = facing == DirectionType.LEFT ? selected.left : selected.right;
         int frameNumber = (int) ((animation == FIRE || animation == EAT ? actionElapsed : elapsed) / FRAME_SECONDS);
         int index = animation == IDLE || animation == RUN || animation == CRAWL
                 ? frameNumber % frames.size : Math.min(frames.size - 1, frameNumber);
+        if (animation == BITE) index = bite.biteActiveProgress() < 0.6f ? 0 : 1;
         TextureRegion frame = frames.get(index);
         Transform transform = actor.getTransform();
         float heightScale = motor.isCrouched() ? 0.5f : 1f;
@@ -159,10 +156,10 @@ public final class PlayerRenderer implements Renderer, ActorComponent {
         float jawHeight = bounds.height * 0.36f;
         if (progress < 1f) {
             float close = bounds.height * 0.15f * Interpolation.smooth.apply(progress);
-            batch.draw(biteTeeth, bounds.x, bounds.y + bounds.height - jawHeight - close,
-                    bounds.width, jawHeight, 0, 0, biteTeeth.getWidth(), biteTeeth.getHeight(), left, false);
-            batch.draw(biteTeeth, bounds.x, bounds.y + close,
-                    bounds.width, jawHeight, 0, 0, biteTeeth.getWidth(), biteTeeth.getHeight(), left, true);
+            float x = left ? bounds.x + bounds.width : bounds.x;
+            float width = left ? -bounds.width : bounds.width;
+            batch.draw(biteTeeth, x, bounds.y + bounds.height - jawHeight - close, width, jawHeight);
+            batch.draw(biteTeeth, x, bounds.y + jawHeight + close, width, -jawHeight);
             return;
         }
 

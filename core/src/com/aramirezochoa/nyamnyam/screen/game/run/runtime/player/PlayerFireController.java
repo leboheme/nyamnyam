@@ -42,7 +42,7 @@ final class PlayerFireController {
                 0, BEAM_ORIGIN_VERTICAL_ADJUSTMENT, origin)) y = origin.y;
 
         Actor beam = ProjectileFactory.beam(x, y, true, player);
-        BeamRenderer renderer = new BeamRenderer(atlas);
+        BeamRenderer renderer = new BeamRenderer(atlas, right);
         beam.setRenderer(renderer);
         ActorBehaviorComponent.attach(beam, new BeamController(world, terrain,
                 atlas, media, right ? 1 : -1, range, damage, speed, renderer));

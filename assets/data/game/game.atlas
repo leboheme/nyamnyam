@@ -3119,7 +3119,7 @@ HOPPER_FALL
   index: -1
 
 nyam-prototype.png
-size: 936,36
+size: 1836,36
 format: RGBA8888
 filter: Nearest,Nearest
 repeat: none
@@ -3130,178 +3130,421 @@ NYAM_BIPED_IDLE
   orig: 36, 36
   offset: 0, 0
   index: 0
-NYAM_BIPED_RUN
+NYAM_BIPED_IDLE
   rotate: false
   xy: 36, 0
   size: 36, 36
   orig: 36, 36
   offset: 0, 0
-  index: 0
-NYAM_BIPED_RUN
+  index: 1
+NYAM_BIPED_IDLE
   rotate: false
   xy: 72, 0
   size: 36, 36
   orig: 36, 36
   offset: 0, 0
-  index: 1
-NYAM_BIPED_RUN
+  index: 2
+NYAM_BIPED_IDLE
   rotate: false
   xy: 108, 0
   size: 36, 36
   orig: 36, 36
   offset: 0, 0
-  index: 2
-NYAM_BIPED_RUN
+  index: 3
+NYAM_BIPED_IDLE
   rotate: false
   xy: 144, 0
   size: 36, 36
   orig: 36, 36
   offset: 0, 0
-  index: 3
-NYAM_BIPED_JUMP
+  index: 4
+NYAM_BIPED_IDLE
   rotate: false
   xy: 180, 0
   size: 36, 36
   orig: 36, 36
   offset: 0, 0
-  index: 0
-NYAM_BIPED_JUMP
+  index: 5
+NYAM_BIPED_IDLE
   rotate: false
   xy: 216, 0
   size: 36, 36
   orig: 36, 36
   offset: 0, 0
-  index: 1
-NYAM_BIPED_FALL
+  index: 6
+NYAM_BIPED_IDLE
   rotate: false
   xy: 252, 0
   size: 36, 36
   orig: 36, 36
   offset: 0, 0
-  index: 0
-NYAM_BIPED_FALL
+  index: 7
+NYAM_BIPED_IDLE
   rotate: false
   xy: 288, 0
   size: 36, 36
   orig: 36, 36
   offset: 0, 0
-  index: 1
-NYAM_BIPED_DEAD
+  index: 8
+NYAM_BIPED_IDLE
   rotate: false
   xy: 324, 0
   size: 36, 36
   orig: 36, 36
   offset: 0, 0
-  index: 0
-NYAM_BIPED_DEAD
+  index: 9
+NYAM_BIPED_IDLE
   rotate: false
   xy: 360, 0
   size: 36, 36
   orig: 36, 36
   offset: 0, 0
-  index: 1
-NYAM_BIPED_DEAD
+  index: 10
+NYAM_BIPED_IDLE
   rotate: false
   xy: 396, 0
   size: 36, 36
   orig: 36, 36
   offset: 0, 0
-  index: 2
-NYAM_BIPED_FIRE
+  index: 11
+NYAM_BIPED_IDLE
   rotate: false
   xy: 432, 0
   size: 36, 36
   orig: 36, 36
   offset: 0, 0
-  index: 0
-NYAM_BIPED_FIRE
+  index: 12
+NYAM_BIPED_IDLE
   rotate: false
   xy: 468, 0
   size: 36, 36
   orig: 36, 36
   offset: 0, 0
-  index: 1
-NYAM_BIPED_FIRE
+  index: 13
+NYAM_BIPED_IDLE
   rotate: false
   xy: 504, 0
   size: 36, 36
   orig: 36, 36
   offset: 0, 0
-  index: 2
-NYAM_BIPED_EAT
+  index: 14
+NYAM_BIPED_IDLE
   rotate: false
   xy: 540, 0
   size: 36, 36
   orig: 36, 36
   offset: 0, 0
-  index: 0
-NYAM_BIPED_EAT
+  index: 15
+NYAM_BIPED_IDLE
   rotate: false
   xy: 576, 0
   size: 36, 36
   orig: 36, 36
   offset: 0, 0
-  index: 1
-NYAM_BIPED_EAT
+  index: 16
+NYAM_BIPED_IDLE
   rotate: false
   xy: 612, 0
   size: 36, 36
   orig: 36, 36
   offset: 0, 0
-  index: 2
-NYAM_BIPED_EAT
+  index: 17
+NYAM_BIPED_IDLE
   rotate: false
   xy: 648, 0
   size: 36, 36
   orig: 36, 36
   offset: 0, 0
-  index: 3
-NYAM_BIPED_EAT
+  index: 18
+NYAM_BIPED_IDLE
   rotate: false
   xy: 684, 0
   size: 36, 36
   orig: 36, 36
   offset: 0, 0
-  index: 4
-NYAM_BIPED_BITE
+  index: 19
+NYAM_BIPED_RUN
   rotate: false
   xy: 720, 0
   size: 36, 36
   orig: 36, 36
   offset: 0, 0
   index: 0
-NYAM_BIPED_BITE
+NYAM_BIPED_RUN
   rotate: false
   xy: 756, 0
   size: 36, 36
   orig: 36, 36
   offset: 0, 0
   index: 1
-NYAM_BIPED_HURT
+NYAM_BIPED_RUN
   rotate: false
   xy: 792, 0
   size: 36, 36
   orig: 36, 36
   offset: 0, 0
-  index: 0
-NYAM_BIPED_CROUCH
+  index: 2
+NYAM_BIPED_RUN
   rotate: false
   xy: 828, 0
   size: 36, 36
   orig: 36, 36
   offset: 0, 0
-  index: 0
-NYAM_BIPED_CRAWL
+  index: 3
+NYAM_BIPED_JUMP
   rotate: false
   xy: 864, 0
   size: 36, 36
   orig: 36, 36
   offset: 0, 0
   index: 0
-NYAM_BIPED_CRAWL
+NYAM_BIPED_JUMP
   rotate: false
   xy: 900, 0
   size: 36, 36
   orig: 36, 36
   offset: 0, 0
   index: 1
+NYAM_BIPED_FALL
+  rotate: false
+  xy: 936, 0
+  size: 36, 36
+  orig: 36, 36
+  offset: 0, 0
+  index: 0
+NYAM_BIPED_FALL
+  rotate: false
+  xy: 972, 0
+  size: 36, 36
+  orig: 36, 36
+  offset: 0, 0
+  index: 1
+NYAM_BIPED_DEAD
+  rotate: false
+  xy: 1008, 0
+  size: 36, 36
+  orig: 36, 36
+  offset: 0, 0
+  index: 0
+NYAM_BIPED_DEAD
+  rotate: false
+  xy: 1044, 0
+  size: 36, 36
+  orig: 36, 36
+  offset: 0, 0
+  index: 1
+NYAM_BIPED_DEAD
+  rotate: false
+  xy: 1080, 0
+  size: 36, 36
+  orig: 36, 36
+  offset: 0, 0
+  index: 2
+NYAM_BIPED_FIRE
+  rotate: false
+  xy: 1116, 0
+  size: 36, 36
+  orig: 36, 36
+  offset: 0, 0
+  index: 0
+NYAM_BIPED_FIRE
+  rotate: false
+  xy: 1152, 0
+  size: 36, 36
+  orig: 36, 36
+  offset: 0, 0
+  index: 1
+NYAM_BIPED_FIRE
+  rotate: false
+  xy: 1188, 0
+  size: 36, 36
+  orig: 36, 36
+  offset: 0, 0
+  index: 2
+NYAM_BIPED_EAT
+  rotate: false
+  xy: 1224, 0
+  size: 36, 36
+  orig: 36, 36
+  offset: 0, 0
+  index: 0
+NYAM_BIPED_EAT
+  rotate: false
+  xy: 1260, 0
+  size: 36, 36
+  orig: 36, 36
+  offset: 0, 0
+  index: 1
+NYAM_BIPED_EAT
+  rotate: false
+  xy: 1296, 0
+  size: 36, 36
+  orig: 36, 36
+  offset: 0, 0
+  index: 2
+NYAM_BIPED_EAT
+  rotate: false
+  xy: 1332, 0
+  size: 36, 36
+  orig: 36, 36
+  offset: 0, 0
+  index: 3
+NYAM_BIPED_EAT
+  rotate: false
+  xy: 1368, 0
+  size: 36, 36
+  orig: 36, 36
+  offset: 0, 0
+  index: 4
+NYAM_BIPED_BITE
+  rotate: false
+  xy: 1404, 0
+  size: 36, 36
+  orig: 36, 36
+  offset: 0, 0
+  index: 0
+NYAM_BIPED_BITE
+  rotate: false
+  xy: 1440, 0
+  size: 36, 36
+  orig: 36, 36
+  offset: 0, 0
+  index: 1
+NYAM_BIPED_HURT
+  rotate: false
+  xy: 1476, 0
+  size: 36, 36
+  orig: 36, 36
+  offset: 0, 0
+  index: 0
+NYAM_BIPED_CROUCH
+  rotate: false
+  xy: 1512, 0
+  size: 36, 36
+  orig: 36, 36
+  offset: 0, 0
+  index: 0
+NYAM_BIPED_CRAWL
+  rotate: false
+  xy: 1548, 0
+  size: 36, 36
+  orig: 36, 36
+  offset: 0, 0
+  index: 0
+NYAM_BIPED_CRAWL
+  rotate: false
+  xy: 1584, 0
+  size: 36, 36
+  orig: 36, 36
+  offset: 0, 0
+  index: 1
+NYAM_BIPED_SIDE
+  rotate: false
+  xy: 1620, 0
+  size: 36, 36
+  orig: 36, 36
+  offset: 0, 0
+  index: 0
+NYAM_BIPED_SIDE
+  rotate: false
+  xy: 1656, 0
+  size: 36, 36
+  orig: 36, 36
+  offset: 0, 0
+  index: 1
+NYAM_BIPED_TOP
+  rotate: false
+  xy: 1692, 0
+  size: 36, 36
+  orig: 36, 36
+  offset: 0, 0
+  index: 0
+NYAM_BIPED_TOP
+  rotate: false
+  xy: 1728, 0
+  size: 36, 36
+  orig: 36, 36
+  offset: 0, 0
+  index: 1
+NYAM_BIPED_BOTTOM
+  rotate: false
+  xy: 1764, 0
+  size: 36, 36
+  orig: 36, 36
+  offset: 0, 0
+  index: 0
+NYAM_BIPED_BOTTOM
+  rotate: false
+  xy: 1800, 0
+  size: 36, 36
+  orig: 36, 36
+  offset: 0, 0
+  index: 1
+
+nyam-beam.png
+size: 224,32
+format: RGBA8888
+filter: Nearest,Nearest
+repeat: none
+NYAM_BEAM_FLIGHT
+  rotate: false
+  xy: 0, 0
+  size: 32, 32
+  orig: 32, 32
+  offset: 0, 0
+  index: 0
+NYAM_BEAM_FLIGHT
+  rotate: false
+  xy: 32, 0
+  size: 32, 32
+  orig: 32, 32
+  offset: 0, 0
+  index: 1
+NYAM_BEAM_FLIGHT
+  rotate: false
+  xy: 64, 0
+  size: 32, 32
+  orig: 32, 32
+  offset: 0, 0
+  index: 2
+NYAM_BEAM_IMPACT
+  rotate: false
+  xy: 96, 0
+  size: 32, 32
+  orig: 32, 32
+  offset: 0, 0
+  index: 0
+NYAM_BEAM_IMPACT
+  rotate: false
+  xy: 128, 0
+  size: 32, 32
+  orig: 32, 32
+  offset: 0, 0
+  index: 1
+NYAM_BEAM_IMPACT
+  rotate: false
+  xy: 160, 0
+  size: 32, 32
+  orig: 32, 32
+  offset: 0, 0
+  index: 2
+NYAM_BEAM_IMPACT
+  rotate: false
+  xy: 192, 0
+  size: 32, 32
+  orig: 32, 32
+  offset: 0, 0
+  index: 3
+
+nyam-bite.png
+size: 32,12
+format: RGBA8888
+filter: Nearest,Nearest
+repeat: none
+NYAM_BITE_TEETH
+  rotate: false
+  xy: 0, 0
+  size: 32, 12
+  orig: 32, 12
+  offset: 0, 0
+  index: -1

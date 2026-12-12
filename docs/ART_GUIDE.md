@@ -68,8 +68,12 @@ Probar el primer personaje nativo con animaciones dentro del encuadre actual, so
 
 ## Piloto de Nyam en Aseprite
 
-La [fuente editable de Nyam](../art_files/actors/nyam/prototype/nyam.aseprite) contiene 26 frames de 36×36 px, con orientación derecha, apoyo en y=35 y duración de 100 ms por frame. La [pose aprobada](../art_files/actors/nyam/prototype/reference-idle.png) sirve como referencia al redibujar el prototipo.
+La [fuente editable de Nyam](../art_files/actors/nyam/prototype/nyam.aseprite) contiene 51 frames de 36×36 px, con orientación derecha, apoyo en y=35 y duración de 100 ms por frame. La [pose aprobada](../art_files/actors/nyam/prototype/reference-idle.png) sirve como referencia al redibujar el prototipo.
 
-Editar las poses dentro de los tags `idle`, `run`, `jump`, `fall`, `dead`, `fire`, `eat`, `bite`, `hurt`, `crouch` y `crawl`. Para comparar el arte final con el prototipo, conservar el apoyo y las duraciones en la timeline. El efecto de dientes de aire se dibuja aparte.
+Editar las poses dentro de los tags `idle`, `run`, `jump`, `fall`, `dead`, `fire`, `eat`, `bite`, `hurt`, `crouch`, `crawl`, `side`, `top` y `bottom`. Para comparar el arte final con el prototipo, conservar el apoyo y las duraciones en la timeline. El efecto de dientes de aire se dibuja aparte.
 
 Desde la raíz, exportar la hoja con `aseprite -b art_files/actors/nyam/prototype/nyam.aseprite --sheet assets/data/game/nyam-prototype.png --sheet-type horizontal`. Si cambia el número u orden de frames, actualizar las regiones indexadas de la página `nyam-prototype.png` en `assets/data/game/game.atlas`. El renderer usa una cadencia fija de 100 ms.
+
+El beam tiene una [fuente Aseprite propia](../art_files/actors/nyam/prototype/beam.aseprite) con los tags `flight` e `impact`. Se exporta como hoja horizontal de frames de 32×32 px en `assets/data/game/nyam-beam.png`.
+
+El [arco dentado del mordisco](../art_files/actors/nyam/prototype/bite.aseprite) se exporta como PNG de 32×12 px. El renderer refleja ese arco para formar la mandíbula inferior y cierra las dos mitades durante la ventana activa.
