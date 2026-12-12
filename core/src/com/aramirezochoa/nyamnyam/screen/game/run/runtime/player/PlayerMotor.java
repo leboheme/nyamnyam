@@ -20,12 +20,14 @@ import static com.aramirezochoa.nyamnyam.screen.game.run.PrototypeBalance.NYAM_C
 import static com.aramirezochoa.nyamnyam.screen.game.run.PrototypeBalance.NYAM_EDGE_JUMP_BUFFER_SECONDS;
 import static com.aramirezochoa.nyamnyam.screen.game.run.PrototypeBalance.NYAM_EDGE_JUMP_COYOTE_SECONDS;
 import static com.aramirezochoa.nyamnyam.screen.game.run.PrototypeBalance.NYAM_EDGE_TAKEOFF_MIN_TILES_PER_SECOND;
+import static com.aramirezochoa.nyamnyam.screen.game.run.PrototypeBalance.NYAM_GROUND_ACCELERATION_SECONDS;
+import static com.aramirezochoa.nyamnyam.screen.game.run.PrototypeBalance.NYAM_GROUND_BRAKING_SECONDS;
 import static com.aramirezochoa.nyamnyam.screen.game.run.PrototypeBalance.NYAM_GROUND_JUMP_APEX_TILES;
 import static com.aramirezochoa.nyamnyam.screen.game.run.PrototypeBalance.NYAM_LOGICAL_HEIGHT;
 import static com.aramirezochoa.nyamnyam.screen.game.run.PrototypeBalance.NYAM_REBOUND_JUMP_APEX_TILES;
 import static com.aramirezochoa.nyamnyam.screen.game.run.PrototypeBalance.ROOM_RUNTIME_GRAVITY;
 
-/** Owns Nyam’s posture, ground jump and one new-press air jump near room supports. */
+/** Owns Nyam’s movement, posture and jumps. */
 public final class PlayerMotor implements Rebound {
     enum ReboundKind { SIDE, TOP, BOTTOM }
     private enum LowGapPhase { ALIGN, ENTER }
@@ -139,8 +141,30 @@ public final class PlayerMotor implements Rebound {
                 * actor.getComponent(PlayerComponent.class).getStat(Stat.SPEED);
         if (crouched) speed *= NYAM_CROUCH_WALK_FACTOR;
         if (edgeTakeoffDirection != 0) speed = Math.max(speed, NYAM_EDGE_TAKEOFF_MIN_TILES_PER_SECOND);
-        motion.setMovementX(intent.horizontal * speed * room.getTileSize());
+        float maxMovement = speed * room.getTileSize();
+        float targetMovement = intent.horizontal * maxMovement;
+        if (motion.grounded) {
+            float currentMovement = motion.velocity.x - motion.inertia.x;
+            targetMovement = approachGroundMovement(currentMovement, targetMovement, maxMovement, deltaTime);
+        }
+        motion.setMovementX(targetMovement);
         jumpHeld = intent.jump;
+    }
+
+    private float approachGroundMovement(float current, float target, float maxMovement, float deltaTime) {
+        float braking = maxMovement / NYAM_GROUND_BRAKING_SECONDS;
+        if (current * target < 0f) {
+            float timeToStop = Math.abs(current) / braking;
+            if (deltaTime <= timeToStop) {
+                return current - Math.copySign(braking * deltaTime, current);
+            }
+            deltaTime -= timeToStop;
+            current = 0f;
+        }
+        float rate = Math.abs(target) < Math.abs(current)
+                ? braking : maxMovement / NYAM_GROUND_ACCELERATION_SECONDS;
+        float difference = target - current;
+        return current + Math.copySign(Math.min(Math.abs(difference), rate * deltaTime), difference);
     }
 
     private boolean isOnTakeoffEdge(Rectangle body, int horizontal, int tileSize) {

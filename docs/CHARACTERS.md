@@ -56,11 +56,11 @@ En el mínimo de Power, el Beam viaja a **5,95 tiles/s** y la recuperación del 
 
 ### Movimiento
 
-La velocidad horizontal en suelo y aire es `3,5 × Speed` tiles/s. Agachado, Nyam usa la mitad. Con los stats iniciales son **3,5 tiles/s** en marcha y **1,75 tiles/s** agachado.
+La velocidad horizontal solicitada en suelo y aire es `3,5 × Speed` tiles/s. Agachado, Nyam usa la mitad. Con los stats iniciales son **3,5 tiles/s** en marcha y **1,75 tiles/s** agachado.
 
 Un salto voluntario desde un apoyo hacia un borde detectado cuenta con un mínimo de velocidad horizontal para poder cruzar un hueco de **3 tiles a la misma altura**. Se detecta en el despegue y se mantiene mientras se conserva la dirección del salto. Soltar o invertir la dirección devuelve el control normal. Caminar fuera del borde conserva la caída normal. Falta calibrar el mínimo con la geometría y las colisiones reales.
 
-Queda para otra iteración revisar la aceleración al arrancar, frenar y girar.
+En suelo, Nyam tarda 85 ms en llegar desde reposo a la velocidad solicitada y 40 ms en frenar desde esa velocidad. Al invertir, primero frena hasta cero y luego acelera en el otro sentido. Son valores provisionales para probar el ajuste de distancia en combate. En el aire, la velocidad de movimiento responde directamente al control.
 
 ## Gluty
 
