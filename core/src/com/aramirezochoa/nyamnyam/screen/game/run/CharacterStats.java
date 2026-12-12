@@ -14,7 +14,7 @@ public final class CharacterStats {
         stats.set(Stat.RANGE, 3f);
         stats.set(Stat.CADENCE, 0.8f);
         stats.set(Stat.POWER, 1f);
-        stats.set(Stat.SPEED, 1f);
+        stats.set(Stat.SPEED, 0.8f);
         stats.set(Stat.LUCK, 1f);
         return stats;
     }
@@ -29,7 +29,7 @@ public final class CharacterStats {
             case DAMAGE -> Math.max(0.5f, value);
             case RANGE -> Math.max(0f, value);
             case POWER -> Math.max(0.25f, value);
-            case SPEED -> Math.max(0.5f, Math.min(2f, value));
+            case SPEED -> Math.max(0f, Math.min(2.7f, value));
             case LUCK -> Math.max(0f, Math.min(2f, value));
             case CADENCE -> {
                 if (value <= 0f || !Float.isFinite(1f / value)) {
