@@ -78,3 +78,11 @@ Queda validar en juego la entrada y salida de los portales cuadrados con una see
 ## Migración de escala a metros
 
 El mundo compilado conserva interiores de 15×6 m y 15×12 m con celdas de 0,5 m. Verificación estática de las siete rooms, sus llegadas de puertas y la importación de los dos catálogos independientes. Intro conserva tres cantos de entrada asistida y el terreno cargado usa sólidos completos. Comprobar en juego la entrada por ambos lados de los pasos bajos, el doble salto, Speed inicial de 3,8 m/s y el encuadre. La comprobación de sensación de juego queda pendiente de prueba manual.
+
+## Prueba de room base ampliada
+
+La room base pasa a 18×8 m y la variante alta a 18×16 m, manteniendo tiles de 0,5 m. La cámara base encuadra 20×12,22 m, frente a los 17×10,39 m anteriores. A igual ventana, los actores se dibujan aproximadamente al 85 % del tamaño anterior.
+
+La composición existente se desplaza 1,5 m hacia la derecha. Se añaden 1,5 m a cada lateral y 2 m por arriba de la room base. Los apoyos que alcanzaban el límite lateral se prolongan hasta el nuevo límite. La variante alta añade 4 m por arriba. Las alturas de plataformas, los huecos interiores, los stats y las poblaciones se conservan. Se comprueban la carga de las siete rooms, sus llegadas de puertas y los tres cantos de entrada asistida de Intro. El build completo pasa.
+
+Pendiente de prueba manual la legibilidad de Nyam y Walker, el encuadre completo de las rooms base y el espacio disponible para saltar y combatir, especialmente en `room walkers` y `room boofs`.

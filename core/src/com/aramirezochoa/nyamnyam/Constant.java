@@ -24,8 +24,8 @@ public class Constant {
     public static final float GAME_CAMERA_METERS_WIDTH = 7.5f;
     public static final float GAME_CAMERA_WIDTH = GAME_CAMERA_METERS_WIDTH;
     public static final float GAME_CAMERA_HEIGHT = GAME_CAMERA_WIDTH * SCREEN_HEIGHT / SCREEN_WIDTH;
-    public static final int WORLD_ROOM_TILES_WIDTH = 30;
-    public static final int WORLD_ROOM_TILES_HEIGHT = 12;
+    public static final int WORLD_ROOM_TILES_WIDTH = 36;
+    public static final int WORLD_ROOM_TILES_HEIGHT = 16;
     public static final float GAMEPLAY_VERTICAL_MARGIN = 32f / WORLD_PIXELS_PER_METER;
     public static final float GAMEPLAY_VIEWPORT_HEIGHT = Math.max(
             (WORLD_ROOM_TILES_HEIGHT + 4) * TILE_SIZE + 2 * GAMEPLAY_VERTICAL_MARGIN,

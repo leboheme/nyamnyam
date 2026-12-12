@@ -20,8 +20,8 @@ GID_MASK = 0x1FFFFFFF
 MATERIAL_CODES = {"solid": "s", "platform": "p", "slab": "l", "upper_half": "h"}
 MODULE_WIDTH = 20  # Logical world tiles; the outer tile margin is implicit.
 MODULE_HEIGHT = 25
-WORLD_ROOM_WIDTH = 30
-WORLD_ROOM_HEIGHT = 12
+WORLD_ROOM_WIDTH = 36
+WORLD_ROOM_HEIGHT = 16
 WORLD_TILE_PIXELS = 16
 STANDALONE_ROOM_MODULE_HEIGHTS = {26: 11, 30: 16, 15: 6}
 JAVA_SOURCE = ROOT / "core" / "src" / "com" / "aramirezochoa" / "nyamnyam" / "screen" / "game" / "core" / "entity"
@@ -101,7 +101,9 @@ def read_footprint(map_root, source_path):
     if value is None:
         area_piece = (int(map_root.get("width", "0")), int(map_root.get("height", "0"))) in ((18, 11), (18, 23))
         if ((map_root.find("objectgroup[@name='connectors']") is not None and not area_piece
-             and int(map_root.get("width", "0")) not in STANDALONE_ROOM_MODULE_HEIGHTS)
+             and int(map_root.get("width", "0")) not in STANDALONE_ROOM_MODULE_HEIGHTS
+             and not (int(map_root.get("width", "0")) == WORLD_ROOM_WIDTH
+                      and float(read_properties(map_root).get("tileMeters", "1")) == 0.5))
                 or map_root.find("objectgroup[@name='exclusions']") is not None):
             raise ValueError("Connectors and exclusions require a footprint in " + str(source_path))
         return None  # Pre-modular rooms, including room 7.
@@ -522,7 +524,8 @@ def read_room(room_id):
     playable_cells = read_playable_cells(root, footprint, width, height, tile_width, rows) if footprint is not None else None
     connectors = read_connectors(root, footprint, width, height, tile_width, rows, playable_cells) if footprint is not None else None
 
-    if footprint is None and width in STANDALONE_ROOM_MODULE_HEIGHTS:
+    if footprint is None and (width in STANDALONE_ROOM_MODULE_HEIGHTS
+                              or (width == WORLD_ROOM_WIDTH and tile_meters == 0.5)):
         connectors = read_connectors(root, None, width, height, tile_width, rows, None)
     if footprint is None and (width, height) in ((18, 11), (18, 23)):
         connectors = read_connectors(root, [{"x": 0, "y": 0}], width, height, tile_width,

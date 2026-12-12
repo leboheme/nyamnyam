@@ -119,7 +119,7 @@ Final principal y desenlaces alternativos se trabajarán al desarrollar historia
 
 ### P6.C · Mapa modular y salas artesanales
 
-La prueba actual usa una room base `1×1` de **15×6 m de interior** (30×12 tiles de 0,5 m), que ocupa una casilla del minimapa. La variante vertical `1×2` tiene **15×12 m** (30×24 tiles) y ocupa dos casillas contiguas. Ambas conservan la misma escala de juego. La sala base ofrece espacio para dos franjas de tres metros cuando el encuentro lo requiera; no obliga a dividir cada sala en dos pasillos. La cámara encuadra la room base con sus bordes y sigue a Nyam cuando la room supera ese encuadre.
+La prueba actual usa una room base `1×1` de **18×8 m de interior** (36×16 tiles de 0,5 m), que ocupa una casilla del minimapa. La variante vertical `1×2` tiene **18×16 m** (36×32 tiles) y ocupa dos casillas contiguas. Ambas conservan la misma escala de juego. La ampliación provisional añade espacio lateral y superior conservando las plataformas interiores y las poblaciones para evaluar el tamaño visual de los actores y la libertad de movimiento. La cámara encuadra la room base con sus bordes y sigue a Nyam cuando la room supera ese encuadre.
 
 El generador coloca rooms diseñadas a mano y elige sus poblaciones con una seed. Una room alta puede tener accesos laterales a distintas alturas. Se enlazan las puertas exteriores compatibles de las casillas vecinas. Cada encuentro debe poder resolverse desde sus accesos habilitados con las capacidades básicas del protagonista. La geometría, los enemigos disponibles y los atajos pertenecen a cada pieza. El [contrato de autoría y generación](REMAKE_DIRECTION.md#catálogos-de-mundo-y-compilación) describe la implementación.
 
