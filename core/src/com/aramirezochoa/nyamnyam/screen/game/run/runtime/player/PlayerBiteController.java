@@ -14,6 +14,7 @@ import com.aramirezochoa.nyamnyam.screen.game.run.runtime.RoomSimulationContext;
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.WearReceiver;
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.bubble.BubbleComponent;
 import com.badlogic.gdx.graphics.g2d.TextureAtlas;
+import com.badlogic.gdx.math.Rectangle;
 
 import static com.aramirezochoa.nyamnyam.screen.game.run.PrototypeBalance.*;
 
@@ -50,6 +51,7 @@ public final class PlayerBiteController implements ActorComponent {
         pending = PendingAttack.NONE;
         if (!player.getCollision().active || player.getComponent(PlayerComponent.class).isDefeated()) {
             gestureRemaining = 0;
+            attack.close();
             return;
         }
 
@@ -68,9 +70,17 @@ public final class PlayerBiteController implements ActorComponent {
 
     public void resolvePendingAttack() {
         PendingAttack action = pending;
-        if (action == PendingAttack.NONE) return;
         pending = PendingAttack.NONE;
         if (!player.getCollision().active || player.getComponent(PlayerComponent.class).isDefeated()) return;
+
+        if (action == PendingAttack.NONE) {
+            if (gestureRemaining > NYAM_BITE_PUFF_SECONDS) {
+                RoomSimulationContext.currentCombat().resolveAttack(player, attack);
+            } else {
+                attack.close();
+            }
+            return;
+        }
 
         PlayerComponent playerState = player.getComponent(PlayerComponent.class);
         float range = playerState.getStat(Stat.RANGE);
@@ -86,6 +96,7 @@ public final class PlayerBiteController implements ActorComponent {
                     / (float) Math.pow(playerState.getStat(Stat.CADENCE), ACTIVE_COOLDOWN_CADENCE_EXPONENT);
             activeCooldown.start(cooldown);
             gestureRemaining = 0;
+            attack.close();
             recoveryDuration = NYAM_SHOT_RECOVERY_REFERENCE_SECONDS / (1f + NYAM_RECOVERY_POWER_FACTOR * power);
             recoveryRemaining = recoveryDuration;
             return;
@@ -94,7 +105,8 @@ public final class PlayerBiteController implements ActorComponent {
         if (gestureShape == null || gestureShapeRange != range) {
             float reach = NYAM_BITE_REACH_REFERENCE_TILES * (1f + (range - NYAM_BITE_RANGE_REFERENCE)
                     / (range + NYAM_BITE_RANGE_SCALE));
-            gestureShape = CombatShape.roundedFront(reach);
+            gestureShape = CombatShape.relativeRectangle(
+                    new Rectangle(1f, 0f, reach / NYAM_LOGICAL_WIDTH, 1f), 0f);
             gestureShapeRange = range;
         }
         gestureFacing = attackFacing;
@@ -103,9 +115,8 @@ public final class PlayerBiteController implements ActorComponent {
                         || target.getComponent(BubbleComponent.class) != null,
                 1, (source, target) -> applyBite(source, target, damage));
         combat.resolveAttack(player, attack);
-        attack.close();
 
-        gestureRemaining = NYAM_BITE_GESTURE_SECONDS;
+        gestureRemaining = NYAM_BITE_ACTIVE_SECONDS + NYAM_BITE_PUFF_SECONDS;
         biteCooldown = 1f / playerState.getStat(Stat.CADENCE);
     }
 
@@ -114,6 +125,14 @@ public final class PlayerBiteController implements ActorComponent {
         if (bubble != null) return bubble.requestBurst(target, source, damage);
         WearReceiver wear = target.getComponent(WearReceiver.class);
         return wear != null && wear.receiveWear(target, source, damage);
+    }
+
+    float biteActiveProgress() {
+        return 1f - Math.max(0f, gestureRemaining - NYAM_BITE_PUFF_SECONDS) / NYAM_BITE_ACTIVE_SECONDS;
+    }
+
+    float bitePuffOpacity() {
+        return Math.min(1f, gestureRemaining / NYAM_BITE_PUFF_SECONDS);
     }
 
     boolean placeBiteGesture(CombatShape.Placed output) {

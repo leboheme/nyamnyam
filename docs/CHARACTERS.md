@@ -19,7 +19,7 @@ Los stats pueden cambiar durante una run. Los tiempos de referencia, los coefici
 | Stat | Qué mide o modifica | Nyam | Gluty | Tfly |
 | --- | --- | --- | --- | --- |
 | `Damage` | Desgaste de referencia. Los ataques aplican su propio coeficiente. | **3**, mínimo **0,5** | Por definir | Por definir |
-| `Range` | Alcance adicional. El activo y el melee tienen reglas propias. | **3**, mínimo **0** | Por definir | Por definir |
+| `Range` | Alcance adicional. El activo y el melee tienen reglas propias. | **2,2**, mínimo **0** | Por definir | Por definir |
 | `Cadence` | Ataques melee por segundo y cooldown del activo. | **0,8** | Por definir | Por definir |
 | `Power` | Recuperación tras lanzar y velocidad de la ejecución a distancia. | **1**, mínimo **0,25** | Por definir | Por definir |
 | `Speed` | Velocidad horizontal adicional en tiles/s. | **0,8**, entre **0 y 2,7** | Por definir | Por definir |
@@ -35,10 +35,10 @@ Nyam muerde de cerca y dispara un Beam como activo inicial. Puede crear burbujas
 
 ### Mordisco
 
-El impacto se comprueba una sola vez por mordisco. El área tiene una base ancha en la cara delantera del cuerpo y un frente redondeado. La altura acompaña la postura de Nyam. El ataque aplica `Damage × 1` tanto a una criatura libre como al cautivo de una burbuja que reviente con el mordisco.
+El mordisco puede acertar durante los **120 ms** del cierre de los dientes de aire y alcanza a un objetivo por ataque. El área frontal cubre la altura de Nyam según su postura. La dentellada sigue a Nyam y conserva la dirección de inicio. El ataque aplica `Damage × 1` tanto a una criatura libre como al cautivo de una burbuja que reviente con el mordisco.
 
 - **Intervalo entre mordiscos** = `1 ÷ Cadence` segundos. Nyam empieza con **1,25 s**. La cadencia del mordisco no tiene un techo adicional.
-- **Alcance frontal** = `0,75 × (1 + (Range − 3) ÷ (Range + 9))` tiles, medido desde el borde del cuerpo. Son **0,75 tiles** al empezar, **0,5** en el mínimo y un alcance que se aproxima a **1,5 tiles** con valores extremos.
+- **Alcance frontal** = `1,05 × (1 + (Range − 3) ÷ (Range + 9))` tiles, medido desde el borde del cuerpo. Son **0,975 tiles** al empezar, **0,7** en el mínimo y un alcance que se aproxima a **2,1 tiles** con valores extremos.
 
 ### Activo: Beam
 
@@ -47,7 +47,7 @@ Nyam dispara el Beam en la dirección hacia la que mira al pulsar. Cada uso tien
 | Magnitud | Regla | Con los stats iniciales |
 | --- | --- | --- |
 | Cooldown del activo | `0,12 + 3,88 ÷ ∛Cadence` segundos | **4,30 s** |
-| Alcance desde el origen del Beam | `1 + Range` tiles | **4 tiles** |
+| Alcance desde el origen del Beam | `2 + Range` tiles | **4,2 tiles** |
 | Desgaste si la captura falla | `Damage` | **3** |
 | Velocidad del Beam | `7 × (1 + 0,2 × (Power − 1))` tiles/s | **7 tiles/s** |
 | Recuperación del mordisco | `1,5 ÷ (1 + 0,3 × Power)` segundos | **1,15 s** |

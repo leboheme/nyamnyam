@@ -12,6 +12,7 @@ import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.graphics.g2d.TextureAtlas;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
+import com.badlogic.gdx.math.Interpolation;
 import com.badlogic.gdx.math.Rectangle;
 import com.badlogic.gdx.utils.Array;
 
@@ -23,7 +24,8 @@ public final class PlayerRenderer implements Renderer, ActorComponent {
     private static final float FIRE_SECONDS = 0.25f, EAT_SECONDS = 0.5f;
     private final Frames[] animations = new Frames[7];
     private final Texture barPixel;
-    private final Texture biteFill;
+    private final Texture biteTeeth;
+    private final Texture bitePuff;
     private final CombatShape.Placed biteFlash = new CombatShape.Placed();
     private int currentAnimation = -1;
     private float elapsed;
@@ -51,27 +53,37 @@ public final class PlayerRenderer implements Renderer, ActorComponent {
         pixel.fill();
         barPixel = new Texture(pixel);
         pixel.dispose();
-        biteFill = createBiteFill();
-    }
-
-    private Texture createBiteFill() {
-        int radius = 64;
-        Pixmap mask = new Pixmap(radius, radius * 2, Pixmap.Format.RGBA8888);
+        Pixmap effect = new Pixmap(64, 24, Pixmap.Format.RGBA8888);
         try {
-            mask.setColor(0xff982fff);
-            for (int row = 0; row < mask.getHeight(); row++) {
-                float y = (row + 0.5f - radius) / radius;
-                int width = Math.round(radius * (float) Math.sqrt(1f - y * y));
-                mask.drawLine(0, row, width - 1, row);
-            }
-            return new Texture(mask);
+            effect.setColor(0x9bdde77f);
+            effect.fillCircle(13, 9, 8);
+            effect.fillCircle(27, 8, 8);
+            effect.fillCircle(42, 8, 7);
+            effect.fillCircle(55, 9, 6);
+            effect.setColor(0xe5faffee);
+            effect.fillTriangle(3, 10, 17, 10, 11, 23);
+            effect.fillTriangle(17, 10, 32, 10, 25, 23);
+            effect.fillTriangle(32, 10, 47, 10, 40, 22);
+            effect.fillTriangle(47, 10, 63, 10, 55, 21);
+            biteTeeth = new Texture(effect);
+
+            effect.setBlending(Pixmap.Blending.None);
+            effect.setColor(0);
+            effect.fill();
+            effect.setColor(0xe5faffc0);
+            effect.fillCircle(16, 13, 7);
+            effect.fillCircle(29, 10, 9);
+            effect.fillCircle(43, 14, 8);
+            effect.fillCircle(57, 8, 5);
+            bitePuff = new Texture(effect);
         } finally {
-            mask.dispose();
+            effect.dispose();
         }
     }
 
     @Override public void dispose() {
-        biteFill.dispose();
+        biteTeeth.dispose();
+        bitePuff.dispose();
         barPixel.dispose();
     }
 
@@ -99,8 +111,7 @@ public final class PlayerRenderer implements Renderer, ActorComponent {
         PlayerBiteController bite = actor.getComponent(PlayerBiteController.class);
         if (!player.isDefeated() && bite != null && bite.placeBiteGesture(biteFlash)) {
             Rectangle bounds = biteFlash.bounds;
-            batch.draw(biteFill, bounds.x, bounds.y, bounds.width, bounds.height,
-                    0, 0, biteFill.getWidth(), biteFill.getHeight(), biteFlash.left, false);
+            drawBite(batch, bite, bounds, biteFlash.left);
         }
         if (!player.isDefeated() && !player.canReceiveHit()
                 && ((int) (presentationTime / FRAME_SECONDS) & 1) != 0) return;
@@ -132,6 +143,27 @@ public final class PlayerRenderer implements Renderer, ActorComponent {
             float active = bite.activeCooldownProgress();
             if (active < 1f) drawTimerBar(batch, body, y + 0.10f, active, 0.35f, 0.75f, 1f);
         }
+    }
+
+    private void drawBite(SpriteBatch batch, PlayerBiteController bite, Rectangle bounds, boolean left) {
+        float progress = bite.biteActiveProgress();
+        float jawHeight = bounds.height * 0.36f;
+        if (progress < 1f) {
+            float close = bounds.height * 0.15f * Interpolation.smooth.apply(progress);
+            batch.draw(biteTeeth, bounds.x, bounds.y + bounds.height - jawHeight - close,
+                    bounds.width, jawHeight, 0, 0, biteTeeth.getWidth(), biteTeeth.getHeight(), left, false);
+            batch.draw(biteTeeth, bounds.x, bounds.y + close,
+                    bounds.width, jawHeight, 0, 0, biteTeeth.getWidth(), biteTeeth.getHeight(), left, true);
+            return;
+        }
+
+        float opacity = bite.bitePuffOpacity();
+        float drift = (1f - opacity) * bounds.width * (left ? -0.15f : 0.15f);
+        float packedColor = batch.getPackedColor();
+        batch.setColor(1f, 1f, 1f, opacity);
+        batch.draw(bitePuff, bounds.x + drift, bounds.y + bounds.height * 0.32f,
+                bounds.width, jawHeight, 0, 0, bitePuff.getWidth(), bitePuff.getHeight(), left, false);
+        batch.setPackedColor(packedColor);
     }
 
     private void drawTimerBar(SpriteBatch batch, Rectangle body, float y, float progress,
