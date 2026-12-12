@@ -39,7 +39,7 @@ Nyam dispara el Beam en la dirección del ataque. Mantener el control repite el 
 | --- | --- | --- |
 | Intervalo entre disparos | `1 ÷ Cadence` segundos | **1,25 s** |
 | Alcance desde el origen | `2 + Range` tiles | **4,2 tiles** |
-| Desgaste si la captura falla | `Damage` | **3** |
+| Desgaste por impacto | `Damage` | **3** |
 | Velocidad | `7 × (1 + 0,2 × (Power − 1))` tiles/s | **7 tiles/s** |
 
 Consulta el [ciclo básico de combate](GAME_DESIGN.md#p7a--ciclo-básico-de-combate) para las reglas de captura.

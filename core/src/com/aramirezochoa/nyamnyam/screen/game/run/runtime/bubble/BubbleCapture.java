@@ -10,7 +10,7 @@ import com.aramirezochoa.nyamnyam.screen.game.run.runtime.ActorWorld;
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.CombatComponent;
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.RoomSimulationContext;
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.Transform;
-import com.aramirezochoa.nyamnyam.screen.game.run.runtime.WearReceiver;
+import com.aramirezochoa.nyamnyam.screen.game.run.runtime.ResistanceComponent;
 import com.badlogic.gdx.graphics.g2d.TextureAtlas;
 import com.badlogic.gdx.math.Rectangle;
 import com.badlogic.gdx.math.Vector2;
@@ -71,7 +71,7 @@ public final class BubbleCapture implements ActorComponent {
         return true;
     }
 
-    void resolve(Actor bubble, BubbleTerrain terrain, boolean expired, Actor source, float damage) {
+    void resolve(Actor bubble, BubbleTerrain terrain, boolean expired, Actor source) {
         if (captive.getLifecycle().isRemovalRequested()) return;
         CombatComponent combat = captive.getComponent(CombatComponent.class);
         if (combat != null && !combat.isActive()) return;
@@ -91,12 +91,16 @@ public final class BubbleCapture implements ActorComponent {
         captive.getCollision().active = true;
         captive.getLifecycle().reset();
         CreatureBehaviorComponent behavior = captive.getComponent(CreatureBehaviorComponent.class);
-        if (expired) {
-            if (behavior != null) behavior.angry(captive);
+        if (!expired) {
+            if (combat != null) combat.requestDefeat(source == null ? captor : source);
+            return;
         }
 
-        WearReceiver wear = captive.getComponent(WearReceiver.class);
-        if (wear != null) wear.receiveWear(captive, source == null ? captor : source, damage);
-        if (behavior != null && (combat == null || combat.isActive())) behavior.onBurstReleased(captive);
+        ResistanceComponent resistance = captive.getComponent(ResistanceComponent.class);
+        if (resistance != null) resistance.restoreHalf();
+        if (behavior != null) {
+            behavior.angry(captive);
+            behavior.onBurstReleased(captive);
+        }
     }
 }

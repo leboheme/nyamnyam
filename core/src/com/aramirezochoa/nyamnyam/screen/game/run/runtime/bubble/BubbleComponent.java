@@ -44,7 +44,7 @@ public final class BubbleComponent implements ContactHandler {
             burstRequested = false;
             bursting = true;
             actor.getCollision().active = false;
-            if (capture != null) capture.resolve(actor, terrain, false, burstSource, burstDamage);
+            if (capture != null) capture.resolve(actor, terrain, false, burstSource);
             return;
         }
 
@@ -59,7 +59,7 @@ public final class BubbleComponent implements ContactHandler {
         } else {
             elapsedLifetime += elapsed;
             if (elapsedLifetime >= BUBBLE_BASE_LIFETIME_SECONDS) {
-                if (capture != null) capture.resolve(actor, terrain, true, null, 0);
+                if (capture != null) capture.resolve(actor, terrain, true, null);
                 actor.getLifecycle().requestRemoval();
             }
         }

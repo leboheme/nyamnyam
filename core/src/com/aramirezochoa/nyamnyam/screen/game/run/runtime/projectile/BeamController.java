@@ -116,9 +116,10 @@ public final class BeamController implements ActorController<Actor> {
     private boolean applyImpact(Actor beam, Actor target) {
         Actor shooter = projectile.getSource();
         Actor source = shooter == null ? beam : shooter;
-        if (BubbleCapture.trap(target, source, atlas)) return true;
         WearReceiver wear = target.getComponent(WearReceiver.class);
-        if (wear != null) wear.receiveWear(target, source, damage);
+        if (wear != null) {
+            wear.receiveWear(target, source, damage, () -> BubbleCapture.trap(target, source, atlas));
+        }
         return true;
     }
 
