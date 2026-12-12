@@ -109,7 +109,7 @@ public class RunRuntime {
         float scaleX = fontData.scaleX, scaleY = fontData.scaleY;
         boolean integerPositions = debugResistanceFont.usesIntegerPositions();
         try {
-            fontData.setScale(scaleX / Constant.WORLD_PIXELS_PER_TILE, scaleY / Constant.WORLD_PIXELS_PER_TILE);
+            fontData.setScale(scaleX / Constant.WORLD_PIXELS_PER_METER, scaleY / Constant.WORLD_PIXELS_PER_METER);
             debugResistanceFont.setUseIntegerPositions(false);
             if (platformProfileIndex >= 0) {
                 navigationDebugRenderer.renderPlatformSpans(roomRuntime.getPlatformMap(),

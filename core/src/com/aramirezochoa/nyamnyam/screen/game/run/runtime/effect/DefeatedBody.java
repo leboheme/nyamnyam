@@ -8,7 +8,7 @@ import com.aramirezochoa.nyamnyam.screen.game.run.runtime.Transform;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
 
-import static com.aramirezochoa.nyamnyam.Constant.WORLD_PIXELS_PER_TILE;
+import static com.aramirezochoa.nyamnyam.Constant.WORLD_PIXELS_PER_METER;
 import static com.aramirezochoa.nyamnyam.screen.game.run.PrototypeBalance.*;
 
 /** A defeated creature's visual flight and grounded fade. */
@@ -53,8 +53,8 @@ public final class DefeatedBody implements ActorComponent, Renderer {
     @Override public void render(Actor actor, SpriteBatch batch) {
         TextureRegion frame = landed ? dead : airborne;
         Transform body = actor.getTransform();
-        float width = frame.getRegionWidth() / (float) WORLD_PIXELS_PER_TILE;
-        float height = frame.getRegionHeight() / (float) WORLD_PIXELS_PER_TILE;
+        float width = frame.getRegionWidth() / (float) WORLD_PIXELS_PER_METER;
+        float height = frame.getRegionHeight() / (float) WORLD_PIXELS_PER_METER;
         float x = body.position.x + (body.size.x - width) / 2;
         float previousColor = batch.getPackedColor();
         if (landed) {

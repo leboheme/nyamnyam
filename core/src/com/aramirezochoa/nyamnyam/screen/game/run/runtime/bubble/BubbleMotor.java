@@ -13,7 +13,7 @@ import static com.aramirezochoa.nyamnyam.screen.game.run.PrototypeBalance.BUBBLE
 import static com.aramirezochoa.nyamnyam.screen.game.run.PrototypeBalance.BUBBLE_IMPULSE_DAMPING_PER_SECOND;
 import static com.aramirezochoa.nyamnyam.screen.game.run.PrototypeBalance.BUBBLE_MAX_PUSH_SPEED;
 import static com.aramirezochoa.nyamnyam.screen.game.run.PrototypeBalance.BUBBLE_SUSTAINED_PUSH_SPEED;
-import static com.aramirezochoa.nyamnyam.screen.game.run.PrototypeBalance.BUBBLE_SUSTAINED_PUSH_TILES;
+import static com.aramirezochoa.nyamnyam.screen.game.run.PrototypeBalance.BUBBLE_SUSTAINED_PUSH_METERS;
 
 /** Steers the bubble and tracks the movement caused by lateral pushes. */
 public final class BubbleMotor implements ActorComponent {
@@ -44,8 +44,7 @@ public final class BubbleMotor implements ActorComponent {
             return false;
         }
         fastPushDistance += moved;
-        return fastPushDistance >= BUBBLE_SUSTAINED_PUSH_TILES
-                * RoomSimulationContext.currentTerrain().getTileSize();
+        return fastPushDistance >= BUBBLE_SUSTAINED_PUSH_METERS;
     }
 
     @Override public void update(float deltaTime, Actor actor) {

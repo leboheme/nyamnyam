@@ -15,21 +15,21 @@ public class Constant {
     public static final float SCREEN_WIDTH = 800;
     public static final float SCREEN_HEIGHT = 480;
     public static final float SCREEN_GAME_Y_OFFSET = -80f;
-    public static final int TILE_SIZE = 1;
-    public static final int WORLD_PIXELS_PER_TILE = 32;
-    /** Margin for collision boundaries, in tiles. */
+    public static final float TILE_SIZE = 0.5f;
+    public static final int WORLD_PIXELS_PER_METER = 32;
+    /** Margin for collision boundaries, in meters. */
     public static final float COLLISION_EPSILON = 0.0003125f;
-    /** Allowed difference when matching feet to a support height, in tiles. */
+    /** Allowed difference when matching feet to a support height, in meters. */
     public static final float SUPPORT_HEIGHT_TOLERANCE = 0.0015625f;
-    public static final float GAME_CAMERA_TILES_WIDTH = 7.5f;
-    public static final float GAME_CAMERA_WIDTH = TILE_SIZE * GAME_CAMERA_TILES_WIDTH;
+    public static final float GAME_CAMERA_METERS_WIDTH = 7.5f;
+    public static final float GAME_CAMERA_WIDTH = GAME_CAMERA_METERS_WIDTH;
     public static final float GAME_CAMERA_HEIGHT = GAME_CAMERA_WIDTH * SCREEN_HEIGHT / SCREEN_WIDTH;
-    public static final int WORLD_ROOM_TILES_WIDTH = 15;
-    public static final int WORLD_ROOM_TILES_HEIGHT = 6;
-    public static final float GAMEPLAY_VERTICAL_MARGIN = 32f / WORLD_PIXELS_PER_TILE;
+    public static final int WORLD_ROOM_TILES_WIDTH = 30;
+    public static final int WORLD_ROOM_TILES_HEIGHT = 12;
+    public static final float GAMEPLAY_VERTICAL_MARGIN = 32f / WORLD_PIXELS_PER_METER;
     public static final float GAMEPLAY_VIEWPORT_HEIGHT = Math.max(
-            (WORLD_ROOM_TILES_HEIGHT + 2) * TILE_SIZE + 2 * GAMEPLAY_VERTICAL_MARGIN,
-            (WORLD_ROOM_TILES_WIDTH + 2) * TILE_SIZE * (11f / 18f));
+            (WORLD_ROOM_TILES_HEIGHT + 4) * TILE_SIZE + 2 * GAMEPLAY_VERTICAL_MARGIN,
+            (WORLD_ROOM_TILES_WIDTH + 4) * TILE_SIZE * (11f / 18f));
     public static final float GAMEPLAY_VIEWPORT_WIDTH = GAMEPLAY_VIEWPORT_HEIGHT * (18f / 11f);
 
     // Game

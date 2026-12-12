@@ -29,7 +29,7 @@ final class NavigationDebugRenderer {
 
     void render(PlacedRoom placement, Matrix4 projection) {
         RoomInstance room = placement.getRoom();
-        int tile = room.getTileSize();
+        float tile = room.getTileSize();
         renderer.setProjectionMatrix(projection);
         renderer.begin(ShapeRenderer.ShapeType.Line);
         renderer.setColor(0.2f, 0.5f, 0.75f, 1f);
@@ -148,13 +148,12 @@ final class NavigationDebugRenderer {
         renderer.setProjectionMatrix(projection);
         renderer.begin(ShapeRenderer.ShapeType.Line);
         renderer.setColor(1f, 0.65f, 0.15f, 1f);
-        float tile = room.getTileSize();
         for (int row = 0; row < room.getHeight(); row++) {
             for (int col = 0; col < room.getWidth(); col++) {
                 for (RoomLowGapEdge edge : room.getLowGapEdgesAt(col, row)) {
                     float x = edge.side() == RoomLowGapEdge.Side.LEFT
-                            ? edge.lipX() - tile * 0.1f : edge.lipX();
-                    renderer.rect(x, edge.supportY() - tile / 2f, tile * 0.1f, tile);
+                            ? edge.lipX() - 0.1f : edge.lipX();
+                    renderer.rect(x, edge.supportY() - 0.5f, 0.1f, 1f);
                 }
             }
         }

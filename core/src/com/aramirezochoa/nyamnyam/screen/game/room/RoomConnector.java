@@ -24,7 +24,7 @@ public class RoomConnector {
     private final float width;
     private final float height;
 
-    RoomConnector(RoomConnectorConfig config, int authoredTileSize) {
+    RoomConnector(RoomConnectorConfig config, float authoredTileSize) {
         slot = config.slot;
         moduleX = config.moduleX;
         moduleY = config.moduleY;

@@ -7,11 +7,11 @@ public final class RoomBubbleEmitter {
     public final float x, y, length;
     public final Float intervalSeconds;
 
-    RoomBubbleEmitter(RoomBubbleEmitterConfig source, int authoredTileSize) {
+    RoomBubbleEmitter(RoomBubbleEmitterConfig source, float authoredTileSize) {
         type = source.type;
         direction = source.direction;
-        x = source.x / authoredTileSize + 1;
-        y = source.y / authoredTileSize + 1;
+        x = source.x / authoredTileSize + com.aramirezochoa.nyamnyam.Constant.TILE_SIZE;
+        y = source.y / authoredTileSize + com.aramirezochoa.nyamnyam.Constant.TILE_SIZE;
         length = source.length / authoredTileSize;
         intervalSeconds = source.intervalSeconds;
     }

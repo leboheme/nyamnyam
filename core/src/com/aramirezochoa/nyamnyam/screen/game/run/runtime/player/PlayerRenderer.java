@@ -9,7 +9,7 @@ import com.aramirezochoa.nyamnyam.screen.game.run.runtime.Transform;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.graphics.g2d.TextureAtlas;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
-import static com.aramirezochoa.nyamnyam.Constant.WORLD_PIXELS_PER_TILE;
+import static com.aramirezochoa.nyamnyam.Constant.WORLD_PIXELS_PER_METER;
 
 import com.badlogic.gdx.utils.Array;
 
@@ -94,10 +94,10 @@ public final class PlayerRenderer implements Renderer, ActorComponent {
         TextureRegion frame = frames.get(index);
         Transform transform = actor.getTransform();
         float heightScale = motor.isCrouched() ? 0.5f : 1f;
-        float size = frame.getRegionWidth() / (float) WORLD_PIXELS_PER_TILE;
+        float size = frame.getRegionWidth() / (float) WORLD_PIXELS_PER_METER;
         float drawScaleY = animation == CRAWL || animation == CROUCH ? 1f : heightScale;
         batch.draw(frame, transform.position.x - (size - transform.size.x) / 2,
-                transform.position.y - drawScaleY / WORLD_PIXELS_PER_TILE, size, size * drawScaleY);
+                transform.position.y - drawScaleY / WORLD_PIXELS_PER_METER, size, size * drawScaleY);
     }
 
     private int animationFor(Motion motion) {

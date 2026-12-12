@@ -22,7 +22,7 @@ Los stats pueden cambiar durante una run. Los tiempos de referencia, los coefici
 | `Range` | Alcance adicional. El activo y el melee tienen reglas propias. | **2,2**, mínimo **0** | Por definir | Por definir |
 | `Cadence` | Ataques melee por segundo y cooldown del activo. | **0,8** | Por definir | Por definir |
 | `Power` | Recuperación tras lanzar y velocidad de la ejecución a distancia. | **1**, mínimo **0,25** | Por definir | Por definir |
-| `Speed` | Velocidad horizontal adicional en tiles/s. | **0,8**, entre **0 y 2,7** | Por definir | Por definir |
+| `Speed` | Velocidad horizontal adicional en m/s. | **0,8**, entre **0 y 2,7** | Por definir | Por definir |
 | `Luck` | Reduce o aumenta el instinto direccional de las criaturas. | **1**, entre **0 y 2** | Por definir | Por definir |
 
 Los mínimos y máximos se aplican al valor efectivo antes de calcular sus efectos. La salud del protagonista tiene su propia escala de [dientes](GAME_DESIGN.md#p7c--supervivencia-cuatro-dientes).
@@ -38,17 +38,17 @@ Nyam dispara el Beam en la dirección del ataque. Mantener el control repite el 
 | Magnitud | Regla | Con los stats iniciales |
 | --- | --- | --- |
 | Intervalo entre disparos | `1 ÷ Cadence` segundos | **1,25 s** |
-| Alcance desde el origen | `2 + Range` tiles | **4,2 tiles** |
+| Alcance desde el origen | `2 + Range` m | **4,2 m** |
 | Desgaste por impacto | `Damage` | **3** |
-| Velocidad | `7 × (1 + 0,2 × (Power − 1))` tiles/s | **7 tiles/s** |
+| Velocidad | `7 × (1 + 0,2 × (Power − 1))` m/s | **7 m/s** |
 
 Consulta el [ciclo básico de combate](GAME_DESIGN.md#p7a--ciclo-básico-de-combate) para las reglas de captura.
 
 ### Movimiento
 
-La velocidad horizontal solicitada en suelo y aire es `3 + Speed` tiles/s. Va de **3 a 5,7 tiles/s** y Nyam empieza con **3,8 tiles/s**. Agachado, usa la mitad y empieza con **1,9 tiles/s**.
+La velocidad horizontal solicitada en suelo y aire es `3 + Speed` m/s. Va de **3 a 5,7 m/s** y Nyam empieza con **3,8 m/s**. Agachado, usa la mitad y empieza con **1,9 m/s**.
 
-En la prueba en juego, la velocidad base de **3 tiles/s** permitió cruzar un hueco de **3 tiles a la misma altura** con `Speed = 0` mediante un salto normal.
+En la prueba en juego, la velocidad base de **3 m/s** permitió cruzar un hueco de **3 m a la misma altura** con `Speed = 0` mediante un salto normal.
 
 En suelo, Nyam tarda 85 ms en llegar desde reposo a la velocidad solicitada y 40 ms en frenar desde esa velocidad. Al invertir, primero frena hasta cero y luego acelera en el otro sentido. Son valores provisionales para probar el ajuste de distancia en combate. En el aire, la velocidad de movimiento responde directamente al control.
 

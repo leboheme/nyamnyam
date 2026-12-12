@@ -4,12 +4,12 @@ import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
 import com.badlogic.gdx.math.Matrix4;
 
-import static com.aramirezochoa.nyamnyam.Constant.WORLD_PIXELS_PER_TILE;
+import static com.aramirezochoa.nyamnyam.Constant.WORLD_PIXELS_PER_METER;
 
 /** Draws the prototype terrain and its enclosure in world coordinates. */
 public class RoomRenderer {
     private static final Color DARK = new Color(0x181818ff);
-    private static final float SURFACE_HEIGHT = 4f / WORLD_PIXELS_PER_TILE;
+    private static final float SURFACE_HEIGHT = 4f / WORLD_PIXELS_PER_METER;
     private static final int DASHES_PER_TILE = 4;
 
     private final ShapeRenderer shapes = new ShapeRenderer();
@@ -18,17 +18,16 @@ public class RoomRenderer {
         shapes.setProjectionMatrix(projection);
         shapes.begin(ShapeRenderer.ShapeType.Filled);
         shapes.setColor(DARK);
-        int tile = room.getTileSize();
+        float tile = room.getTileSize();
         for (int row = 0; row < room.getHeight(); row++) {
             for (int col = 0; col < room.getWidth(); col++) {
                 RoomMaterial material = room.getMaterialAt(col, row);
                 if (material == null) continue;
                 float x = (col + 1) * tile;
                 float top = (room.getHeight() - row + 1) * tile;
-                float thickness = tile * SURFACE_HEIGHT;
+                float thickness = SURFACE_HEIGHT;
                 switch (material) {
                     case SOLID -> shapes.rect(x, top - tile, tile, tile);
-                    case UPPER_HALF -> shapes.rect(x, top - tile / 2f, tile, tile / 2f);
                     case SLAB -> shapes.rect(x, top - thickness, tile, thickness);
                     case PLATFORM -> {
                         float pitch = tile / (float) DASHES_PER_TILE;
@@ -36,7 +35,7 @@ public class RoomRenderer {
                             shapes.rect(x + dash * pitch, top - thickness, pitch * 0.75f, thickness);
                         }
                     }
-                    case DEFAULT, REBOUND -> { }
+                    case DEFAULT, REBOUND, UPPER_HALF -> { }
                 }
             }
         }
@@ -52,7 +51,7 @@ public class RoomRenderer {
     }
 
     private boolean isDoorCell(RoomInstance room, int x, int y) {
-        int tile = room.getTileSize();
+        float tile = room.getTileSize();
         for (RoomConnector door : room.getConnectors()) {
             char side = door.getSlot().charAt(0);
             if ((side == 'W' && x == 0 && door.getX() == 0

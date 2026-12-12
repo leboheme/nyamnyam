@@ -81,7 +81,7 @@ public final class DropComponent implements ContactHandler {
     }
 
     private float crossedFloor(float x, float width, float y, float nextY, boolean atBoundary) {
-        int tile = terrain.getTileSize();
+        float tile = terrain.getTileSize();
         float floor = atBoundary ? nextY : Float.NEGATIVE_INFINITY;
         for (int row = Math.max(0, (int) Math.floor(nextY / tile) - 1);
              row <= (int) Math.floor(y / tile); row++) {

@@ -54,14 +54,14 @@ En Intro, usar el [contrato de controles](REMAKE_DIRECTION.md#controles-y-consol
 
 En un paso bajo, usar F10 para comprobar que la caja física y la zona vulnerable siguen la postura. Soltar agacharse e intentar saltar bajo el techo. Nyam se incorpora al salir. Pulsar agacharse durante un salto y comprobar que la postura se activa al aterrizar si sigue pulsado.
 
-En Intro, activar F10 y comprobar que las franjas ámbar de los pasos con `UPPER_HALF` sobre SOLID o SLAB se centran en la superficie del apoyo: cubren media tile de su lateral y media del hueco. En esas bocas no debe aparecer una franja roja de rebote ordinario, ni una franja ámbar en PLATFORM o en un lateral cerrado.
+En Intro, activar F10 y comprobar que las franjas ámbar de los pasos de 0,5 m entre un apoyo SOLID o SLAB y un techo SOLID se centran en la superficie del apoyo: cubren 0,5 m de su lateral y 0,5 m del hueco. En esas bocas no debe aparecer una franja roja de rebote ordinario, ni una franja ámbar en PLATFORM o en un lateral cerrado.
 
 ## Combate, burbujas y derrota
 
 - Comprobar la animación de disparo y la conversión de Beam en burbuja vacía. Con F10, comprobar que el área vulnerable de Nyam se atenúa durante la invulnerabilidad y vuelve a activarse después.
 - En Intro, mantener salto para rebotar varias veces sobre una misma burbuja. Soltarlo en el aire y caer encima para reventarla. Probar también el estallido al saltar desde abajo y comprobar que las criaturas libres atraviesan las burbujas sin reventarlas. Empujar una burbuja de frente por el suelo libre, comprobar el estallido al empujarla contra una pared y probar a girarse mientras sigue en contacto lateral. Comprobar que varias burbujas solapadas estallan en cadena y que una pared interrumpe la propagación.
-- Abrir `room boofs` y comprobar que Boof alterna marcha y pausa, cruza los huecos de una tile con un salto bajo, se gira ante paredes y bordes sin destino, y hace daño por contacto. Capturarlo y rematarlo para comprobar que cuenta para resolver la sala.
-- Con F11 en el perfil de 1 tile, observar si Boof salta en vertical al pasar bajo una plataforma atravesable alcanzable y aterriza sobre ella. Para validar el límite, usar un tramo con una plataforma a 3 tiles y espacio encima. Comprobar también un desnivel mayor y un sólido en el paso de subida.
+- Abrir `room boofs` y comprobar que Boof alterna marcha y pausa, cruza los huecos de un metro con un salto bajo, se gira ante paredes y bordes sin destino, y hace daño por contacto. Capturarlo y rematarlo para comprobar que cuenta para resolver la sala.
+- Con F11 en el perfil de 1 m, observar si Boof salta en vertical al pasar bajo una plataforma atravesable alcanzable y aterriza sobre ella. Para validar el límite, usar un tramo con una plataforma a 3 m y espacio encima. Comprobar también un desnivel mayor y un sólido en el paso de subida.
 - Si el estallido de Walker alcanza a otro enemigo, comprobar que lo derrota.
 - En F10, leer la resistencia restante sobre la criatura. Disparar repetidamente al muñeco y a las criaturas para comprobar que la resistencia baja según el Desgaste de Nyam y que el impacto que la agota los encierra. En Intro, dejar caducar dos capturas seguidas y comprobar que el muñeco sale con 6 de resistencia cada vez. Reventar la burbuja para comprobar que el muñeco sale con 12. Probar `stats wear 4` y comprobar que el muñeco sin capturas previas pasa de cuatro impactos a tres. En una sala de combate, rematar una captura directamente o en cadena y comprobar que las puertas se abren al resolver el último enemigo. Con una criatura libre y otra capturada, usar `killall` y comprobar que la libre cae, que las burbujas revientan y que las puertas se abren al resolverse el último enemigo.
 - En Intro, dejar caducar la captura del muñeco y tocarlo mientras muestra el tinte de enfado. Nyam debe conservar la salud. En la sala de Hoppers, esquivar una carga y entrar en el cuerpo durante su recuperación para comprobar el daño de contacto.
@@ -74,3 +74,7 @@ En Intro, activar F10 y comprobar que las franjas ámbar de los pasos con `UPPER
 Pasaron el build completo y la generación JavaScript de TeaVM. El usuario jugó tras retirar el runtime de la campaña legacy y no observó regresiones. Falta repetir la validación en navegador y móvil.
 
 Queda validar en juego la entrada y salida de los portales cuadrados con una seed y pieza identificadas.
+
+## Migración de escala a metros
+
+El mundo compilado conserva interiores de 15×6 m y 15×12 m con celdas de 0,5 m. Verificación estática de las siete rooms, sus llegadas de puertas y la importación de los dos catálogos independientes. Intro conserva tres cantos de entrada asistida y el terreno cargado usa sólidos completos. Comprobar en juego la entrada por ambos lados de los pasos bajos, el doble salto, Speed inicial de 3,8 m/s y el encuadre. La comprobación de sensación de juego queda pendiente de prueba manual.

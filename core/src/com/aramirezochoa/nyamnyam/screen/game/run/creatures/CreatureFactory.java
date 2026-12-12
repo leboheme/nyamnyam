@@ -47,7 +47,7 @@ public final class CreatureFactory {
             }
             case BOOF -> {
                 actor.addComponent(Hurtboxes.body());
-                addVision(actor, terrain, facing, BOOF_VISION_RANGE_TILES,
+                addVision(actor, terrain, facing, BOOF_VISION_RANGE_METERS,
                         BOOF_VISION_HALF_ANGLE_DEGREES, BOOF_VISIBLE_SAMPLES);
                 actor.getIntentComponent().getIntent().facing = facing;
                 actor.addComponent(new CreatureBehaviorComponent(new FSMCreature(actor, CreatureAction.PATROL, null,
@@ -62,7 +62,7 @@ public final class CreatureFactory {
                     case WALKER_B -> new WalkerBBrain();
                     case WALKER_X -> new WalkerXBrain();
                     case HOPPER -> {
-                        addVision(actor, terrain, facing, HOPPER_VISION_RANGE_TILES,
+                        addVision(actor, terrain, facing, HOPPER_VISION_RANGE_METERS,
                                 HOPPER_VISION_HALF_ANGLE_DEGREES, HOPPER_VISIBLE_SAMPLES);
                         yield new HopperBrain();
                     }
@@ -82,8 +82,8 @@ public final class CreatureFactory {
     }
 
     private static void addVision(Actor actor, CollisionWorld terrain, DirectionType facing,
-                                  float rangeTiles, float angle, int samples) {
+                                  float rangeMeters, float angle, int samples) {
         actor.addComponent(new VisionDebugComponent(
-                new VisionField(rangeTiles * terrain.getTileSize(), angle, samples), 0.75f)).setDirection(facing);
+                new VisionField(rangeMeters, angle, samples), 0.75f)).setDirection(facing);
     }
 }

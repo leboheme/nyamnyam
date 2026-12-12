@@ -6,14 +6,14 @@ final class MovementProjectionQueries {
 
     /**
      * Time in seconds to cross the given height on descent, or NaN if it cannot be reached.
-     * Height is relative to takeoff in tiles, jump speed is upward in tiles/s, and gravity is positive in tiles/s².
+     * Height is relative to takeoff in meters, jump speed is upward in m/s, and gravity is positive in m/s².
      */
     static float landingTime(float jumpSpeed, float height, float gravity) {
         float discriminant = jumpSpeed * jumpSpeed - 2 * gravity * height;
         return (jumpSpeed + (float) Math.sqrt(discriminant)) / gravity;
     }
 
-    /** Landing X in tiles at takeoff height. Horizontal speed in tiles/s is signed. */
+    /** Landing X in meters at takeoff height. Horizontal speed in m/s is signed. */
     static float projectLandingX(float startX, float horizontalSpeed, float jumpSpeed, float gravity) {
         return startX + horizontalSpeed * landingTime(jumpSpeed, 0, gravity);
     }

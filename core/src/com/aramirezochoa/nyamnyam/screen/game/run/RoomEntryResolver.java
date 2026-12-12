@@ -22,7 +22,7 @@ public final class RoomEntryResolver {
         char side = connector.getSlot().charAt(0);
         if (side == 'W' || side == 'E') {
             float x = side == 'W' ? left + EDGE_INSET : left - width - EDGE_INSET;
-            for (float offset : new float[]{0, tile, 2 * tile, -tile}) {
+            for (float offset : new float[]{0, 1f, 2f, -1f}) {
                 float y = bottom + offset;
                 if (clear(world, x, y, width, height) && supported(world, x, y, width)) {
                     return new Vector2(x, y);
@@ -49,7 +49,7 @@ public final class RoomEntryResolver {
         Vector2 best = null;
         float bestScore = Float.POSITIVE_INFINITY;
         float targetX = world.getWidth() / 2f - width / 2f;
-        float targetY = Math.min(world.getHeight() / 4f, 3 * tile);
+        float targetY = Math.min(world.getHeight() / 4f, 3f);
         for (float y = tile; y + height <= world.getHeight() - tile; y += tile / 2f) {
             for (float x = tile; x + width <= world.getWidth() - tile; x += tile / 2f) {
                 if (!clear(world, x, y, width, height) || !supported(world, x, y, width)) continue;
@@ -66,7 +66,7 @@ public final class RoomEntryResolver {
 
     private static boolean clear(RoomCollisionWorld world, float x, float y, float width, float height) {
         if (!world.containsBounds(x, y, width, height)) return false;
-        int tile = world.getTileSize();
+        float tile = world.getTileSize();
         int firstX = (int) Math.floor((x + EDGE_INSET / 2f) / tile);
         int lastX = (int) Math.floor((x + width - EDGE_INSET / 2f) / tile);
         int firstY = (int) Math.floor((y + EDGE_INSET / 2f) / tile);
@@ -77,15 +77,14 @@ public final class RoomEntryResolver {
                 TileType type = world.getTileType(col, row);
                 if (type == TileType.SLAB) {
                     if (y + height > (row + 1) * tile + COLLISION_EPSILON) return false;
-                } else if (type != TileType.UPPER_HALF || y + height >
-                        (row + type.solidBottomFraction()) * tile + COLLISION_EPSILON) return false;
+                } else return false;
             }
         }
         return true;
     }
 
     private static boolean supported(RoomCollisionWorld world, float x, float y, float width) {
-        int tile = world.getTileSize();
+        float tile = world.getTileSize();
         int underX = (int) Math.floor((x + width / 2f) / tile);
         int underY = (int) Math.floor((y - EDGE_INSET / 2f) / tile);
         return world.hasTile(underX, underY) || y == tile;

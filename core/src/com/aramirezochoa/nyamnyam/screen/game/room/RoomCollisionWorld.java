@@ -12,7 +12,7 @@ public class RoomCollisionWorld implements CollisionWorld {
 
     public RoomInstance getRoom() { return room; }
 
-    @Override public int getTileSize() { return room.getTileSize(); }
+    @Override public float getTileSize() { return room.getTileSize(); }
     @Override public float getWidth() { return (room.getWidth() + 2) * room.getTileSize(); }
     @Override public float getHeight() { return (room.getHeight() + 2) * room.getTileSize(); }
 
@@ -43,7 +43,7 @@ public class RoomCollisionWorld implements CollisionWorld {
 
     @Override
     public boolean containsBounds(float x, float y, float width, float height) {
-        int tile = getTileSize();
+        float tile = getTileSize();
         if (x < tile || y < tile || x + width > getWidth() - tile
                 || y + height > getHeight() - tile) return false;
         int firstX = (int) Math.floor((x + COLLISION_EPSILON) / tile) - 1;

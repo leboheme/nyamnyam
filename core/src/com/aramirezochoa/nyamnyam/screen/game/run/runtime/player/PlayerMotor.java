@@ -15,15 +15,15 @@ import com.aramirezochoa.nyamnyam.screen.game.run.runtime.Rebound;
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.RoomSimulationContext;
 import com.badlogic.gdx.math.Rectangle;
 
-import static com.aramirezochoa.nyamnyam.screen.game.run.PrototypeBalance.NYAM_BASE_MOVE_TILES_PER_SECOND;
+import static com.aramirezochoa.nyamnyam.screen.game.run.PrototypeBalance.NYAM_BASE_MOVE_METERS_PER_SECOND;
 import static com.aramirezochoa.nyamnyam.screen.game.run.PrototypeBalance.NYAM_CROUCH_WALK_FACTOR;
 import static com.aramirezochoa.nyamnyam.screen.game.run.PrototypeBalance.NYAM_EDGE_JUMP_BUFFER_SECONDS;
 import static com.aramirezochoa.nyamnyam.screen.game.run.PrototypeBalance.NYAM_EDGE_JUMP_COYOTE_SECONDS;
 import static com.aramirezochoa.nyamnyam.screen.game.run.PrototypeBalance.NYAM_GROUND_ACCELERATION_SECONDS;
 import static com.aramirezochoa.nyamnyam.screen.game.run.PrototypeBalance.NYAM_GROUND_BRAKING_SECONDS;
-import static com.aramirezochoa.nyamnyam.screen.game.run.PrototypeBalance.NYAM_GROUND_JUMP_APEX_TILES;
+import static com.aramirezochoa.nyamnyam.screen.game.run.PrototypeBalance.NYAM_GROUND_JUMP_APEX_METERS;
 import static com.aramirezochoa.nyamnyam.screen.game.run.PrototypeBalance.NYAM_LOGICAL_HEIGHT;
-import static com.aramirezochoa.nyamnyam.screen.game.run.PrototypeBalance.NYAM_REBOUND_JUMP_APEX_TILES;
+import static com.aramirezochoa.nyamnyam.screen.game.run.PrototypeBalance.NYAM_REBOUND_JUMP_APEX_METERS;
 import static com.aramirezochoa.nyamnyam.screen.game.run.PrototypeBalance.ROOM_RUNTIME_GRAVITY;
 
 /** Owns Nyam’s movement, posture and jumps. */
@@ -34,9 +34,9 @@ public final class PlayerMotor implements Rebound {
     record ReboundPose(ReboundKind kind, DirectionType supportDirection) { }
 
     private static final float GROUND_JUMP_SPEED =
-            (float) Math.sqrt(2 * ROOM_RUNTIME_GRAVITY * NYAM_GROUND_JUMP_APEX_TILES);
+            (float) Math.sqrt(2 * ROOM_RUNTIME_GRAVITY * NYAM_GROUND_JUMP_APEX_METERS);
     private static final float REBOUND_JUMP_SPEED =
-            (float) Math.sqrt(2 * ROOM_RUNTIME_GRAVITY * NYAM_REBOUND_JUMP_APEX_TILES);
+            (float) Math.sqrt(2 * ROOM_RUNTIME_GRAVITY * NYAM_REBOUND_JUMP_APEX_METERS);
     private static final float LOW_GAP_ALIGN_SPEED = 5f;
     private static final float LOW_GAP_ENTRY_SPEED = 3.5f;
     private static final float LOW_GAP_STRIP_WIDTH = 0.1f;
@@ -130,10 +130,10 @@ public final class PlayerMotor implements Rebound {
             }
         }
 
-        float speed = NYAM_BASE_MOVE_TILES_PER_SECOND
+        float speed = NYAM_BASE_MOVE_METERS_PER_SECOND
                 + actor.getComponent(PlayerComponent.class).getStat(Stat.SPEED);
         if (crouched) speed *= NYAM_CROUCH_WALK_FACTOR;
-        float maxMovement = speed * room.getTileSize();
+        float maxMovement = speed;
         float targetMovement = intent.horizontal * maxMovement;
         if (motion.grounded) {
             float currentMovement = motion.velocity.x - motion.inertia.x;
@@ -182,12 +182,12 @@ public final class PlayerMotor implements Rebound {
     }
 
     private RoomLowGapEdge findLowGapEdge(RoomInstance room, Rectangle body, boolean towardRight) {
-        float tile = room.getTileSize();
         float sideWidth = body.width * 0.35f;
-        float stripWidth = tile * LOW_GAP_STRIP_WIDTH;
-        int firstCol = Math.max(0, (int) Math.floor((body.x - tile) / tile) - 1);
+        float stripWidth = LOW_GAP_STRIP_WIDTH;
+        float cell = room.getTileSize();
+        int firstCol = Math.max(0, (int) Math.floor((body.x - 1f) / cell) - 1);
         int lastCol = Math.min(room.getWidth() - 1,
-                (int) Math.floor((body.x + body.width + tile) / tile) - 1);
+                (int) Math.floor((body.x + body.width + 1f) / cell) - 1);
         for (int row = 0; row < room.getHeight(); row++) {
             for (int col = firstCol; col <= lastCol; col++) {
                 for (RoomLowGapEdge edge : room.getLowGapEdgesAt(col, row)) {
@@ -197,8 +197,8 @@ public final class PlayerMotor implements Rebound {
                                     && body.x + body.width - sideWidth <= lip
                             : !towardRight && body.x <= lip + stripWidth
                                     && body.x + sideWidth >= lip;
-                    if (touches && body.y < edge.supportY() + tile / 2f
-                            && body.y + body.height > edge.supportY() - tile / 2f) return edge;
+                    if (touches && body.y < edge.supportY() + 0.5f
+                            && body.y + body.height > edge.supportY() - 0.5f) return edge;
                 }
             }
         }
@@ -207,13 +207,12 @@ public final class PlayerMotor implements Rebound {
 
     private boolean beginLowGapEntry(Actor actor, RoomInstance room, RoomLowGapEdge edge) {
         Rectangle body = actor.getCollision().bounds;
-        float tile = room.getTileSize();
         float direction = edge.side() == RoomLowGapEdge.Side.LEFT ? 1f : -1f;
-        float alignX = direction > 0 ? edge.lipX() - body.width - tile * LOW_GAP_ENTRY_INSET
-                : edge.lipX() + tile * LOW_GAP_ENTRY_INSET;
-        float alignY = edge.supportY() + tile * LOW_GAP_EDGE_OFFSET;
-        float enterX = direction > 0 ? edge.lipX() + tile * LOW_GAP_ENTRY_INSET
-                : edge.lipX() - body.width - tile * LOW_GAP_ENTRY_INSET;
+        float alignX = direction > 0 ? edge.lipX() - body.width - LOW_GAP_ENTRY_INSET
+                : edge.lipX() + LOW_GAP_ENTRY_INSET;
+        float alignY = edge.supportY() + LOW_GAP_EDGE_OFFSET;
+        float enterX = direction > 0 ? edge.lipX() + LOW_GAP_ENTRY_INSET
+                : edge.lipX() - body.width - LOW_GAP_ENTRY_INSET;
         if (!TerrainQueries.isAreaClear(RoomSimulationContext.currentTerrain(),
                 alignX, alignY, body.width, NYAM_LOGICAL_HEIGHT)
                 || !TerrainQueries.isAreaClear(RoomSimulationContext.currentTerrain(),
@@ -250,14 +249,13 @@ public final class PlayerMotor implements Rebound {
         Rectangle body = actor.getCollision().bounds;
         float dx = lowGapTargetX - body.x, dy = lowGapTargetY - body.y;
         float distance = (float) Math.sqrt(dx * dx + dy * dy);
-        float tile = RoomSimulationContext.currentRoom().getTileSize();
-        if (distance <= tile * LOW_GAP_EDGE_OFFSET) {
+        if (distance <= LOW_GAP_EDGE_OFFSET) {
             if (lowGapPhase == LowGapPhase.ALIGN) {
                 updatePosture(actor, true);
                 lowGapPhase = LowGapPhase.ENTER;
-                float inset = tile * LOW_GAP_ENTRY_INSET;
                 lowGapTargetX = lowGapEdge.side() == RoomLowGapEdge.Side.LEFT
-                        ? lowGapEdge.lipX() + inset : lowGapEdge.lipX() - body.width - inset;
+                        ? lowGapEdge.lipX() + LOW_GAP_ENTRY_INSET
+                        : lowGapEdge.lipX() - body.width - LOW_GAP_ENTRY_INSET;
             } else {
                 finishLowGapEntry(actor);
                 return;
@@ -267,7 +265,7 @@ public final class PlayerMotor implements Rebound {
             dy = lowGapTargetY - body.y;
             distance = (float) Math.sqrt(dx * dx + dy * dy);
         }
-        float speed = (lowGapPhase == LowGapPhase.ALIGN ? LOW_GAP_ALIGN_SPEED : LOW_GAP_ENTRY_SPEED) * tile;
+        float speed = lowGapPhase == LowGapPhase.ALIGN ? LOW_GAP_ALIGN_SPEED : LOW_GAP_ENTRY_SPEED;
         float fraction = distance == 0 ? 0 : Math.min(1, speed * deltaTime / distance);
         motion.velocity.set(dx * fraction / deltaTime, dy * fraction / deltaTime);
     }

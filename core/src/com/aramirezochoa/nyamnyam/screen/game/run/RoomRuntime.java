@@ -188,7 +188,7 @@ final class RoomRuntime {
     }
 
     private void spawnCreature(RoomEnemySpawn spawn, int layoutIndex) {
-        int tileSize = room.getTileSize();
+        float tileSize = room.getTileSize();
         world.add(CreatureFactory.create(spawn.getType(),
                 (spawn.getX() + 1) * tileSize, (spawn.getY() + 1) * tileSize, layoutIndex, spawn.getFacing(),
                 collisionWorld, world, textureAtlas));

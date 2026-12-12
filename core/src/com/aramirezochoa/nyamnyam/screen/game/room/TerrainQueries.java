@@ -35,7 +35,7 @@ public final class TerrainQueries {
     public static boolean hasSupportAt(CollisionWorld world, float x, float footY) {
         if (!world.containsBounds(x, footY, COLLISION_EPSILON, COLLISION_EPSILON)) return false;
         if (!world.containsBounds(x, footY - 2 * COLLISION_EPSILON, COLLISION_EPSILON, COLLISION_EPSILON)) return true;
-        int tile = world.getTileSize();
+        float tile = world.getTileSize();
         int col = (int) Math.floor(x / tile);
         int row = (int) Math.floor((footY - 2 * COLLISION_EPSILON) / tile);
         return Math.abs((row + 1) * tile - footY) <= 5 * COLLISION_EPSILON
@@ -43,12 +43,12 @@ public final class TerrainQueries {
     }
 
     /**
-     * Support anywhere along a horizontal segment in tiles. Equal ends query a point.
+     * Support anywhere along a horizontal segment in meters. Equal ends query a point.
      */
     public static boolean hasSupportAt(CollisionWorld world, float leftX, float rightX, float footY) {
         if (leftX == rightX) return hasSupportAt(world, leftX, footY);
         if (!(leftX < rightX) || !Float.isFinite(leftX) || !Float.isFinite(rightX)) return false;
-        int tile = world.getTileSize();
+        float tile = world.getTileSize();
         int first = Math.max(0, (int) Math.floor(leftX / tile));
         int end = (int) Math.ceil(Math.min(rightX, world.getWidth()) / tile);
         for (int col = first; col < end; col++) {
@@ -67,7 +67,7 @@ public final class TerrainQueries {
         boolean right = direction == DirectionType.RIGHT;
         float sweepX = right ? body.x : body.x - distance;
         if (!world.containsBounds(sweepX, body.y, body.width + distance, body.height)) return true;
-        int tile = world.getTileSize();
+        float tile = world.getTileSize();
         float front = right ? body.x + body.width : body.x;
         int first = (int) Math.floor((front + (right ? COLLISION_EPSILON : -COLLISION_EPSILON)) / tile);
         int last = (int) Math.floor((front + (right ? distance + COLLISION_EPSILON : -distance - COLLISION_EPSILON)) / tile);
@@ -92,7 +92,7 @@ public final class TerrainQueries {
      */
     public static boolean hasClearanceOverWall(CollisionWorld world, Rectangle body, DirectionType direction,
                                                float distance, float maxHeight, float maxWidth, float clearance) {
-        int tile = world.getTileSize();
+        float tile = world.getTileSize();
         boolean right = direction == DirectionType.RIGHT;
         int step = right ? 1 : -1;
         float front = right ? body.x + body.width : body.x;
@@ -139,7 +139,7 @@ public final class TerrainQueries {
      */
     public static boolean isAreaClear(CollisionWorld world, float x, float y, float width, float height) {
         if (!world.containsBounds(x, y, width, height)) return false;
-        int tile = world.getTileSize();
+        float tile = world.getTileSize();
         int left = (int) Math.floor((x + COLLISION_EPSILON) / tile);
         int right = (int) Math.floor((x + width - COLLISION_EPSILON) / tile);
         int bottom = (int) Math.floor((y + COLLISION_EPSILON) / tile);
@@ -150,8 +150,7 @@ public final class TerrainQueries {
                 TileType type = world.getTileType(col, row);
                 if (type == TileType.SLAB) {
                     if (y + height > (row + 1) * tile + COLLISION_EPSILON) return false;
-                } else if (type != TileType.UPPER_HALF || y + height > (row + type.solidBottomFraction()) * tile
-                        + COLLISION_EPSILON) return false;
+                } else return false;
             }
         }
         return true;
@@ -168,8 +167,8 @@ public final class TerrainQueries {
         return Math.max(0, Math.max(target.x - (body.x + body.width), body.x - (target.x + target.width)));
     }
 
-    /** Gap at the end of the current span in tiles, or -1 without a valid gap. */
-    public static int gapWidthAtSpanEnd(RoomPlatformMap map, Rectangle body, boolean grounded,
+    /** Gap at the end of the current span in meters, or -1 without a valid gap. */
+    public static float gapWidthAtSpanEnd(RoomPlatformMap map, Rectangle body, boolean grounded,
                                         DirectionType direction) {
         if (!grounded || body.height > RoomPlatformMap.Profile.HEIGHT_3.height) return -1;
         RoomPlatformMap.Span span = spanUnder(map, walkingProfile(body.height),
@@ -208,7 +207,7 @@ public final class TerrainQueries {
         if (!grounded || body.height > RoomPlatformMap.Profile.HEIGHT_3.height) return null;
 
         RoomPlatformMap.Profile profile = walkingProfile(body.height);
-        int tile = world.getTileSize();
+        float tile = world.getTileSize();
         int sourceRow = Math.round(body.y / tile) - 1;
         if (sourceRow < 0 || Math.abs(body.y - (sourceRow + 1) * tile) > SUPPORT_HEIGHT_TOLERANCE) return null;
 
@@ -256,12 +255,11 @@ public final class TerrainQueries {
         float top = body.y + body.height + apexHeight;
         if (!world.containsBounds(left, body.y, right - left, top - body.y)) return false;
 
-        int tile = world.getTileSize();
+        float tile = world.getTileSize();
         for (int row = (int) (body.y / tile); row < Math.ceil(top / tile); row++) {
             for (int col = (int) (left / tile); col < Math.ceil(right / tile); col++) {
                 TileType type = world.getTileType(col, row);
-                if (type == TileType.SOLID || (type == TileType.UPPER_HALF
-                        && top > (row + type.solidBottomFraction()) * tile + COLLISION_EPSILON)
+                if (type == TileType.SOLID
                         || (type == TileType.SLAB
                         && top > (row + 1) * tile + COLLISION_EPSILON)) return false;
             }
@@ -312,7 +310,7 @@ public final class TerrainQueries {
      * Grid DDA: each crossed cell is checked once. Corner-touching opaque cells block sight.
      */
     public static boolean hasLineOfSight(CollisionWorld world, float fromX, float fromY, float toX, float toY) {
-        int tile = world.getTileSize();
+        float tile = world.getTileSize();
         int col = (int) Math.floor(fromX / tile), row = (int) Math.floor(fromY / tile);
         int endCol = (int) Math.floor(toX / tile), endRow = (int) Math.floor(toY / tile);
         float dx = toX - fromX, dy = toY - fromY;
@@ -349,25 +347,8 @@ public final class TerrainQueries {
                                        float x, float y, float dx, float dy) {
         if (!world.blocksSight(col, row)) return false;
         TileType type = world.getTileType(col, row);
-        if (type != TileType.SLAB && type != TileType.UPPER_HALF) return true;
-        int tile = world.getTileSize();
-        if (type == TileType.UPPER_HALF) {
-            float left = col * tile, right = left + tile;
-            float bottom = (row + type.solidBottomFraction()) * tile;
-            float enter = 0, exit = 1;
-            if (dx == 0) {
-                if (x < left || x > right) return false;
-            } else {
-                float a = (left - x) / dx, b = (right - x) / dx;
-                enter = Math.max(enter, Math.min(a, b));
-                exit = Math.min(exit, Math.max(a, b));
-            }
-            if (dy == 0) return y >= bottom && y <= (row + 1) * tile && enter <= exit;
-            float a = (bottom - y) / dy, b = ((row + 1) * tile - y) / dy;
-            enter = Math.max(enter, Math.min(a, b));
-            exit = Math.min(exit, Math.max(a, b));
-            return enter <= exit;
-        }
+        if (type != TileType.SLAB) return true;
+        float tile = world.getTileSize();
         float line = (row + 1) * tile;
         float left = col * tile, right = left + tile;
         if (dy == 0) return y == line && Math.max(x, x + dx) >= left && Math.min(x, x + dx) <= right;

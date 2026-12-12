@@ -4,7 +4,8 @@ package com.aramirezochoa.nyamnyam.screen.game.room;
 public enum RoomMaterial {
     DEFAULT(TileType.NO_BLOCK),
     SOLID(TileType.SOLID),
-    UPPER_HALF(TileType.UPPER_HALF),
+    /** Import marker for old catalogs; RoomLoader expands it into full solid cells. */
+    UPPER_HALF(TileType.SOLID),
     SLAB(TileType.SLAB),
     PLATFORM(TileType.PLATFORM),
     REBOUND(TileType.NO_BLOCK); // Actor surfaces such as bubbles.

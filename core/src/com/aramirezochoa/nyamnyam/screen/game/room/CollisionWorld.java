@@ -4,7 +4,7 @@ import static com.aramirezochoa.nyamnyam.Constant.COLLISION_EPSILON;
 
 /** Tile collision queries for runtime room geometry. */
 public interface CollisionWorld {
-    int getTileSize();
+    float getTileSize();
     float getWidth();
     float getHeight();
     boolean hasTile(int x, int y);
@@ -13,7 +13,7 @@ public interface CollisionWorld {
 
     /** Optical occlusion, separate from directional movement collision. */
     default boolean blocksSight(int x, int y) {
-        int tile = getTileSize();
+        float tile = getTileSize();
         return hasTile(x, y) || !containsBounds((x + 0.5f) * tile, (y + 0.5f) * tile, COLLISION_EPSILON, COLLISION_EPSILON);
     }
 

@@ -21,9 +21,9 @@ import static com.aramirezochoa.nyamnyam.screen.game.run.PrototypeBalance.BOOF_D
 import static com.aramirezochoa.nyamnyam.screen.game.run.PrototypeBalance.BOOF_GAP_JUMP_CHANCE;
 import static com.aramirezochoa.nyamnyam.screen.game.run.PrototypeBalance.BOOF_GAP_JUMP_SPEED;
 import static com.aramirezochoa.nyamnyam.screen.game.run.PrototypeBalance.BOOF_GAP_JUMP_X_FACTOR;
-import static com.aramirezochoa.nyamnyam.screen.game.run.PrototypeBalance.BOOF_MAX_GAP_TILES;
-import static com.aramirezochoa.nyamnyam.screen.game.run.PrototypeBalance.BOOF_MAX_RISE_TILES;
-import static com.aramirezochoa.nyamnyam.screen.game.run.PrototypeBalance.BOOF_RISE_APEX_MARGIN_TILES;
+import static com.aramirezochoa.nyamnyam.screen.game.run.PrototypeBalance.BOOF_MAX_GAP_METERS;
+import static com.aramirezochoa.nyamnyam.screen.game.run.PrototypeBalance.BOOF_MAX_RISE_METERS;
+import static com.aramirezochoa.nyamnyam.screen.game.run.PrototypeBalance.BOOF_RISE_APEX_MARGIN_METERS;
 import static com.aramirezochoa.nyamnyam.screen.game.run.PrototypeBalance.BOOF_RISE_CHANCE;
 import static com.aramirezochoa.nyamnyam.screen.game.run.PrototypeBalance.BOOF_WALK_MAX_SECONDS;
 import static com.aramirezochoa.nyamnyam.screen.game.run.PrototypeBalance.BOOF_WALK_MIN_SECONDS;
@@ -143,7 +143,7 @@ final class BoofBrain implements CreatureBrain {
             Intent intent = actor.getIntentComponent().getIntent();
             float speed = actor.getComponent(CreatureComponent.class).getWalkSpeed();
             if (!AiQueries.hasWallAhead(actor, intent.facing, speed * dt)
-                    && canCrossGap(actor, intent.facing, speed, BOOF_MAX_GAP_TILES)
+                    && canCrossGap(actor, intent.facing, speed, BOOF_MAX_GAP_METERS)
                     && MathUtils.random() < BOOF_GAP_JUMP_CHANCE
                             + AiQueries.sense(actor, SenseDirection.horizontal(intent.facing),
                                     CREATURE_INSTINCT_CHANCE_ADJUSTMENT)) {
@@ -196,7 +196,7 @@ final class BoofBrain implements CreatureBrain {
         if (move == hop.key()) {
             Span rise = findRise(actor);
             if (rise == null) return;
-            float apex = rise.footY() - actor.getCollision().bounds.y + BOOF_RISE_APEX_MARGIN_TILES;
+            float apex = rise.footY() - actor.getCollision().bounds.y + BOOF_RISE_APEX_MARGIN_METERS;
             hop.startVerticalJump(states, actor, (float) Math.sqrt(2 * ROOM_RUNTIME_GRAVITY * apex));
         } else if (move == drop.key() && AiQueries.findPlatformDrop(actor, 0.5f) != null) {
             states.transitionTo(drop.key(), actor);
@@ -204,11 +204,11 @@ final class BoofBrain implements CreatureBrain {
     }
 
     private Span findRise(Actor actor) {
-        return AiQueries.findPlatformRise(actor, BOOF_MAX_RISE_TILES, BOOF_RISE_APEX_MARGIN_TILES, 0.5f);
+        return AiQueries.findPlatformRise(actor, BOOF_MAX_RISE_METERS, BOOF_RISE_APEX_MARGIN_METERS, 0.5f);
     }
 
     private boolean canCrossGap(Actor actor, DirectionType direction, float speed, int maxGap) {
-        int gap = AiQueries.gapWidthAtSpanEnd(actor, direction);
+        float gap = AiQueries.gapWidthAtSpanEnd(actor, direction);
         if (gap <= 0 || gap > maxGap) return false;
 
         int sign = direction == DirectionType.RIGHT ? 1 : -1;

@@ -27,7 +27,7 @@ final class NavigationCollisionWorld extends RoomCollisionWorld {
 
     boolean allowsPlayerDoorCellOverlap(float x, float y, float width, float height, int column, int row) {
         if (!placement.getRoom().isCombatCleared()) return false;
-        int tile = getTileSize();
+        float tile = getTileSize();
         for (RoomConnector door : placement.getRoom().getConnectors()) {
             float plane = door.getX() + tile;
             float bottom = door.getY() + tile;

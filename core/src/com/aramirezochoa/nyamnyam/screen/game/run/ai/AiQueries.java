@@ -63,7 +63,7 @@ public final class AiQueries {
                 player.getCollision().bounds, player.getMotion().grounded);
     }
 
-    public static int gapWidthAtSpanEnd(Actor actor, DirectionType direction) {
+    public static float gapWidthAtSpanEnd(Actor actor, DirectionType direction) {
         return TerrainQueries.gapWidthAtSpanEnd(RoomSimulationContext.currentPlatforms(),
                 actor.getCollision().bounds, actor.getMotion().grounded, direction);
     }
@@ -91,7 +91,7 @@ public final class AiQueries {
         return MovementProjectionQueries.projectLandingX(startX, horizontalSpeed, jumpSpeed, gravity);
     }
 
-    public static int roomTileSize() { return RoomSimulationContext.currentTerrain().getTileSize(); }
+    public static float roomTileSize() { return RoomSimulationContext.currentTerrain().getTileSize(); }
 
     /**
      * Returns the probability that the observer senses the active player in the specified direction.

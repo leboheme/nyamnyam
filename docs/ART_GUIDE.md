@@ -10,6 +10,8 @@ El canvas incluye transparencia: no implica una silueta de 36 px de ancho ni una
 
 ## Referencia técnica actual
 
+La escala visual usa 32 px por metro. Cada tile de terreno mide 16×16 px y representa 0,5×0,5 m. El canvas de personajes conserva su tamaño nativo al cambiar la cuadrícula. El contrato de conversión pertenece a [las unidades de simulación](REMAKE_DIRECTION.md#unidades-de-la-simulación).
+
 Para integrar un sprite, consultar la [cámara](REMAKE_DIRECTION.md#cámara), el [cuerpo de Nyam](REMAKE_DIRECTION.md#materiales-y-doble-salto) y la [geometría de salas](GAME_DESIGN.md#p6c--mapa-modular-y-salas-artesanales).
 
 Comprobar alineación al suelo, centrado y márgenes transparentes al integrar el frame. Conservar la caja física vigente al cambiar el canvas del sprite. Los menús legacy sirven como referencia histórica.

@@ -272,7 +272,7 @@ public final class PhysicsSystem {
 
     /** SLAB is a horizontal segment, so only a rising top can hit its underside. */
     private float limitAtSlab(Rectangle bounds, float dy) {
-        int tile = collisionWorld.getTileSize();
+        float tile = collisionWorld.getTileSize();
         float top = bounds.y + bounds.height;
         int left = (int) Math.floor((bounds.x + COLLISION_EPSILON) / tile);
         int right = (int) Math.floor((bounds.x + bounds.width - COLLISION_EPSILON) / tile);
@@ -291,7 +291,7 @@ public final class PhysicsSystem {
     /** A supporting top is hit only when crossed downwards from above. */
     private float findCrossedFloor(Actor actor, Rectangle bounds, float dy) {
         Motion motion = actor.getMotion();
-        int tile = collisionWorld.getTileSize();
+        float tile = collisionWorld.getTileSize();
         float nextBottom = bounds.y + dy;
         int firstColumn = (int) Math.floor((bounds.x + COLLISION_EPSILON) / tile);
         int lastColumn = (int) Math.floor((bounds.x + bounds.width - COLLISION_EPSILON) / tile);
@@ -360,7 +360,7 @@ public final class PhysicsSystem {
 
     boolean canOccupy(Actor actor, float x, float y, float width, float height) {
         if (!containment.contains(actor, x, y, width, height)) return false;
-        int tile = collisionWorld.getTileSize();
+        float tile = collisionWorld.getTileSize();
         int firstColumn = (int) Math.floor((x + COLLISION_EPSILON) / tile);
         int lastColumn = (int) Math.floor((x + width - COLLISION_EPSILON) / tile);
         int firstRow = (int) Math.floor((y + COLLISION_EPSILON) / tile);

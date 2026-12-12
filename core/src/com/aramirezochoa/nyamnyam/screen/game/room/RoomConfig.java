@@ -9,6 +9,7 @@ public class RoomConfig {
     public int width;
     public int height;
     public int tileSize;
+    public float tileMeters = 1f;
     public HashMap<String, RoomMaterial> materials;
     public String[] cells;
     public RoomLayoutDefinition[] layoutDefinitions;

@@ -20,10 +20,10 @@ GID_MASK = 0x1FFFFFFF
 MATERIAL_CODES = {"solid": "s", "platform": "p", "slab": "l", "upper_half": "h"}
 MODULE_WIDTH = 20  # Logical world tiles; the outer tile margin is implicit.
 MODULE_HEIGHT = 25
-WORLD_ROOM_WIDTH = 15
-WORLD_ROOM_HEIGHT = 6
-WORLD_TILE_PIXELS = 32
-STANDALONE_ROOM_MODULE_HEIGHTS = {26: 11, 30: 16, WORLD_ROOM_WIDTH: WORLD_ROOM_HEIGHT}
+WORLD_ROOM_WIDTH = 30
+WORLD_ROOM_HEIGHT = 12
+WORLD_TILE_PIXELS = 16
+STANDALONE_ROOM_MODULE_HEIGHTS = {26: 11, 30: 16, 15: 6}
 JAVA_SOURCE = ROOT / "core" / "src" / "com" / "aramirezochoa" / "nyamnyam" / "screen" / "game" / "core" / "entity"
 
 
@@ -189,14 +189,16 @@ def read_connectors(map_root, footprint, width, height, tile_size, rows, playabl
     if not groups:
         return []
     standalone_room = footprint is None
+    tile_meters = float(read_properties(map_root).get("tileMeters", "1"))
+    world_room = standalone_room and ((width == WORLD_ROOM_WIDTH and tile_meters == 0.5)
+                                      or (width == 15 and tile_size == 32))
     if standalone_room:
-        module_height = STANDALONE_ROOM_MODULE_HEIGHTS[width]
+        module_height = WORLD_ROOM_HEIGHT if world_room and tile_meters == 0.5 else STANDALONE_ROOM_MODULE_HEIGHTS[width]
         footprint = [{"x": 0, "y": module} for module in range(height // module_height)]
     slots = connector_slots(footprint)
-    world_room = standalone_room and width == WORLD_ROOM_WIDTH and tile_size == WORLD_TILE_PIXELS
-    lateral_height = 2 if world_room else 3
-    front_width = 1 if world_room else 2
-    front_height = 1 if world_room else 2 if standalone_room else 3
+    lateral_height = round(2 / tile_meters) if world_room else 3
+    front_width = round(1 / tile_meters) if world_room else 2
+    front_height = round(1 / tile_meters) if world_room else 2 if standalone_room else 3
     def door_module(col, row):
         if standalone_room:
             return 0, (height - 1 - row) // module_height
@@ -322,7 +324,7 @@ def read_room_objects(map_root):
 def read_portals(objects, width, height, tile_size):
     result = []
     pairs = {}
-    size = tile_size if tile_size == WORLD_TILE_PIXELS else 2 * tile_size
+    size = 32
     for obj in objects:
         name = obj.get("name", "")
         if (obj.get("type", obj.get("class")) != "portal"
@@ -352,7 +354,7 @@ def read_portals(objects, width, height, tile_size):
 
 def read_bubble_emitters(objects, width, height, tile_size):
     result = []
-    minimum_length = tile_size if tile_size == WORLD_TILE_PIXELS else 2 * tile_size
+    minimum_length = 32
     for obj in objects:
         name = obj.get("name", "")
         label = re.fullmatch(r"Bubble_(Empty|Spikes|Tornado)_(North|South|East|West)", name)
@@ -489,6 +491,9 @@ def read_room(room_id):
     tile_width, tile_height = int(root.get("tilewidth")), int(root.get("tileheight"))
     if tile_width != tile_height:
         raise ValueError("Room tiles must be square")
+    tile_meters = float(read_properties(root).get("tileMeters", "1"))
+    if tile_meters not in (0.5, 1):
+        raise ValueError("Room tileMeters must be 0.5, or 1 for legacy authoring")
     footprint = read_footprint(root, source)
 
     layers = [layer for layer in root.findall("layer") if layer.get("name") == "room"]
@@ -532,7 +537,8 @@ def read_room(room_id):
         "width": width,
         "height": height,
         "tileSize": tile_width,
-        "materials": {code: material.upper() for material, code in MATERIAL_CODES.items()},
+        "tileMeters": tile_meters,
+        "materials": {code: material.upper() for material, code in MATERIAL_CODES.items() if any(code in row for row in rows)},
         "cells": rows,
         "layoutDefinitions": read_content_layouts(root, width, height, tile_width, tile_height, source),
         "attractors": read_attractors(objects["attractor"], root, width, height, tile_width, tile_height, source),

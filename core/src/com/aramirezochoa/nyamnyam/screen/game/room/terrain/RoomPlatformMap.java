@@ -26,9 +26,9 @@ public final class RoomPlatformMap {
         WALL, EDGE
     }
 
-    /** Gap widths are in tiles, or -1 when there is no clear gap to another span. */
+    /** Gap widths are in meters, or -1 when there is no clear gap to another span. */
     public record Span(float left, float right, float footY, End leftEnd, End rightEnd,
-                       int leftGapWidth, int rightGapWidth) { }
+                       float leftGapWidth, float rightGapWidth) { }
 
     /** Horizontal interval on a lower span with a directly projected one-way platform above it. */
     public record VerticalLink(float left, float right, Span lower, Span upper) {
@@ -37,7 +37,7 @@ public final class RoomPlatformMap {
 
     private record Layer(Span[][] bySupport, List<Span> spans, List<VerticalLink> links) { }
 
-    private final int tile;
+    private final float tile;
     private final int columns;
     private final int rows;
     private final Layer[] layers = new Layer[Profile.values().length];
@@ -55,8 +55,8 @@ public final class RoomPlatformMap {
                 float footY = row * tile;
                 TileType type = terrain.getTileType(col, row);
                 if (!terrain.containsBounds(centerX, footY, 0.0625f, tile) || type == TileType.SOLID) continue;
-                clearance[row][col] = type == TileType.UPPER_HALF ? tile / 2f : tile;
-                if (type != TileType.UPPER_HALF && type != TileType.SLAB) {
+                clearance[row][col] = tile;
+                if (type != TileType.SLAB) {
                     clearance[row][col] = tile + (row + 1 < rows ? clearance[row + 1][col] : 0);
                 }
                 supported[row][col] = TerrainQueries.hasSupportAt(terrain, centerX, footY);
@@ -91,8 +91,7 @@ public final class RoomPlatformMap {
         for (int col = 0; col < columns; col++) {
             int platform = 0;
             for (int row = rows - 1; row >= 0; row--) {
-                if (clearance[row][col] == 0 || terrain.getTileType(col, row) == TileType.SLAB
-                        || terrain.getTileType(col, row) == TileType.UPPER_HALF) {
+                if (clearance[row][col] == 0 || terrain.getTileType(col, row) == TileType.SLAB) {
                     platform = 0;
                 } else if (supported[row][col]) {
                     platformAbove[row][col] = platform;
@@ -158,7 +157,7 @@ public final class RoomPlatformMap {
         return column < 0 || column >= columns || clearance[column] < height ? End.WALL : End.EDGE;
     }
 
-    private int gapWidth(float[] clearance, boolean[] supported, int start, int direction, float height) {
+    private float gapWidth(float[] clearance, boolean[] supported, int start, int direction, float height) {
         for (int col = start; endAt(clearance, col, height) == End.EDGE; col += direction) {
             if (supported[col]) return Math.abs(col - start) * tile;
         }

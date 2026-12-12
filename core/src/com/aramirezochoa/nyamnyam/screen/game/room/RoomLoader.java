@@ -51,7 +51,8 @@ public class RoomLoader {
         if (!"nyam-room".equals(config.format) || config.version != 1) {
             throw new IllegalArgumentException("Unsupported room format in " + internalPath);
         }
-        if (config.width <= 0 || config.height <= 0 || config.tileSize <= 0) {
+        if (config.width <= 0 || config.height <= 0 || config.tileSize <= 0
+                || (config.tileMeters != 1f && config.tileMeters != Constant.TILE_SIZE)) {
             throw new IllegalArgumentException("Room dimensions and tile size must be positive: " + internalPath);
         }
         if (config.materials == null || config.cells == null || config.cells.length != config.height) {
@@ -82,6 +83,9 @@ public class RoomLoader {
                 if (material == null) {
                     throw new IllegalArgumentException("Unknown material code at " + x + "," + y + " in " + internalPath);
                 }
+                if (material == RoomMaterial.UPPER_HALF && config.tileMeters != 1f) {
+                    throw new IllegalArgumentException("Half tiles are only supported in legacy catalogs: " + internalPath);
+                }
                 // Older catalogs may still contain the retired rebound tile.
                 if (material != RoomMaterial.REBOUND) materials[y][x] = material;
             }
@@ -95,20 +99,43 @@ public class RoomLoader {
                         || attractor.y < 0 || attractor.y > config.height) {
                     throw new IllegalArgumentException("Invalid bubble attractor in " + internalPath);
                 }
-                attractors.add(new RoomAttractor(attractor.x + 1, attractor.y + 1, 64f / config.tileSize, 64f / config.tileSize));
+                attractors.add(new RoomAttractor(attractor.x * config.tileMeters + Constant.TILE_SIZE,
+                        attractor.y * config.tileMeters + Constant.TILE_SIZE,
+                        64f * config.tileMeters / config.tileSize, 64f * config.tileMeters / config.tileSize));
             }
         }
         Array<RoomModule> footprint = loadFootprint(config, internalPath);
         Array<RoomConnector> connectors = loadConnectors(config, footprint, internalPath);
         boolean[][] playableCells = loadPlayableCells(config, materials, footprint, internalPath);
-        return new RoomInstance(config.width, config.height, Constant.TILE_SIZE, materials, layout, attractors,
+        int subdivisions = Math.round(config.tileMeters / Constant.TILE_SIZE);
+        if (subdivisions > 1) {
+            RoomMaterial[][] expanded = new RoomMaterial[config.height * subdivisions][config.width * subdivisions];
+            boolean[][] expandedPlayable = new boolean[config.height * subdivisions][config.width * subdivisions];
+            for (int y = 0; y < config.height; y++) {
+                for (int x = 0; x < config.width; x++) {
+                    RoomMaterial material = materials[y][x];
+                    for (int dy = 0; dy < subdivisions; dy++) {
+                        for (int dx = 0; dx < subdivisions; dx++) {
+                            RoomMaterial cell = material;
+                            if (material == RoomMaterial.UPPER_HALF) cell = dy == 0 ? RoomMaterial.SOLID : null;
+                            if ((material == RoomMaterial.PLATFORM || material == RoomMaterial.SLAB) && dy > 0) cell = null;
+                            expanded[y * subdivisions + dy][x * subdivisions + dx] = cell;
+                            expandedPlayable[y * subdivisions + dy][x * subdivisions + dx] = playableCells[y][x];
+                        }
+                    }
+                }
+            }
+            materials = expanded;
+            playableCells = expandedPlayable;
+        }
+        return new RoomInstance(config.width * subdivisions, config.height * subdivisions, Constant.TILE_SIZE, materials, layout, attractors,
                 footprint, connectors, playableCells, loadPortals(config, internalPath), loadBubbleEmitters(config, internalPath));
     }
 
     private Array<RoomBubbleEmitter> loadBubbleEmitters(RoomConfig config, String path) {
         Array<RoomBubbleEmitter> result = new Array<RoomBubbleEmitter>();
         if (config.bubbleEmitters == null) return result;
-        int minimumLength = config.tileSize == Constant.WORLD_PIXELS_PER_TILE ? config.tileSize : 2 * config.tileSize;
+        int minimumLength = Math.max(32, Math.round(config.tileSize / config.tileMeters));
         for (RoomBubbleEmitterConfig emitter : config.bubbleEmitters) {
             if (emitter == null || emitter.type == null || emitter.direction == null
                     || !Float.isFinite(emitter.x) || !Float.isFinite(emitter.y) || !Float.isFinite(emitter.length)
@@ -121,7 +148,7 @@ public class RoomLoader {
                     || emitter.y + (emitter.direction.x != 0 ? emitter.length : 0) > config.height * config.tileSize) {
                 throw new IllegalArgumentException("Invalid bubble emitter: " + path);
             }
-            result.add(new RoomBubbleEmitter(emitter, config.tileSize));
+            result.add(new RoomBubbleEmitter(emitter, config.tileSize / config.tileMeters));
         }
         return result;
     }
@@ -130,7 +157,7 @@ public class RoomLoader {
         Array<RoomPortal> result = new Array<RoomPortal>();
         Map<String, Array<RoomPortal>> pairs = new HashMap<String, Array<RoomPortal>>();
         if (config.portals == null) return result;
-        int portalSize = config.tileSize == Constant.WORLD_PIXELS_PER_TILE ? config.tileSize : 2 * config.tileSize;
+        int portalSize = Math.max(32, Math.round(config.tileSize / config.tileMeters));
         for (RoomPortalConfig portal : config.portals) {
             if (portal == null || portal.pair == null || portal.pair.trim().isEmpty()
                     || portal.direction == null
@@ -144,7 +171,7 @@ public class RoomLoader {
                     || portal.length % config.tileSize != 0) {
                 throw new IllegalArgumentException("Invalid room portal: " + path);
             }
-            RoomPortal endpoint = new RoomPortal(portal, config.tileSize);
+            RoomPortal endpoint = new RoomPortal(portal, config.tileSize / config.tileMeters);
             result.add(endpoint);
             Array<RoomPortal> pair = pairs.get(portal.pair);
             if (pair == null) {
@@ -208,12 +235,12 @@ public class RoomLoader {
         Array<RoomModule> result = new Array<RoomModule>();
         if (config.footprint == null) {
             if ((config.connectors != null && !((config.width == 18 && (config.height == 11 || config.height == 23))
-                    || config.width == 26 || config.width == 30 || config.width == Constant.WORLD_ROOM_TILES_WIDTH)) || config.playableCells != null) {
+                    || config.width == 26 || config.width == 30 || config.width * config.tileMeters == Constant.WORLD_ROOM_TILES_WIDTH * Constant.TILE_SIZE)) || config.playableCells != null) {
                 throw new IllegalArgumentException("Connectors and playable area require a footprint: " + path);
             }
             int modules = 1;
-            if (config.width == Constant.WORLD_ROOM_TILES_WIDTH) {
-                modules = config.height / Constant.WORLD_ROOM_TILES_HEIGHT;
+            if (config.width * config.tileMeters == Constant.WORLD_ROOM_TILES_WIDTH * Constant.TILE_SIZE) {
+                modules = Math.round(config.height * config.tileMeters / (Constant.WORLD_ROOM_TILES_HEIGHT * Constant.TILE_SIZE));
             } else if (config.width == 26) {
                 modules = config.height / 11;
             } else if (config.width == 30) {
@@ -304,12 +331,12 @@ public class RoomLoader {
             float limitX = config.width * config.tileSize;
             float limitY = config.height * config.tileSize;
             boolean lateral = side == 'W' || side == 'E';
-            boolean worldRoom = config.width == Constant.WORLD_ROOM_TILES_WIDTH
-                    && config.tileSize == Constant.WORLD_PIXELS_PER_TILE;
+            boolean worldRoom = config.width * config.tileMeters == Constant.WORLD_ROOM_TILES_WIDTH * Constant.TILE_SIZE
+                    && config.tileSize / config.tileMeters == Constant.WORLD_PIXELS_PER_METER;
             boolean compactFrontDoor = config.width == 26 || config.width == 30;
-            float expectedWidth = (lateral ? 0 : worldRoom ? 1 : 2) * config.tileSize;
+            float expectedWidth = (lateral ? 0 : worldRoom ? 1 : 2) * config.tileSize / config.tileMeters;
             float expectedHeight = (worldRoom ? (lateral ? 2 : 1)
-                    : !lateral && compactFrontDoor ? 2 : 3) * config.tileSize;
+                    : !lateral && compactFrontDoor ? 2 : 3) * config.tileSize / config.tileMeters;
             if (!Float.isFinite(connector.x) || !Float.isFinite(connector.y)
                     || !Float.isFinite(connector.width) || !Float.isFinite(connector.height)
                     || connector.width != expectedWidth || connector.height != expectedHeight
@@ -318,7 +345,7 @@ public class RoomLoader {
                     || connector.y + connector.height > limitY) {
                 throw new IllegalArgumentException("Invalid physical connector coordinates: " + path);
             }
-            result.add(new RoomConnector(connector, config.tileSize));
+            result.add(new RoomConnector(connector, config.tileSize / config.tileMeters));
         }
         if (config.footprint == null && config.width == 18 && config.height == 23) {
             for (RoomConnector lower : result) {
@@ -363,7 +390,8 @@ public class RoomLoader {
                         || enemy.y < 0 || enemy.y >= config.height) {
                     throw new IllegalArgumentException("Invalid enemy spawn in " + internalPath);
                 }
-                layout.addEnemy(new RoomEnemySpawn(enemy.type, enemy.x, enemy.y, enemy.facing));
+                layout.addEnemy(new RoomEnemySpawn(enemy.type, Math.round(enemy.x * config.tileMeters / Constant.TILE_SIZE),
+                        Math.round(enemy.y * config.tileMeters / Constant.TILE_SIZE), enemy.facing));
             }
         }
         return layout;

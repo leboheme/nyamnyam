@@ -11,7 +11,7 @@ import com.badlogic.gdx.utils.Array;
 
 import java.util.EnumMap;
 
-import static com.aramirezochoa.nyamnyam.Constant.WORLD_PIXELS_PER_TILE;
+import static com.aramirezochoa.nyamnyam.Constant.WORLD_PIXELS_PER_METER;
 
 /** Plays the creature's authored poses using its resolved action and direction. */
 final class CreatureSpriteRenderer implements ActorComponent, CreaturePresentationRenderer.Sprite {
@@ -53,8 +53,8 @@ final class CreatureSpriteRenderer implements ActorComponent, CreaturePresentati
         Array<TextureAtlas.AtlasRegion> clip = frames.get(pose);
         int tick = (int) (elapsed / 0.1f);
         TextureRegion frame = clip.get(tick % clip.size);
-        float width = frame.getRegionWidth() / (float) WORLD_PIXELS_PER_TILE;
-        float height = frame.getRegionHeight() / (float) WORLD_PIXELS_PER_TILE;
+        float width = frame.getRegionWidth() / (float) WORLD_PIXELS_PER_METER;
+        float height = frame.getRegionHeight() / (float) WORLD_PIXELS_PER_METER;
         Transform body = actor.getTransform();
         boolean left = actor.getIntentComponent().getIntent().facing == DirectionType.LEFT;
         float x = body.position.x + offsetX + (body.size.x - width) / 2;

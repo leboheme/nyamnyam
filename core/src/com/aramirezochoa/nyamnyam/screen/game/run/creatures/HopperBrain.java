@@ -58,7 +58,7 @@ final class HopperBrain implements CreatureBrain {
                 vision.getField(), vision.getEyeHeightFraction());
         if (visible) {
             float gap = AiQueries.platformBodyGapToPlayer(actor);
-            if (gap >= 0 && gap < HOPPER_ATTACK_RANGE_TILES) {
+            if (gap >= 0 && gap < HOPPER_ATTACK_RANGE_METERS) {
                 states.transitionTo(windup.key(), actor);
                 return;
             }
