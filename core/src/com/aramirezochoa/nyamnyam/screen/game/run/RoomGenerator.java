@@ -14,6 +14,9 @@ import java.util.List;
 import java.util.Random;
 import java.util.Set;
 
+import static com.aramirezochoa.nyamnyam.screen.game.run.PrototypeBalance.NYAM_LOGICAL_WIDTH;
+import static com.aramirezochoa.nyamnyam.screen.game.run.PrototypeBalance.NYAM_LOGICAL_HEIGHT;
+
 /** Grows a seeded floor by fitting authored rooms to available doors on the map grid. */
 final class RoomGenerator {
     private static final String INTRO_PATH = "1x1/intro";
@@ -43,7 +46,7 @@ final class RoomGenerator {
             }
             for (RoomConnector door : preview.getConnectors()) {
                 try {
-                    RoomEntryResolver.atConnector(preview, door, Constant.AVATAR_DIMENSION.x, Constant.AVATAR_DIMENSION.y);
+                    RoomEntryResolver.atConnector(preview, door, NYAM_LOGICAL_WIDTH, NYAM_LOGICAL_HEIGHT);
                 } catch (IllegalStateException exception) {
                     throw new IllegalArgumentException("Invalid arrival at " + path + " " + door.getSlot(), exception);
                 }

@@ -9,9 +9,10 @@ import com.aramirezochoa.nyamnyam.screen.game.run.runtime.Transform;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.graphics.g2d.TextureAtlas;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
-import static com.aramirezochoa.nyamnyam.Constant.WORLD_PIXELS_PER_METER;
 
 import com.badlogic.gdx.utils.Array;
+
+import static com.aramirezochoa.nyamnyam.Constant.WORLD_PIXELS_PER_METER;
 
 /** Nyam presentation derived from resolved motion, with no gameplay decisions. */
 public final class PlayerRenderer implements Renderer, ActorComponent {
@@ -30,7 +31,7 @@ public final class PlayerRenderer implements Renderer, ActorComponent {
         String[] names = { "IDLE", "RUN", "JUMP", "FALL", "DEAD", "FIRE", "EAT", "HURT", "CROUCH", "CRAWL",
                 "SIDE", "TOP", "BOTTOM" };
         for (int i = 0; i < names.length; i++) {
-            Array<TextureAtlas.AtlasRegion> regions = atlas.findRegions("NYAM_BIPED_" + names[i]);
+            Array<TextureAtlas.AtlasRegion> regions = atlas.findRegions("PLAYER_NYAM_" + names[i]);
             if (regions.size == 0) throw new IllegalStateException("Missing player animation: " + names[i]);
             Frames frames = new Frames(regions.size);
             animations[i] = frames;
@@ -88,7 +89,12 @@ public final class PlayerRenderer implements Renderer, ActorComponent {
         DirectionType facing = actor.getIntentComponent().getIntent().facing;
         if (animation == SIDE) facing = rebound.supportDirection();
         Array<TextureRegion> frames = facing == DirectionType.LEFT ? selected.left : selected.right;
-        int frameNumber = (int) ((animation == FIRE || animation == EAT ? actionElapsed : elapsed) / FRAME_SECONDS);
+        float animationFrame = switch (animation) {
+            case FIRE -> actionElapsed * frames.size / FIRE_SECONDS;
+            case EAT -> actionElapsed * frames.size / EAT_SECONDS;
+            default -> elapsed / FRAME_SECONDS;
+        };
+        int frameNumber = (int) animationFrame;
         int index = animation == IDLE || animation == RUN || animation == CRAWL
                 ? frameNumber % frames.size : Math.min(frames.size - 1, frameNumber);
         TextureRegion frame = frames.get(index);

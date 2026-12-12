@@ -39,6 +39,9 @@ import com.badlogic.gdx.math.Vector2;
 import com.badlogic.gdx.math.MathUtils;
 import com.badlogic.gdx.utils.viewport.ExtendViewport;
 
+import static com.aramirezochoa.nyamnyam.screen.game.run.PrototypeBalance.NYAM_LOGICAL_WIDTH;
+import static com.aramirezochoa.nyamnyam.screen.game.run.PrototypeBalance.NYAM_LOGICAL_HEIGHT;
+
 /**
  * Created by boheme on 13/01/15.
  */
@@ -122,7 +125,7 @@ public class GameScreen extends AbstractScreen {
 
     private void startRun(FloorState floor) {
         Vector2 spawn = RoomEntryResolver.initial(floor.getCurrentRoom(),
-                Constant.AVATAR_DIMENSION.x, Constant.AVATAR_DIMENSION.y);
+                NYAM_LOGICAL_WIDTH, NYAM_LOGICAL_HEIGHT);
         disposeRunRuntime();
         runState = new RunState();
         runState.addFloor(floor);
@@ -157,7 +160,7 @@ public class GameScreen extends AbstractScreen {
         }
         if (entrance == null) throw new IllegalStateException("Missing linked connector " + link.getSlot());
         Vector2 spawn = RoomEntryResolver.atConnector(room, entrance,
-                Constant.AVATAR_DIMENSION.x, Constant.AVATAR_DIMENSION.y);
+                NYAM_LOGICAL_WIDTH, NYAM_LOGICAL_HEIGHT);
         runRuntime.saveRoomState();
         disposeRunRuntime();
         floor.setCurrentRoomIndex(link.getRoomIndex());
