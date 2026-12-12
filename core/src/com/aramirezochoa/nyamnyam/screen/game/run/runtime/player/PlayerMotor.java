@@ -8,6 +8,7 @@ import com.aramirezochoa.nyamnyam.screen.game.room.TerrainQueries;
 import com.aramirezochoa.nyamnyam.screen.game.run.CharacterStats.Stat;
 import com.aramirezochoa.nyamnyam.screen.game.run.actor.DirectionType;
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.Actor;
+import com.aramirezochoa.nyamnyam.screen.game.run.runtime.GroundMovement;
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.Intent;
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.Motion;
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.Rebound;
@@ -82,6 +83,9 @@ public final class PlayerMotor implements Rebound {
         airJumpReady = true;
     }
 
+    private static final GroundMovement GROUND_MOVEMENT =
+            new GroundMovement(NYAM_GROUND_ACCELERATION_SECONDS, NYAM_GROUND_BRAKING_SECONDS);
+
     @Override public void update(float deltaTime, Actor actor) {
         if (actor.getComponent(PlayerComponent.class).isDefeated()) {
             if (lowGapEdge != null) finishLowGapEntry(actor);
@@ -133,26 +137,10 @@ public final class PlayerMotor implements Rebound {
         float targetMovement = intent.horizontal * maxMovement;
         if (motion.grounded) {
             float currentMovement = motion.velocity.x - motion.inertia.x;
-            targetMovement = approachGroundMovement(currentMovement, targetMovement, maxMovement, deltaTime);
+            targetMovement = GROUND_MOVEMENT.approach(currentMovement, targetMovement, maxMovement, deltaTime);
         }
         motion.setMovementX(targetMovement);
         jumpHeld = intent.jump;
-    }
-
-    private float approachGroundMovement(float current, float target, float maxMovement, float deltaTime) {
-        float braking = maxMovement / NYAM_GROUND_BRAKING_SECONDS;
-        if (current * target < 0f) {
-            float timeToStop = Math.abs(current) / braking;
-            if (deltaTime <= timeToStop) {
-                return current - Math.copySign(braking * deltaTime, current);
-            }
-            deltaTime -= timeToStop;
-            current = 0f;
-        }
-        float rate = Math.abs(target) < Math.abs(current)
-                ? braking : maxMovement / NYAM_GROUND_ACCELERATION_SECONDS;
-        float difference = target - current;
-        return current + Math.copySign(Math.min(Math.abs(difference), rate * deltaTime), difference);
     }
 
     private void updateEdgeJump(float deltaTime, RoomInstance room, Actor actor, Intent intent) {

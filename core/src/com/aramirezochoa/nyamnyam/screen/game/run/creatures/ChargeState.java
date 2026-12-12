@@ -6,7 +6,6 @@ import com.aramirezochoa.nyamnyam.screen.game.run.actor.DirectionType;
 import com.aramirezochoa.nyamnyam.screen.game.run.ai.AiQueries;
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.Actor;
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.Intent;
-import com.badlogic.gdx.math.Rectangle;
 
 /** Advances in a fixed direction until blocked, timed out or required footing is lost. */
 final class ChargeState implements ActorBehaviorState<Actor, CreatureAction> {
@@ -14,7 +13,6 @@ final class ChargeState implements ActorBehaviorState<Actor, CreatureAction> {
     private final float duration;
     private final boolean requiresGround;
     private Actor actor;
-    private float sourceX = Float.NaN;
     private float remaining;
 
     ChargeState(float speedFactor, float duration, boolean requiresGround) {
@@ -23,19 +21,11 @@ final class ChargeState implements ActorBehaviorState<Actor, CreatureAction> {
         this.requiresGround = requiresGround;
     }
 
-    void aimAt(Actor source) { sourceX = centerX(source); }
-
     @Override public CreatureAction key() { return CreatureAction.CHARGE; }
 
     @Override public void enter(Actor actor) {
         this.actor = actor;
         remaining = duration;
-        if (!Float.isNaN(sourceX)) {
-            float offset = sourceX - centerX(actor);
-            if (offset != 0)
-                actor.getIntentComponent().getIntent().facing = offset < 0 ? DirectionType.LEFT : DirectionType.RIGHT;
-            sourceX = Float.NaN;
-        }
     }
 
     @Override public void exit() { actor = null; }
@@ -54,10 +44,5 @@ final class ChargeState implements ActorBehaviorState<Actor, CreatureAction> {
 
     @Override public int movementSign() {
         return actor == null ? 0 : (int) Math.signum(actor.getIntentComponent().getIntent().horizontal);
-    }
-
-    private static float centerX(Actor actor) {
-        Rectangle bounds = actor.getCollision().bounds;
-        return bounds.x + bounds.width / 2;
     }
 }

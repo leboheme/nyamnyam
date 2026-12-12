@@ -20,6 +20,7 @@ import com.badlogic.gdx.math.Vector2;
 import static com.aramirezochoa.nyamnyam.Constant.COLLISION_EPSILON;
 import static com.aramirezochoa.nyamnyam.Constant.GAME_MAX_LAG;
 import static com.aramirezochoa.nyamnyam.screen.game.run.PrototypeBalance.BOOF_ABANDON_CHASE_CHANCE;
+import static com.aramirezochoa.nyamnyam.screen.game.run.PrototypeBalance.BOOF_CHASE_SPEED;
 import static com.aramirezochoa.nyamnyam.screen.game.run.PrototypeBalance.BOOF_CONTACT_DAMAGE_HALVES;
 import static com.aramirezochoa.nyamnyam.screen.game.run.PrototypeBalance.BOOF_DROP_CHANCE;
 import static com.aramirezochoa.nyamnyam.screen.game.run.PrototypeBalance.BOOF_GAP_JUMP_CHANCE;
@@ -31,13 +32,15 @@ import static com.aramirezochoa.nyamnyam.screen.game.run.PrototypeBalance.BOOF_R
 import static com.aramirezochoa.nyamnyam.screen.game.run.PrototypeBalance.BOOF_RISE_CHANCE;
 import static com.aramirezochoa.nyamnyam.screen.game.run.PrototypeBalance.BOOF_WALK_MAX_SECONDS;
 import static com.aramirezochoa.nyamnyam.screen.game.run.PrototypeBalance.BOOF_WALK_MIN_SECONDS;
+import static com.aramirezochoa.nyamnyam.screen.game.run.PrototypeBalance.BOOF_WALK_SPEED;
 import static com.aramirezochoa.nyamnyam.screen.game.run.PrototypeBalance.CREATURE_INSTINCT_CHANCE_ADJUSTMENT;
 import static com.aramirezochoa.nyamnyam.screen.game.run.PrototypeBalance.ROOM_RUNTIME_GRAVITY;
 
 /** Coordinates Boof's patrol and its body contact attack. */
 final class BoofBrain implements CreatureBrain {
     private final SupportedAdvanceState patrol = new SupportedAdvanceState(CreatureAction.PATROL, 1);
-    private final SupportedAdvanceState chase = new SupportedAdvanceState(CreatureAction.CHASE, 1);
+    private final SupportedAdvanceState chase = new SupportedAdvanceState(
+            CreatureAction.CHASE, BOOF_CHASE_SPEED / BOOF_WALK_SPEED);
     private final ThinkState think = new ThinkState(this::planPatrol);
     private final DropState drop = new DropState();
     private final HopState hop = new HopState(BOOF_GAP_JUMP_SPEED, BOOF_GAP_JUMP_X_FACTOR);
@@ -126,17 +129,16 @@ final class BoofBrain implements CreatureBrain {
 
         Intent intent = actor.getIntentComponent().getIntent();
         intent.facing = offset > 0 ? DirectionType.RIGHT : DirectionType.LEFT;
-        float speed = actor.getComponent(CreatureComponent.class).getWalkSpeed();
-        float step = speed * dt;
+        float step = BOOF_CHASE_SPEED * dt;
         // Limit the final step to the remembered point, including its support check.
         float travel = Math.min(Math.abs(offset), step);
         if (travel == 0) return;
-        if (states.update(actor, travel / speed) != ActorStateSignal.COMPLETE) {
+        if (states.update(actor, travel / BOOF_CHASE_SPEED) != ActorStateSignal.COMPLETE) {
             intent.horizontal *= travel / step;
             return;
         }
         if (!AiQueries.hasWallAhead(actor, intent.facing, travel)
-                && canCrossGap(actor, intent.facing, speed, 3)) {
+                && canCrossGap(actor, intent.facing, BOOF_WALK_SPEED, 3)) {
             states.transitionTo(hop.key(), actor);
         } else if (!visible) {
             states.transitionTo(think.key(), actor);

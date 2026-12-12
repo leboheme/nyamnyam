@@ -19,6 +19,7 @@ final class HopperBrain implements CreatureBrain {
     private final SupportedAdvanceState follow = new SupportedAdvanceState(CreatureAction.FOLLOW, 1);
     private final ForwardJumpState hop = new ForwardJumpState(HOPPER_PATROL_JUMP_SPEED);
     private final WaitState windup = new WaitState(CreatureAction.BITE_WARNING, HOPPER_ATTACK_WINDUP_SECONDS);
+    private final WaitState recovery = new WaitState(CreatureAction.RECOVER, HOPPER_ATTACK_RECOVERY_SECONDS);
     private final BiteChargeState charge = new BiteChargeState(
             new ChargeState(HOPPER_CHARGE_SPEED_FACTOR, HOPPER_CHARGE_SECONDS, false),
             CombatShape.relativeRectangle(new Rectangle(0.5f, 0, 0.65f, 1), 0));
@@ -32,7 +33,9 @@ final class HopperBrain implements CreatureBrain {
         states.register(charge.key(), charge);
         states.onEnd(hop.key(), patrol.key());
         states.onEnd(windup.key(), charge.key());
-        states.onEnd(charge.key(), patrol.key());
+        states.register(recovery.key(), recovery);
+        states.onEnd(charge.key(), recovery.key());
+        states.onEnd(recovery.key(), patrol.key());
     }
 
     @Override
@@ -44,6 +47,11 @@ final class HopperBrain implements CreatureBrain {
             states.update(actor, dt);
         }
         vision.setDirection(actor.getIntentComponent().getIntent().facing);
+    }
+
+    @Override
+    public boolean onHit(Actor actor, ActorStateMachine<Actor, CreatureAction> states, Actor source) {
+        return states.is(recovery.key());
     }
 
     private void advance(Actor actor, ActorStateMachine<Actor, CreatureAction> states,

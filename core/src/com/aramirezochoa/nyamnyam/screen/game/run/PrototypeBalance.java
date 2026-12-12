@@ -21,16 +21,24 @@ public final class PrototypeBalance {
     public static final float WALKER_MOVE_MIN_SECONDS = 0.35f;
     public static final float WALKER_MOVE_MAX_SECONDS = 0.8f;
     public static final float WALKER_OBSERVE_SIDE_SECONDS = 1f;
-    public static final float WALKER_PANIC_SECONDS = 5f;
+    public static final float WALKER_PANIC_SECONDS = 2.25f;
+    public static final float WALKER_BITE_WARNING_SECONDS = 0.15f;
+    public static final float WALKER_BITE_CHARGE_SECONDS = 0.65f;
+    public static final float WALKER_EXPLOSIVE_WARNING_SECONDS = 0.15f;
+    public static final float WALKER_EXPLOSIVE_CHARGE_SECONDS = 0.75f;
+    public static final float WALKER_CHARGE_RECOVERY_SECONDS = 0.4f;
     public static final float WALKER_RUN_SPEED_FACTOR = 2f;
     public static final float WALKER_BURST_RADIUS_TILES = 0.75f;
     public static final float WALKER_BURST_VISUAL_SECONDS = 0.25f;
 
     public static final float DUMMY_PATROL_SPEED = 1.0f;
+    public static final float CREATURE_GROUND_ACCELERATION_SECONDS = 0.18f;
+    public static final float CREATURE_GROUND_BRAKING_SECONDS = 0.04f;
     public static final float CREATURE_HURT_SECONDS = 0.18f;
     public static final float CREATURE_DAMAGE_BLINK_SECONDS = 0.06f;
 
     public static final float BOOF_WALK_SPEED = 1.71875f;
+    public static final float BOOF_CHASE_SPEED = 2.15f;
     public static final float BOOF_WALK_MIN_SECONDS = 1.5f;
     public static final float BOOF_WALK_MAX_SECONDS = 3.5f;
     public static final float BOOF_GAP_JUMP_SPEED = 7.1875f;
@@ -58,7 +66,8 @@ public final class PrototypeBalance {
     public static final float HOPPER_VISION_HALF_ANGLE_DEGREES = 60f;
     public static final int HOPPER_VISIBLE_SAMPLES = 1;
     public static final float HOPPER_ATTACK_RANGE_TILES = 1.5f;
-    public static final float HOPPER_ATTACK_WINDUP_SECONDS = 0.2f;
+    public static final float HOPPER_ATTACK_WINDUP_SECONDS = 0.4f;
+    public static final float HOPPER_ATTACK_RECOVERY_SECONDS = 0.6f;
     public static final float HOPPER_CHARGE_SECONDS = 0.45f;
     public static final float HOPPER_CHARGE_SPEED_FACTOR = 2.5f;
 

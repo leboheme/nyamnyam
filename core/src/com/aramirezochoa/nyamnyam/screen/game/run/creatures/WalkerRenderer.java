@@ -12,6 +12,8 @@ final class WalkerRenderer implements CreaturePresentationRenderer.Sprite {
     private static final String[] X = {"#...#", ".#.#.", "..#..", ".#.#.", "#...#"};
     private static final String[] H = {"#...#", "#...#", "#####", "#...#", "#...#"};
 
+    private static final String[] WARNING = {"#", "#", "#", ".", "#"};
+
     private final TextureRegion sprite;
     private final TextureRegion pixel;
     private final String[] symbol;
@@ -38,6 +40,12 @@ final class WalkerRenderer implements CreaturePresentationRenderer.Sprite {
         if (symbol != null) drawSymbol(batch, symbol, center, labelY);
 
         float color = batch.getPackedColor();
+        CreatureAction action = actor.getComponent(CreatureBehaviorComponent.class).currentAction();
+        if (action == CreatureAction.BITE_WARNING || action == CreatureAction.EXPLOSION_WARNING) {
+            boolean explosive = action == CreatureAction.EXPLOSION_WARNING;
+            batch.setColor(1f, explosive ? 0.2f : 0.75f, 0.1f, 1f);
+            drawSymbol(batch, WARNING, center, labelY + 0.375f);
+        }
         batch.setColor(0, 0, 0, 1);
         boolean right = actor.getIntentComponent().getIntent().facing == DirectionType.RIGHT;
         float tip = center + (right ? 0.09375f : -0.15625f);

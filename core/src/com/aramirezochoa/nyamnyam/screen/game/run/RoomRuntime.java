@@ -132,7 +132,7 @@ final class RoomRuntime {
             return;
         }
         world.update(deltaTime);
-        intentSystem.apply(world);
+        intentSystem.apply(world, deltaTime);
         lastIntendedX = player.getIntentComponent().getIntent().horizontal;
         var playerBounds = player.getCollision().bounds;
         previousPlayerCenterX = playerBounds.x + playerBounds.width / 2f;

@@ -8,31 +8,39 @@ import static com.aramirezochoa.nyamnyam.screen.game.run.PrototypeBalance.*;
 
 /** Orchestrates Walker B's patrol and bite charge. */
 final class WalkerBBrain implements CreatureBrain {
+    private final WaitState warning = new WaitState(CreatureAction.BITE_WARNING, WALKER_BITE_WARNING_SECONDS);
+    private final WaitState recovery = new WaitState(CreatureAction.RECOVER, WALKER_CHARGE_RECOVERY_SECONDS);
     private final PatrolState patrol = new PatrolState(WALKER_MOVE_MIN_SECONDS, WALKER_MOVE_MAX_SECONDS,
             WALKER_OBSERVE_SIDE_SECONDS);
     private final BiteChargeState charge = new BiteChargeState(
-            new ChargeState(WALKER_RUN_SPEED_FACTOR, Float.POSITIVE_INFINITY, true), CombatShape.body());
+            new ChargeState(WALKER_RUN_SPEED_FACTOR, WALKER_BITE_CHARGE_SECONDS, true), CombatShape.body());
 
     @Override public void init(Actor actor, ActorStateMachine<Actor, CreatureAction> states) {
         states.register(patrol.key(), patrol);
         states.register(charge.key(), charge);
-        states.onEnd(charge.key(), patrol.key());
+        states.register(warning.key(), warning);
+        states.register(recovery.key(), recovery);
+        states.onEnd(warning.key(), charge.key());
+        states.onEnd(charge.key(), recovery.key());
+        states.onEnd(recovery.key(), patrol.key());
     }
 
     @Override public boolean onHit(Actor actor, ActorStateMachine<Actor, CreatureAction> states,
                                    Actor source) {
-        return states.is(charge.key()) || charge(actor, states, source);
+        return states.is(warning.key()) || states.is(charge.key()) || states.is(recovery.key())
+                || warn(actor, states, source);
     }
 
     @Override public void onWear(Actor actor, ActorStateMachine<Actor, CreatureAction> states,
                                  Actor source, float remaining) {
-        charge(actor, states, source);
+        warn(actor, states, source);
     }
 
-    private boolean charge(Actor actor, ActorStateMachine<Actor, CreatureAction> states,
+    private boolean warn(Actor actor, ActorStateMachine<Actor, CreatureAction> states,
                            Actor source) {
         if (source == null || !states.is(patrol.key())) return false;
-        charge.aimAt(source);
-        return states.transitionTo(charge.key(), actor);
+        if (!states.transitionTo(warning.key(), actor)) return false;
+        warning.faceSource(actor, source);
+        return true;
     }
 }

@@ -22,8 +22,6 @@ final class BiteChargeState implements ActorBehaviorState<Actor, CreatureAction>
         this.box = box;
     }
 
-    void aimAt(Actor source) { charge.aimAt(source); }
-
     @Override public CreatureAction key() { return charge.key(); }
 
     @Override public void enter(Actor actor) {

@@ -2,7 +2,9 @@ package com.aramirezochoa.nyamnyam.screen.game.run.creatures;
 
 import com.aramirezochoa.nyamnyam.screen.game.run.actor.ActorBehaviorState;
 import com.aramirezochoa.nyamnyam.screen.game.run.actor.ActorStateSignal;
+import com.aramirezochoa.nyamnyam.screen.game.run.actor.DirectionType;
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.Actor;
+import com.badlogic.gdx.math.Rectangle;
 
 final class WaitState implements ActorBehaviorState<Actor, CreatureAction> {
     private final CreatureAction key;
@@ -15,7 +17,19 @@ final class WaitState implements ActorBehaviorState<Actor, CreatureAction> {
     }
 
     @Override public CreatureAction key() { return key; }
-    @Override public void enter(Actor actor) { remaining = duration; }
+    @Override public void enter(Actor actor) {
+        remaining = duration;
+        actor.getIntentComponent().getIntent().horizontal = 0;
+    }
+
+    void faceSource(Actor actor, Actor source) {
+        Rectangle body = actor.getCollision().bounds;
+        Rectangle other = source.getCollision().bounds;
+        float offset = (other.x + other.width / 2) - (body.x + body.width / 2);
+        if (offset != 0) {
+            actor.getIntentComponent().getIntent().facing = offset < 0 ? DirectionType.LEFT : DirectionType.RIGHT;
+        }
+    }
     @Override public int movementSign() { return 0; }
 
     @Override

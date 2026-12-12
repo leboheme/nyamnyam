@@ -9,6 +9,7 @@ import com.aramirezochoa.nyamnyam.screen.game.run.runtime.AttackComponent;
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.CollisionLayer;
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.CombatComponent;
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.CombatShape;
+import com.aramirezochoa.nyamnyam.screen.game.run.runtime.GroundMovement;
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.Hurtboxes;
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.IntentComponent;
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.ResistanceComponent;
@@ -32,6 +33,8 @@ public final class CreatureFactory {
         actor.getCollision().layer = CollisionLayer.ENEMY;
         actor.getMotion().affectedByGravity = true;
         actor.addComponent(new CreatureComponent(type, layoutSpawnIndex));
+        actor.addComponent(new GroundMovement(CREATURE_GROUND_ACCELERATION_SECONDS,
+                CREATURE_GROUND_BRAKING_SECONDS));
         actor.addComponent(new IntentComponent());
         actor.addComponent(new ResistanceComponent(type.getResistance()));
         actor.addComponent(new WearReceiver());
