@@ -104,7 +104,9 @@ public final class PlayerRenderer implements Renderer, ActorComponent {
         }
         if (!player.isDefeated() && !player.canReceiveHit()
                 && ((int) (presentationTime / FRAME_SECONDS) & 1) != 0) return;
-        int animation = player.isDefeated() ? 4 : action >= 0 ? action : animationFor(actor.getMotion());
+        PlayerMotor motor = actor.getComponent(PlayerMotor.class);
+        int animation = player.isDefeated() ? 4 : action >= 0 ? action
+                : motor.isEnteringLowGap() ? 1 : animationFor(actor.getMotion());
         if (animation != currentAnimation) {
             currentAnimation = animation;
             elapsed = 0;
@@ -117,7 +119,6 @@ public final class PlayerRenderer implements Renderer, ActorComponent {
                 ? frameNumber % frames.size : Math.min(frames.size - 1, frameNumber);
         TextureRegion frame = frames.get(index);
         Transform transform = actor.getTransform();
-        PlayerMotor motor = actor.getComponent(PlayerMotor.class);
         float heightScale = motor.isCrouched() ? 0.5f : 1f;
         float recovery = bite == null ? 0 : bite.recoveryProgress();
         float shake = !player.isDefeated() && recovery > 0

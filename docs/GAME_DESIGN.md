@@ -139,6 +139,8 @@ Para un canto vertical, el contacto se mide con el 35 % lateral de la caja de Ny
 
 Nyam también puede rebotar en un canto al caer tras salir caminando de un apoyo. El rebote admite una pulsación hasta 0,06 s antes de tocar la franja o hasta 0,06 s después de dejarla. En SLAB, la pulsación tardía admite hasta 0,1 tile de corrección hacia el hueco.
 
+En la boca de un paso de media tile bajo `UPPER_HALF`, el canto especial sustituye al rebote lateral normal y usa una franja vertical de una tile, centrada en la altura del apoyo: media tile queda junto al apoyo y media dentro del hueco. Una nueva pulsación aérea de salto junto a ese canto consume la carga de doble salto e inicia una entrada asistida automática: Nyam asciende con su cuerpo completo por fuera del apoyo, se sujeta al borde, se agacha y avanza dentro del paso. El movimiento es continuo y conserva los contactos de combate. La postura reducida solo aparece al quedar sujeto al canto, nunca durante un salto libre. Termina agachado sobre el apoyo y se incorpora al salir cuando haya espacio. Si la entrada no tiene espacio libre, no se inicia.
+
 Ataques enemigos con preparación/ejecución/recuperación quedan para una iteración posterior.
 
 El alcance ofensivo y las habilidades de movimiento de cada protagonista se definen en [CHARACTERS.md](CHARACTERS.md).

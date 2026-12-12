@@ -152,14 +152,9 @@ final class NavigationDebugRenderer {
         for (int row = 0; row < room.getHeight(); row++) {
             for (int col = 0; col < room.getWidth(); col++) {
                 for (RoomLowGapEdge edge : room.getLowGapEdgesAt(col, row)) {
-                    float x = edge.lipX(), y = edge.supportY();
-                    float direction = edge.side() == RoomLowGapEdge.Side.LEFT ? 1f : -1f;
-                    renderer.line(x, y, x, y + tile / 2f);
-                    renderer.line(x, y + tile / 4f, x + direction * tile / 4f, y + tile / 4f);
-                    renderer.line(x + direction * tile / 4f, y + tile / 4f,
-                            x + direction * tile / 8f, y + tile / 8f);
-                    renderer.line(x + direction * tile / 4f, y + tile / 4f,
-                            x + direction * tile / 8f, y + 3f * tile / 8f);
+                    float x = edge.side() == RoomLowGapEdge.Side.LEFT
+                            ? edge.lipX() - tile * 0.1f : edge.lipX();
+                    renderer.rect(x, edge.supportY() - tile / 2f, tile * 0.1f, tile);
                 }
             }
         }
