@@ -119,6 +119,7 @@ public class RunRuntime {
             if (actorDebug) {
                 navigationDebugRenderer.renderActors(roomRuntime.getWorld(), projection);
                 navigationDebugRenderer.renderLedges(room, projection);
+                navigationDebugRenderer.renderLowGapEdges(room, projection);
                 navigationDebugRenderer.renderResistance(roomRuntime.getWorld(), entityBatch, debugResistanceFont);
             }
         } finally {

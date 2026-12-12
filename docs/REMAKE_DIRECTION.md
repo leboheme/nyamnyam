@@ -64,6 +64,8 @@ El tileset `room-tools/materials-32.tsx` asigna SOLID, PLATFORM, SLAB y UPPER_HA
 
 `RoomInstance` cachea los laterales expuestos de superficies con espacio jugable encima. Al mutar el terreno actualiza la celda, sus vecinos laterales y el inferior. Al pulsar salto se consultan únicamente las celdas que toca el cuerpo lógico. Nyam usa 28×28 para terreno y conserva su sprite de atlas y su hitbox de contactos con inset.
 
+`RoomInstance.getLowGapEdgesAt(col, row)` devuelve los cantos laterales de un apoyo SOLID o SLAB que tenga `UPPER_HALF` justo encima y dos celdas de aproximación despejadas en ese lateral. Cada `RoomLowGapEdge` conserva el lado de entrada, la X del canto y la altura del apoyo en tiles. La room actualiza estos cantos con las mutaciones locales del terreno. Esos cantos sustituyen los de rebote ordinario en la misma boca, tanto en el apoyo como en el techo. F10 los muestra en ámbar y con una flecha hacia el paso; son geometría de diagnóstico para la futura entrada asistida.
+
 `PlayerMotor` gestiona la disponibilidad del doble salto según las [reglas de movilidad](GAME_DESIGN.md#movimiento-y-terreno--prueba-provisional). La altura del doble salto y del rebote sobre burbujas se ajusta en `PrototypeBalance.NYAM_REBOUND_JUMP_APEX_TILES`.
 
 Al ejecutar el rebote, el motor registra el apoyo para la animación. SIDE indica un canto lateral y guarda la dirección desde Nyam hacia el canto. TOP indica una plataforma sobre Nyam y BOTTOM una burbuja debajo. El dato se limpia al recuperar suelo o cambiar de sala.

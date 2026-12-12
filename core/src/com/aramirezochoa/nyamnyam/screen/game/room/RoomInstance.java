@@ -10,6 +10,7 @@ public class RoomInstance {
     private static final float VERTICAL_LEDGE_THICKNESS_IN_TILES = 0.1f;
     private static final float HORIZONTAL_LEDGE_THICKNESS_IN_TILES = 0.2f;
     private static final RoomLedge[] NO_LEDGES = new RoomLedge[0];
+    private static final RoomLowGapEdge[] NO_LOW_GAP_EDGES = new RoomLowGapEdge[0];
     private static final AirJumpSupport LEFT_AIR_JUMP = new AirJumpSupport(RoomLedge.Side.LEFT, null);
     private static final AirJumpSupport RIGHT_AIR_JUMP = new AirJumpSupport(RoomLedge.Side.RIGHT, null);
     private static final AirJumpSupport TOP_AIR_JUMP = new AirJumpSupport(RoomLedge.Side.TOP, null);
@@ -24,6 +25,7 @@ public class RoomInstance {
     private final boolean[][] playableCells;
     private final TileType[][] collisionTypes;
     private final RoomLedge[][][] ledges;
+    private final RoomLowGapEdge[][][] lowGapEdges;
     private final RoomLayout layout;
     private boolean combatCleared;
     private final Array<RoomAttractor> attractors;
@@ -49,12 +51,16 @@ public class RoomInstance {
         materials = new RoomMaterial[height][width];
         collisionTypes = new TileType[height][width];
         ledges = new RoomLedge[height][width][];
+        lowGapEdges = new RoomLowGapEdge[height][width][];
         for (int y = 0; y < height; y++) {
             System.arraycopy(sourceMaterials[y], 0, materials[y], 0, width);
         }
         rebuildCollisionCache();
         for (int y = 0; y < height; y++) {
-            for (int x = 0; x < width; x++) refreshLedgeAt(x, y);
+            for (int x = 0; x < width; x++) {
+                refreshLedgeAt(x, y);
+                refreshLowGapEdgesAt(x, y);
+            }
         }
     }
 
@@ -109,6 +115,12 @@ public class RoomInstance {
     public Iterable<RoomLedge> getLedgesAt(int x, int y) {
         checkCoordinates(x, y);
         return Arrays.asList(ledges[y][x]);
+    }
+
+    /** Exposed passage lips on the supporting cell; independent of actor movement. */
+    public Iterable<RoomLowGapEdge> getLowGapEdgesAt(int x, int y) {
+        checkCoordinates(x, y);
+        return Arrays.asList(lowGapEdges[y][x]);
     }
 
     /** Inspect cells whose edge strips can touch the terrain body. */
@@ -175,6 +187,35 @@ public class RoomInstance {
         refreshLedgeAt(x, y + 1);
         refreshLedgeAt(x - 1, y + 1);
         refreshLedgeAt(x + 1, y + 1);
+        refreshLowGapEdgesAt(x, y);
+        refreshLowGapEdgesAt(x - 1, y);
+        refreshLowGapEdgesAt(x + 1, y);
+        refreshLowGapEdgesAt(x, y + 1);
+        refreshLowGapEdgesAt(x - 1, y + 1);
+        refreshLowGapEdgesAt(x + 1, y + 1);
+    }
+
+    private void refreshLowGapEdgesAt(int x, int y) {
+        if (x < 0 || x >= width || y < 0 || y >= height) return;
+        lowGapEdges[y][x] = NO_LOW_GAP_EDGES;
+        boolean left = isLowGapSide(x, y, -1);
+        boolean right = isLowGapSide(x, y, 1);
+        if (!left && !right) return;
+        float tileLeft = (x + 1) * tileSize;
+        float supportY = (height - y + 1) * tileSize;
+        RoomLowGapEdge[] edges = new RoomLowGapEdge[left && right ? 2 : 1];
+        if (left) edges[0] = new RoomLowGapEdge(RoomLowGapEdge.Side.LEFT, tileLeft, supportY);
+        if (right) edges[edges.length - 1] = new RoomLowGapEdge(RoomLowGapEdge.Side.RIGHT,
+                tileLeft + tileSize, supportY);
+        lowGapEdges[y][x] = edges;
+    }
+
+    private boolean isLowGapSide(int x, int y, int side) {
+        if (x < 0 || x >= width || y <= 0 || y >= height) return false;
+        RoomMaterial support = materials[y][x];
+        return (support == RoomMaterial.SOLID || support == RoomMaterial.SLAB)
+                && materials[y - 1][x] == RoomMaterial.UPPER_HALF
+                && isEmptyPlayable(x + side, y) && isEmptyPlayable(x + side, y - 1);
     }
 
     private void refreshLedgeAt(int x, int y) {
@@ -195,8 +236,10 @@ public class RoomInstance {
             float thickness = tileSize * VERTICAL_LEDGE_THICKNESS_IN_TILES;
             float edgeBottom = material == RoomMaterial.UPPER_HALF ? tileBottom + tileSize / 2f : tileBottom;
             float edgeHeight = material == RoomMaterial.UPPER_HALF ? tileSize / 2f : tileSize;
-            boolean left = isOpenLedgeSide(material, x - 1, y);
-            boolean right = isOpenLedgeSide(material, x + 1, y);
+            boolean left = isOpenLedgeSide(material, x - 1, y)
+                    && !isLowGapSide(x, material == RoomMaterial.UPPER_HALF ? y + 1 : y, -1);
+            boolean right = isOpenLedgeSide(material, x + 1, y)
+                    && !isLowGapSide(x, material == RoomMaterial.UPPER_HALF ? y + 1 : y, 1);
             if (!left && !right) return;
             RoomLedge[] edges = new RoomLedge[left && right ? 2 : 1];
             if (left) edges[0] = new RoomLedge(RoomLedge.Side.LEFT,
