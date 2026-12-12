@@ -31,8 +31,8 @@ public final class PlayerFactory {
         actor.addComponent(new IntentComponent());
         actor.addComponent(new BubbleInteraction(new Rectangle(0, 0, 1, 1),
                 BubbleInteraction.Response.DIRECTIONAL));
-        PlayerBiteController bite = actor.addComponent(new PlayerBiteController(actor, atlas, media, runState.getActiveCooldown()));
-        ActorBehaviorComponent.attach(actor, new PlayerController(bite));
+        PlayerShotController shot = actor.addComponent(new PlayerShotController(actor, atlas, media));
+        ActorBehaviorComponent.attach(actor, new PlayerController(shot));
         actor.addComponent(new PlayerMotor(media));
         PlayerRenderer renderer = actor.addComponent(new PlayerRenderer(atlas));
         actor.setRenderer(renderer);

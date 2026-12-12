@@ -22,7 +22,7 @@ import com.aramirezochoa.nyamnyam.screen.game.run.runtime.RoomSimulationContext;
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.bubble.BubbleComponent;
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.bubble.BubbleFactory;
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.effect.EffectFactory;
-import com.aramirezochoa.nyamnyam.screen.game.run.runtime.player.PlayerBiteController;
+import com.aramirezochoa.nyamnyam.screen.game.run.runtime.player.PlayerShotController;
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.player.PlayerComponent;
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.player.PlayerFactory;
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.player.PlayerRenderer;
@@ -137,7 +137,7 @@ final class RoomRuntime {
         var playerBounds = player.getCollision().bounds;
         previousPlayerCenterX = playerBounds.x + playerBounds.width / 2f;
         physicsSystem.update(deltaTime);
-        player.getComponent(PlayerBiteController.class).resolvePendingAttack();
+        player.getComponent(PlayerShotController.class).resolvePendingAttack();
         combatSystem.update(world);
         world.cleanup();
         if (health.isDefeated()) return;

@@ -31,28 +31,18 @@ En las consultas `sense` de las criaturas, Luck añade `0,10 × (1 − Luck)` a 
 
 ## Nyam
 
-Nyam muerde de cerca y dispara un Beam como activo inicial. Puede crear burbujas para apoyarse y rebotar, o capturar a una criatura y acercarse para morder su burbuja. La sacudida de morros indica la recuperación tras el lanzamiento.
+### Ataque principal
 
-### Mordisco
-
-El mordisco puede acertar durante los **120 ms** del cierre de los dientes de aire y alcanza a un objetivo por ataque. El área frontal cubre la altura de Nyam según su postura. La dentellada sigue a Nyam y conserva la dirección de inicio. El ataque aplica `Damage × 1` tanto a una criatura libre como al cautivo de una burbuja que reviente con el mordisco.
-
-- **Intervalo entre mordiscos** = `1 ÷ Cadence` segundos. Nyam empieza con **1,25 s**. La cadencia del mordisco no tiene un techo adicional.
-- **Alcance frontal** = `1,05 × (1 + (Range − 3) ÷ (Range + 9))` tiles, medido desde el borde del cuerpo. Son **0,975 tiles** al empezar, **0,7** en el mínimo y un alcance que se aproxima a **2,1 tiles** con valores extremos.
-
-### Activo: Beam
-
-Nyam dispara el Beam en la dirección hacia la que mira al pulsar. Cada uso tiene el alcance y el efecto completos.
+Nyam dispara el Beam en la dirección del ataque. Mantener el control repite el disparo.
 
 | Magnitud | Regla | Con los stats iniciales |
 | --- | --- | --- |
-| Cooldown del activo | `0,12 + 3,88 ÷ ∛Cadence` segundos | **4,30 s** |
-| Alcance desde el origen del Beam | `2 + Range` tiles | **4,2 tiles** |
+| Intervalo entre disparos | `1 ÷ Cadence` segundos | **1,25 s** |
+| Alcance desde el origen | `2 + Range` tiles | **4,2 tiles** |
 | Desgaste si la captura falla | `Damage` | **3** |
-| Velocidad del Beam | `7 × (1 + 0,2 × (Power − 1))` tiles/s | **7 tiles/s** |
-| Recuperación del mordisco | `1,5 ÷ (1 + 0,3 × Power)` segundos | **1,15 s** |
+| Velocidad | `7 × (1 + 0,2 × (Power − 1))` tiles/s | **7 tiles/s** |
 
-En el mínimo de Power, el Beam viaja a **5,95 tiles/s** y la recuperación del mordisco dura **1,40 s**. El Beam intenta capturar al acertar y conserva la resistencia si lo consigue. Si el objetivo es inmune o la captura falla, se aplica desgaste. Si alcanza su límite o topa con terreno, se convierte en burbuja vacía.
+Consulta el [ciclo básico de combate](GAME_DESIGN.md#p7a--ciclo-básico-de-combate) para las reglas de captura.
 
 ### Movimiento
 

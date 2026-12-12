@@ -7,16 +7,16 @@ import com.aramirezochoa.nyamnyam.screen.game.run.runtime.Actor;
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.Intent;
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.RoomSimulationContext;
 
-import static com.aramirezochoa.nyamnyam.screen.game.run.PrototypeBalance.NYAM_MELEE_FACING_GRACE_SECONDS;
+import static com.aramirezochoa.nyamnyam.screen.game.run.PrototypeBalance.NYAM_SHOT_FACING_GRACE_SECONDS;
 
 /** Copies sampled player controls into the actor's current-frame intention. */
 public final class PlayerController implements ActorController<Actor> {
-    private final PlayerBiteController bite;
+    private final PlayerShotController shot;
     private Intent intent;
-    private float meleeFacingGrace;
+    private float shotFacingGrace;
 
-    PlayerController(PlayerBiteController bite) {
-        this.bite = bite;
+    PlayerController(PlayerShotController shot) {
+        this.shot = shot;
     }
 
     @Override public void init(Actor actor) {
@@ -30,17 +30,17 @@ public final class PlayerController implements ActorController<Actor> {
         intent.jump = input.jump;
         intent.crouch = input.crouch;
         updateFacing(deltaTime, input);
-        bite.updateInput(deltaTime, intent.facing, input);
+        shot.updateInput(deltaTime, intent.facing, input);
     }
 
     private void updateFacing(float deltaTime, PlayerInput input) {
-        if (input.meleeAimHeld) {
-            meleeFacingGrace = NYAM_MELEE_FACING_GRACE_SECONDS;
-            if (input.meleeDirection != null) intent.facing = input.meleeDirection;
+        if (input.shotAimHeld) {
+            shotFacingGrace = NYAM_SHOT_FACING_GRACE_SECONDS;
+            if (input.shotDirection != null) intent.facing = input.shotDirection;
             return;
         }
-        meleeFacingGrace = Math.max(0, meleeFacingGrace - deltaTime);
-        if (meleeFacingGrace == 0 && intent.horizontal != 0) {
+        shotFacingGrace = Math.max(0, shotFacingGrace - deltaTime);
+        if (shotFacingGrace == 0 && intent.horizontal != 0) {
             intent.facing = intent.horizontal > 0 ? DirectionType.RIGHT : DirectionType.LEFT;
         }
     }
