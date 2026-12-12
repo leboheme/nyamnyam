@@ -80,12 +80,24 @@ Para actualizar la hoja de revisión, ejecutar `aseprite -b art_files/actors/nya
 
 El beam conserva su [fuente Aseprite](../art_files/actors/nyam/beam.aseprite) con los tags `flight` e `impact`. Se exporta como hoja horizontal de frames de 32×32 px en `assets/data/game/nyam-beam.png`.
 
-La limpieza retira el cuerpo bípedo anterior, sus comparativas y previews y los assets del mordisco retirado. El rediseño visual se aplica a Nyam. Las criaturas conservan sus fuentes actuales.
+La limpieza retira el cuerpo bípedo anterior, sus comparativas y previews y los assets del mordisco retirado. La fuente de Nyam conserva sus poses y su escala al exportar las criaturas.
 
-## Criaturas del prototipo
+## Criaturas redondas en Aseprite
 
-Cada especie jugable y el Dummy tienen una [fuente Aseprite](../art_files/actors/creatures) con poses orientadas a la derecha. La [comparativa animada](../art_files/actors/creatures/actions.gif) reúne Walker, respondón, explosivo, Hopper, Boof y Dummy, de izquierda a derecha.
+La [guía visual](../art_files/actors/creatures/reference/design-reference.png) define las cinco especies actuales de esta pasada. Walker es un ratoncito crema y lavanda, Walker B usa coral y expresión enfadada, Walker X es una bolita amarilla moteada con mecha, Hopper es un glotón redondo con orejas largas y Boof una masa crema con manchas moradas y una lengua grande.
 
-Cada tag identifica una acción visual. Todos incluyen `idle`, `walk`, `hurt` y `dead`. Los demás tags corresponden a la conducta de cada especie. El aviso se dibuja dentro del frame para conservar su posición respecto a la cabeza. Alinear los pies al borde inferior del canvas y mantener la escala de píxeles de mundo al exportar.
+La [comparativa estática](../art_files/actors/creatures/comparison.png) y la [comparativa animada](../art_files/actors/creatures/actions.gif) muestran Nyam, Walker, Walker B, Walker X, Hopper y Boof de izquierda a derecha, a la misma escala de píxeles por metro. La carpeta [reference](../art_files/actors/creatures/reference) conserva las hojas generadas con ImageGen y los prompts usados.
 
-Desde la raíz, por ejemplo, `aseprite -b art_files/actors/creatures/hopper.aseprite --sheet assets/data/game/creature-hopper.png --sheet-type horizontal`. El atlas indexa los frames por especie y tag, empezando en cero para cada tag. Actualizar esas regiones si cambia la distribución de la hoja. La cadencia del prototipo es de 100 ms por frame.
+| Especie | Canvas Aseprite | Altura visible de reposo | Frames |
+| --- | --- | --- | --- |
+| Walker | 32×32 px | 18 px, equivalentes a 0,5625 m | 15 |
+| Walker B | 32×32 px | 18 px | 20 |
+| Walker X | 32×32 px | 18 px, incluyendo la mecha | 20 |
+| Hopper | 40×40 px | 27 px, la altura de Nyam | 30 |
+| Boof | 52×52 px | 32 px, equivalentes a 1 m | 23 |
+
+Los canvas incluyen margen para las orejas, la lengua y los avisos. El tamaño visible lo determina la silueta. Todos los frames usan 32 px por metro y apoyo en el borde inferior del canvas. Las [dimensiones físicas](REMAKE_DIRECTION.md#materiales-y-doble-salto) pertenecen a la simulación.
+
+Las [fuentes editables](../art_files/actors/creatures) conservan los tags de comportamiento existentes. Todas incluyen `idle`, `walk`, `hurt` y `dead`. Walker añade `rush`. Sus variantes añaden `warn`, `charge` y `recover`. Hopper y Boof tienen poses de ascenso y caída. Boof conserva ocho poses de reposo con respiración y movimiento de lengua. La pose `dead` es el cuerpo ya derrotado que usa el efecto de remate al aterrizar. La cadencia visual es de 100 ms por frame.
+
+Después de editar las fuentes, ejecutar `python3 tools/export_creatures.py` con Aseprite en PATH. El exportador valida los cinco sprites antes de escribir los PNG y las regiones `CREATURE_*` del atlas. Comparte el compilador de atlas con `tools/export_nyam.py`. El Dummy conserva su fuente y su página de atlas propias.

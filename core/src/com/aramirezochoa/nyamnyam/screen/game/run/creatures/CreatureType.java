@@ -7,14 +7,16 @@ import com.badlogic.gdx.math.Vector2;
 
 import static com.aramirezochoa.nyamnyam.screen.game.run.PrototypeBalance.BOOF_WALK_SPEED;
 import static com.aramirezochoa.nyamnyam.screen.game.run.PrototypeBalance.DUMMY_PATROL_SPEED;
+import static com.aramirezochoa.nyamnyam.screen.game.run.PrototypeBalance.NYAM_LOGICAL_WIDTH;
+import static com.aramirezochoa.nyamnyam.screen.game.run.PrototypeBalance.NYAM_LOGICAL_HEIGHT;
 
 /** Immutable species attributes shared by creature actors. */
 public enum CreatureType {
-    WALKER(0.5f, 0.5f, CreatureSize.SMALL, RoomRole.ENEMY, Constant.ENEMY_WALK_VELOCITY, 6),
-    WALKER_B(0.5f, 0.5f, CreatureSize.SMALL, RoomRole.ENEMY, Constant.ENEMY_WALK_VELOCITY, 12),
-    WALKER_X(0.5f, 0.5f, CreatureSize.SMALL, RoomRole.ENEMY, Constant.ENEMY_WALK_VELOCITY, 12),
-    HOPPER(0.75f, 0.875f, CreatureSize.SMALL, RoomRole.ENEMY, Constant.ENEMY_WALK_VELOCITY, 6),
-    BOOF(0.875f, 0.875f, CreatureSize.SMALL, RoomRole.ENEMY, BOOF_WALK_SPEED, 9),
+    WALKER(NYAM_LOGICAL_WIDTH * 9f / 14f, NYAM_LOGICAL_HEIGHT * 9f / 14f, CreatureSize.SMALL, RoomRole.ENEMY, Constant.ENEMY_WALK_VELOCITY, 6),
+    WALKER_B(NYAM_LOGICAL_WIDTH * 9f / 14f, NYAM_LOGICAL_HEIGHT * 9f / 14f, CreatureSize.SMALL, RoomRole.ENEMY, Constant.ENEMY_WALK_VELOCITY, 12),
+    WALKER_X(NYAM_LOGICAL_WIDTH * 9f / 14f, NYAM_LOGICAL_HEIGHT * 9f / 14f, CreatureSize.SMALL, RoomRole.ENEMY, Constant.ENEMY_WALK_VELOCITY, 12),
+    HOPPER(NYAM_LOGICAL_WIDTH, NYAM_LOGICAL_HEIGHT, CreatureSize.SMALL, RoomRole.ENEMY, Constant.ENEMY_WALK_VELOCITY, 6),
+    BOOF(1f, 1f, CreatureSize.SMALL, RoomRole.ENEMY, BOOF_WALK_SPEED, 9),
     DUMMY(0.5f, 1.5f, CreatureSize.MEDIUM, RoomRole.PREY, DUMMY_PATROL_SPEED, 12);
 
     private final float width, height;
