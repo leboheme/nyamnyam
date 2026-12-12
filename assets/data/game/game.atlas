@@ -3119,7 +3119,7 @@ HOPPER_FALL
   index: -1
 
 nyam-prototype.png
-size: 1836,36
+size: 1980,36
 format: RGBA8888
 filter: Nearest,Nearest
 repeat: none
@@ -3410,72 +3410,100 @@ NYAM_BIPED_BITE
   orig: 36, 36
   offset: 0, 0
   index: 1
-NYAM_BIPED_HURT
+NYAM_BIPED_BITE
   rotate: false
   xy: 1476, 0
   size: 36, 36
   orig: 36, 36
   offset: 0, 0
-  index: 0
-NYAM_BIPED_CROUCH
+  index: 2
+NYAM_BIPED_BITE
   rotate: false
   xy: 1512, 0
   size: 36, 36
   orig: 36, 36
   offset: 0, 0
-  index: 0
-NYAM_BIPED_CRAWL
+  index: 3
+NYAM_BIPED_BITE
   rotate: false
   xy: 1548, 0
   size: 36, 36
   orig: 36, 36
   offset: 0, 0
-  index: 0
-NYAM_BIPED_CRAWL
+  index: 4
+NYAM_BIPED_BITE
   rotate: false
   xy: 1584, 0
   size: 36, 36
   orig: 36, 36
   offset: 0, 0
-  index: 1
-NYAM_BIPED_SIDE
+  index: 5
+NYAM_BIPED_HURT
   rotate: false
   xy: 1620, 0
   size: 36, 36
   orig: 36, 36
   offset: 0, 0
   index: 0
-NYAM_BIPED_SIDE
+NYAM_BIPED_CROUCH
   rotate: false
   xy: 1656, 0
   size: 36, 36
   orig: 36, 36
   offset: 0, 0
-  index: 1
-NYAM_BIPED_TOP
+  index: 0
+NYAM_BIPED_CRAWL
   rotate: false
   xy: 1692, 0
   size: 36, 36
   orig: 36, 36
   offset: 0, 0
   index: 0
-NYAM_BIPED_TOP
+NYAM_BIPED_CRAWL
   rotate: false
   xy: 1728, 0
   size: 36, 36
   orig: 36, 36
   offset: 0, 0
   index: 1
-NYAM_BIPED_BOTTOM
+NYAM_BIPED_SIDE
   rotate: false
   xy: 1764, 0
   size: 36, 36
   orig: 36, 36
   offset: 0, 0
   index: 0
-NYAM_BIPED_BOTTOM
+NYAM_BIPED_SIDE
   rotate: false
   xy: 1800, 0
+  size: 36, 36
+  orig: 36, 36
+  offset: 0, 0
+  index: 1
+NYAM_BIPED_TOP
+  rotate: false
+  xy: 1836, 0
+  size: 36, 36
+  orig: 36, 36
+  offset: 0, 0
+  index: 0
+NYAM_BIPED_TOP
+  rotate: false
+  xy: 1872, 0
+  size: 36, 36
+  orig: 36, 36
+  offset: 0, 0
+  index: 1
+NYAM_BIPED_BOTTOM
+  rotate: false
+  xy: 1908, 0
+  size: 36, 36
+  orig: 36, 36
+  offset: 0, 0
+  index: 0
+NYAM_BIPED_BOTTOM
+  rotate: false
+  xy: 1944, 0
   size: 36, 36
   orig: 36, 36
   offset: 0, 0
@@ -3537,17 +3565,52 @@ NYAM_BEAM_IMPACT
   index: 3
 
 nyam-bite.png
-size: 32,12
+size: 240,36
 format: RGBA8888
 filter: Nearest,Nearest
 repeat: none
-NYAM_BITE_TEETH
+NYAM_BITE_ACTIVE
   rotate: false
   xy: 0, 0
-  size: 32, 12
-  orig: 32, 12
+  size: 40, 36
+  orig: 40, 36
   offset: 0, 0
-  index: -1
+  index: 0
+NYAM_BITE_ACTIVE
+  rotate: false
+  xy: 40, 0
+  size: 40, 36
+  orig: 40, 36
+  offset: 0, 0
+  index: 1
+NYAM_BITE_ACTIVE
+  rotate: false
+  xy: 80, 0
+  size: 40, 36
+  orig: 40, 36
+  offset: 0, 0
+  index: 2
+NYAM_BITE_ACTIVE
+  rotate: false
+  xy: 120, 0
+  size: 40, 36
+  orig: 40, 36
+  offset: 0, 0
+  index: 3
+NYAM_BITE_PUFF
+  rotate: false
+  xy: 160, 0
+  size: 40, 36
+  orig: 40, 36
+  offset: 0, 0
+  index: 0
+NYAM_BITE_PUFF
+  rotate: false
+  xy: 200, 0
+  size: 40, 36
+  orig: 40, 36
+  offset: 0, 0
+  index: 1
 
 creature-walker.png
 size: 286,26
@@ -4078,7 +4141,7 @@ CREATURE_HOPPER_RECOVER
   index: 1
 
 creature-boof.png
-size: 578,32
+size: 782,32
 format: RGBA8888
 filter: Nearest,Nearest
 repeat: none
@@ -4096,107 +4159,149 @@ CREATURE_BOOF_IDLE
   orig: 34, 32
   offset: 0, 0
   index: 1
-CREATURE_BOOF_WALK
+CREATURE_BOOF_IDLE
   rotate: false
   xy: 68, 0
   size: 34, 32
   orig: 34, 32
   offset: 0, 0
-  index: 0
-CREATURE_BOOF_WALK
+  index: 2
+CREATURE_BOOF_IDLE
   rotate: false
   xy: 102, 0
   size: 34, 32
   orig: 34, 32
   offset: 0, 0
-  index: 1
-CREATURE_BOOF_WALK
+  index: 3
+CREATURE_BOOF_IDLE
   rotate: false
   xy: 136, 0
   size: 34, 32
   orig: 34, 32
   offset: 0, 0
-  index: 2
-CREATURE_BOOF_WALK
+  index: 4
+CREATURE_BOOF_IDLE
   rotate: false
   xy: 170, 0
   size: 34, 32
   orig: 34, 32
   offset: 0, 0
-  index: 3
-CREATURE_BOOF_HURT
+  index: 5
+CREATURE_BOOF_IDLE
   rotate: false
   xy: 204, 0
   size: 34, 32
   orig: 34, 32
   offset: 0, 0
-  index: 0
-CREATURE_BOOF_HURT
+  index: 6
+CREATURE_BOOF_IDLE
   rotate: false
   xy: 238, 0
   size: 34, 32
   orig: 34, 32
   offset: 0, 0
-  index: 1
-CREATURE_BOOF_DEAD
+  index: 7
+CREATURE_BOOF_WALK
   rotate: false
   xy: 272, 0
   size: 34, 32
   orig: 34, 32
   offset: 0, 0
   index: 0
-CREATURE_BOOF_RUSH
+CREATURE_BOOF_WALK
   rotate: false
   xy: 306, 0
   size: 34, 32
   orig: 34, 32
   offset: 0, 0
-  index: 0
-CREATURE_BOOF_RUSH
+  index: 1
+CREATURE_BOOF_WALK
   rotate: false
   xy: 340, 0
   size: 34, 32
   orig: 34, 32
   offset: 0, 0
-  index: 1
-CREATURE_BOOF_RUSH
+  index: 2
+CREATURE_BOOF_WALK
   rotate: false
   xy: 374, 0
   size: 34, 32
   orig: 34, 32
   offset: 0, 0
-  index: 2
-CREATURE_BOOF_RUSH
+  index: 3
+CREATURE_BOOF_HURT
   rotate: false
   xy: 408, 0
   size: 34, 32
   orig: 34, 32
   offset: 0, 0
-  index: 3
-CREATURE_BOOF_RISE
+  index: 0
+CREATURE_BOOF_HURT
   rotate: false
   xy: 442, 0
   size: 34, 32
   orig: 34, 32
   offset: 0, 0
-  index: 0
-CREATURE_BOOF_RISE
+  index: 1
+CREATURE_BOOF_DEAD
   rotate: false
   xy: 476, 0
   size: 34, 32
   orig: 34, 32
   offset: 0, 0
-  index: 1
-CREATURE_BOOF_FALL
+  index: 0
+CREATURE_BOOF_RUSH
   rotate: false
   xy: 510, 0
   size: 34, 32
   orig: 34, 32
   offset: 0, 0
   index: 0
-CREATURE_BOOF_FALL
+CREATURE_BOOF_RUSH
   rotate: false
   xy: 544, 0
+  size: 34, 32
+  orig: 34, 32
+  offset: 0, 0
+  index: 1
+CREATURE_BOOF_RUSH
+  rotate: false
+  xy: 578, 0
+  size: 34, 32
+  orig: 34, 32
+  offset: 0, 0
+  index: 2
+CREATURE_BOOF_RUSH
+  rotate: false
+  xy: 612, 0
+  size: 34, 32
+  orig: 34, 32
+  offset: 0, 0
+  index: 3
+CREATURE_BOOF_RISE
+  rotate: false
+  xy: 646, 0
+  size: 34, 32
+  orig: 34, 32
+  offset: 0, 0
+  index: 0
+CREATURE_BOOF_RISE
+  rotate: false
+  xy: 680, 0
+  size: 34, 32
+  orig: 34, 32
+  offset: 0, 0
+  index: 1
+CREATURE_BOOF_FALL
+  rotate: false
+  xy: 714, 0
+  size: 34, 32
+  orig: 34, 32
+  offset: 0, 0
+  index: 0
+CREATURE_BOOF_FALL
+  rotate: false
+  xy: 748, 0
   size: 34, 32
   orig: 34, 32
   offset: 0, 0

@@ -14,7 +14,6 @@ import com.badlogic.gdx.graphics.g2d.TextureAtlas;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import static com.aramirezochoa.nyamnyam.Constant.WORLD_PIXELS_PER_TILE;
 
-import com.badlogic.gdx.math.Interpolation;
 import com.badlogic.gdx.math.Rectangle;
 import com.badlogic.gdx.utils.Array;
 
@@ -27,8 +26,8 @@ public final class PlayerRenderer implements Renderer, ActorComponent {
     private static final float FIRE_SECONDS = 0.25f, EAT_SECONDS = 0.5f;
     private final Frames[] animations = new Frames[BOTTOM + 1];
     private final Texture barPixel;
-    private final TextureRegion biteTeeth;
-    private final Texture bitePuff;
+    private final Array<TextureAtlas.AtlasRegion> biteTeeth;
+    private final Array<TextureAtlas.AtlasRegion> bitePuff;
     private final CombatShape.Placed biteFlash = new CombatShape.Placed();
     private int currentAnimation = -1;
     private float elapsed;
@@ -56,22 +55,12 @@ public final class PlayerRenderer implements Renderer, ActorComponent {
         pixel.fill();
         barPixel = new Texture(pixel);
         pixel.dispose();
-        Pixmap effect = new Pixmap(64, 24, Pixmap.Format.RGBA8888);
-        try {
-            biteTeeth = atlas.findRegion("NYAM_BITE_TEETH");
-            effect.setColor(0xe5faffc0);
-            effect.fillCircle(16, 13, 7);
-            effect.fillCircle(29, 10, 9);
-            effect.fillCircle(43, 14, 8);
-            effect.fillCircle(57, 8, 5);
-            bitePuff = new Texture(effect);
-        } finally {
-            effect.dispose();
-        }
+        biteTeeth = atlas.findRegions("NYAM_BITE_ACTIVE");
+        bitePuff = atlas.findRegions("NYAM_BITE_PUFF");
+        if (biteTeeth.size == 0 || bitePuff.size == 0) throw new IllegalStateException("Missing air bite frames");
     }
 
     @Override public void dispose() {
-        bitePuff.dispose();
         barPixel.dispose();
     }
 
@@ -98,12 +87,11 @@ public final class PlayerRenderer implements Renderer, ActorComponent {
         PlayerComponent player = actor.getComponent(PlayerComponent.class);
         PlayerBiteController bite = actor.getComponent(PlayerBiteController.class);
         boolean biting = !player.isDefeated() && bite != null && bite.placeBiteGesture(biteFlash);
-        if (biting) {
-            Rectangle bounds = biteFlash.bounds;
-            drawBite(batch, bite, bounds, biteFlash.left);
-        }
         if (!player.isDefeated() && !player.canReceiveHit()
-                && ((int) (presentationTime / FRAME_SECONDS) & 1) != 0) return;
+                && ((int) (presentationTime / FRAME_SECONDS) & 1) != 0) {
+            if (biting) drawBite(batch, actor, bite, biteFlash.bounds, biteFlash.left);
+            return;
+        }
         PlayerMotor motor = actor.getComponent(PlayerMotor.class);
         int animation = animationFor(actor.getMotion());
         PlayerMotor.ReboundPose rebound = motor.getReboundPose();
@@ -131,7 +119,10 @@ public final class PlayerRenderer implements Renderer, ActorComponent {
         int frameNumber = (int) ((animation == FIRE || animation == EAT ? actionElapsed : elapsed) / FRAME_SECONDS);
         int index = animation == IDLE || animation == RUN || animation == CRAWL
                 ? frameNumber % frames.size : Math.min(frames.size - 1, frameNumber);
-        if (animation == BITE) index = bite.biteActiveProgress() < 0.6f ? 0 : 1;
+        if (animation == BITE) {
+            float progress = bite.biteActiveProgress();
+            index = progress < 1f ? Math.max(0, (int) (progress * 4)) : bite.bitePuffOpacity() > 0.5f ? 4 : 5;
+        }
         TextureRegion frame = frames.get(index);
         Transform transform = actor.getTransform();
         float heightScale = motor.isCrouched() ? 0.5f : 1f;
@@ -142,6 +133,7 @@ public final class PlayerRenderer implements Renderer, ActorComponent {
         float drawScaleY = animation == CRAWL || animation == CROUCH ? 1f : heightScale;
         batch.draw(frame, transform.position.x - (size - transform.size.x) / 2 + shake,
                 transform.position.y - drawScaleY / WORLD_PIXELS_PER_TILE, size, size * drawScaleY);
+        if (biting) drawBite(batch, actor, bite, biteFlash.bounds, biteFlash.left);
         if (!player.isDefeated() && bite != null) {
             Rectangle body = actor.getCollision().bounds;
             float y = transform.position.y + SPRITE_SIZE * heightScale + 0.06f;
@@ -151,25 +143,22 @@ public final class PlayerRenderer implements Renderer, ActorComponent {
         }
     }
 
-    private void drawBite(SpriteBatch batch, PlayerBiteController bite, Rectangle bounds, boolean left) {
+    private void drawBite(SpriteBatch batch, Actor actor, PlayerBiteController bite, Rectangle bounds, boolean left) {
         float progress = bite.biteActiveProgress();
-        float jawHeight = bounds.height * 0.36f;
-        if (progress < 1f) {
-            float close = bounds.height * 0.15f * Interpolation.smooth.apply(progress);
-            float x = left ? bounds.x + bounds.width : bounds.x;
-            float width = left ? -bounds.width : bounds.width;
-            batch.draw(biteTeeth, x, bounds.y + bounds.height - jawHeight - close, width, jawHeight);
-            batch.draw(biteTeeth, x, bounds.y + jawHeight + close, width, -jawHeight);
-            return;
+        Array<TextureAtlas.AtlasRegion> clip = biteTeeth;
+        if (progress >= 1f) {
+            clip = bitePuff;
+            progress = 1f - bite.bitePuffOpacity();
         }
-
-        float opacity = bite.bitePuffOpacity();
-        float drift = (1f - opacity) * bounds.width * (left ? -0.15f : 0.15f);
-        float packedColor = batch.getPackedColor();
-        batch.setColor(1f, 1f, 1f, opacity);
-        batch.draw(bitePuff, bounds.x + drift, bounds.y + bounds.height * 0.32f,
-                bounds.width, jawHeight, 0, 0, bitePuff.getWidth(), bitePuff.getHeight(), left, false);
-        batch.setPackedColor(packedColor);
+        int index = Math.max(0, Math.min(clip.size - 1, (int) (progress * clip.size)));
+        // Frames share a lip anchor and include their own outward travel.
+        Transform body = actor.getTransform();
+        float direction = left ? -1f : 1f;
+        float mouthX = body.position.x + body.size.x / 2f + direction * 5f / WORLD_PIXELS_PER_TILE;
+        float mouthY = body.position.y + body.size.y * 0.50f;
+        float tipX = left ? bounds.x : bounds.x + bounds.width;
+        float height = bounds.height * 1.15f;
+        batch.draw(clip.get(index), mouthX, mouthY - height / 2f, tipX - mouthX, height);
     }
 
     private void drawTimerBar(SpriteBatch batch, Rectangle body, float y, float progress,
