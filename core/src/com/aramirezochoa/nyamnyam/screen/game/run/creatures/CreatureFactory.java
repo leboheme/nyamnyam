@@ -12,10 +12,8 @@ import com.aramirezochoa.nyamnyam.screen.game.run.runtime.GroundMovement;
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.Hurtboxes;
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.IntentComponent;
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.ResistanceComponent;
-import com.aramirezochoa.nyamnyam.screen.game.run.runtime.SpriteRenderer;
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.VisionDebugComponent;
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.WearReceiver;
-import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.g2d.TextureAtlas;
 import com.badlogic.gdx.math.Rectangle;
 
@@ -46,10 +44,6 @@ public final class CreatureFactory {
                         CombatShape.localRectangle(new Rectangle(0, 7 * zoneSize / 4, zoneSize, zoneSize))));
                 actor.addComponent(new CreatureBehaviorComponent(new FSMCreature(actor, CreatureAction.PATROL, null,
                         new DummyPatrol(facing))));
-                if (atlas != null) {
-                    SpriteRenderer sprite = new SpriteRenderer(atlas.findRegion("WALKER_STAND"));
-                    actor.setRenderer(new CreaturePresentationRenderer(sprite::render, new Color(0.9f, 0.6f, 0.35f, 1f)));
-                }
             }
             case BOOF -> {
                 actor.addComponent(Hurtboxes.body());
@@ -59,10 +53,6 @@ public final class CreatureFactory {
                 actor.addComponent(new CreatureBehaviorComponent(new FSMCreature(actor, CreatureAction.PATROL, null,
                         new BoofBrain())));
                 actor.addComponent(new ContactDamageComponent(BOOF_CONTACT_DAMAGE_HALVES));
-                if (atlas != null) {
-                    BoofRenderer renderer = actor.addComponent(new BoofRenderer(atlas));
-                    actor.setRenderer(new CreaturePresentationRenderer(renderer));
-                }
             }
             case WALKER, WALKER_B, WALKER_X, HOPPER -> {
                 actor.addComponent(Hurtboxes.body());
@@ -81,11 +71,11 @@ public final class CreatureFactory {
                 actor.addComponent(new CreatureBehaviorComponent(
                         new FSMCreature(actor, CreatureAction.PATROL, null, brain)));
                 actor.addComponent(new ContactDamageComponent(BASIC_ENEMY_DAMAGE_HALVES));
-                if (atlas != null) {
-                    String region = type == CreatureType.HOPPER ? "HOPPER_STAND" : "WALKER_STAND";
-                    actor.setRenderer(new CreaturePresentationRenderer(new WalkerRenderer(atlas.findRegion(region), type)));
-                }
             }
+        }
+        if (atlas != null) {
+            CreatureSpriteRenderer sprite = actor.addComponent(new CreatureSpriteRenderer(atlas, type));
+            actor.setRenderer(new CreaturePresentationRenderer(sprite));
         }
         actor.syncCollisionBounds();
         return actor;

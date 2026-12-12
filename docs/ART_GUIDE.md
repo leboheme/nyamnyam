@@ -77,3 +77,11 @@ Desde la raíz, exportar la hoja con `aseprite -b art_files/actors/nyam/prototyp
 El beam tiene una [fuente Aseprite propia](../art_files/actors/nyam/prototype/beam.aseprite) con los tags `flight` e `impact`. Se exporta como hoja horizontal de frames de 32×32 px en `assets/data/game/nyam-beam.png`.
 
 El [arco dentado del mordisco](../art_files/actors/nyam/prototype/bite.aseprite) se exporta como PNG de 32×12 px. El renderer refleja ese arco para formar la mandíbula inferior y cierra las dos mitades durante la ventana activa.
+
+## Criaturas del prototipo
+
+Cada especie jugable y el Dummy tienen una [fuente Aseprite](../art_files/actors/creatures) con poses orientadas a la derecha. La [comparativa animada](../art_files/actors/creatures/actions.gif) reúne Walker, respondón, explosivo, Hopper, Boof y Dummy, de izquierda a derecha.
+
+Cada tag identifica una acción visual. Todos incluyen `idle`, `walk`, `hurt` y `dead`. Los demás tags corresponden a la conducta de cada especie. El aviso se dibuja dentro del frame para conservar su posición respecto a la cabeza. Alinear los pies al borde inferior del canvas y mantener la escala de píxeles de mundo al exportar.
+
+Desde la raíz, por ejemplo, `aseprite -b art_files/actors/creatures/hopper.aseprite --sheet assets/data/game/creature-hopper.png --sheet-type horizontal`. El atlas indexa los frames por especie y tag, empezando en cero para cada tag. Actualizar esas regiones si cambia la distribución de la hoja. La cadencia del prototipo es de 100 ms por frame.

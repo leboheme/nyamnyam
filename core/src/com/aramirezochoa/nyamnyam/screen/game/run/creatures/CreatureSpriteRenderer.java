@@ -1,0 +1,63 @@
+package com.aramirezochoa.nyamnyam.screen.game.run.creatures;
+
+import com.aramirezochoa.nyamnyam.screen.game.run.actor.DirectionType;
+import com.aramirezochoa.nyamnyam.screen.game.run.runtime.Actor;
+import com.aramirezochoa.nyamnyam.screen.game.run.runtime.ActorComponent;
+import com.aramirezochoa.nyamnyam.screen.game.run.runtime.Transform;
+import com.badlogic.gdx.graphics.g2d.SpriteBatch;
+import com.badlogic.gdx.graphics.g2d.TextureAtlas;
+import com.badlogic.gdx.graphics.g2d.TextureRegion;
+import com.badlogic.gdx.utils.Array;
+
+import java.util.EnumMap;
+
+import static com.aramirezochoa.nyamnyam.Constant.WORLD_PIXELS_PER_TILE;
+
+/** Plays the creature's authored poses using its resolved action and direction. */
+final class CreatureSpriteRenderer implements ActorComponent, CreaturePresentationRenderer.Sprite {
+    private enum Pose { IDLE, WALK, RUSH, RISE, FALL, WARN, CHARGE, RECOVER, HURT, DEAD }
+
+    private final EnumMap<Pose, Array<TextureAtlas.AtlasRegion>> frames = new EnumMap<>(Pose.class);
+    private Pose pose = Pose.IDLE;
+    private float elapsed;
+
+    CreatureSpriteRenderer(TextureAtlas atlas, CreatureType type) {
+        for (Pose key : Pose.values()) {
+            Array<TextureAtlas.AtlasRegion> regions = atlas.findRegions("CREATURE_" + type.name() + "_" + key.name());
+            if (regions.size > 0) frames.put(key, regions);
+        }
+        if (!frames.containsKey(Pose.IDLE)) throw new IllegalStateException("Missing idle pose for " + type);
+    }
+
+    @Override public void update(float deltaTime, Actor actor) {
+        CreatureAction action = actor.getComponent(CreatureBehaviorComponent.class).currentAction();
+        Pose next = switch (action) {
+            case DEFEATED, EXPLODE -> Pose.DEAD;
+            case HURT -> Pose.HURT;
+            case BITE_WARNING, EXPLOSION_WARNING -> Pose.WARN;
+            case RECOVER -> Pose.RECOVER;
+            case CHARGE -> Pose.CHARGE;
+            case HOP -> actor.getMotion().velocity.y > 0 ? Pose.RISE : Pose.FALL;
+            case DROP -> Pose.FALL;
+            case CHASE, FOLLOW, PANIC -> Pose.RUSH;
+            case THINK -> Pose.IDLE;
+            case PATROL, ADVANCE -> actor.getIntentComponent().getIntent().horizontal == 0 ? Pose.IDLE : Pose.WALK;
+        };
+        if (next != pose) {
+            pose = next;
+            elapsed = 0;
+        } else elapsed += deltaTime;
+    }
+
+    @Override public void render(Actor actor, SpriteBatch batch, float offsetX) {
+        Array<TextureAtlas.AtlasRegion> clip = frames.get(pose);
+        int tick = (int) (elapsed / 0.1f);
+        TextureRegion frame = clip.get(tick % clip.size);
+        float width = frame.getRegionWidth() / (float) WORLD_PIXELS_PER_TILE;
+        float height = frame.getRegionHeight() / (float) WORLD_PIXELS_PER_TILE;
+        Transform body = actor.getTransform();
+        boolean left = actor.getIntentComponent().getIntent().facing == DirectionType.LEFT;
+        float x = body.position.x + offsetX + (body.size.x - width) / 2;
+        batch.draw(frame, left ? x + width : x, body.position.y, left ? -width : width, height);
+    }
+}

@@ -3,7 +3,6 @@ package com.aramirezochoa.nyamnyam.screen.game.run.creatures;
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.Actor;
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.CombatComponent;
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.Renderer;
-import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.math.MathUtils;
 
@@ -18,15 +17,9 @@ final class CreaturePresentationRenderer implements Renderer {
     }
 
     private final Sprite sprite;
-    private final Color baseTint;
 
     CreaturePresentationRenderer(Sprite sprite) {
-        this(sprite, null);
-    }
-
-    CreaturePresentationRenderer(Sprite sprite, Color baseTint) {
         this.sprite = sprite;
-        this.baseTint = baseTint;
     }
 
     @Override public void render(Actor actor, SpriteBatch batch) {
@@ -41,7 +34,6 @@ final class CreaturePresentationRenderer implements Renderer {
             else if (creature != null && creature.getMood() == CreatureComponent.Mood.ANGRY) {
                 batch.setColor(1f, 0.45f, 0.75f, 1f);
             }
-            else if (baseTint != null) batch.setColor(baseTint);
             sprite.render(actor, batch, damageOffsetX(elapsed));
         } finally {
             batch.setPackedColor(previousColor);

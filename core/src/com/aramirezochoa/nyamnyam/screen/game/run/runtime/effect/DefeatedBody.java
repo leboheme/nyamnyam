@@ -8,6 +8,7 @@ import com.aramirezochoa.nyamnyam.screen.game.run.runtime.Transform;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
 
+import static com.aramirezochoa.nyamnyam.Constant.WORLD_PIXELS_PER_TILE;
 import static com.aramirezochoa.nyamnyam.screen.game.run.PrototypeBalance.*;
 
 /** A defeated creature's visual flight and grounded fade. */
@@ -33,7 +34,7 @@ public final class DefeatedBody implements ActorComponent, Renderer {
             landed = true;
             motion.clear();
             actor.getCollision().active = false;
-            actor.getTransform().rotation = dead == null ? 90f : 0f;
+            actor.getTransform().rotation = 0f;
             return;
         }
 
@@ -50,17 +51,17 @@ public final class DefeatedBody implements ActorComponent, Renderer {
     }
 
     @Override public void render(Actor actor, SpriteBatch batch) {
-        TextureRegion frame = landed && dead != null ? dead : airborne;
+        TextureRegion frame = landed ? dead : airborne;
         Transform body = actor.getTransform();
-        float width = body.size.x;
-        float height = body.size.y;
-        float y = body.position.y + (landed && dead == null ? (width - height) / 2 : 0);
+        float width = frame.getRegionWidth() / (float) WORLD_PIXELS_PER_TILE;
+        float height = frame.getRegionHeight() / (float) WORLD_PIXELS_PER_TILE;
+        float x = body.position.x + (body.size.x - width) / 2;
         float previousColor = batch.getPackedColor();
         if (landed) {
             var color = batch.getColor();
             batch.setColor(color.r, color.g, color.b, color.a * (1 - fadeElapsed / DEFEAT_BODY_FADE_SECONDS));
         }
-        batch.draw(frame, body.position.x, y, width / 2, height / 2,
+        batch.draw(frame, x, body.position.y, width / 2, body.size.y / 2,
                 width, height, facingLeft ? -1 : 1, 1, body.rotation);
         batch.setPackedColor(previousColor);
     }

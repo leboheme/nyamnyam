@@ -3548,3 +3548,725 @@ NYAM_BITE_TEETH
   orig: 32, 12
   offset: 0, 0
   index: -1
+
+creature-walker.png
+size: 286,26
+format: RGBA8888
+filter: Nearest,Nearest
+repeat: none
+CREATURE_WALKER_IDLE
+  rotate: false
+  xy: 0, 0
+  size: 22, 26
+  orig: 22, 26
+  offset: 0, 0
+  index: 0
+CREATURE_WALKER_IDLE
+  rotate: false
+  xy: 22, 0
+  size: 22, 26
+  orig: 22, 26
+  offset: 0, 0
+  index: 1
+CREATURE_WALKER_WALK
+  rotate: false
+  xy: 44, 0
+  size: 22, 26
+  orig: 22, 26
+  offset: 0, 0
+  index: 0
+CREATURE_WALKER_WALK
+  rotate: false
+  xy: 66, 0
+  size: 22, 26
+  orig: 22, 26
+  offset: 0, 0
+  index: 1
+CREATURE_WALKER_WALK
+  rotate: false
+  xy: 88, 0
+  size: 22, 26
+  orig: 22, 26
+  offset: 0, 0
+  index: 2
+CREATURE_WALKER_WALK
+  rotate: false
+  xy: 110, 0
+  size: 22, 26
+  orig: 22, 26
+  offset: 0, 0
+  index: 3
+CREATURE_WALKER_HURT
+  rotate: false
+  xy: 132, 0
+  size: 22, 26
+  orig: 22, 26
+  offset: 0, 0
+  index: 0
+CREATURE_WALKER_HURT
+  rotate: false
+  xy: 154, 0
+  size: 22, 26
+  orig: 22, 26
+  offset: 0, 0
+  index: 1
+CREATURE_WALKER_DEAD
+  rotate: false
+  xy: 176, 0
+  size: 22, 26
+  orig: 22, 26
+  offset: 0, 0
+  index: 0
+CREATURE_WALKER_RUSH
+  rotate: false
+  xy: 198, 0
+  size: 22, 26
+  orig: 22, 26
+  offset: 0, 0
+  index: 0
+CREATURE_WALKER_RUSH
+  rotate: false
+  xy: 220, 0
+  size: 22, 26
+  orig: 22, 26
+  offset: 0, 0
+  index: 1
+CREATURE_WALKER_RUSH
+  rotate: false
+  xy: 242, 0
+  size: 22, 26
+  orig: 22, 26
+  offset: 0, 0
+  index: 2
+CREATURE_WALKER_RUSH
+  rotate: false
+  xy: 264, 0
+  size: 22, 26
+  orig: 22, 26
+  offset: 0, 0
+  index: 3
+
+creature-walker_b.png
+size: 374,26
+format: RGBA8888
+filter: Nearest,Nearest
+repeat: none
+CREATURE_WALKER_B_IDLE
+  rotate: false
+  xy: 0, 0
+  size: 22, 26
+  orig: 22, 26
+  offset: 0, 0
+  index: 0
+CREATURE_WALKER_B_IDLE
+  rotate: false
+  xy: 22, 0
+  size: 22, 26
+  orig: 22, 26
+  offset: 0, 0
+  index: 1
+CREATURE_WALKER_B_WALK
+  rotate: false
+  xy: 44, 0
+  size: 22, 26
+  orig: 22, 26
+  offset: 0, 0
+  index: 0
+CREATURE_WALKER_B_WALK
+  rotate: false
+  xy: 66, 0
+  size: 22, 26
+  orig: 22, 26
+  offset: 0, 0
+  index: 1
+CREATURE_WALKER_B_WALK
+  rotate: false
+  xy: 88, 0
+  size: 22, 26
+  orig: 22, 26
+  offset: 0, 0
+  index: 2
+CREATURE_WALKER_B_WALK
+  rotate: false
+  xy: 110, 0
+  size: 22, 26
+  orig: 22, 26
+  offset: 0, 0
+  index: 3
+CREATURE_WALKER_B_HURT
+  rotate: false
+  xy: 132, 0
+  size: 22, 26
+  orig: 22, 26
+  offset: 0, 0
+  index: 0
+CREATURE_WALKER_B_HURT
+  rotate: false
+  xy: 154, 0
+  size: 22, 26
+  orig: 22, 26
+  offset: 0, 0
+  index: 1
+CREATURE_WALKER_B_DEAD
+  rotate: false
+  xy: 176, 0
+  size: 22, 26
+  orig: 22, 26
+  offset: 0, 0
+  index: 0
+CREATURE_WALKER_B_WARN
+  rotate: false
+  xy: 198, 0
+  size: 22, 26
+  orig: 22, 26
+  offset: 0, 0
+  index: 0
+CREATURE_WALKER_B_WARN
+  rotate: false
+  xy: 220, 0
+  size: 22, 26
+  orig: 22, 26
+  offset: 0, 0
+  index: 1
+CREATURE_WALKER_B_CHARGE
+  rotate: false
+  xy: 242, 0
+  size: 22, 26
+  orig: 22, 26
+  offset: 0, 0
+  index: 0
+CREATURE_WALKER_B_CHARGE
+  rotate: false
+  xy: 264, 0
+  size: 22, 26
+  orig: 22, 26
+  offset: 0, 0
+  index: 1
+CREATURE_WALKER_B_CHARGE
+  rotate: false
+  xy: 286, 0
+  size: 22, 26
+  orig: 22, 26
+  offset: 0, 0
+  index: 2
+CREATURE_WALKER_B_CHARGE
+  rotate: false
+  xy: 308, 0
+  size: 22, 26
+  orig: 22, 26
+  offset: 0, 0
+  index: 3
+CREATURE_WALKER_B_RECOVER
+  rotate: false
+  xy: 330, 0
+  size: 22, 26
+  orig: 22, 26
+  offset: 0, 0
+  index: 0
+CREATURE_WALKER_B_RECOVER
+  rotate: false
+  xy: 352, 0
+  size: 22, 26
+  orig: 22, 26
+  offset: 0, 0
+  index: 1
+
+creature-walker_x.png
+size: 374,26
+format: RGBA8888
+filter: Nearest,Nearest
+repeat: none
+CREATURE_WALKER_X_IDLE
+  rotate: false
+  xy: 0, 0
+  size: 22, 26
+  orig: 22, 26
+  offset: 0, 0
+  index: 0
+CREATURE_WALKER_X_IDLE
+  rotate: false
+  xy: 22, 0
+  size: 22, 26
+  orig: 22, 26
+  offset: 0, 0
+  index: 1
+CREATURE_WALKER_X_WALK
+  rotate: false
+  xy: 44, 0
+  size: 22, 26
+  orig: 22, 26
+  offset: 0, 0
+  index: 0
+CREATURE_WALKER_X_WALK
+  rotate: false
+  xy: 66, 0
+  size: 22, 26
+  orig: 22, 26
+  offset: 0, 0
+  index: 1
+CREATURE_WALKER_X_WALK
+  rotate: false
+  xy: 88, 0
+  size: 22, 26
+  orig: 22, 26
+  offset: 0, 0
+  index: 2
+CREATURE_WALKER_X_WALK
+  rotate: false
+  xy: 110, 0
+  size: 22, 26
+  orig: 22, 26
+  offset: 0, 0
+  index: 3
+CREATURE_WALKER_X_HURT
+  rotate: false
+  xy: 132, 0
+  size: 22, 26
+  orig: 22, 26
+  offset: 0, 0
+  index: 0
+CREATURE_WALKER_X_HURT
+  rotate: false
+  xy: 154, 0
+  size: 22, 26
+  orig: 22, 26
+  offset: 0, 0
+  index: 1
+CREATURE_WALKER_X_DEAD
+  rotate: false
+  xy: 176, 0
+  size: 22, 26
+  orig: 22, 26
+  offset: 0, 0
+  index: 0
+CREATURE_WALKER_X_WARN
+  rotate: false
+  xy: 198, 0
+  size: 22, 26
+  orig: 22, 26
+  offset: 0, 0
+  index: 0
+CREATURE_WALKER_X_WARN
+  rotate: false
+  xy: 220, 0
+  size: 22, 26
+  orig: 22, 26
+  offset: 0, 0
+  index: 1
+CREATURE_WALKER_X_CHARGE
+  rotate: false
+  xy: 242, 0
+  size: 22, 26
+  orig: 22, 26
+  offset: 0, 0
+  index: 0
+CREATURE_WALKER_X_CHARGE
+  rotate: false
+  xy: 264, 0
+  size: 22, 26
+  orig: 22, 26
+  offset: 0, 0
+  index: 1
+CREATURE_WALKER_X_CHARGE
+  rotate: false
+  xy: 286, 0
+  size: 22, 26
+  orig: 22, 26
+  offset: 0, 0
+  index: 2
+CREATURE_WALKER_X_CHARGE
+  rotate: false
+  xy: 308, 0
+  size: 22, 26
+  orig: 22, 26
+  offset: 0, 0
+  index: 3
+CREATURE_WALKER_X_RECOVER
+  rotate: false
+  xy: 330, 0
+  size: 22, 26
+  orig: 22, 26
+  offset: 0, 0
+  index: 0
+CREATURE_WALKER_X_RECOVER
+  rotate: false
+  xy: 352, 0
+  size: 22, 26
+  orig: 22, 26
+  offset: 0, 0
+  index: 1
+
+creature-hopper.png
+size: 750,36
+format: RGBA8888
+filter: Nearest,Nearest
+repeat: none
+CREATURE_HOPPER_IDLE
+  rotate: false
+  xy: 0, 0
+  size: 30, 36
+  orig: 30, 36
+  offset: 0, 0
+  index: 0
+CREATURE_HOPPER_IDLE
+  rotate: false
+  xy: 30, 0
+  size: 30, 36
+  orig: 30, 36
+  offset: 0, 0
+  index: 1
+CREATURE_HOPPER_WALK
+  rotate: false
+  xy: 60, 0
+  size: 30, 36
+  orig: 30, 36
+  offset: 0, 0
+  index: 0
+CREATURE_HOPPER_WALK
+  rotate: false
+  xy: 90, 0
+  size: 30, 36
+  orig: 30, 36
+  offset: 0, 0
+  index: 1
+CREATURE_HOPPER_WALK
+  rotate: false
+  xy: 120, 0
+  size: 30, 36
+  orig: 30, 36
+  offset: 0, 0
+  index: 2
+CREATURE_HOPPER_WALK
+  rotate: false
+  xy: 150, 0
+  size: 30, 36
+  orig: 30, 36
+  offset: 0, 0
+  index: 3
+CREATURE_HOPPER_HURT
+  rotate: false
+  xy: 180, 0
+  size: 30, 36
+  orig: 30, 36
+  offset: 0, 0
+  index: 0
+CREATURE_HOPPER_HURT
+  rotate: false
+  xy: 210, 0
+  size: 30, 36
+  orig: 30, 36
+  offset: 0, 0
+  index: 1
+CREATURE_HOPPER_DEAD
+  rotate: false
+  xy: 240, 0
+  size: 30, 36
+  orig: 30, 36
+  offset: 0, 0
+  index: 0
+CREATURE_HOPPER_RUSH
+  rotate: false
+  xy: 270, 0
+  size: 30, 36
+  orig: 30, 36
+  offset: 0, 0
+  index: 0
+CREATURE_HOPPER_RUSH
+  rotate: false
+  xy: 300, 0
+  size: 30, 36
+  orig: 30, 36
+  offset: 0, 0
+  index: 1
+CREATURE_HOPPER_RUSH
+  rotate: false
+  xy: 330, 0
+  size: 30, 36
+  orig: 30, 36
+  offset: 0, 0
+  index: 2
+CREATURE_HOPPER_RUSH
+  rotate: false
+  xy: 360, 0
+  size: 30, 36
+  orig: 30, 36
+  offset: 0, 0
+  index: 3
+CREATURE_HOPPER_RISE
+  rotate: false
+  xy: 390, 0
+  size: 30, 36
+  orig: 30, 36
+  offset: 0, 0
+  index: 0
+CREATURE_HOPPER_RISE
+  rotate: false
+  xy: 420, 0
+  size: 30, 36
+  orig: 30, 36
+  offset: 0, 0
+  index: 1
+CREATURE_HOPPER_FALL
+  rotate: false
+  xy: 450, 0
+  size: 30, 36
+  orig: 30, 36
+  offset: 0, 0
+  index: 0
+CREATURE_HOPPER_FALL
+  rotate: false
+  xy: 480, 0
+  size: 30, 36
+  orig: 30, 36
+  offset: 0, 0
+  index: 1
+CREATURE_HOPPER_WARN
+  rotate: false
+  xy: 510, 0
+  size: 30, 36
+  orig: 30, 36
+  offset: 0, 0
+  index: 0
+CREATURE_HOPPER_WARN
+  rotate: false
+  xy: 540, 0
+  size: 30, 36
+  orig: 30, 36
+  offset: 0, 0
+  index: 1
+CREATURE_HOPPER_CHARGE
+  rotate: false
+  xy: 570, 0
+  size: 30, 36
+  orig: 30, 36
+  offset: 0, 0
+  index: 0
+CREATURE_HOPPER_CHARGE
+  rotate: false
+  xy: 600, 0
+  size: 30, 36
+  orig: 30, 36
+  offset: 0, 0
+  index: 1
+CREATURE_HOPPER_CHARGE
+  rotate: false
+  xy: 630, 0
+  size: 30, 36
+  orig: 30, 36
+  offset: 0, 0
+  index: 2
+CREATURE_HOPPER_CHARGE
+  rotate: false
+  xy: 660, 0
+  size: 30, 36
+  orig: 30, 36
+  offset: 0, 0
+  index: 3
+CREATURE_HOPPER_RECOVER
+  rotate: false
+  xy: 690, 0
+  size: 30, 36
+  orig: 30, 36
+  offset: 0, 0
+  index: 0
+CREATURE_HOPPER_RECOVER
+  rotate: false
+  xy: 720, 0
+  size: 30, 36
+  orig: 30, 36
+  offset: 0, 0
+  index: 1
+
+creature-boof.png
+size: 578,32
+format: RGBA8888
+filter: Nearest,Nearest
+repeat: none
+CREATURE_BOOF_IDLE
+  rotate: false
+  xy: 0, 0
+  size: 34, 32
+  orig: 34, 32
+  offset: 0, 0
+  index: 0
+CREATURE_BOOF_IDLE
+  rotate: false
+  xy: 34, 0
+  size: 34, 32
+  orig: 34, 32
+  offset: 0, 0
+  index: 1
+CREATURE_BOOF_WALK
+  rotate: false
+  xy: 68, 0
+  size: 34, 32
+  orig: 34, 32
+  offset: 0, 0
+  index: 0
+CREATURE_BOOF_WALK
+  rotate: false
+  xy: 102, 0
+  size: 34, 32
+  orig: 34, 32
+  offset: 0, 0
+  index: 1
+CREATURE_BOOF_WALK
+  rotate: false
+  xy: 136, 0
+  size: 34, 32
+  orig: 34, 32
+  offset: 0, 0
+  index: 2
+CREATURE_BOOF_WALK
+  rotate: false
+  xy: 170, 0
+  size: 34, 32
+  orig: 34, 32
+  offset: 0, 0
+  index: 3
+CREATURE_BOOF_HURT
+  rotate: false
+  xy: 204, 0
+  size: 34, 32
+  orig: 34, 32
+  offset: 0, 0
+  index: 0
+CREATURE_BOOF_HURT
+  rotate: false
+  xy: 238, 0
+  size: 34, 32
+  orig: 34, 32
+  offset: 0, 0
+  index: 1
+CREATURE_BOOF_DEAD
+  rotate: false
+  xy: 272, 0
+  size: 34, 32
+  orig: 34, 32
+  offset: 0, 0
+  index: 0
+CREATURE_BOOF_RUSH
+  rotate: false
+  xy: 306, 0
+  size: 34, 32
+  orig: 34, 32
+  offset: 0, 0
+  index: 0
+CREATURE_BOOF_RUSH
+  rotate: false
+  xy: 340, 0
+  size: 34, 32
+  orig: 34, 32
+  offset: 0, 0
+  index: 1
+CREATURE_BOOF_RUSH
+  rotate: false
+  xy: 374, 0
+  size: 34, 32
+  orig: 34, 32
+  offset: 0, 0
+  index: 2
+CREATURE_BOOF_RUSH
+  rotate: false
+  xy: 408, 0
+  size: 34, 32
+  orig: 34, 32
+  offset: 0, 0
+  index: 3
+CREATURE_BOOF_RISE
+  rotate: false
+  xy: 442, 0
+  size: 34, 32
+  orig: 34, 32
+  offset: 0, 0
+  index: 0
+CREATURE_BOOF_RISE
+  rotate: false
+  xy: 476, 0
+  size: 34, 32
+  orig: 34, 32
+  offset: 0, 0
+  index: 1
+CREATURE_BOOF_FALL
+  rotate: false
+  xy: 510, 0
+  size: 34, 32
+  orig: 34, 32
+  offset: 0, 0
+  index: 0
+CREATURE_BOOF_FALL
+  rotate: false
+  xy: 544, 0
+  size: 34, 32
+  orig: 34, 32
+  offset: 0, 0
+  index: 1
+
+creature-dummy.png
+size: 198,48
+format: RGBA8888
+filter: Nearest,Nearest
+repeat: none
+CREATURE_DUMMY_IDLE
+  rotate: false
+  xy: 0, 0
+  size: 22, 48
+  orig: 22, 48
+  offset: 0, 0
+  index: 0
+CREATURE_DUMMY_IDLE
+  rotate: false
+  xy: 22, 0
+  size: 22, 48
+  orig: 22, 48
+  offset: 0, 0
+  index: 1
+CREATURE_DUMMY_WALK
+  rotate: false
+  xy: 44, 0
+  size: 22, 48
+  orig: 22, 48
+  offset: 0, 0
+  index: 0
+CREATURE_DUMMY_WALK
+  rotate: false
+  xy: 66, 0
+  size: 22, 48
+  orig: 22, 48
+  offset: 0, 0
+  index: 1
+CREATURE_DUMMY_WALK
+  rotate: false
+  xy: 88, 0
+  size: 22, 48
+  orig: 22, 48
+  offset: 0, 0
+  index: 2
+CREATURE_DUMMY_WALK
+  rotate: false
+  xy: 110, 0
+  size: 22, 48
+  orig: 22, 48
+  offset: 0, 0
+  index: 3
+CREATURE_DUMMY_HURT
+  rotate: false
+  xy: 132, 0
+  size: 22, 48
+  orig: 22, 48
+  offset: 0, 0
+  index: 0
+CREATURE_DUMMY_HURT
+  rotate: false
+  xy: 154, 0
+  size: 22, 48
+  orig: 22, 48
+  offset: 0, 0
+  index: 1
+CREATURE_DUMMY_DEAD
+  rotate: false
+  xy: 176, 0
+  size: 22, 48
+  orig: 22, 48
+  offset: 0, 0
+  index: 0

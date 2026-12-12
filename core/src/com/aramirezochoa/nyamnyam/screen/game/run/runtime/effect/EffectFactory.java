@@ -3,7 +3,6 @@ package com.aramirezochoa.nyamnyam.screen.game.run.runtime.effect;
 import com.aramirezochoa.nyamnyam.Constant;
 import com.aramirezochoa.nyamnyam.screen.game.run.actor.DirectionType;
 import com.aramirezochoa.nyamnyam.screen.game.run.creatures.CreatureComponent;
-import com.aramirezochoa.nyamnyam.screen.game.run.creatures.CreatureType;
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.Actor;
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.ActorWorld;
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.CollisionLayer;
@@ -49,10 +48,10 @@ public final class EffectFactory {
         CreatureComponent creature = defeated.getComponent(CreatureComponent.class);
         if (creature == null) return;
 
-        String species = creature.getType() == CreatureType.DUMMY ? "WALKER" : creature.getType().name();
-        TextureRegion airborne = atlas.findRegion(species + "_STAND");
-        if (airborne == null) return;
-        TextureRegion dead = atlas.findRegion(species + "_DEAD");
+        String prefix = "CREATURE_" + creature.getType().name();
+        TextureRegion airborne = atlas.findRegion(prefix + "_HURT", 0);
+        TextureRegion dead = atlas.findRegion(prefix + "_DEAD", 0);
+        if (airborne == null || dead == null) throw new IllegalStateException("Missing defeat poses for " + prefix);
         IntentComponent control = defeated.getIntentComponent();
         boolean facingLeft = control != null && control.getIntent().facing == DirectionType.LEFT;
         Transform source = defeated.getTransform();
