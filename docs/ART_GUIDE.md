@@ -65,3 +65,11 @@ El tamaño contenido ayuda a limitar superficie de frames, memoria de texturas y
 ## Validación pendiente
 
 Probar el primer personaje nativo con animaciones dentro del encuadre actual, sobre fondos representativos y en móvil. Revisar lectura de cara y rasgo dominante, diferenciación entre personajes, alineación con suelo/colisión y espacio visual durante el combate. Reajustar esta guía si esas pruebas lo piden; no aumentar cámara o hitbox automáticamente para acomodar el arte.
+
+## Piloto de Nyam en Aseprite
+
+La [fuente editable de Nyam](../art_files/actors/nyam/prototype/nyam.aseprite) contiene 26 frames de 36×36 px, con orientación derecha, apoyo en y=35 y duración de 100 ms por frame. La [pose aprobada](../art_files/actors/nyam/prototype/reference-idle.png) sirve como referencia al redibujar el prototipo.
+
+Editar las poses dentro de los tags `idle`, `run`, `jump`, `fall`, `dead`, `fire`, `eat`, `bite`, `hurt`, `crouch` y `crawl`. Para comparar el arte final con el prototipo, conservar el apoyo y las duraciones en la timeline. El efecto de dientes de aire se dibuja aparte.
+
+Desde la raíz, exportar la hoja con `aseprite -b art_files/actors/nyam/prototype/nyam.aseprite --sheet assets/data/game/nyam-prototype.png --sheet-type horizontal`. Si cambia el número u orden de frames, actualizar las regiones indexadas de la página `nyam-prototype.png` en `assets/data/game/game.atlas`. El renderer usa una cadencia fija de 100 ms.
