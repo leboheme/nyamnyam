@@ -110,3 +110,7 @@ La primera integración sustituye el fondo legacy y las figuras del terreno por 
 La pasada incorpora 20 módulos nativos en Aseprite, un catálogo de autoría y un exportador que valida IDs, dimensiones, peso y piezas de relleno antes de reemplazar assets. La composición estática de intro se obtiene de las colocaciones del compositor de Java y se revisa con Nyam a escala nativa.
 
 Una inspección temporal fuera del repositorio verificó 700 composiciones, las siete rooms de world_01 con 100 seeds cada una: cobertura completa, ausencia de solapes, material compatible, repetibilidad y recuperación de la composición tras cambiar y restaurar una celda. Build Gradle completo correcto. Pendiente prueba manual del aspecto en movimiento, contraste, repisas, cantos asistidos y reentrada. El fondo y el perímetro se conservan para iteraciones separadas.
+
+### Pantallas de fondo de 1×1 m
+
+Integrada una máscara de cristal de 32×32 px sobre un panorama continuo nativo de 576×256 px. Comparación estática apagado/encendido en intro y revisión de UV contra la implementación de SpriteBatch. El panorama y la máscara son fuentes Aseprite independientes. Build completo y `git diff --check` correctos. Pendiente comprobar jugando el contraste con criaturas, burbujas y pickups, las juntas al desplazarse la cámara y la prolongación del cielo en gallery. La versión apagada se conserva como asset; esta prueba muestra todas las pantallas encendidas.

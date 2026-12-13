@@ -84,11 +84,20 @@ def main():
         aseprite, SOURCE / 'edges.aseprite', 'environment-edges.png', 'ENV_',
         {'edge', 'platform_end', 'slab_end'}, 16)
     modules, module_image, catalog = compile_modules(aseprite)
+    displays, display_image, _ = compile_actor_page(
+        aseprite, ROOT / 'art_files/environment/background/displays.aseprite',
+        'environment-displays.png', 'ENV_DISPLAY_', {'off', 'glass'}, 32)
+    landscape, landscape_image, _ = compile_actor_page(
+        aseprite, ROOT / 'art_files/environment/background/forest.aseprite',
+        'environment-landscape.png', 'ENV_', {'landscape'}, (576, 256))
     # Validate all sources before replacing runtime assets.
     for name, image in [('environment.png', panel_image), ('environment-edges.png', edge_image),
-                        ('environment-modules.png', module_image)]:
+                        ('environment-modules.png', module_image),
+                        ('environment-displays.png', display_image),
+                        ('environment-landscape.png', landscape_image)]:
         (TARGET / name).write_bytes(image)
-    (TARGET / 'environment.atlas').write_text('\n\n'.join((panels, edges, modules)) + '\n', encoding='utf-8')
+    (TARGET / 'environment.atlas').write_text(
+        '\n\n'.join((panels, edges, modules, displays, landscape)) + '\n', encoding='utf-8')
     (TARGET / 'environment-modules.json').write_text(json.dumps(catalog, indent=2) + '\n', encoding='utf-8')
     print(f"Exported {len(catalog['pieces'])} structural modules, contours and park panels")
 

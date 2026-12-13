@@ -701,3 +701,36 @@ ENV_MODULE_SLAB_4
   orig: 64, 16
   offset: 0, 0
   index: -1
+
+environment-displays.png
+size: 64,32
+format: RGBA8888
+filter: Nearest,Nearest
+repeat: none
+ENV_DISPLAY_OFF
+  rotate: false
+  xy: 0, 0
+  size: 32, 32
+  orig: 32, 32
+  offset: 0, 0
+  index: 0
+ENV_DISPLAY_GLASS
+  rotate: false
+  xy: 32, 0
+  size: 32, 32
+  orig: 32, 32
+  offset: 0, 0
+  index: 0
+
+environment-landscape.png
+size: 576,256
+format: RGBA8888
+filter: Nearest,Nearest
+repeat: none
+ENV_LANDSCAPE
+  rotate: false
+  xy: 0, 0
+  size: 576, 256
+  orig: 576, 256
+  offset: 0, 0
+  index: 0

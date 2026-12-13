@@ -6,10 +6,10 @@ import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import java.util.HashMap;
 import java.util.Map;
 
-/** Draws the park's inactive displays, modular terrain and perimeter without changing collision. */
+/** Draws the park's projected displays, modular terrain and perimeter without changing collision. */
 public class RoomRenderer {
     private static final int TOP = 1, RIGHT = 2, BOTTOM = 4, LEFT = 8;
-    private final TextureRegion background;
+    private final RoomBackgroundRenderer background;
     private final TextureRegion light;
     private final TextureRegion[] edges;
     private final TextureRegion[] platformEnds;
@@ -19,7 +19,7 @@ public class RoomRenderer {
     private final Map<String, TextureRegion> modules = new HashMap<>();
 
     public RoomRenderer(TextureAtlas atlas, RoomTileCatalog catalog, long seed) {
-        background = regions(atlas, "BG", 1)[0];
+        background = new RoomBackgroundRenderer(atlas);
         light = regions(atlas, "LIGHT", 1)[0];
         edges = regions(atlas, "EDGE", 16);
         platformEnds = regions(atlas, "PLATFORM_END", 4);
@@ -48,13 +48,7 @@ public class RoomRenderer {
     /** The caller owns the batch and its projection; all layers use the existing half-meter grid. */
     public void render(RoomInstance room, SpriteBatch batch) {
         float tile = room.getTileSize();
-        for (int row = 0; row < room.getHeight(); row++) {
-            for (int col = 0; col < room.getWidth(); col++) {
-                float x = (col + 1) * tile;
-                float y = (room.getHeight() - row) * tile;
-                batch.draw(background, x, y, tile, tile);
-            }
-        }
+        background.render(room, batch);
         for (RoomTileComposition.Placement placement : composition.getPlacements(room)) {
             RoomTileCatalog.Piece piece = placement.piece();
             batch.draw(modules.get(piece.region()), (placement.col() + 1) * tile,
