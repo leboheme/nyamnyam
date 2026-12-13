@@ -1,0 +1,145 @@
+{
+  "version": 1,
+  "pieces": [
+    {
+      "material": "SOLID",
+      "width": 1,
+      "height": 1,
+      "weight": 5,
+      "region": "ENV_MODULE_SOLID_PLAIN"
+    },
+    {
+      "material": "SOLID",
+      "width": 1,
+      "height": 1,
+      "weight": 1,
+      "region": "ENV_MODULE_SOLID_INSET"
+    },
+    {
+      "material": "SOLID",
+      "width": 1,
+      "height": 1,
+      "weight": 1,
+      "region": "ENV_MODULE_SOLID_VENT"
+    },
+    {
+      "material": "SOLID",
+      "width": 2,
+      "height": 1,
+      "weight": 4,
+      "region": "ENV_MODULE_SOLID_WIDE"
+    },
+    {
+      "material": "SOLID",
+      "width": 3,
+      "height": 1,
+      "weight": 2,
+      "region": "ENV_MODULE_SOLID_BEAM"
+    },
+    {
+      "material": "SOLID",
+      "width": 4,
+      "height": 1,
+      "weight": 4,
+      "region": "ENV_MODULE_SOLID_STRIP"
+    },
+    {
+      "material": "SOLID",
+      "width": 1,
+      "height": 2,
+      "weight": 3,
+      "region": "ENV_MODULE_SOLID_UPRIGHT"
+    },
+    {
+      "material": "SOLID",
+      "width": 1,
+      "height": 3,
+      "weight": 2,
+      "region": "ENV_MODULE_SOLID_COLUMN"
+    },
+    {
+      "material": "SOLID",
+      "width": 2,
+      "height": 2,
+      "weight": 5,
+      "region": "ENV_MODULE_SOLID_PANEL"
+    },
+    {
+      "material": "SOLID",
+      "width": 2,
+      "height": 2,
+      "weight": 2,
+      "region": "ENV_MODULE_SOLID_HATCH"
+    },
+    {
+      "material": "SOLID",
+      "width": 2,
+      "height": 2,
+      "weight": 2,
+      "region": "ENV_MODULE_SOLID_GRILLE"
+    },
+    {
+      "material": "SOLID",
+      "width": 2,
+      "height": 3,
+      "weight": 2,
+      "region": "ENV_MODULE_SOLID_CROSS"
+    },
+    {
+      "material": "SOLID",
+      "width": 3,
+      "height": 2,
+      "weight": 2,
+      "region": "ENV_MODULE_SOLID_SERVICE"
+    },
+    {
+      "material": "SOLID",
+      "width": 3,
+      "height": 2,
+      "weight": 5,
+      "region": "ENV_MODULE_SOLID_LARGE"
+    },
+    {
+      "material": "PLATFORM",
+      "width": 1,
+      "height": 1,
+      "weight": 2,
+      "region": "ENV_MODULE_PLATFORM_1"
+    },
+    {
+      "material": "PLATFORM",
+      "width": 2,
+      "height": 1,
+      "weight": 3,
+      "region": "ENV_MODULE_PLATFORM_2"
+    },
+    {
+      "material": "PLATFORM",
+      "width": 4,
+      "height": 1,
+      "weight": 3,
+      "region": "ENV_MODULE_PLATFORM_4"
+    },
+    {
+      "material": "SLAB",
+      "width": 1,
+      "height": 1,
+      "weight": 2,
+      "region": "ENV_MODULE_SLAB_1"
+    },
+    {
+      "material": "SLAB",
+      "width": 2,
+      "height": 1,
+      "weight": 3,
+      "region": "ENV_MODULE_SLAB_2"
+    },
+    {
+      "material": "SLAB",
+      "width": 4,
+      "height": 1,
+      "weight": 3,
+      "region": "ENV_MODULE_SLAB_4"
+    }
+  ]
+}

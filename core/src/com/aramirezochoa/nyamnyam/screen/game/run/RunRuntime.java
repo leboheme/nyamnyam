@@ -4,6 +4,7 @@ import com.aramirezochoa.nyamnyam.Constant;
 import com.aramirezochoa.nyamnyam.media.MediaManager;
 import com.aramirezochoa.nyamnyam.screen.game.room.RoomInstance;
 import com.aramirezochoa.nyamnyam.screen.game.room.RoomRenderer;
+import com.aramirezochoa.nyamnyam.screen.game.room.RoomTileCatalog;
 import com.aramirezochoa.nyamnyam.screen.game.room.terrain.RoomPlatformMap.Profile;
 import com.aramirezochoa.nyamnyam.screen.game.run.actor.DirectionType;
 import com.aramirezochoa.nyamnyam.screen.game.run.actor.PlayerInput;
@@ -39,7 +40,12 @@ public class RunRuntime {
         placement = runState.getCurrentFloor().getCurrentPlacement();
         camera = new GameplayCamera(Constant.GAMEPLAY_VIEWPORT_WIDTH, Constant.GAMEPLAY_VIEWPORT_HEIGHT);
         TextureAtlas environment = mediaManager.get("data/game/environment.atlas");
-        roomRenderer = new RoomRenderer(environment);
+        long visualSeed = runState.getCurrentFloor().getSeed();
+        visualSeed = visualSeed * 31 + (placement.getTemplatePath() == null ? 0 : placement.getTemplatePath().hashCode());
+        visualSeed = visualSeed * 31 + placement.getModuleX();
+        visualSeed = visualSeed * 31 + placement.getModuleY();
+        roomRenderer = new RoomRenderer(environment,
+                new RoomTileCatalog(Gdx.files.internal("data/game/environment-modules.json")), visualSeed);
         roomRuntime = new RoomRuntime(mediaManager, gameStatus, runState,
                 placement, spawnX, spawnY, playerInput);
     }

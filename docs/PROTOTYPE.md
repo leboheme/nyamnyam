@@ -104,3 +104,9 @@ Validación estática completada con 24 frames de burbuja y 12 poses de captura 
 ## Paneles neutros del escenario
 
 La primera integración sustituye el fondo legacy y las figuras del terreno por el kit nativo de paneles. Verificación estática mediante la composición de intro y build Gradle completo. Pendiente validación manual en ejecución de lectura de Nyam y criaturas, distinción SOLID/BG, extremos de PLATFORM/SLAB, cantos asistidos, huecos laterales y continuidad al desplazar la cámara en gallery. No se modifican mapas ni contratos físicos.
+
+### Catálogo estructural de tamaños variables
+
+La pasada incorpora 20 módulos nativos en Aseprite, un catálogo de autoría y un exportador que valida IDs, dimensiones, peso y piezas de relleno antes de reemplazar assets. La composición estática de intro se obtiene de las colocaciones del compositor de Java y se revisa con Nyam a escala nativa.
+
+Una inspección temporal fuera del repositorio verificó 700 composiciones, las siete rooms de world_01 con 100 seeds cada una: cobertura completa, ausencia de solapes, material compatible, repetibilidad y recuperación de la composición tras cambiar y restaurar una celda. Build Gradle completo correcto. Pendiente prueba manual del aspecto en movimiento, contraste, repisas, cantos asistidos y reentrada. El fondo y el perímetro se conservan para iteraciones separadas.

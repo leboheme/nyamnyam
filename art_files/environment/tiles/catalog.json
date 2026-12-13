@@ -1,0 +1,166 @@
+{
+  "pieces": [
+    {
+      "height": 1,
+      "id": "solid_plain",
+      "material": "SOLID",
+      "source": "solid_plain.aseprite",
+      "weight": 5,
+      "width": 1
+    },
+    {
+      "height": 1,
+      "id": "solid_inset",
+      "material": "SOLID",
+      "source": "solid_inset.aseprite",
+      "weight": 1,
+      "width": 1
+    },
+    {
+      "height": 1,
+      "id": "solid_vent",
+      "material": "SOLID",
+      "source": "solid_vent.aseprite",
+      "weight": 1,
+      "width": 1
+    },
+    {
+      "height": 1,
+      "id": "solid_wide",
+      "material": "SOLID",
+      "source": "solid_wide.aseprite",
+      "weight": 4,
+      "width": 2
+    },
+    {
+      "height": 1,
+      "id": "solid_beam",
+      "material": "SOLID",
+      "source": "solid_beam.aseprite",
+      "weight": 2,
+      "width": 3
+    },
+    {
+      "height": 1,
+      "id": "solid_strip",
+      "material": "SOLID",
+      "source": "solid_strip.aseprite",
+      "weight": 4,
+      "width": 4
+    },
+    {
+      "height": 2,
+      "id": "solid_upright",
+      "material": "SOLID",
+      "source": "solid_upright.aseprite",
+      "weight": 3,
+      "width": 1
+    },
+    {
+      "height": 3,
+      "id": "solid_column",
+      "material": "SOLID",
+      "source": "solid_column.aseprite",
+      "weight": 2,
+      "width": 1
+    },
+    {
+      "height": 2,
+      "id": "solid_panel",
+      "material": "SOLID",
+      "source": "solid_panel.aseprite",
+      "weight": 5,
+      "width": 2
+    },
+    {
+      "height": 2,
+      "id": "solid_hatch",
+      "material": "SOLID",
+      "source": "solid_hatch.aseprite",
+      "weight": 2,
+      "width": 2
+    },
+    {
+      "height": 2,
+      "id": "solid_grille",
+      "material": "SOLID",
+      "source": "solid_grille.aseprite",
+      "weight": 2,
+      "width": 2
+    },
+    {
+      "height": 3,
+      "id": "solid_cross",
+      "material": "SOLID",
+      "source": "solid_cross.aseprite",
+      "weight": 2,
+      "width": 2
+    },
+    {
+      "height": 2,
+      "id": "solid_service",
+      "material": "SOLID",
+      "source": "solid_service.aseprite",
+      "weight": 2,
+      "width": 3
+    },
+    {
+      "height": 2,
+      "id": "solid_large",
+      "material": "SOLID",
+      "source": "solid_large.aseprite",
+      "weight": 5,
+      "width": 3
+    },
+    {
+      "height": 1,
+      "id": "platform_1",
+      "material": "PLATFORM",
+      "source": "platform_1.aseprite",
+      "weight": 2,
+      "width": 1
+    },
+    {
+      "height": 1,
+      "id": "platform_2",
+      "material": "PLATFORM",
+      "source": "platform_2.aseprite",
+      "weight": 3,
+      "width": 2
+    },
+    {
+      "height": 1,
+      "id": "platform_4",
+      "material": "PLATFORM",
+      "source": "platform_4.aseprite",
+      "weight": 3,
+      "width": 4
+    },
+    {
+      "height": 1,
+      "id": "slab_1",
+      "material": "SLAB",
+      "source": "slab_1.aseprite",
+      "weight": 2,
+      "width": 1
+    },
+    {
+      "height": 1,
+      "id": "slab_2",
+      "material": "SLAB",
+      "source": "slab_2.aseprite",
+      "weight": 3,
+      "width": 2
+    },
+    {
+      "height": 1,
+      "id": "slab_4",
+      "material": "SLAB",
+      "source": "slab_4.aseprite",
+      "weight": 3,
+      "width": 4
+    }
+  ],
+  "tilePixels": 16,
+  "version": 1
+}

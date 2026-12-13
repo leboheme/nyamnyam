@@ -60,3 +60,7 @@ Una consulta compartida sirve cuando varios comportamientos necesitan la misma i
 La room coordina las fases de actualización. Los componentes deciden qué hacer, se aplican las intenciones, la física resuelve el movimiento y el combate procesa los impactos. La retirada de actores se difiere hasta el final de la simulación.
 
 El estado de partida y el estado de cada room se mantienen separados de las definiciones de contenido. Las reglas de juego independientes de plataforma viven en `core`. La pantalla coordina entrada, interfaz y transiciones. Los recursos de presentación se cargan y descargan con la pantalla que los utiliza.
+
+## Composición visual del terreno
+
+`RoomRenderer` posee la composición de módulos y lee la geometría de la sala fuera de la simulación. `RoomTileCatalog` define las piezas visuales mediante datos y `RoomTileComposition` las coloca sin cambiar materiales físicos. Sus tiradas usan una seed propia y no consumen azar de gameplay. Los detalles de autoría y del algoritmo pertenecen al [contrato de presentación](REMAKE_DIRECTION.md#presentación-modular-del-escenario).
