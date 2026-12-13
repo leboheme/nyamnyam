@@ -114,3 +114,7 @@ Una inspección temporal fuera del repositorio verificó 700 composiciones, las 
 ### Pantallas de fondo de 1×1 m
 
 Integrada una máscara de cristal de 32×32 px sobre un panorama continuo nativo de 576×256 px. Comparación estática apagado/encendido en intro y revisión de UV contra la implementación de SpriteBatch. El panorama y la máscara son fuentes Aseprite independientes. Build completo y `git diff --check` correctos. Pendiente comprobar jugando el contraste con criaturas, burbujas y pickups, las juntas al desplazarse la cámara y la prolongación del cielo en gallery. La versión apagada se conserva como asset; esta prueba muestra todas las pantallas encendidas.
+
+### Primera familia estructural adaptada de ImageGen
+
+Seis fuentes sustituidas mediante recorte y reducción en Aseprite, conservando IDs, tamaños, pesos, compositor y física. La tapa compartida también procede de la imagen generada. Revisión visual nativa de las piezas y comparación estática de intro con la misma disposición antes/después. Exportación del atlas y build completo correctos. Pendiente validación manual de volumen, legibilidad de repisas y encajes junto a los módulos de la primera pasada. No se lanzó la aplicación.
