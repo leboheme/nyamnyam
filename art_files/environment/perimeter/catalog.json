@@ -1,0 +1,60 @@
+{
+  "version": 1,
+  "tilePixels": 16,
+  "horizontal": [
+    {
+      "id": "horizontal_1",
+      "source": "horizontal_1.aseprite",
+      "length": 1,
+      "weight": 1
+    },
+    {
+      "id": "horizontal_2",
+      "source": "horizontal_2.aseprite",
+      "length": 2,
+      "weight": 2
+    },
+    {
+      "id": "horizontal_3",
+      "source": "horizontal_3.aseprite",
+      "length": 3,
+      "weight": 3
+    }
+  ],
+  "vertical": [
+    {
+      "id": "vertical_1",
+      "source": "vertical_1.aseprite",
+      "length": 1,
+      "weight": 1
+    },
+    {
+      "id": "vertical_2",
+      "source": "vertical_2.aseprite",
+      "length": 2,
+      "weight": 2
+    },
+    {
+      "id": "vertical_3",
+      "source": "vertical_3.aseprite",
+      "length": 3,
+      "weight": 3
+    }
+  ],
+  "corner": {
+    "id": "corner",
+    "source": "corner.aseprite"
+  },
+  "lights": {
+    "spacingTiles": 8,
+    "offsetTiles": 4,
+    "horizontal": {
+      "id": "light_horizontal",
+      "source": "light_horizontal.aseprite"
+    },
+    "vertical": {
+      "id": "light_vertical",
+      "source": "light_vertical.aseprite"
+    }
+  }
+}

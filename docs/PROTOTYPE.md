@@ -118,3 +118,13 @@ Integrada una máscara de cristal de 32×32 px sobre un panorama continuo nativo
 ### Primera familia estructural adaptada de ImageGen
 
 Seis fuentes sustituidas mediante recorte y reducción en Aseprite, conservando IDs, tamaños, pesos, compositor y física. La tapa compartida también procede de la imagen generada. Revisión visual nativa de las piezas y comparación estática de intro con la misma disposición antes/después. Exportación del atlas y build completo correctos. Pendiente validación manual de volumen, legibilidad de repisas y encajes junto a los módulos de la primera pasada. No se lanzó la aplicación.
+
+### Contraste de fondo y paneles
+
+Ajustadas las fuentes Aseprite de paisaje y máscara, sin cambios de código o geometría. Comparación estática con el original, un acabado suave y otro luminoso; el luminoso queda activo. Exportación de assets y build completo correctos. Pendiente comprobar jugando la lectura de Nyam, criaturas, proyectiles y burbujas contra las zonas claras y oscuras del paisaje.
+
+### Tramos del marco y capa de iluminación
+
+Integrada una familia Aseprite de tramos horizontales y verticales de 1, 2 y 3 tiles, esquina y lámparas separadas. La adaptación procede de arte generado y reducido en Aseprite. El reparto de estructura usa seed, mientras las luces mantienen separación y fase regulares desde el catálogo.
+
+Inspección temporal fuera del repositorio de 700 composiciones, las siete rooms de world_01 con 100 seeds: cobertura exacta del perímetro anterior sin solapes, huecos de puertas conservados, repetibilidad y posiciones de lámpara independientes de las tiradas de tramos. Revisada la composición nativa de intro. Build completo y `git diff --check` correctos. Pendiente comprobar jugando esquinas, remates junto a puertas, escala de las luces y continuidad en gallery. No se lanzó la aplicación.

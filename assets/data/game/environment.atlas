@@ -734,3 +734,72 @@ ENV_LANDSCAPE
   orig: 576, 256
   offset: 0, 0
   index: 0
+
+environment-perimeter.png
+size: 96,48
+format: RGBA8888
+filter: Nearest,Nearest
+repeat: none
+ENV_PERIMETER_HORIZONTAL_1
+  rotate: false
+  xy: 16, 16
+  size: 16, 16
+  orig: 16, 16
+  offset: 0, 0
+  index: -1
+ENV_PERIMETER_HORIZONTAL_2
+  rotate: false
+  xy: 64, 0
+  size: 32, 16
+  orig: 32, 16
+  offset: 0, 0
+  index: -1
+ENV_PERIMETER_HORIZONTAL_3
+  rotate: false
+  xy: 0, 0
+  size: 48, 16
+  orig: 48, 16
+  offset: 0, 0
+  index: -1
+ENV_PERIMETER_VERTICAL_1
+  rotate: false
+  xy: 32, 16
+  size: 16, 16
+  orig: 16, 16
+  offset: 0, 0
+  index: -1
+ENV_PERIMETER_VERTICAL_2
+  rotate: false
+  xy: 0, 16
+  size: 16, 32
+  orig: 16, 32
+  offset: 0, 0
+  index: -1
+ENV_PERIMETER_VERTICAL_3
+  rotate: false
+  xy: 48, 0
+  size: 16, 48
+  orig: 16, 48
+  offset: 0, 0
+  index: -1
+ENV_PERIMETER_CORNER
+  rotate: false
+  xy: 64, 16
+  size: 16, 16
+  orig: 16, 16
+  offset: 0, 0
+  index: -1
+ENV_PERIMETER_LIGHT_HORIZONTAL
+  rotate: false
+  xy: 80, 16
+  size: 16, 16
+  orig: 16, 16
+  offset: 0, 0
+  index: -1
+ENV_PERIMETER_LIGHT_VERTICAL
+  rotate: false
+  xy: 16, 32
+  size: 16, 16
+  orig: 16, 16
+  offset: 0, 0
+  index: -1

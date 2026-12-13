@@ -8,6 +8,7 @@ import subprocess
 import tempfile
 
 from actor_atlas import compile_actor_page
+from perimeter_atlas import compile_perimeter
 
 ROOT = Path(__file__).resolve().parents[1]
 SOURCE = ROOT / 'art_files/environment/tiles'
@@ -90,15 +91,20 @@ def main():
     landscape, landscape_image, _ = compile_actor_page(
         aseprite, ROOT / 'art_files/environment/background/forest.aseprite',
         'environment-landscape.png', 'ENV_', {'landscape'}, (576, 256))
+    perimeter, perimeter_image, perimeter_catalog = compile_perimeter(
+        aseprite, ROOT / 'art_files/environment/perimeter')
     # Validate all sources before replacing runtime assets.
     for name, image in [('environment.png', panel_image), ('environment-edges.png', edge_image),
                         ('environment-modules.png', module_image),
                         ('environment-displays.png', display_image),
-                        ('environment-landscape.png', landscape_image)]:
+                        ('environment-landscape.png', landscape_image),
+                        ('environment-perimeter.png', perimeter_image)]:
         (TARGET / name).write_bytes(image)
     (TARGET / 'environment.atlas').write_text(
-        '\n\n'.join((panels, edges, modules, displays, landscape)) + '\n', encoding='utf-8')
+        '\n\n'.join((panels, edges, modules, displays, landscape, perimeter)) + '\n', encoding='utf-8')
     (TARGET / 'environment-modules.json').write_text(json.dumps(catalog, indent=2) + '\n', encoding='utf-8')
+    (TARGET / 'environment-perimeter.json').write_text(
+        json.dumps(perimeter_catalog, indent=2) + '\n', encoding='utf-8')
     print(f"Exported {len(catalog['pieces'])} structural modules, contours and park panels")
 
 
