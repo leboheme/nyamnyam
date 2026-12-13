@@ -211,6 +211,12 @@ Esta integración usa un único paisaje de prueba común y el mismo origen local
 
 #### Composición del perímetro
 
-`RoomRenderer` delega el marco en `RoomPerimeterRenderer`, que recibe el atlas, el catálogo compilado `environment-perimeter.json` y una seed visual independiente de la composición de tiles. `RoomPerimeterLayout.compose(RoomInstance)` recorre cada lado del margen implícito, conserva la exclusión de celdas de puertas laterales del renderer anterior y cubre los tramos libres con piezas ponderadas que caben. Coloca una esquina por vértice y añade las lámparas al final, sobre la estructura. La distribución de luces depende solo de separación, fase y puertas, no de las tiradas de tramos.
+`RoomRenderer` delega el marco en `RoomPerimeterRenderer`, que recibe el atlas, el catálogo compilado `environment-perimeter.json` y una seed visual independiente de la composición de tiles. `RoomPerimeterLayout.compose(RoomInstance)` recorre cada lado del margen implícito, conserva la exclusión de celdas de puertas laterales del renderer anterior y cubre los tramos libres con piezas ponderadas que caben. Coloca una esquina por vértice y añade las lámparas al final, sobre la estructura. La distribución actual de luces se limita al borde superior y depende de separación y fase, no de las tiradas de tramos.
 
 El renderer guarda las colocaciones y regiones reflejadas para su room. Mantiene el grosor de una celda del perímetro y no modifica colisiones ni conectores. El exportador incorpora `environment-perimeter.png` al atlas cargado por `MediaManager.GAME` y genera su catálogo de runtime. Las fuentes y dimensiones pertenecen a la [guía de arte](ART_GUIDE.md#marco-modular-y-luces-independientes).
+
+#### Sombras del terreno y halos
+
+`RoomRenderer` dibuja el fondo, cuatro siluetas negras de los módulos desplazadas verticalmente 2, 4, 6 y 8 px, los módulos a color y sus contornos, y finalmente el perímetro. Las opacidades provisionales son 0,10, 0,07, 0,04 y 0,02. La sombra procede del alpha de los sprites, sin consultar iluminación ni modificar geometría de simulación. El estado de color del batch se restaura antes del terreno.
+
+`RoomPerimeterRenderer` dibuja la estructura, los halos y los tubos de las lámparas. Los halos usan la máscara del atlas y mezcla `SRC_ALPHA, ONE`, restaurando después color y factores de mezcla, incluidos los factores de alpha. No crea texturas propias. Los halos son presentación local y no alteran luces, visión o percepción de actores. Las sombras no cambian de dirección en función de cada foco en esta pasada.

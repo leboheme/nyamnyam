@@ -128,3 +128,7 @@ Ajustadas las fuentes Aseprite de paisaje y máscara, sin cambios de código o g
 Integrada una familia Aseprite de tramos horizontales y verticales de 1, 2 y 3 tiles, esquina y lámparas separadas. La adaptación procede de arte generado y reducido en Aseprite. El reparto de estructura usa seed, mientras las luces mantienen separación y fase regulares desde el catálogo.
 
 Inspección temporal fuera del repositorio de 700 composiciones, las siete rooms de world_01 con 100 seeds: cobertura exacta del perímetro anterior sin solapes, huecos de puertas conservados, repetibilidad y posiciones de lámpara independientes de las tiradas de tramos. Revisada la composición nativa de intro. Build completo y `git diff --check` correctos. Pendiente comprobar jugando esquinas, remates junto a puertas, escala de las luces y continuidad en gallery. No se lanzó la aplicación.
+
+### Sombras y lámparas superiores
+
+El perímetro conserva cobertura y puertas al limitar las lámparas al lado superior; reinspeccionadas las 700 composiciones. Añadidas sombras de silueta exclusivamente hacia abajo y una máscara de halo ámbar cargada desde el atlas de GAME. Se revisó una composición estática aproximada en Aseprite y la restauración de color y mezcla del batch en código. Build completo y compilación final de core correctos, además de `git diff --check`. Pendiente validación manual de intensidad, repisas, lectura de actores y ausencia de tinte en entidades posteriores. No se lanzó la aplicación.

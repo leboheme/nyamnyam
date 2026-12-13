@@ -18,7 +18,7 @@ public final class RoomPerimeterLayout {
 
     private final List<Segment> horizontal;
     private final List<Segment> vertical;
-    private final String corner, horizontalLight, verticalLight;
+    private final String corner, horizontalLight;
     private final int lightSpacing, lightOffset;
     private final long seed;
 
@@ -32,7 +32,6 @@ public final class RoomPerimeterLayout {
         corner = root.require("corner").getString("region");
         JsonValue lights = root.require("lights");
         horizontalLight = lights.require("horizontal").getString("region");
-        verticalLight = lights.require("vertical").getString("region");
         lightSpacing = lights.getInt("spacingTiles");
         lightOffset = lights.getInt("offsetTiles");
         if (lightSpacing < 1 || lightOffset < 0 || lightOffset >= lightSpacing) {
@@ -68,16 +67,10 @@ public final class RoomPerimeterLayout {
         strips(room, result, random, true, 0, true);
         strips(room, result, random, false, 0, false);
         strips(room, result, random, false, right, true);
-        // The global phase does not depend on strip boundaries or restart after a doorway.
+        // Only the upper edge is illuminated; its phase is independent of strip boundaries.
         for (int x = lightOffset; x < room.getWidth(); x += lightSpacing) {
             if (x < 2) continue;
             result.add(new Placement(horizontalLight, x, top, 1, 1, false, false, true));
-            result.add(new Placement(horizontalLight, x, 0, 1, 1, false, true, true));
-        }
-        for (int y = lightOffset; y < room.getHeight(); y += lightSpacing) {
-            if (y < 2) continue;
-            if (!isDoorCell(room, 0, y)) result.add(new Placement(verticalLight, 0, y, 1, 1, false, false, true));
-            if (!isDoorCell(room, right, y)) result.add(new Placement(verticalLight, right, y, 1, 1, true, false, true));
         }
         return Collections.unmodifiableList(result);
     }

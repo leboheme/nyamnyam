@@ -7,9 +7,12 @@ import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import java.util.HashMap;
 import java.util.Map;
 
+import static com.aramirezochoa.nyamnyam.Constant.WORLD_PIXELS_PER_METER;
+
 /** Draws the park's projected displays, modular terrain and perimeter without changing collision. */
 public class RoomRenderer {
     private static final int TOP = 1, RIGHT = 2, BOTTOM = 4, LEFT = 8;
+    private static final float[] SHADOW_ALPHA = {0.10f, 0.07f, 0.04f, 0.02f};
     private final RoomBackgroundRenderer background;
     private final RoomPerimeterRenderer perimeter;
     private final TextureRegion[] edges;
@@ -49,12 +52,17 @@ public class RoomRenderer {
     public void render(RoomInstance room, SpriteBatch batch) {
         float tile = room.getTileSize();
         background.render(room, batch);
-        for (RoomTileComposition.Placement placement : composition.getPlacements(room)) {
-            RoomTileCatalog.Piece piece = placement.piece();
-            batch.draw(modules.get(piece.region()), (placement.col() + 1) * tile,
-                    (room.getHeight() - placement.row() - piece.height() + 1) * tile,
-                    piece.width() * tile, piece.height() * tile);
+        float color = batch.getPackedColor();
+        try {
+            for (int step = 0; step < SHADOW_ALPHA.length; step++) {
+                batch.setColor(0, 0, 0, SHADOW_ALPHA[step]);
+                renderModules(room, batch, (step + 1) * 2f
+                        / WORLD_PIXELS_PER_METER);
+            }
+        } finally {
+            batch.setPackedColor(color);
         }
+        renderModules(room, batch, 0);
         for (int row = 0; row < room.getHeight(); row++) {
             for (int col = 0; col < room.getWidth(); col++) {
                 float x = (col + 1) * tile;
@@ -76,6 +84,16 @@ public class RoomRenderer {
             }
         }
         perimeter.render(room, batch);
+    }
+
+    private void renderModules(RoomInstance room, SpriteBatch batch, float downwardOffset) {
+        float tile = room.getTileSize();
+        for (RoomTileComposition.Placement placement : composition.getPlacements(room)) {
+            RoomTileCatalog.Piece piece = placement.piece();
+            batch.draw(modules.get(piece.region()), (placement.col() + 1) * tile,
+                    (room.getHeight() - placement.row() - piece.height() + 1) * tile - downwardOffset,
+                    piece.width() * tile, piece.height() * tile);
+        }
     }
 
     private int solidEdges(RoomInstance room, int col, int row) {

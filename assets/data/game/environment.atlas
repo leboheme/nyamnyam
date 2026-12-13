@@ -803,3 +803,16 @@ ENV_PERIMETER_LIGHT_VERTICAL
   orig: 16, 16
   offset: 0, 0
   index: -1
+
+environment-lighting.png
+size: 64,32
+format: RGBA8888
+filter: Nearest,Nearest
+repeat: none
+ENV_LIGHT_GLOW
+  rotate: false
+  xy: 0, 0
+  size: 64, 32
+  orig: 64, 32
+  offset: 0, 0
+  index: 0
