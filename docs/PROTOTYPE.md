@@ -100,3 +100,7 @@ En Intro, capturar el Dummy y comprobar su pose de dianas compactas dentro del c
 Dejar envejecer burbujas vacías y ocupadas para revisar reposo, aviso, destellos y expiración. Empujarlas desde ambos lados para comprobar la deformación. Reventar una captura directamente y en cadena, y revisar las gotas del estallido. Dejar caducar otra captura y comprobar la liberación, la media resistencia y el enfado. La prueba visual dentro del juego queda pendiente.
 
 Validación estática completada con 24 frames de burbuja y 12 poses de captura presentes, únicas y dentro de sus PNG. Se compararon los 117 frames normales anteriores píxel a píxel. Los tres exportadores producen idénticos PNG y contenido del atlas al repetirse. El build completo pasa.
+
+## Paneles neutros del escenario
+
+La primera integración sustituye el fondo legacy y las figuras del terreno por el kit nativo de paneles. Verificación estática mediante la composición de intro y build Gradle completo. Pendiente validación manual en ejecución de lectura de Nyam y criaturas, distinción SOLID/BG, extremos de PLATFORM/SLAB, cantos asistidos, huecos laterales y continuidad al desplazar la cámara en gallery. No se modifican mapas ni contratos físicos.

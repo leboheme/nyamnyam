@@ -14,7 +14,6 @@ import com.badlogic.gdx.Input;
 import com.badlogic.gdx.graphics.g2d.BitmapFont;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.graphics.g2d.TextureAtlas;
-import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.math.Matrix4;
 import com.badlogic.gdx.math.Vector2;
 
@@ -25,7 +24,6 @@ public class RunRuntime {
     private final GameplayCamera camera;
     private final Vector2 portalDestination = new Vector2();
     private final RoomRenderer roomRenderer;
-    private final TextureRegion background;
     private final SpriteBatch entityBatch = new SpriteBatch();
     private final NavigationDebugRenderer navigationDebugRenderer = new NavigationDebugRenderer();
     private final PlayerInput playerInput = new PlayerInput();
@@ -40,9 +38,8 @@ public class RunRuntime {
         debugResistanceFont = mediaManager.get("data/game/font-14.fnt");
         placement = runState.getCurrentFloor().getCurrentPlacement();
         camera = new GameplayCamera(Constant.GAMEPLAY_VIEWPORT_WIDTH, Constant.GAMEPLAY_VIEWPORT_HEIGHT);
-        TextureAtlas backgrounds = mediaManager.get("data/game/background.atlas");
-        background = backgrounds.findRegion("background", 0);
-        roomRenderer = new RoomRenderer();
+        TextureAtlas environment = mediaManager.get("data/game/environment.atlas");
+        roomRenderer = new RoomRenderer(environment);
         roomRuntime = new RoomRuntime(mediaManager, gameStatus, runState,
                 placement, spawnX, spawnY, playerInput);
     }
@@ -95,9 +92,8 @@ public class RunRuntime {
         Matrix4 projection = camera.getCamera().combined;
         entityBatch.setProjectionMatrix(projection);
         entityBatch.begin();
-        entityBatch.draw(background, 0, 0, worldWidth, worldHeight);
+        roomRenderer.render(room, entityBatch);
         entityBatch.end();
-        roomRenderer.render(room, projection);
         if (roomRuntime.hasNavigation()) navigationDebugRenderer.render(placement, projection);
         navigationDebugRenderer.renderPortals(room, projection);
         roomRuntime.renderEntities(entityBatch);
@@ -137,7 +133,6 @@ public class RunRuntime {
 
     public void dispose() {
         roomRuntime.dispose();
-        roomRenderer.dispose();
         navigationDebugRenderer.dispose();
         entityBatch.dispose();
     }

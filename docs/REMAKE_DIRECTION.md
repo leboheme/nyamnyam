@@ -32,7 +32,7 @@ Una unidad lógica equivale a un metro. Las posiciones y dimensiones se expresan
 
 En `world_01`, cada celda de autoría mide 16 px y usa `room-tools/materials-16.tsx`. La propiedad de mapa `tileMeters=0.5` se exporta al catálogo junto a `tileSize`, que conserva su medida en píxeles. `RoomLoader` convierte los spawns y atractores desde celdas, y puertas, portales y emisores desde píxeles a metros. Los catálogos anteriores sin `tileMeters` conservan la equivalencia histórica de una celda por metro y se subdividen al cargar. El material histórico `UPPER_HALF` se importa como sólidos completos en la fila superior y espacio vacío debajo.
 
-El margen implícito ocupa una tile de 0,5 m. La migración conserva las dimensiones interiores de las rooms y el encuadre de cámara. El prototipo dibuja SOLID y SLAB oscuros y PLATFORM con una línea discontinua. Las superficies finas conservan su grosor de 0,125 m. La escala de sprites permanece en 32 px por metro. La interfaz usa coordenadas de pantalla.
+El margen implícito ocupa una tile de 0,5 m. La migración conserva las dimensiones interiores de las rooms y el encuadre de cámara. La presentación del terreno usa el [kit de paneles neutros](ART_GUIDE.md#paneles-neutros-del-parque). Las reglas físicas de los materiales permanecen independientes del grosor dibujado de sus repisas. La escala de sprites permanece en 32 px por metro. La interfaz usa coordenadas de pantalla.
 
 ### Generación reproducible
 
@@ -192,3 +192,9 @@ El mapa de plataformas proyecta cada columna de `PLATFORM` hacia abajo hasta el 
 `BubbleRenderer` compone la pose `trapped` de la especie bajo la textura translúcida de la burbuja. Las regiones de captura se exportan recortadas a su contenido visible. El cautivo se dibuja a escala nativa o se reduce para caber en el 76 % del diámetro menor de la burbuja. Así la presentación también admite la caja reducida usada cuando una captura se forma en un paso estrecho.
 
 Las regiones `BUBBLE_COLD`, `BUBBLE_WARM` y `BUBBLE_HOT` siguen las fases de vida existentes. `BubbleMotor.isBeingPushed()` consulta el empuje lateral pendiente o aplicado para seleccionar `BUBBLE_PRESSED`, orientada hacia el lado de presión. `BUBBLE_BURST` sigue `getBurstElapsed()` y la duración de estallido existente. `BUBBLE_EXPIRE` ocupa los últimos 0,3 s antes de la caducidad. Durante la expiración el cautivo sigue visible hasta que la captura se resuelve. Las texturas se cargan desde `game.atlas` en el grupo GAME de `MediaManager`.
+
+### Presentación modular del escenario
+
+`MediaManager.GAME` carga `data/game/environment.atlas`. `RunRuntime` entrega ese atlas a `RoomRenderer` y lo dibuja con su `SpriteBatch` antes de los overlays y actores. Sustituye el fondo legacy estirado y las figuras planas del terreno. El atlas pertenece al gestor de recursos, sin texturas ni renderers adicionales que liberar por room.
+
+`RoomRenderer.render(RoomInstance, SpriteBatch)` dibuja BG en la cuadrícula existente, el terreno y el marco implícito. SOLID selecciona cantos por sus cuatro vecinos del mismo material; PLATFORM y SLAB seleccionan extremos según los vecinos horizontales del mismo material. Lee las celdas en cada render para reflejar mutaciones de terreno. Mantiene los huecos laterales del perímetro y los overlays de navegación existentes. Las fuentes y el catálogo de variantes pertenecen a la [guía de arte](ART_GUIDE.md#paneles-neutros-del-parque).

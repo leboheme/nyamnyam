@@ -61,6 +61,7 @@ public enum MediaManager {
         @Override
         public void loadAssets(AssetManager manager) {
             manager.load("data/game/game.atlas", TextureAtlas.class);
+            manager.load("data/game/environment.atlas", TextureAtlas.class);
             manager.load("data/game/background.atlas", TextureAtlas.class);
             manager.load("data/game/gui.atlas", TextureAtlas.class);
             manager.load("data/game/font-24.fnt", BitmapFont.class);
