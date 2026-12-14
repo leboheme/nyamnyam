@@ -12,7 +12,7 @@ La prioridad actual es comparar cómo se sienten los cambios de geometría y gam
 
 Usar los [controles del revamp](REMAKE_DIRECTION.md#controles-y-consola).
 
-- Activar F10 y comprobar rebote horizontal bajo TOP y lateral en una esquina TOP+LEFT/RIGHT; una pared continua no debe producir cantos nuevos en cada celda.
+- Activar F10: TOP debe marcar 16×16 dentro de la tile. TOP+LEFT/RIGHT añade 8×16 por fuera del lado correspondiente; TOP+LEFT+RIGHT muestra tres zonas. LEFT/RIGHT sin TOP no muestra zonas. Comprobar el doble salto dentro de cada zona, a ambos lados y también al tocar la zona TOP de una tile con laterales.
 - Atravesar cualquier TOP hacia arriba y aterrizar sobre él al caer. Repetir con TOP+LEFT y TOP+RIGHT.
 - Mantener abajo y pulsar salto para bajar solo del apoyo actual; soltar y volver a pulsar para bajar del siguiente. Las caras laterales siguen bloqueando.
 - Probar LEFT desde ambos lados y RIGHT desde ambos lados: solo bloquea la entrada por la cara marcada. Repetir a velocidad alta.

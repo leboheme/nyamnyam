@@ -7,8 +7,6 @@ import java.util.EnumMap;
 
 /** Mutable room cells with collision types cached and refreshed when a cell changes. */
 public class RoomInstance {
-    private static final float VERTICAL_LEDGE_THICKNESS_IN_METERS = 0.1f;
-    private static final float HORIZONTAL_LEDGE_THICKNESS_IN_METERS = 0.2f;
     private static final RoomLedge[] NO_LEDGES = new RoomLedge[0];
     private static final AirJumpSupport LEFT_AIR_JUMP = new AirJumpSupport(RoomLedge.Side.LEFT);
     private static final AirJumpSupport RIGHT_AIR_JUMP = new AirJumpSupport(RoomLedge.Side.RIGHT);
@@ -130,7 +128,7 @@ public class RoomInstance {
         float right = x + bodyWidth;
         float top = y + bodyHeight;
         float sideWidth = bodyWidth * 0.35f;
-        float thickness = VERTICAL_LEDGE_THICKNESS_IN_METERS;
+        float thickness = tileSize / 2f;
         int firstCol = Math.max(0, (int) Math.ceil((x - thickness) / tileSize) - 2);
         int lastCol = Math.min(width - 1, (int) Math.floor((right + thickness) / tileSize) - 1);
         int firstY = Math.max(1, (int) Math.floor(y / tileSize));
@@ -224,20 +222,19 @@ public class RoomInstance {
         TileType type = faceAt(x,y);
         ledges[y][x] = NO_LEDGES;
         if (!type.supportsTop()) return;
-        float left = (x + 1) * tileSize, top = (height - y + 1) * tileSize;
-        boolean sideLeft = type.blocksFromLeft() && !faceAt(x,y-1).blocksFromLeft();
-        boolean sideRight = type.blocksFromRight() && !faceAt(x,y-1).blocksFromRight();
-        if (!sideLeft && !sideRight) {
-            if (type.blocksFromLeft() || type.blocksFromRight()) return;
-            ledges[y][x] = new RoomLedge[] { new RoomLedge(RoomLedge.Side.TOP,
-                    left, top - HORIZONTAL_LEDGE_THICKNESS_IN_METERS, tileSize, HORIZONTAL_LEDGE_THICKNESS_IN_METERS) };
-            return;
-        }
-        RoomLedge[] edges = new RoomLedge[sideLeft && sideRight ? 2 : 1];
-        if (sideLeft) edges[0] = new RoomLedge(RoomLedge.Side.LEFT,
-                left - VERTICAL_LEDGE_THICKNESS_IN_METERS, top - 1f, VERTICAL_LEDGE_THICKNESS_IN_METERS, 1f);
-        if (sideRight) edges[edges.length-1] = new RoomLedge(RoomLedge.Side.RIGHT,
-                left + tileSize, top - 1f, VERTICAL_LEDGE_THICKNESS_IN_METERS, 1f);
+        float left = (x + 1) * tileSize;
+        float bottom = (height - y) * tileSize;
+        float sideWidth = tileSize / 2f;
+        boolean sideLeft = type.blocksFromLeft();
+        boolean sideRight = type.blocksFromRight();
+        RoomLedge[] edges = new RoomLedge[1 + (sideLeft ? 1 : 0) + (sideRight ? 1 : 0)];
+        int index = 0;
+        // Keep lateral contacts ahead of TOP when the body touches both regions.
+        if (sideLeft) edges[index++] = new RoomLedge(RoomLedge.Side.LEFT,
+                left - sideWidth, bottom, sideWidth, tileSize);
+        if (sideRight) edges[index++] = new RoomLedge(RoomLedge.Side.RIGHT,
+                left + tileSize, bottom, sideWidth, tileSize);
+        edges[index] = new RoomLedge(RoomLedge.Side.TOP, left, bottom, tileSize, tileSize);
         ledges[y][x] = edges;
     }
 
