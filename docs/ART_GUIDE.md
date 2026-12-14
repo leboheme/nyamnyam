@@ -103,11 +103,11 @@ cuando ambas están presentes.
 
 La [referencia de diseño](../art_files/actors/nyam/design-reference.png) define la masa redonda, las orejas caídas, el mechón y la barriga crema, los dos colmillos y la baba. La [hoja generada](../art_files/actors/nyam/reference-sheet.png) y su [prompt](../art_files/actors/nyam/reference-sheet.prompt.txt) conservan el origen de las poses. La adaptación usa 36×36 px con apoyo en y=35 y orientación derecha.
 
-La [fuente editable](../art_files/actors/nyam/nyam.aseprite) usa 100 ms por frame como referencia y contiene 32 frames con los tags `idle`, `run`, `jump`, `fall`, `fire`, `eat`, `hurt`, `dead`, `crouch`, `crawl`, `side`, `top` y `bottom`. La [hoja de poses](../art_files/actors/nyam/poses.png) permite revisar la silueta a resolución nativa. Los tags de agachado y avance bajo tienen dibujos propios. Los cantos laterales, la plataforma superior y el rebote sobre burbuja usan poses diferenciadas.
+La [fuente editable](../art_files/actors/nyam/nyam.aseprite) usa 100 ms por frame como referencia y contiene 32 frames con los tags `idle`, `run`, `jump`, `fall`, `fire`, `eat`, `hurt`, `dead`, `crouch`, `crawl`, `side`, `top` y `bottom`. Los tags de agachado y avance bajo tienen dibujos propios. Los cantos laterales, la plataforma superior y el rebote sobre burbuja usan poses diferenciadas.
 
 Editar las poses dentro de esos tags manteniendo el canvas y el apoyo. Desde la raíz, ejecutar `python3 tools/export_nyam.py` con Aseprite disponible en PATH. El exportador genera `assets/data/game/nyam.png` y actualiza sus regiones `PLAYER_NYAM_*` en `game.atlas` desde los tags y posiciones exportados. Se puede modificar el número de frames de cada tag. El renderer reproduce el gesto completo de disparo y comida dentro de sus respectivas ventanas de presentación.
 
-Para actualizar la hoja de revisión, ejecutar `aseprite -b art_files/actors/nyam/nyam.aseprite --sheet art_files/actors/nyam/poses.png --sheet-type rows --sheet-columns 8`. La fuente de verdad editable es el archivo Aseprite. La hoja generada conserva la referencia inicial.
+Para actualizar la hoja de revisión, ejecutar `aseprite -b art_files/actors/nyam/nyam.aseprite --sheet art_files/actors/nyam/poses.png --sheet-type rows --sheet-columns 8`. La fuente de verdad editable es el archivo Aseprite. La hoja de revisión es una salida temporal; no se conserva en el repositorio.
 
 El beam conserva su [fuente Aseprite](../art_files/actors/nyam/beam.aseprite) con los tags `flight` e `impact`. Se exporta como hoja horizontal de frames de 32×32 px en `assets/data/game/nyam-beam.png`.
 
@@ -117,7 +117,7 @@ La limpieza retira el cuerpo bípedo anterior, sus comparativas y previews y los
 
 La [guía visual](../art_files/actors/creatures/reference/design-reference.png) define las cinco especies actuales de esta pasada. Walker es un ratoncito crema y lavanda, Walker B usa coral y expresión enfadada, Walker X es una bolita amarilla moteada con mecha, Hopper es un glotón redondo con orejas largas y Boof una masa crema con manchas moradas y una lengua grande.
 
-La [comparativa estática](../art_files/actors/creatures/comparison.png) y la [comparativa animada](../art_files/actors/creatures/actions.gif) muestran Nyam, Walker, Walker B, Walker X, Hopper y Boof de izquierda a derecha, a la misma escala de píxeles por metro. La carpeta [reference](../art_files/actors/creatures/reference) conserva las hojas generadas con ImageGen y los prompts usados.
+La carpeta [reference](../art_files/actors/creatures/reference) conserva las hojas generadas con ImageGen y los prompts usados.
 
 | Especie | Canvas Aseprite | Altura visible de reposo | Frames |
 | --- | --- | --- | --- |
@@ -137,9 +137,9 @@ Después de editar las fuentes, ejecutar `python3 tools/export_creatures.py` con
 
 La [referencia](../art_files/actors/bubbles/reference/design-reference.png) define el cristal lavanda, los brillos blancos y las poses compactas de los cautivos. La [fuente Aseprite](../art_files/actors/bubbles/bubbles.aseprite) tiene 24 frames de 48×48 px con un círculo de reposo de 32 px de diámetro. El margen restante permite dibujar gotas y destellos del estallido. Los tags `cold`, `warm`, `hot` y `pressed` tienen tres poses cada uno. `burst` y `expire` tienen seis poses cada uno.
 
-La [hoja nativa](../art_files/actors/bubbles/poses.png) permite revisar las fases. El interior queda transparente con un lavado de cristal tenue para leer el cautivo dibujado por debajo. El render centra el círculo sobre la caja de la burbuja y adapta toda la composición cuando la captura ocupa un cuerpo más pequeño. La selección y duración de las fases en juego siguen el [contrato de presentación](REMAKE_DIRECTION.md#presentación-de-burbujas-y-cautivos).
+El interior queda transparente con un lavado de cristal tenue para leer el cautivo dibujado por debajo. El render centra el círculo sobre la caja de la burbuja y adapta toda la composición cuando la captura ocupa un cuerpo más pequeño. La selección y duración de las fases en juego siguen el [contrato de presentación](REMAKE_DIRECTION.md#presentación-de-burbujas-y-cautivos).
 
-Las [poses de captura generadas](../art_files/actors/creatures/reference/trapped.png) se importaron al tag `trapped` de cada fuente de criatura. Cada tag contiene una pose encogida y otra de forcejeo. El renderer las reproduce a 200 ms por frame y ajusta las poses al interior del aro. La [comparativa estática](../art_files/actors/bubbles/captures.png) y la [animada](../art_files/actors/bubbles/captures.gif) muestran Walker, Walker B, Walker X, Hopper, Boof y Dummy, de izquierda a derecha.
+Las [poses de captura generadas](../art_files/actors/creatures/reference/trapped.png) se importaron al tag `trapped` de cada fuente de criatura. Cada tag contiene una pose encogida y otra de forcejeo. El renderer las reproduce a 200 ms por frame y ajusta las poses al interior del aro.
 
 Después de editar el cristal, ejecutar `python3 tools/export_bubbles.py`. Después de editar cautivos, ejecutar `python3 tools/export_creatures.py`. Ambos actualizan las regiones del atlas desde las fuentes Aseprite. La hoja inicial y los prompts de ImageGen se conservan en [reference](../art_files/actors/bubbles/reference) y en el [prompt de captura](../art_files/actors/creatures/reference/trapped.prompt.txt).
 
@@ -151,21 +151,12 @@ La [fuente generada de puertas](../art_files/environment/doors/reference/park-do
 
 `tools/export_environment.py` valida los cuatro canvas y los incorpora a `environment-doors.png` y `environment.atlas`. La lateral E refleja horizontalmente la fuente W. La frontal es una primera propuesta que debe revisarse jugando.
 
-La primera pasada, ahora histórica, distinguía tres familias. Las tiles son el esqueleto industrial común del parque, construido sobre celdas de 16×16 px / 0,5 m. Los paneles son pantallas de fondo de 1×1 m que mostrarán paisaje y contenido del mundo. Las superficies son los acabados temáticos de las partes superiores expuestas, como hierba o nieve. Las tiles usan el catálogo estructural y el fondo usa ya paneles de 1×1 m. El perímetro usa una familia propia de tramos industriales y lámparas superpuestas, independiente de las tiles interiores.
-
-SOLID es una masa estructural gris carbón ligeramente violácea. PLATFORM y SLAB son repisas que se despliegan desde el borde superior de un panel, la primera con anclajes ligeros y la segunda con frontal cerrado. Los detalles interiores pueden abarcar varias celdas; se evitan biseles completos repetidos en cada celda de una pieza grande. Los contornos y la tapa clara se superponen según las caras expuestas. La tapa es neutra en esta pasada. El documento externo de brainstorming y las ilustraciones son referencias, no contratos de medidas o colisión.
-
-### Catálogo de módulos estructurales
-
-El [catálogo de autoría](../art_files/environment/tiles/catalog.json) es la fuente de verdad de las piezas y sus frecuencias. Cada entrada declara un ID, archivo Aseprite, material, ancho y alto en celdas, y peso positivo. La primera biblioteca contiene 14 diseños SOLID y seis repisas PLATFORM/SLAB, con piezas pequeñas, placas largas, rejillas, tapas y refuerzos. La [propuesta visual](../art_files/environment/prototypes/structural-modules-v1.png) conserva el origen de la dirección, no las medidas finales de cada sprite.
-
-Cada [fuente Aseprite](../art_files/environment/tiles) contiene un solo frame con canvas exacto de ancho×16 por alto×16 px, sin recorte. Su nombre coincide con el ID del catálogo. La estructura interior se dibuja sin la tapa clara superior: esa tapa se aplica a las superficies expuestas. Las repisas tienen altura de una celda y transparencia bajo el mecanismo. Su ancho puede crecer sin cambios en Java. Los anclajes y el frontal dibujado no añaden volumen físico.
-
-Para añadir un diseño, crear su fuente Aseprite, registrar la entrada en el catálogo y ejecutar `python3 tools/export_environment.py`. El exportador empaqueta automáticamente todas las piezas en `environment-modules.png`, incorpora sus regiones al atlas y genera el catálogo de runtime. No hay lista de IDs o tamaños en Java. Cada material necesita una pieza 1×1 con peso positivo para completar cualquier geometría. El peso elige entre las piezas de mayor área que encajan en el punto actual; las piezas menores completan los huecos.
-
-La [fuente de contornos](../art_files/environment/tiles/edges.aseprite) conserva 16 variantes `edge` y cuatro remates de cada repisa, `platform_end` y `slab_end`. En los contornos, el índice es una máscara de cantos expuestos, arriba=1, derecha=2, abajo=4 e izquierda=8. En las repisas, extremo izquierdo=1 y derecho=2. Son variantes estáticas, no animaciones. Los contornos solo ocupan los bordes, sin rellenar el interior del módulo.
-
-El mismo exportador conserva la [fuente de fondo y perímetro](../art_files/environment/panels/panels.aseprite), con sus capas `Screen` y `Hardware`. Sus antiguos dibujos SOLID/PLATFORM/SLAB se mantienen en la fuente inicial, pero el renderer utiliza ahora el catálogo estructural. `MediaManager.GAME` carga las páginas por `environment.atlas`, con filtrado nearest. La [composición estática](../art_files/environment/tiles/room-preview.png) muestra la geometría de intro con módulos elegidos por el compositor y Nyam como referencia, sin overlays ni los demás actores del runtime.
+El terreno actual usa los temas de tiles por capas descritos arriba. El catálogo
+industrial anterior y sus paneles iniciales se han retirado de las fuentes y del
+atlas. Las referencias generadas originales de los módulos se conservan en
+[legacy-modules](../art_files/environment/themes/rd/reference/legacy-modules/).
+El exportador de entorno mantiene únicamente fondo, perímetro, halo y puertas;
+los temas de terreno se exportan con `make compile-tiles`.
 
 ### Pantallas de fondo de un metro
 
@@ -173,36 +164,18 @@ La [fuente de las pantallas](../art_files/environment/background/displays.asepri
 
 El [paisaje de prueba](../art_files/environment/background/forest.aseprite) es un frame editable de 576×256 px. Su [referencia generada](../art_files/environment/background/reference/forest-panorama.png) y el [prompt](../art_files/environment/background/reference/forest-panorama.prompt.txt) conservan la procedencia de ImageGen. Se adaptó en Aseprite a la escala nativa. El bosque y el parque lejano son material de prueba visual, sin fijar una temática definitiva de mundo. El borde superior contiene cielo uniforme para poder prolongarlo en rooms altas.
 
-El exportador de entorno también genera `environment-displays.png` y `environment-landscape.png`, con regiones `ENV_DISPLAY_OFF`, `ENV_DISPLAY_GLASS` y `ENV_LANDSCAPE`. Editar sus fuentes y ejecutar `python3 tools/export_environment.py`. La [comparación nativa](../art_files/environment/background/comparison.png) y la [vista encendida](../art_files/environment/background/room-preview.png) muestran los mismos módulos de intro y Nyam a escala real. La [mockup aprobada](../art_files/environment/prototypes/background-panels-comparison-v1.png) conserva la exploración previa.
-
-### Adaptación de módulos generados con ImageGen
-
-La segunda pasada adapta directamente la [hoja generada](../art_files/environment/tiles/reference/generated-structures-v2.png), siguiendo la [referencia del boceto reducida a 640 px](../art_files/environment/tiles/reference/target-room-640.png). El [prompt](../art_files/environment/tiles/reference/generated-structures-v2.prompt.txt) conserva la dirección de volumen, materiales y luz. Los [recortes y tamaños](../art_files/environment/tiles/reference/generated-structures-v2.import.json) documentan la importación en Aseprite. La fuente editable final sigue siendo cada archivo Aseprite del catálogo.
-
-Esta prueba sustituye seis diseños: `solid_cross` de 32×48, `solid_grille` de 32×32, `solid_large` y `solid_service` de 48×32, y `platform_4` y `slab_4` de 64×16 px. Se recorta cada pieza de la hoja, elimina el residuo exterior de baja opacidad y reduce en Aseprite. La adaptación conserva las masas y sombras de la imagen generada. No se redibujan los refuerzos mediante líneas programáticas. El resto del catálogo mantiene la primera pasada para poder contrastar el resultado antes de extender esta dirección.
-
-La tapa común se extrae de la repisa generada y reemplaza las tres filas superiores de los contornos con superficie expuesta. Las tapas de los bloques quedan fuera de sus recortes interiores y las de las repisas se separan después de reducirlas, evitando tapas luminosas en juntas internas de SOLID. Los IDs, dimensiones, pesos y reglas de colocación del catálogo se conservan.
-
-La [familia a tamaño nativo](../art_files/environment/tiles/generated-family-v2.png) muestra las seis piezas con la tapa superpuesta. La [comparación de la room](../art_files/environment/tiles/generated-family-v2-comparison.png) presenta la versión anterior arriba y la adaptación nueva abajo, con la misma composición. La [vista actual](../art_files/environment/background/room-preview.png) permite revisar su lectura junto a Nyam. El siguiente paso artístico es validar este acabado antes de aplicarlo a las demás fuentes.
-
-### Contraste del paisaje y del cristal
-
-La primera comparación de contraste mantiene intactas las formas del paisaje y las tiles. La [comparativa nativa](../art_files/environment/background/contrast-comparison.png) muestra, de arriba abajo, el original, una variante suave y una variante más luminosa. Esta última queda activa para probar su separación con las estructuras oscuras y Nyam.
-
-`forest.aseprite` conserva el original oculto, la alternativa suave oculta y el ajuste luminoso visible. Para cambiar el acabado, activar solo una de esas capas y exportar el entorno. El ajuste modifica los valores y la separación cromática del paisaje sin redibujar sus elementos. `displays.aseprite` conserva `off` y suaviza únicamente la máscara `glass`: menor lavado oscuro, juntas menos opacas y pequeños brillos de unión. El contraste final necesita validación en movimiento y con actores y FX, además de la comparación estática.
+El exportador de entorno también genera `environment-displays.png` y `environment-landscape.png`, con regiones `ENV_DISPLAY_OFF`, `ENV_DISPLAY_GLASS` y `ENV_LANDSCAPE`. Editar sus fuentes y ejecutar `python3 tools/export_environment.py`.
 
 ### Marco modular y luces independientes
 
-La [referencia generada](../art_files/environment/perimeter/reference/frame-source.png), su [prompt](../art_files/environment/perimeter/reference/frame-source.prompt.txt) y los [recortes](../art_files/environment/perimeter/reference/frame-source.import.json) documentan la producción con ImageGen y la reducción en Aseprite. La familia conserva tres bandas, placa exterior, canal de servicio oscuro y labio interior. Las seis fuentes de tramos tienen longitudes de 1, 2 y 3 celdas, con orientación horizontal y vertical. La fuente de esquina ocupa una celda. La [hoja nativa](../art_files/environment/perimeter/pieces.png) muestra la familia.
+La [referencia generada](../art_files/environment/perimeter/reference/frame-source.png), su [prompt](../art_files/environment/perimeter/reference/frame-source.prompt.txt) y los [recortes](../art_files/environment/perimeter/reference/frame-source.import.json) documentan la producción con ImageGen y la reducción en Aseprite. La familia conserva tres bandas, placa exterior, canal de servicio oscuro y labio interior. Las seis fuentes de tramos tienen longitudes de 1, 2 y 3 celdas, con orientación horizontal y vertical. La fuente de esquina ocupa una celda.
 
 El [catálogo de autoría](../art_files/environment/perimeter/catalog.json) declara los diseños, longitudes y pesos de cada eje, la esquina y los overlays de lámpara. Cada fuente contiene un frame sin recorte. Un tramo horizontal de N celdas mide N×16 por 16 px y uno vertical 16 por N×16 px. Una pieza de una celda por eje garantiza que se pueden cerrar todos los tramos. Añadir otra variante o longitud requiere arte y catálogo, seguido de `python3 tools/export_environment.py`, sin registrar IDs en Java.
 
 Los tramos no contienen luces. Las lámparas horizontal y vertical se dibujan sobre canvas transparentes de 16×16 px. La horizontal se ancla en (2,3), dentro de la banda de huecos de la placa, y la vertical en (8,2), dentro del canal lateral. El catálogo define `spacingTiles` y `offsetTiles`, actualmente 8 y 4. La distribución es regular y no depende de la longitud ni del diseño de los tramos. La versión actual coloca lámparas solo en el borde superior, omitiendo posiciones junto a las esquinas. Las fuentes verticales se conservan en el catálogo, pero no se colocan. Esquinas y tramos se reflejan para orientar el labio hacia el interior. El grosor del perímetro y las transiciones conservan sus medidas actuales.
 
-La [comparación](../art_files/environment/perimeter/comparison.png) muestra el marco anterior arriba y el nuevo abajo. La [vista actual](../art_files/environment/perimeter/room-preview.png) usa las colocaciones del compositor de Java y las fuentes nativas, sin overlays de debug. No incluye todavía vegetación, cables ni deterioro adicional.
-
 ### Sombras verticales y halo de las luces
 
 La presentación añade una sombra negra suave a partir del alpha de los módulos del terreno, desplazada solo hacia abajo. Se dibuja sobre las pantallas y detrás de todas las tiles, sin desplazamiento horizontal ni modificación de sus fuentes. La primera prueba usa cuatro pasos de 2 px con opacidades decrecientes. Las siluetas transparentes de las repisas conservan sus huecos.
 
-Las lámparas del borde superior usan una [máscara editable de halo](../art_files/environment/perimeter/glow.aseprite), de 64×32 px. El renderer aplica color ámbar y mezcla aditiva, conservando el tubo luminoso por encima. El halo queda recortado al límite exterior superior del marco. El exportador añade `environment-lighting.png` a `environment.atlas`. La [comparación estática](../art_files/environment/perimeter/lighting-comparison.png) permite revisar la dirección del efecto; la intensidad final necesita validación jugando. La dirección variable de sombras según focos queda como posibilidad por explorar.
+Las lámparas del borde superior usan una [máscara editable de halo](../art_files/environment/perimeter/glow.aseprite), de 64×32 px. El renderer aplica color ámbar y mezcla aditiva, conservando el tubo luminoso por encima. El halo queda recortado al límite exterior superior del marco. El exportador añade `environment-lighting.png` a `environment.atlas`. La intensidad final se valida jugando. La dirección variable de sombras según focos queda como posibilidad por explorar.

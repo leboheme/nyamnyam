@@ -24,16 +24,12 @@ Border and collision masks have the same assignments as the two Tiled palettes.
 `catalog.json` owns the weighted base distribution used by the runtime.
 There is no bottom collision artwork. A bottom decorative outline is available.
 
-`assembly.aseprite` is a separate layered review canvas, not another theme source.
-It shows a top-only platform, a two-sided wall, an L-shaped joint and a purely
-decorative mass. Example base frequencies are 80% plain, 9% bolts, 6% hatch and
-5% vent, with a fixed local seed. These are sample weights for visual review.
-`assembly-16.png` is native size; `assembly-4x.png` is a nearest-neighbor enlargement.
-`pieces-16.png` and `pieces-4x.png` show the isolated components by family.
+Review canvases and enlarged PNG previews are disposable outputs and are not
+checked in. Inspect piece layers directly in `rd.aseprite`.
 
 The approved ImageGen concept is preserved in `reference/tiles-concept.png`.
 `import-concept.lua` records the crops, reduction, shared substrate edge treatment
-and assembly. Rebuild from the repository root with:
+and optional review canvases. Rebuild from the repository root with:
 
 ```sh
 aseprite --batch --script art_files/environment/themes/rd/import-concept.lua
