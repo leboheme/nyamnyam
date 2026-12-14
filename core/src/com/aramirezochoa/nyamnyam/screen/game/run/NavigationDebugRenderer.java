@@ -47,8 +47,8 @@ final class NavigationDebugRenderer {
             }
         }
         for (RoomConnector door : room.getConnectors()) {
-            if (placement.getLink(door.getSlot()) == null) renderer.setColor(0.5f, 0.5f, 0.5f, 1f);
-            else if (!room.isCombatCleared()) renderer.setColor(1f, 0.25f, 0.2f, 1f);
+            if (placement.getLink(door.getSlot()) == null) continue;
+            if (!room.isCombatCleared()) renderer.setColor(1f, 0.25f, 0.2f, 1f);
             else renderer.setColor(0.35f, 1f, 0.35f, 1f);
             float x = door.getX() + tile;
             float y = door.getY() + tile;
@@ -58,11 +58,11 @@ final class NavigationDebugRenderer {
         renderer.end();
         renderer.begin(ShapeRenderer.ShapeType.Filled);
         for (RoomConnector door : room.getConnectors()) {
-            if (placement.getLink(door.getSlot()) != null && room.isCombatCleared()) continue;
+            if (placement.getLink(door.getSlot()) == null) continue;
+            if (room.isCombatCleared()) continue;
             char side = door.getSlot().charAt(0);
             if (side != 'W' && side != 'E') continue;
-            if (placement.getLink(door.getSlot()) == null) renderer.setColor(0.4f, 0.4f, 0.4f, 1);
-            else renderer.setColor(0.8f, 0.15f, 0.12f, 1);
+            renderer.setColor(0.8f, 0.15f, 0.12f, 1);
             renderer.rect(door.getX() + (side == 'E' ? tile : 0), door.getY() + tile, tile, door.getHeight());
         }
         renderer.end();

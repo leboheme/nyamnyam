@@ -132,3 +132,7 @@ Inspección temporal fuera del repositorio de 700 composiciones, las siete rooms
 ### Sombras y lámparas superiores
 
 El perímetro conserva cobertura y puertas al limitar las lámparas al lado superior; reinspeccionadas las 700 composiciones. Añadidas sombras de silueta exclusivamente hacia abajo y una máscara de halo ámbar cargada desde el atlas de GAME. Se revisó una composición estática aproximada en Aseprite y la restauración de color y mezcla del batch en código. Build completo y compilación final de core correctos, además de `git diff --check`. Pendiente validación manual de intensidad, repisas, lectura de actores y ausencia de tinte en entidades posteriores. No se lanzó la aplicación.
+
+### Puertas del parque
+
+La primera adaptación de la referencia lateral usa cuatro sprites nativos para puerta lateral y frontal, cada una abierta y cerrada. Revisar en una run los huecos W/E con persiana durante el combate y abiertos tras resolverlo. Si el acceso potencial no quedó conectado por la distribución, debe desaparecer: el marco lateral se dibuja continuo y no aparece puerta frontal. Revisar la lectura de la frontal al pulsar W: su boca visible es más ancha que el rectángulo de interacción actual. En `gallery`, inspeccionar las puertas laterales altas y la frontal N. F10 permite comparar los sprites con los conectores físicos enlazados; comprobar que los remates no ocultan a Nyam ni parecen una barrera cuando el paso está abierto. La prueba visual dentro del juego queda pendiente.

@@ -36,7 +36,7 @@ El margen implícito ocupa una tile de 0,5 m. La migración conserva las dimensi
 
 ### Generación reproducible
 
-El generador valida dimensiones y llegadas de puertas. Una seed elige una room base inicial, emplazamientos disponibles y un layout por colocación. El perfil actual busca de cinco a siete rooms, una bifurcación, un callejón sin salida, conexiones en ambos ejes y al menos una room alta. Cada pieza reserva toda su huella. Dos puertas compatibles conectan cuando sus módulos son vecinos y los lados se oponen. El enlace bidireccional guarda room y slot. Los vecinos compatibles pueden cerrar bucles y los accesos sin enlace quedan cerrados. Si el catálogo incluye `1x1/intro`, esa pieza se usa como inicio fijo y se excluye de las colocaciones posteriores.
+El generador valida dimensiones y llegadas de puertas. Una seed elige una room base inicial, emplazamientos disponibles y un layout por colocación. El perfil actual busca de cinco a siete rooms, una bifurcación, un callejón sin salida, conexiones en ambos ejes y al menos una room alta. Cada pieza reserva toda su huella. Dos puertas compatibles conectan cuando sus módulos son vecinos y los lados se oponen. El enlace bidireccional guarda room y slot. Los accesos potenciales sin enlace no aparecen en la room colocada y conservan la pared física. Si el catálogo incluye `1x1/intro`, esa pieza se usa como inicio fijo y se excluye de las colocaciones posteriores.
 
 Se valida la conectividad del recorrido completo. La misma seed, catálogo y versión del algoritmo reproducen el recorrido y su población inicial. Cada colocación tiene su propia instancia mutable. La validación no comprueba que sea posible completar a pie todos los encuentros o saltos.
 
@@ -46,7 +46,7 @@ Empezar o continuar desde el menú abre una partida generada en `world_01`. `see
 
 Solo la room visitada tiene simulación activa. Al cruzar una puerta se guarda su estado y se reconstruye la room de destino por el slot enlazado. La salud pertenece a la run. La reentrada aplica las [reglas de P6.A](GAME_DESIGN.md#p6a--estructura-y-ritmo).
 
-En el overlay de navegación, las puertas aparecen rojas mientras el combate está pendiente, verdes al resolverse y grises si carecen de enlace. El minimapa dibuja la huella completa de cada room como una sola pieza. La numeración y los marcadores de acceso son de debug.
+En el overlay de navegación, las puertas enlazadas aparecen rojas mientras el combate está pendiente y verdes al resolverse. El minimapa dibuja la huella completa de cada room como una sola pieza. La numeración y los marcadores de acceso son de debug.
 
 ### Llegada fuera de las puertas y reentrada inmediata
 
@@ -211,7 +211,9 @@ Esta integración usa un único paisaje de prueba común y el mismo origen local
 
 #### Composición del perímetro
 
-`RoomRenderer` delega el marco en `RoomPerimeterRenderer`, que recibe el atlas, el catálogo compilado `environment-perimeter.json` y una seed visual independiente de la composición de tiles. `RoomPerimeterLayout.compose(RoomInstance)` recorre cada lado del margen implícito, conserva la exclusión de celdas de puertas laterales del renderer anterior y cubre los tramos libres con piezas ponderadas que caben. Coloca una esquina por vértice y añade las lámparas al final, sobre la estructura. La distribución actual de luces se limita al borde superior y depende de separación y fase, no de las tiradas de tramos.
+`RoomRenderer` delega el marco en `RoomPerimeterRenderer`, que recibe el atlas, el catálogo compilado `environment-perimeter.json`, los slots enlazados de `PlacedRoom` y una seed visual independiente de la composición de tiles. `RoomPerimeterLayout.compose(RoomInstance)` recorre cada lado del margen implícito, reserva huecos solo para puertas laterales con enlace y cubre los tramos libres con piezas ponderadas que caben. Coloca una esquina por vértice y añade las lámparas al final, sobre la estructura. La distribución actual de luces se limita al borde superior y depende de separación y fase, no de las tiradas de tramos.
+
+`RunRuntime` dibuja `RoomDoorRenderer` después del escenario y antes de los actores. El renderer lee los conectores de la room y sus enlaces en `PlacedRoom`; omite los que no tienen enlace, usa puerta abierta si el combate está resuelto y persiana cerrada si sigue pendiente. Refleja la fuente lateral para E. El lateral se ancla al hueco de 2 m del borde: el paso ocupa sus cuatro celdas y la marquesina una celda del marco superior. La frontal se centra en el rectángulo de interacción de 1×1 m y se extiende hasta 2 m de ancho; su base se apoya en el suelo. Las cajas de cruce e interacción conservan sus medidas. El overlay de conectores enlazados queda disponible con F10 para depuración.
 
 El renderer guarda las colocaciones y regiones reflejadas para su room. Mantiene el grosor de una celda del perímetro y no modifica colisiones ni conectores. El exportador incorpora `environment-perimeter.png` al atlas cargado por `MediaManager.GAME` y genera su catálogo de runtime. Las fuentes y dimensiones pertenecen a la [guía de arte](ART_GUIDE.md#marco-modular-y-luces-independientes).
 

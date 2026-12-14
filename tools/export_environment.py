@@ -74,6 +74,34 @@ def compile_modules(aseprite):
         return '\n'.join(lines), image.read_bytes(), {'version': 1, 'pieces': exported}
 
 
+def compile_doors(aseprite):
+    source = ROOT / 'art_files/environment/doors'
+    sizes = {'side_open': (24, 80), 'side_closed': (24, 80),
+             'front_open': (64, 80), 'front_closed': (64, 80)}
+    with tempfile.TemporaryDirectory(prefix='door-export-') as temporary:
+        image = Path(temporary) / 'environment-doors.png'
+        metadata = Path(temporary) / 'doors.json'
+        sources = [str(source / (name + '.aseprite')) for name in sizes]
+        subprocess.run([aseprite, '-b', *sources, '--sheet', str(image), '--sheet-type', 'packed',
+                        '--data', str(metadata), '--format', 'json-array', '--filename-format', '{title}'], check=True)
+        data = json.loads(metadata.read_text(encoding='utf-8'))
+        frames = {frame['filename']: frame for frame in data['frames']}
+        if len(data['frames']) != len(sizes) or set(frames) != set(sizes):
+            raise SystemExit('Each door source requires exactly one uniquely named frame')
+        page = data['meta']['size']
+        lines = ['environment-doors.png', f"size: {page['w']},{page['h']}",
+                 'format: RGBA8888', 'filter: Nearest,Nearest', 'repeat: none']
+        for name, (width, height) in sizes.items():
+            frame = frames[name]
+            if frame['sourceSize'] != {'w': width, 'h': height} or frame['trimmed'] or frame['rotated']:
+                raise SystemExit(f'Incorrect door source dimensions: {name}')
+            rect = frame['frame']
+            lines.extend(['ENV_DOOR_' + name.upper(), '  rotate: false',
+                          f"  xy: {rect['x']}, {rect['y']}", f'  size: {width}, {height}',
+                          f'  orig: {width}, {height}', '  offset: 0, 0', '  index: -1'])
+        return '\n'.join(lines), image.read_bytes()
+
+
 def main():
     aseprite = shutil.which('aseprite')
     if aseprite is None:
@@ -96,16 +124,18 @@ def main():
     lighting, lighting_image, _ = compile_actor_page(
         aseprite, ROOT / 'art_files/environment/perimeter/glow.aseprite',
         'environment-lighting.png', 'ENV_LIGHT_', {'glow'}, (64, 32))
+    doors, door_image = compile_doors(aseprite)
     # Validate all sources before replacing runtime assets.
     for name, image in [('environment.png', panel_image), ('environment-edges.png', edge_image),
                         ('environment-modules.png', module_image),
                         ('environment-displays.png', display_image),
                         ('environment-landscape.png', landscape_image),
                         ('environment-perimeter.png', perimeter_image),
-                        ('environment-lighting.png', lighting_image)]:
+                        ('environment-lighting.png', lighting_image),
+                        ('environment-doors.png', door_image)]:
         (TARGET / name).write_bytes(image)
     (TARGET / 'environment.atlas').write_text(
-        '\n\n'.join((panels, edges, modules, displays, landscape, perimeter, lighting)) + '\n', encoding='utf-8')
+        '\n\n'.join((panels, edges, modules, displays, landscape, perimeter, lighting, doors)) + '\n', encoding='utf-8')
     (TARGET / 'environment-modules.json').write_text(json.dumps(catalog, indent=2) + '\n', encoding='utf-8')
     (TARGET / 'environment-perimeter.json').write_text(
         json.dumps(perimeter_catalog, indent=2) + '\n', encoding='utf-8')

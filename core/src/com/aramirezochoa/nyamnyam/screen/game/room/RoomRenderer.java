@@ -6,6 +6,7 @@ import com.badlogic.gdx.graphics.g2d.TextureAtlas;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.Set;
 
 import static com.aramirezochoa.nyamnyam.Constant.WORLD_PIXELS_PER_METER;
 
@@ -21,10 +22,10 @@ public class RoomRenderer {
     private final RoomTileComposition composition;
     private final Map<String, TextureRegion> modules = new HashMap<>();
 
-    public RoomRenderer(TextureAtlas atlas, RoomTileCatalog catalog, long seed) {
+    public RoomRenderer(TextureAtlas atlas, RoomTileCatalog catalog, long seed, Set<String> linkedSlots) {
         background = new RoomBackgroundRenderer(atlas);
         perimeter = new RoomPerimeterRenderer(atlas,
-                Gdx.files.internal("data/game/environment-perimeter.json"), seed ^ 0x5041524bL);
+                Gdx.files.internal("data/game/environment-perimeter.json"), seed ^ 0x5041524bL, linkedSlots);
         edges = regions(atlas, "EDGE", 16);
         platformEnds = regions(atlas, "PLATFORM_END", 4);
         slabEnds = regions(atlas, "SLAB_END", 4);

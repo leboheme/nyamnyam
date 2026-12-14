@@ -816,3 +816,37 @@ ENV_LIGHT_GLOW
   orig: 64, 32
   offset: 0, 0
   index: 0
+
+environment-doors.png
+size: 128,160
+format: RGBA8888
+filter: Nearest,Nearest
+repeat: none
+ENV_DOOR_SIDE_OPEN
+  rotate: false
+  xy: 0, 80
+  size: 24, 80
+  orig: 24, 80
+  offset: 0, 0
+  index: -1
+ENV_DOOR_SIDE_CLOSED
+  rotate: false
+  xy: 24, 80
+  size: 24, 80
+  orig: 24, 80
+  offset: 0, 0
+  index: -1
+ENV_DOOR_FRONT_OPEN
+  rotate: false
+  xy: 0, 0
+  size: 64, 80
+  orig: 64, 80
+  offset: 0, 0
+  index: -1
+ENV_DOOR_FRONT_CLOSED
+  rotate: false
+  xy: 64, 0
+  size: 64, 80
+  orig: 64, 80
+  offset: 0, 0
+  index: -1

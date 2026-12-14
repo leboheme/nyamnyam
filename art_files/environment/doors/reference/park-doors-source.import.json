@@ -1,0 +1,12 @@
+{
+  "source": "park-doors-source.png",
+  "targetPixels": {"side": [24, 80], "front": [64, 80]},
+  "headerPixels": 16,
+  "openingPixels": 64,
+  "crops": {
+    "side_open": [145, 25, 246, 588, 185],
+    "side_closed": [660, 25, 250, 588, 185],
+    "front_open": [65, 705, 425, 665, 906],
+    "front_closed": [590, 705, 430, 665, 906]
+  }
+}

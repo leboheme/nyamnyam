@@ -8,6 +8,7 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.Random;
+import java.util.Set;
 
 /** Arranges seeded frame strips and regularly spaced independent lights around existing room exits. */
 public final class RoomPerimeterLayout {
@@ -21,8 +22,9 @@ public final class RoomPerimeterLayout {
     private final String corner, horizontalLight;
     private final int lightSpacing, lightOffset;
     private final long seed;
+    private final Set<String> linkedSlots;
 
-    public RoomPerimeterLayout(FileHandle catalog, long seed) {
+    public RoomPerimeterLayout(FileHandle catalog, long seed, Set<String> linkedSlots) {
         JsonValue root = new JsonReader().parse(catalog);
         if (root.getInt("version") != 1 || root.getInt("tilePixels") != 16) {
             throw new IllegalArgumentException("Unsupported perimeter catalog: " + catalog);
@@ -38,6 +40,7 @@ public final class RoomPerimeterLayout {
             throw new IllegalArgumentException("Invalid perimeter light spacing or offset");
         }
         this.seed = seed;
+        this.linkedSlots = Set.copyOf(linkedSlots);
     }
 
     private List<Segment> segments(JsonValue entries) {
@@ -107,6 +110,7 @@ public final class RoomPerimeterLayout {
     private boolean isDoorCell(RoomInstance room, int x, int y) {
         float tile = room.getTileSize();
         for (RoomConnector door : room.getConnectors()) {
+            if (!linkedSlots.contains(door.getSlot())) continue;
             char side = door.getSlot().charAt(0);
             if ((side == 'W' && x == 0 && door.getX() == 0
                     || side == 'E' && x == room.getWidth() + 1 && door.getX() == room.getWidth() * tile)

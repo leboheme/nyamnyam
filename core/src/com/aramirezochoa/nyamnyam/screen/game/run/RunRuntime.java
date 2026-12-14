@@ -25,6 +25,7 @@ public class RunRuntime {
     private final GameplayCamera camera;
     private final Vector2 portalDestination = new Vector2();
     private final RoomRenderer roomRenderer;
+    private final RoomDoorRenderer doorRenderer;
     private final SpriteBatch entityBatch = new SpriteBatch();
     private final NavigationDebugRenderer navigationDebugRenderer = new NavigationDebugRenderer();
     private final PlayerInput playerInput = new PlayerInput();
@@ -45,7 +46,9 @@ public class RunRuntime {
         visualSeed = visualSeed * 31 + placement.getModuleX();
         visualSeed = visualSeed * 31 + placement.getModuleY();
         roomRenderer = new RoomRenderer(environment,
-                new RoomTileCatalog(Gdx.files.internal("data/game/environment-modules.json")), visualSeed);
+                new RoomTileCatalog(Gdx.files.internal("data/game/environment-modules.json")),
+                visualSeed, placement.getLinks().keySet());
+        doorRenderer = new RoomDoorRenderer(environment);
         roomRuntime = new RoomRuntime(mediaManager, gameStatus, runState,
                 placement, spawnX, spawnY, playerInput);
     }
@@ -99,8 +102,9 @@ public class RunRuntime {
         entityBatch.setProjectionMatrix(projection);
         entityBatch.begin();
         roomRenderer.render(room, entityBatch);
+        doorRenderer.render(placement, entityBatch);
         entityBatch.end();
-        if (roomRuntime.hasNavigation()) navigationDebugRenderer.render(placement, projection);
+        if (actorDebug && roomRuntime.hasNavigation()) navigationDebugRenderer.render(placement, projection);
         navigationDebugRenderer.renderPortals(room, projection);
         roomRuntime.renderEntities(entityBatch);
         if (platformProfileIndex >= 0 || actorDebug) renderDebug(room, projection);

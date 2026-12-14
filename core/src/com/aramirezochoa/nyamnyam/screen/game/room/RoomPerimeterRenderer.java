@@ -8,6 +8,7 @@ import com.badlogic.gdx.graphics.g2d.TextureRegion;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Set;
 
 /** Draws the park frame first and its independent lamp overlays afterwards, using media-owned textures. */
 public final class RoomPerimeterRenderer {
@@ -18,9 +19,9 @@ public final class RoomPerimeterRenderer {
     private final List<Draw> draws = new ArrayList<>();
     private RoomInstance cachedRoom;
 
-    public RoomPerimeterRenderer(TextureAtlas atlas, FileHandle catalog, long seed) {
+    public RoomPerimeterRenderer(TextureAtlas atlas, FileHandle catalog, long seed, Set<String> linkedSlots) {
         this.atlas = atlas;
-        layout = new RoomPerimeterLayout(catalog, seed);
+        layout = new RoomPerimeterLayout(catalog, seed, linkedSlots);
         glow = atlas.findRegion("ENV_LIGHT_GLOW", 0);
         if (glow == null) throw new IllegalArgumentException("Missing lamp glow mask");
     }

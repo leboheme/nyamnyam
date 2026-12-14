@@ -114,6 +114,12 @@ Después de editar el cristal, ejecutar `python3 tools/export_bubbles.py`. Despu
 
 ## Paneles neutros del parque
 
+### Puertas peatonales
+
+La [fuente generada de puertas](../art_files/environment/doors/reference/park-doors-source.png) toma la puerta lateral aprobada como un paso en el canto del perímetro: placa asimétrica, marquesina corta con franjas ámbar, luz de acceso y abertura oscura hacia el lado de salida. La frontal conserva la misma familia de materiales y muestra la entrada completa dentro de la sala. Son puertas ordinarias del parque que se cierran con una persiana vertical. Las cuatro [fuentes Aseprite](../art_files/environment/doors) son `side_open`, `side_closed`, `front_open` y `front_closed`; la [guía de importación](../art_files/environment/doors/reference/park-doors-source.import.json) conserva recortes y tamaños. El lateral mide 24×80 px (1,5×5 celdas de dibujo) y la frontal 64×80 px (4×5 celdas). La marquesina ocupa una celda superior y el cuerpo del paso las cuatro celdas de su boca. Las bases se alinean con el suelo o apoyo, sin margen transparente inferior. Su dibujo puede sobresalir del rectángulo de tránsito sin cambiar la geometría de navegación.
+
+`tools/export_environment.py` valida los cuatro canvas y los incorpora a `environment-doors.png` y `environment.atlas`. La lateral E refleja horizontalmente la fuente W. La frontal es una primera propuesta que debe revisarse jugando.
+
 La dirección acordada distingue tres familias. Las tiles son el esqueleto industrial común del parque, construido sobre celdas de 16×16 px / 0,5 m. Los paneles son pantallas de fondo de 1×1 m que mostrarán paisaje y contenido del mundo. Las superficies son los acabados temáticos de las partes superiores expuestas, como hierba o nieve. Las tiles usan el catálogo estructural y el fondo usa ya paneles de 1×1 m. El perímetro usa una familia propia de tramos industriales y lámparas superpuestas, independiente de las tiles interiores.
 
 SOLID es una masa estructural gris carbón ligeramente violácea. PLATFORM y SLAB son repisas que se despliegan desde el borde superior de un panel, la primera con anclajes ligeros y la segunda con frontal cerrado. Los detalles interiores pueden abarcar varias celdas; se evitan biseles completos repetidos en cada celda de una pieza grande. Los contornos y la tapa clara se superponen según las caras expuestas. La tapa es neutra en esta pasada. El documento externo de brainstorming y las ilustraciones son referencias, no contratos de medidas o colisión.
