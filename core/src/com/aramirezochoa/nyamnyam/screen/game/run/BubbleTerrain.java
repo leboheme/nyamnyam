@@ -31,9 +31,7 @@ public class BubbleTerrain {
             for (int ty = bottom; ty <= top; ty++) {
                 if (!world.hasTile(tx, ty)) continue;
                 TileType type = world.getTileType(tx, ty);
-                if (type == TileType.SLAB) {
-                    if (y + height > (ty + 1) * tileSize + BUBBLE_TERRAIN_EDGE_EPSILON) return false;
-                } else return false;
+                if (type.overlaps(x,y,width,height,tx*tileSize,ty*tileSize,tileSize)) return false;
             }
         }
         return true;
@@ -68,8 +66,7 @@ public class BubbleTerrain {
                 addPlacement(placementXs, tx - width, x, maxOffsetX);
                 addPlacement(placementXs, tx + tile, x, maxOffsetX);
                 TileType type = world.getTileType(col, row);
-                float underside = ty + (type == TileType.SLAB
-                        ? type.solidBottomFraction() * tile : 0);
+                float underside = type.supportsTop() ? ty + tile : ty;
                 addPlacement(placementYs, underside - height, y, maxOffsetY);
                 addPlacement(placementYs, ty + tile, y, maxOffsetY);
             }
@@ -97,11 +94,22 @@ public class BubbleTerrain {
     }
 
     public boolean canTravel(float x, float y, float width, float height, float dx, float dy) {
-        // Each sample advances at most half a tile, including the initial footprint.
-        int steps = Math.max(1, (int) Math.ceil(Math.max(Math.abs(dx), Math.abs(dy)) / (world.getTileSize() / 2f)));
-        for (int i = 0; i <= steps; i++) {
-            float fraction = i / (float) steps;
-            if (!canOccupy(x + dx * fraction, y + dy * fraction, width, height)) return false;
+        float tile=world.getTileSize();
+        int steps=Math.max(1,(int)Math.ceil(Math.max(Math.abs(dx),Math.abs(dy))/(tile/2f)));
+        for (int step=0;step<=steps;step++) {
+            float cx=x+dx*step/steps, cy=y+dy*step/steps;
+            if (!world.containsBounds(cx,cy,width,height)) return false;
+            if (world.isEnclosed() && (cx < tile-BUBBLE_TERRAIN_EDGE_EPSILON
+                    || cy < tile-BUBBLE_TERRAIN_EDGE_EPSILON
+                    || cx+width > world.getWidth()-tile+BUBBLE_TERRAIN_EDGE_EPSILON
+                    || cy+height > world.getHeight()-tile+BUBBLE_TERRAIN_EDGE_EPSILON)) return false;
+        }
+        int left=(int)Math.floor(Math.min(x,x+dx)/tile)-1;
+        int right=(int)Math.floor((Math.max(x,x+dx)+width)/tile)+1;
+        int bottom=(int)Math.floor(Math.min(y,y+dy)/tile)-1;
+        int top=(int)Math.floor((Math.max(y,y+dy)+height)/tile)+1;
+        for (int row=bottom;row<=top;row++) for (int col=left;col<=right;col++) {
+            if (world.getTileType(col,row).crosses(x,y,width,height,dx,dy,col*tile,row*tile,tile)) return false;
         }
         return true;
     }
@@ -116,11 +124,10 @@ public class BubbleTerrain {
             for (int ty = bottom; ty <= top; ty++) {
                 if (!world.hasTile(tx, ty)) continue;
                 TileType type = world.getTileType(tx, ty);
-                boolean slab = type == TileType.SLAB;
-                float bottomFraction = slab ? 1f : 0f;
-                if (intersectsTile(x0, y0, x1 - x0, y1 - y0, tx * tileSize,
-                        (ty + bottomFraction) * tileSize,
-                        tileSize, slab ? 0 : (1f - bottomFraction) * tileSize)) return false;
+                float tileLeft=tx*tileSize, tileBottom=ty*tileSize;
+                if (type.supportsTop() && intersectsTile(x0,y0,x1-x0,y1-y0,tileLeft,tileBottom+tileSize,tileSize,0)) return false;
+                if (type.blocksFromLeft() && intersectsTile(x0,y0,x1-x0,y1-y0,tileLeft,tileBottom,0,tileSize)) return false;
+                if (type.blocksFromRight() && intersectsTile(x0,y0,x1-x0,y1-y0,tileLeft+tileSize,tileBottom,0,tileSize)) return false;
             }
         }
         return true;
@@ -131,7 +138,8 @@ public class BubbleTerrain {
         float enter = 0;
         float exit = 1;
         if (dx == 0) {
-            if (x <= left || x >= left + width) return false;
+            if (width == 0) { if (x != left) return false; }
+            else if (x <= left || x >= left + width) return false;
         } else {
             float t0 = (left - x) / dx;
             float t1 = (left + width - x) / dx;

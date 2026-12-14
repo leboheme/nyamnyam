@@ -35,8 +35,7 @@ public class RoomCollisionWorld implements CollisionWorld {
         if (x <= 0 || x > room.getWidth() || y <= 0 || y > room.getHeight()) return true;
         int col = x - 1, row = room.getHeight() - y;
         if (!room.isPlayableAt(col, row)) return true;
-        RoomMaterial material = room.getMaterialAt(col, row);
-        return material != null && material.blocksSight();
+        return room.getCollisionTypeAt(col, row) != TileType.NO_BLOCK;
     }
 
     @Override public boolean isEnclosed() { return true; }

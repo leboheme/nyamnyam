@@ -10,14 +10,14 @@ public class RoomInstance {
     private static final float VERTICAL_LEDGE_THICKNESS_IN_METERS = 0.1f;
     private static final float HORIZONTAL_LEDGE_THICKNESS_IN_METERS = 0.2f;
     private static final RoomLedge[] NO_LEDGES = new RoomLedge[0];
-    private static final RoomLowGapEdge[] NO_LOW_GAP_EDGES = new RoomLowGapEdge[0];
-    private static final AirJumpSupport LEFT_AIR_JUMP = new AirJumpSupport(RoomLedge.Side.LEFT, null);
-    private static final AirJumpSupport RIGHT_AIR_JUMP = new AirJumpSupport(RoomLedge.Side.RIGHT, null);
-    private static final AirJumpSupport TOP_AIR_JUMP = new AirJumpSupport(RoomLedge.Side.TOP, null);
+    private static final AirJumpSupport LEFT_AIR_JUMP = new AirJumpSupport(RoomLedge.Side.LEFT);
+    private static final AirJumpSupport RIGHT_AIR_JUMP = new AirJumpSupport(RoomLedge.Side.RIGHT);
+    private static final AirJumpSupport TOP_AIR_JUMP = new AirJumpSupport(RoomLedge.Side.TOP);
 
-    /** The terrain edge's orientation, plus its bounds when a slab needs horizontal alignment. */
-    public record AirJumpSupport(RoomLedge.Side side, RoomLedge slabEdge) { }
+    /** Physical edge orientation used by the player motor. */
+    public record AirJumpSupport(RoomLedge.Side side) { }
 
+    private final String terrainTheme;
     private final int width;
     private final int height;
     private final float tileSize;
@@ -25,7 +25,7 @@ public class RoomInstance {
     private final boolean[][] playableCells;
     private final TileType[][] collisionTypes;
     private final RoomLedge[][][] ledges;
-    private final RoomLowGapEdge[][][] lowGapEdges;
+    private final int[][] terrainBorders;
     private final RoomLayout layout;
     private boolean combatCleared;
     private final Array<RoomAttractor> attractors;
@@ -37,7 +37,8 @@ public class RoomInstance {
 
     RoomInstance(int width, int height, float tileSize, RoomMaterial[][] sourceMaterials, RoomLayout layout,
                  Array<RoomAttractor> attractors, Array<RoomModule> footprint, Array<RoomConnector> connectors,
-                 boolean[][] playableCells, Array<RoomPortal> portals, Array<RoomBubbleEmitter> bubbleEmitters) {
+                 boolean[][] playableCells, Array<RoomPortal> portals, Array<RoomBubbleEmitter> bubbleEmitters, int[][] terrain, int[][] collision, String terrainTheme) {
+        this.terrainTheme = terrainTheme;
         this.width = width;
         this.height = height;
         this.tileSize = tileSize;
@@ -51,18 +52,24 @@ public class RoomInstance {
         materials = new RoomMaterial[height][width];
         collisionTypes = new TileType[height][width];
         ledges = new RoomLedge[height][width][];
-        lowGapEdges = new RoomLowGapEdge[height][width][];
+        terrainBorders = new int[height][width];
         for (int y = 0; y < height; y++) {
             System.arraycopy(sourceMaterials[y], 0, materials[y], 0, width);
         }
-        rebuildCollisionCache();
+        for (int y = 0; y < height; y++) for (int x = 0; x < width; x++) {
+            terrainBorders[y][x] = terrain == null ? legacyBorderAt(x, y) : terrain[y][x];
+            collisionTypes[y][x] = collision == null
+                    ? legacyCollisionAt(x,y)
+                    : TileType.fromMask(collision[y][x]);
+        }
         for (int y = 0; y < height; y++) {
             for (int x = 0; x < width; x++) {
                 refreshLedgeAt(x, y);
-                refreshLowGapEdgesAt(x, y);
             }
         }
     }
+
+    public String getTerrainTheme() { return terrainTheme; }
 
     public int getWidth() {
         return width;
@@ -117,12 +124,6 @@ public class RoomInstance {
         return Arrays.asList(ledges[y][x]);
     }
 
-    /** Exposed passage lips on the supporting cell; independent of actor movement. */
-    public Iterable<RoomLowGapEdge> getLowGapEdgesAt(int x, int y) {
-        checkCoordinates(x, y);
-        return Arrays.asList(lowGapEdges[y][x]);
-    }
-
     /** Inspect cells whose edge strips can touch the terrain body. */
     public AirJumpSupport findAirJumpSupport(float x, float y, float bodyWidth, float bodyHeight,
                                             boolean towardRight) {
@@ -144,7 +145,6 @@ public class RoomInstance {
                         case RIGHT -> !towardRight && edge.touches(x, y, x + sideWidth, top);
                     };
                     if (touches) {
-                        if (materials[row][col] == RoomMaterial.SLAB) return new AirJumpSupport(edge.side(), edge);
                         return switch (edge.side()) {
                             case LEFT -> LEFT_AIR_JUMP;
                             case RIGHT -> RIGHT_AIR_JUMP;
@@ -172,112 +172,73 @@ public class RoomInstance {
                 ? appearances.get(material) : getBoundaryAppearance();
     }
 
-    /** Use a null material to make the cell empty. */
+    /** Visual terrain is independent from collision; -1 means no substrate. */
+    public int getTerrainBorderAt(int x, int y) { checkCoordinates(x, y); return terrainBorders[y][x]; }
+
     public void setMaterialAt(int x, int y, RoomMaterial material) {
         checkCoordinates(x, y);
-        if (!playableCells[y][x] && material != null) {
-            throw new IllegalArgumentException("Cannot place material outside the playable room area");
-        }
-        if (material == RoomMaterial.UPPER_HALF) {
-            throw new IllegalArgumentException("Legacy half tiles must be expanded before entering the room");
-        }
+        if (!playableCells[y][x] && material != null) throw new IllegalArgumentException("Terrain outside room");
         materials[y][x] = material;
-
-        refreshCollisionAt(x, y);
-        // A cell affects its own edges and passage lips up to two rows below it.
-        for (int row = y - 1; row <= y + 2; row++) {
-            for (int col = x - 1; col <= x + 1; col++) {
-                refreshLedgeAt(col, row);
-                refreshLowGapEdgesAt(col, row);
-            }
-        }
+        terrainBorders[y][x] = material == null ? -1 : 0;
     }
 
-    private void refreshLowGapEdgesAt(int x, int y) {
-        if (x < 0 || x >= width || y < 0 || y >= height) return;
-        lowGapEdges[y][x] = NO_LOW_GAP_EDGES;
-        boolean left = isLowGapSide(x, y, -1);
-        boolean right = isLowGapSide(x, y, 1);
-        if (!left && !right) return;
-        float tileLeft = (x + 1) * tileSize;
-        float supportY = (height - y + 1) * tileSize;
-        RoomLowGapEdge[] edges = new RoomLowGapEdge[left && right ? 2 : 1];
-        if (left) edges[0] = new RoomLowGapEdge(RoomLowGapEdge.Side.LEFT, tileLeft, supportY);
-        if (right) edges[edges.length - 1] = new RoomLowGapEdge(RoomLowGapEdge.Side.RIGHT,
-                tileLeft + tileSize, supportY);
-        lowGapEdges[y][x] = edges;
+    public void setCollisionTypeAt(int x, int y, TileType type) {
+        checkCoordinates(x, y);
+        if (type == null || (!playableCells[y][x] && type != TileType.NO_BLOCK))
+            throw new IllegalArgumentException("Invalid collision cell");
+        collisionTypes[y][x] = type;
+        for (int row = y - 1; row <= y + 1; row++) for (int col = x - 1; col <= x + 1; col++)
+            refreshLedgeAt(col, row);
     }
 
-    private boolean isLowGapSide(int x, int y, int side) {
-        if (x < 0 || x >= width || y < 2 || y >= height) return false;
-        RoomMaterial support = materials[y][x];
-        return (support == RoomMaterial.SOLID || support == RoomMaterial.SLAB)
-                && isEmptyPlayable(x, y - 1)
-                && materials[y - 2][x] == RoomMaterial.SOLID
-                && isEmptyPlayable(x + side, y) && isEmptyPlayable(x + side, y - 1)
-                && isEmptyPlayable(x + side, y - 2);
+    /** Import old material grids once; the simulation only observes exposed physical faces. */
+    private TileType legacyCollisionAt(int x, int y) {
+        RoomMaterial material=materials[y][x];
+        if (material==null || material==RoomMaterial.DEFAULT || material==RoomMaterial.REBOUND) return TileType.NO_BLOCK;
+        if (material==RoomMaterial.PLATFORM || material==RoomMaterial.SLAB) return TileType.TOP;
+        return TileType.fromMask((!legacySolidAt(x,y-1) ? 1 : 0)
+                | (!legacySolidAt(x-1,y) ? 2 : 0) | (!legacySolidAt(x+1,y) ? 4 : 0));
+    }
+
+    private boolean legacySolidAt(int x, int y) {
+        return x>=0 && y>=0 && x<width && y<height
+                && (materials[y][x]==RoomMaterial.SOLID || materials[y][x]==RoomMaterial.UPPER_HALF);
+    }
+
+    private int legacyBorderAt(int x, int y) {
+        if (materials[y][x] == null) return -1;
+        return (!hasVisual(x,y-1) ? 1 : 0) | (!hasVisual(x+1,y) ? 2 : 0)
+                | (!hasVisual(x,y+1) ? 4 : 0) | (!hasVisual(x-1,y) ? 8 : 0);
+    }
+
+    private boolean hasVisual(int x, int y) {
+        return x >= 0 && y >= 0 && x < width && y < height && materials[y][x] != null;
+    }
+
+    private TileType faceAt(int x, int y) {
+        return x < 0 || y < 0 || x >= width || y >= height ? TileType.NO_BLOCK : collisionTypes[y][x];
     }
 
     private void refreshLedgeAt(int x, int y) {
         if (x < 0 || x >= width || y < 0 || y >= height) return;
-        RoomMaterial material = materials[y][x];
+        TileType type = faceAt(x,y);
         ledges[y][x] = NO_LEDGES;
-        float tileLeft = (x + 1) * tileSize;
-        float tileBottom = (height - y) * tileSize;
-        if (material == RoomMaterial.PLATFORM) {
-            float thickness = HORIZONTAL_LEDGE_THICKNESS_IN_METERS;
-            ledges[y][x] = new RoomLedge[] {
-                    new RoomLedge(RoomLedge.Side.TOP,
-                            tileLeft, tileBottom + tileSize - thickness, tileSize, thickness)
-            };
-        } else if (material == RoomMaterial.SLAB
-                || (material == RoomMaterial.SOLID && isEmptyPlayable(x, y - 1))) {
-            float thickness = VERTICAL_LEDGE_THICKNESS_IN_METERS;
-            float edgeHeight = 1f;
-            float edgeBottom = tileBottom + tileSize - edgeHeight;
-            boolean left = isOpenLedgeSide(material, x - 1, y)
-                    && !isLowGapSide(x, y, -1) && !isLowGapSide(x, y + 2, -1);
-            boolean right = isOpenLedgeSide(material, x + 1, y)
-                    && !isLowGapSide(x, y, 1) && !isLowGapSide(x, y + 2, 1);
-            if (!left && !right) return;
-            RoomLedge[] edges = new RoomLedge[left && right ? 2 : 1];
-            if (left) edges[0] = new RoomLedge(RoomLedge.Side.LEFT,
-                    tileLeft - thickness, edgeBottom, thickness, edgeHeight);
-            if (right) edges[edges.length - 1] = new RoomLedge(RoomLedge.Side.RIGHT,
-                    tileLeft + tileSize, edgeBottom, thickness, edgeHeight);
-            ledges[y][x] = edges;
-        }
-    }
-
-    private boolean isOpenLedgeSide(RoomMaterial material, int x, int y) {
-        return isEmptyPlayable(x, y)
-                && (material != RoomMaterial.SLAB || y == 0 || materials[y - 1][x] != RoomMaterial.SOLID);
-    }
-
-    private boolean isEmptyPlayable(int x, int y) {
-        return x >= 0 && x < width && y >= 0 && y < height
-                && playableCells[y][x] && collisionTypes[y][x] == TileType.NO_BLOCK;
-    }
-
-    private void rebuildCollisionCache() {
-        for (int y = 0; y < height; y++) {
-            for (int x = 0; x < width; x++) {
-                refreshCollisionAt(x, y);
-            }
-        }
-    }
-
-    private void refreshCollisionAt(int x, int y) {
-        if (x < 0 || x >= width || y < 0 || y >= height) {
+        if (!type.supportsTop()) return;
+        float left = (x + 1) * tileSize, top = (height - y + 1) * tileSize;
+        boolean sideLeft = type.blocksFromLeft() && !faceAt(x,y-1).blocksFromLeft();
+        boolean sideRight = type.blocksFromRight() && !faceAt(x,y-1).blocksFromRight();
+        if (!sideLeft && !sideRight) {
+            if (type.blocksFromLeft() || type.blocksFromRight()) return;
+            ledges[y][x] = new RoomLedge[] { new RoomLedge(RoomLedge.Side.TOP,
+                    left, top - HORIZONTAL_LEDGE_THICKNESS_IN_METERS, tileSize, HORIZONTAL_LEDGE_THICKNESS_IN_METERS) };
             return;
         }
-        RoomMaterial material = materials[y][x];
-        if (material == null) {
-            collisionTypes[y][x] = TileType.NO_BLOCK;
-            return;
-        }
-
-        collisionTypes[y][x] = material.getCollisionType();
+        RoomLedge[] edges = new RoomLedge[sideLeft && sideRight ? 2 : 1];
+        if (sideLeft) edges[0] = new RoomLedge(RoomLedge.Side.LEFT,
+                left - VERTICAL_LEDGE_THICKNESS_IN_METERS, top - 1f, VERTICAL_LEDGE_THICKNESS_IN_METERS, 1f);
+        if (sideRight) edges[edges.length-1] = new RoomLedge(RoomLedge.Side.RIGHT,
+                left + tileSize, top - 1f, VERTICAL_LEDGE_THICKNESS_IN_METERS, 1f);
+        ledges[y][x] = edges;
     }
 
     private void checkCoordinates(int x, int y) {

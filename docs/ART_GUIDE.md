@@ -76,13 +76,28 @@ una capa por pieza dentro de los grupos `base`, `border` y `collision`, sin tags
 La base busca continuidad sin marcos
 entre celdas; el borde fino delimita el contorno decorativo y el remate físico
 marca solo las caras que bloquean. Las variantes de base admiten frecuencias
-distintas; la muestra usa 80/9/6/5 como pesos provisionales.
+distintas; el catálogo de R&D usa 80/9/6/5 como pesos iniciales.
 
 Esta dirección permite terreno tematizado independiente de los paneles de fondo:
-R&D usa metal y otro tema podrá usar tierra y hierba. El estudio y su montaje están
-pendientes de validación visual; no sustituyen todavía el catálogo modular que
-renderiza el juego ni modifican sus tipos de colisión. Los detalles de recorte,
+R&D usa metal y otro tema podrá usar tierra y hierba. El Aseprite de R&D ya alimenta el renderer de terreno por caras; el montaje
+se conserva como muestra visual. Los módulos grandes de la primera pasada quedan como referencia. Los detalles de recorte,
 capas y muestras nativas/ampliadas pertenecen al README del estudio.
+
+La prueba de autoría de `intro.tmx` añade las paletas técnicas
+[`terrain-16.tsx`](../art_files/stages/room-tools/terrain-16.tsx) y
+[`collision-16.tsx`](../art_files/stages/room-tools/collision-16.tsx).
+`terrain` usa relleno gris y 16 combinaciones de borde fino negro, incluidos
+ninguno y los cuatro lados; `collision` contiene siete combinaciones rojas de
+superior, izquierda y derecha sobre transparencia. Borrar una celda de colisión
+equivale a ninguna cara. Las propiedades `borderMask` (T=1, R=2, B=4, L=8) y
+`collisionMask` (T=1, L=2, R=4) definen las piezas de autoría que lee el compilador. Se regeneran con
+`python3 tools/create_terrain_palettes.py`.
+
+El mapa conserva su capa `room` oculta y bloqueada; las capas nuevas reproducen
+la silueta que había pintada, con contorno exterior fino y colisión superior
+como ejemplo inicial. Se pueden editar independientemente para dibujar bordes
+internos o paredes. El compilador lee las dos capas nuevas y deja `room` solo como referencia
+cuando ambas están presentes.
 
 ## Nyam redondo en Aseprite
 
@@ -136,7 +151,7 @@ La [fuente generada de puertas](../art_files/environment/doors/reference/park-do
 
 `tools/export_environment.py` valida los cuatro canvas y los incorpora a `environment-doors.png` y `environment.atlas`. La lateral E refleja horizontalmente la fuente W. La frontal es una primera propuesta que debe revisarse jugando.
 
-La dirección acordada distingue tres familias. Las tiles son el esqueleto industrial común del parque, construido sobre celdas de 16×16 px / 0,5 m. Los paneles son pantallas de fondo de 1×1 m que mostrarán paisaje y contenido del mundo. Las superficies son los acabados temáticos de las partes superiores expuestas, como hierba o nieve. Las tiles usan el catálogo estructural y el fondo usa ya paneles de 1×1 m. El perímetro usa una familia propia de tramos industriales y lámparas superpuestas, independiente de las tiles interiores.
+La primera pasada, ahora histórica, distinguía tres familias. Las tiles son el esqueleto industrial común del parque, construido sobre celdas de 16×16 px / 0,5 m. Los paneles son pantallas de fondo de 1×1 m que mostrarán paisaje y contenido del mundo. Las superficies son los acabados temáticos de las partes superiores expuestas, como hierba o nieve. Las tiles usan el catálogo estructural y el fondo usa ya paneles de 1×1 m. El perímetro usa una familia propia de tramos industriales y lámparas superpuestas, independiente de las tiles interiores.
 
 SOLID es una masa estructural gris carbón ligeramente violácea. PLATFORM y SLAB son repisas que se despliegan desde el borde superior de un panel, la primera con anclajes ligeros y la segunda con frontal cerrado. Los detalles interiores pueden abarcar varias celdas; se evitan biseles completos repetidos en cada celda de una pieza grande. Los contornos y la tapa clara se superponen según las caras expuestas. La tapa es neutra en esta pasada. El documento externo de brainstorming y las ilustraciones son referencias, no contratos de medidas o colisión.
 

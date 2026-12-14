@@ -1,48 +1,62 @@
 package com.aramirezochoa.nyamnyam.screen.game.room;
 
 import com.badlogic.gdx.files.FileHandle;
+import com.badlogic.gdx.graphics.g2d.TextureAtlas;
+import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.utils.JsonReader;
 import com.badlogic.gdx.utils.JsonValue;
-
 import java.util.ArrayList;
-import java.util.Collections;
-import java.util.EnumSet;
 import java.util.List;
 
-/** Loads presentation-only modules; adding a design requires art and catalog data. */
+/** A theme's substrate variants, fine contours and physical overlays, supplied by data. */
 public final class RoomTileCatalog {
-    /** Dimensions are room cells, independent of collision and of the module's drawn details. */
-    public record Piece(String region, RoomMaterial material, int width, int height, float weight) { }
+    private record Base(TextureRegion region, float weight) { }
+    private final List<Base> bases = new ArrayList<>();
+    private final TextureRegion[] borders = new TextureRegion[16];
+    private final TextureRegion[] collisions = new TextureRegion[8];
+    private final TextureAtlas atlas;
+    private float totalWeight;
 
-    private final List<Piece> pieces;
-
-    public RoomTileCatalog(FileHandle file) {
+    public RoomTileCatalog(TextureAtlas atlas, FileHandle file) {
+        this.atlas = atlas;
         JsonValue root = new JsonReader().parse(file);
-        if (root.getInt("version") != 1) throw new IllegalArgumentException("Unsupported tile catalog: " + file);
-        List<Piece> loaded = new ArrayList<>();
-        EnumSet<RoomMaterial> fallbacks = EnumSet.noneOf(RoomMaterial.class);
+        if (root.getInt("version") != 1 || root.getInt("tilePixels") != 16)
+            throw new IllegalArgumentException("Unsupported terrain theme: " + file);
         for (JsonValue item : root.require("pieces")) {
-            Piece piece = new Piece(item.getString("region"), RoomMaterial.valueOf(item.getString("material")),
-                    item.getInt("width"), item.getInt("height"), item.getFloat("weight"));
-            if (piece.width() < 1 || piece.height() < 1 || !Float.isFinite(piece.weight()) || piece.weight() <= 0
-                    || (piece.material() != RoomMaterial.SOLID && piece.material() != RoomMaterial.PLATFORM
-                    && piece.material() != RoomMaterial.SLAB)
-                    || (piece.material() != RoomMaterial.SOLID && piece.height() != 1)) {
-                throw new IllegalArgumentException("Invalid terrain module: " + piece.region());
+            String id = item.getString("id");
+            TextureRegion region = atlas.findRegion(id);
+            if (region == null || region.getRegionWidth() != 16 || region.getRegionHeight() != 16)
+                throw new IllegalArgumentException("Missing 16x16 theme piece: " + id);
+            if (item.getString("layer").equals("base")) {
+                float weight = item.getFloat("weight");
+                if (!Float.isFinite(weight) || weight <= 0) throw new IllegalArgumentException("Invalid weight: " + id);
+                bases.add(new Base(region,weight)); totalWeight += weight;
             }
-            for (Piece existing : loaded) {
-                if (existing.region().equals(piece.region())) {
-                    throw new IllegalArgumentException("Repeated terrain module: " + piece.region());
-                }
-            }
-            loaded.add(piece);
-            if (piece.width() == 1 && piece.height() == 1) fallbacks.add(piece.material());
         }
-        if (!fallbacks.containsAll(EnumSet.of(RoomMaterial.SOLID, RoomMaterial.PLATFORM, RoomMaterial.SLAB))) {
-            throw new IllegalArgumentException("Tile catalog requires a 1x1 fallback for every terrain material");
-        }
-        pieces = Collections.unmodifiableList(loaded);
+        if (bases.isEmpty() || !Float.isFinite(totalWeight)) throw new IllegalArgumentException("Theme requires weighted bases");
+        for (int mask=0;mask<16;mask++) borders[mask]=require("border_"+mask);
+        for (int mask=0;mask<8;mask++) collisions[mask]=require("collision_"+mask);
     }
 
-    public List<Piece> getPieces() { return pieces; }
+    private TextureRegion require(String id) {
+        TextureRegion region=atlas.findRegion(id);
+        if (region==null) throw new IllegalArgumentException("Missing theme overlay: " + id);
+        return region;
+    }
+    public TextureRegion border(int mask) { return borders[mask]; }
+    public TextureRegion collision(int mask) { return collisions[mask]; }
+    public TextureRegion optional(String id) { return atlas.findRegion(id); }
+
+    /** Local coordinate hash: stable across frames/revisits without consuming gameplay randomness. */
+    public TextureRegion base(long seed, int x, int y) {
+        long hash=seed ^ ((long)x*0x9E3779B97F4A7C15L) ^ ((long)y*0xC2B2AE3D27D4EB4FL);
+        hash=(hash^(hash>>>30))*0xBF58476D1CE4E5B9L;
+        hash=(hash^(hash>>>27))*0x94D049BB133111EBL;
+        hash^=hash>>>31;
+        double pick=(hash>>>11)*0x1.0p-53*totalWeight;
+        for (int i=0;i<bases.size();i++) {
+            Base base=bases.get(i); pick-=base.weight(); if (pick<0) return base.region();
+        }
+        return bases.get(bases.size()-1).region();
+    }
 }

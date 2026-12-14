@@ -2,9 +2,6 @@ package com.aramirezochoa.nyamnyam.screen.game.run.runtime.player;
 
 import com.aramirezochoa.nyamnyam.media.MediaManager;
 import com.aramirezochoa.nyamnyam.screen.game.room.RoomInstance;
-import com.aramirezochoa.nyamnyam.screen.game.room.RoomLedge;
-import com.aramirezochoa.nyamnyam.screen.game.room.RoomLowGapEdge;
-import com.aramirezochoa.nyamnyam.screen.game.room.TerrainQueries;
 import com.aramirezochoa.nyamnyam.screen.game.run.CharacterStats.Stat;
 import com.aramirezochoa.nyamnyam.screen.game.run.actor.DirectionType;
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.Actor;
@@ -29,7 +26,6 @@ import static com.aramirezochoa.nyamnyam.screen.game.run.PrototypeBalance.ROOM_R
 /** Owns Nyam’s movement, posture and jumps. */
 public final class PlayerMotor implements Rebound {
     enum ReboundKind { SIDE, TOP, BOTTOM }
-    private enum LowGapPhase { ALIGN, ENTER }
 
     record ReboundPose(ReboundKind kind, DirectionType supportDirection) { }
 
@@ -37,27 +33,15 @@ public final class PlayerMotor implements Rebound {
             (float) Math.sqrt(2 * ROOM_RUNTIME_GRAVITY * NYAM_GROUND_JUMP_APEX_METERS);
     private static final float REBOUND_JUMP_SPEED =
             (float) Math.sqrt(2 * ROOM_RUNTIME_GRAVITY * NYAM_REBOUND_JUMP_APEX_METERS);
-    private static final float LOW_GAP_ALIGN_SPEED = 5f;
-    private static final float LOW_GAP_ENTRY_SPEED = 3.5f;
-    private static final float LOW_GAP_STRIP_WIDTH = 0.1f;
-    private static final float LOW_GAP_EDGE_OFFSET = 0.01f;
-    private static final float LOW_GAP_ENTRY_INSET = 0.0625f;
-    private static final float LOW_GAP_MAX_SECONDS = 1.2f;
 
     private final MediaManager media;
     private boolean jumpHeld, airJumpReady;
     private boolean crouched;
-    private RoomLedge reboundSlabEdge;
     private ReboundPose reboundPose;
     private RoomInstance edgeJumpRoom;
     private RoomInstance.AirJumpSupport recentEdgeSupport;
-    private RoomLowGapEdge recentLowGapEdge;
     private float edgeJumpBuffer, edgeJumpCoyote;
-    private float lowGapCoyote;
     private boolean dropJumpHeld;
-    private RoomLowGapEdge lowGapEdge;
-    private LowGapPhase lowGapPhase;
-    private float lowGapTargetX, lowGapTargetY, lowGapElapsed;
 
     PlayerMotor(MediaManager media) {
         this.media = media;
@@ -65,17 +49,14 @@ public final class PlayerMotor implements Rebound {
 
     boolean isCrouched() { return crouched; }
 
-    boolean isEnteringLowGap() { return lowGapPhase == LowGapPhase.ENTER; }
-
     ReboundPose getReboundPose() { return reboundPose; }
 
     @Override public boolean canRebound(Actor actor) {
         return !actor.getComponent(PlayerComponent.class).isDefeated()
-                && !crouched && lowGapEdge == null;
+                && !crouched;
     }
 
     @Override public void rebound(Actor actor) {
-        reboundSlabEdge = null;
         reboundPose = new ReboundPose(ReboundKind.BOTTOM, null);
         actor.getMotion().droppedPlatformTop = Float.NaN;
         clearEdgeJumpWindow();
@@ -88,20 +69,11 @@ public final class PlayerMotor implements Rebound {
 
     @Override public void update(float deltaTime, Actor actor) {
         if (actor.getComponent(PlayerComponent.class).isDefeated()) {
-            if (lowGapEdge != null) finishLowGapEntry(actor);
             return;
         }
         Intent intent = actor.getIntentComponent().getIntent();
         Motion motion = actor.getMotion();
         RoomInstance room = RoomSimulationContext.currentRoom();
-        if (lowGapEdge != null) {
-            if (edgeJumpRoom != room || !actor.getCollision().active) finishLowGapEntry(actor);
-            else {
-                updateLowGapEntry(deltaTime, actor);
-                jumpHeld = intent.jump;
-                return;
-            }
-        }
         boolean grounded = motion.grounded;
         if (edgeJumpRoom != room || grounded) {
             clearEdgeJumpWindow();
@@ -113,21 +85,14 @@ public final class PlayerMotor implements Rebound {
         updatePosture(actor, motion.grounded && intent.crouch && !intent.jump);
         if (intent.crouch && intent.jump && !jumpHeld && actor.tryDropThroughPlatform()) {
             dropJumpHeld = true;
-            reboundSlabEdge = null;
             airJumpReady = false;
         } else if (!crouched && intent.jump && !dropJumpHeld) {
             if (motion.grounded) {
-                reboundSlabEdge = null;
                 jump(motion, GROUND_JUMP_SPEED);
             }
         }
         if (!grounded && !crouched && airJumpReady && !dropJumpHeld) {
             updateEdgeJump(deltaTime, room, actor, intent);
-            if (lowGapEdge != null) {
-                updateLowGapEntry(deltaTime, actor);
-                jumpHeld = intent.jump;
-                return;
-            }
         }
 
         float speed = NYAM_BASE_MOVE_METERS_PER_SECOND
@@ -146,30 +111,20 @@ public final class PlayerMotor implements Rebound {
     private void updateEdgeJump(float deltaTime, RoomInstance room, Actor actor, Intent intent) {
         edgeJumpBuffer -= deltaTime;
         edgeJumpCoyote -= deltaTime;
-        lowGapCoyote -= deltaTime;
         if (intent.jump && !jumpHeld) edgeJumpBuffer = NYAM_EDGE_JUMP_BUFFER_SECONDS;
 
         Rectangle body = actor.getCollision().bounds;
         boolean towardRight = intent.horizontal == 0 ? intent.facing == DirectionType.RIGHT : intent.horizontal > 0;
-        RoomLowGapEdge lowEdge = findLowGapEdge(room, body, towardRight);
-        if (lowEdge != null) {
-            recentLowGapEdge = lowEdge;
-            lowGapCoyote = NYAM_EDGE_JUMP_COYOTE_SECONDS;
-        } else if (lowGapCoyote > 0) {
-            lowEdge = recentLowGapEdge;
-        }
-        if (edgeJumpBuffer > 0 && lowEdge != null && beginLowGapEntry(actor, room, lowEdge)) return;
         RoomInstance.AirJumpSupport support =
                 room.findAirJumpSupport(body.x, body.y, body.width, body.height, towardRight);
         if (support != null) {
             recentEdgeSupport = support;
             edgeJumpCoyote = NYAM_EDGE_JUMP_COYOTE_SECONDS;
-        } else if (edgeJumpCoyote > 0 && canUseRecentEdge(body)) {
+        } else if (edgeJumpCoyote > 0) {
             support = recentEdgeSupport;
         }
 
         if (edgeJumpBuffer > 0 && support != null) {
-            reboundSlabEdge = support.slabEdge();
             reboundPose = switch (support.side()) {
                 case LEFT -> new ReboundPose(ReboundKind.SIDE, DirectionType.RIGHT);
                 case RIGHT -> new ReboundPose(ReboundKind.SIDE, DirectionType.LEFT);
@@ -181,142 +136,16 @@ public final class PlayerMotor implements Rebound {
         }
     }
 
-    private RoomLowGapEdge findLowGapEdge(RoomInstance room, Rectangle body, boolean towardRight) {
-        float sideWidth = body.width * 0.35f;
-        float stripWidth = LOW_GAP_STRIP_WIDTH;
-        float cell = room.getTileSize();
-        int firstCol = Math.max(0, (int) Math.floor((body.x - 1f) / cell) - 1);
-        int lastCol = Math.min(room.getWidth() - 1,
-                (int) Math.floor((body.x + body.width + 1f) / cell) - 1);
-        for (int row = 0; row < room.getHeight(); row++) {
-            for (int col = firstCol; col <= lastCol; col++) {
-                for (RoomLowGapEdge edge : room.getLowGapEdgesAt(col, row)) {
-                    float lip = edge.lipX();
-                    boolean touches = edge.side() == RoomLowGapEdge.Side.LEFT
-                            ? towardRight && body.x + body.width >= lip - stripWidth
-                                    && body.x + body.width - sideWidth <= lip
-                            : !towardRight && body.x <= lip + stripWidth
-                                    && body.x + sideWidth >= lip;
-                    if (touches && body.y < edge.supportY() + 0.5f
-                            && body.y + body.height > edge.supportY() - 0.5f) return edge;
-                }
-            }
-        }
-        return null;
-    }
-
-    private boolean beginLowGapEntry(Actor actor, RoomInstance room, RoomLowGapEdge edge) {
-        Rectangle body = actor.getCollision().bounds;
-        float direction = edge.side() == RoomLowGapEdge.Side.LEFT ? 1f : -1f;
-        float alignX = direction > 0 ? edge.lipX() - body.width - LOW_GAP_ENTRY_INSET
-                : edge.lipX() + LOW_GAP_ENTRY_INSET;
-        float alignY = edge.supportY() + LOW_GAP_EDGE_OFFSET;
-        float enterX = direction > 0 ? edge.lipX() + LOW_GAP_ENTRY_INSET
-                : edge.lipX() - body.width - LOW_GAP_ENTRY_INSET;
-        if (!TerrainQueries.isAreaClear(RoomSimulationContext.currentTerrain(),
-                alignX, alignY, body.width, NYAM_LOGICAL_HEIGHT)
-                || !TerrainQueries.isAreaClear(RoomSimulationContext.currentTerrain(),
-                enterX, alignY, body.width, NYAM_LOGICAL_HEIGHT / 2f)) return false;
-
-        lowGapEdge = edge;
-        lowGapPhase = LowGapPhase.ALIGN;
-        lowGapTargetX = alignX;
-        lowGapTargetY = alignY;
-        lowGapElapsed = 0;
-        reboundSlabEdge = null;
-        reboundPose = new ReboundPose(ReboundKind.SIDE,
-                direction > 0 ? DirectionType.RIGHT : DirectionType.LEFT);
-        airJumpReady = false;
-        dropJumpHeld = true;
-        clearEdgeJumpWindow();
-        Motion motion = actor.getMotion();
-        motion.velocity.setZero();
-        motion.inertia.setZero();
-        motion.affectedByGravity = false;
-        motion.grounded = false;
-        media.playSound(MediaManager.SOUND_JUMP);
-        return true;
-    }
-
-    private void updateLowGapEntry(float deltaTime, Actor actor) {
-        Motion motion = actor.getMotion();
-        if (deltaTime <= 0) return;
-        lowGapElapsed += deltaTime;
-        if (lowGapElapsed > LOW_GAP_MAX_SECONDS) {
-            finishLowGapEntry(actor);
-            return;
-        }
-        Rectangle body = actor.getCollision().bounds;
-        float dx = lowGapTargetX - body.x, dy = lowGapTargetY - body.y;
-        float distance = (float) Math.sqrt(dx * dx + dy * dy);
-        if (distance <= LOW_GAP_EDGE_OFFSET) {
-            if (lowGapPhase == LowGapPhase.ALIGN) {
-                updatePosture(actor, true);
-                lowGapPhase = LowGapPhase.ENTER;
-                lowGapTargetX = lowGapEdge.side() == RoomLowGapEdge.Side.LEFT
-                        ? lowGapEdge.lipX() + LOW_GAP_ENTRY_INSET
-                        : lowGapEdge.lipX() - body.width - LOW_GAP_ENTRY_INSET;
-            } else {
-                finishLowGapEntry(actor);
-                return;
-            }
-            body = actor.getCollision().bounds;
-            dx = lowGapTargetX - body.x;
-            dy = lowGapTargetY - body.y;
-            distance = (float) Math.sqrt(dx * dx + dy * dy);
-        }
-        float speed = lowGapPhase == LowGapPhase.ALIGN ? LOW_GAP_ALIGN_SPEED : LOW_GAP_ENTRY_SPEED;
-        float fraction = distance == 0 ? 0 : Math.min(1, speed * deltaTime / distance);
-        motion.velocity.set(dx * fraction / deltaTime, dy * fraction / deltaTime);
-    }
-
-    private void finishLowGapEntry(Actor actor) {
-        lowGapEdge = null;
-        lowGapPhase = null;
-        actor.getMotion().velocity.setZero();
-        actor.getMotion().affectedByGravity = true;
-    }
-
-    private boolean canUseRecentEdge(Rectangle body) {
-        RoomLedge slab = recentEdgeSupport.slabEdge();
-        if (slab == null) return true;
-        // A late press may still bounce, provided aligning with the slab needs only a small correction.
-        return slab.side() == RoomLedge.Side.LEFT
-                ? body.x + body.width <= slab.x() + 2 * slab.width()
-                : body.x >= slab.x() - slab.width();
-    }
-
     private void clearEdgeJumpWindow() {
         recentEdgeSupport = null;
-        recentLowGapEdge = null;
         edgeJumpBuffer = 0;
         edgeJumpCoyote = 0;
-        lowGapCoyote = 0;
-    }
-
-    public float limitSlabReboundX(Rectangle bounds, float dx, float verticalSpeed) {
-        RoomLedge edge = reboundSlabEdge;
-        if (edge == null) return dx;
-        if (verticalSpeed <= 0 || bounds.y >= edge.y() + edge.height()) {
-            reboundSlabEdge = null;
-            return dx;
-        }
-
-        if (edge.side() == RoomLedge.Side.LEFT) {
-            return Math.min(dx, edge.x() + edge.width() - (bounds.x + bounds.width));
-        }
-        return Math.max(dx, edge.x() - bounds.x);
     }
 
     private void updatePosture(Actor actor, boolean wantsCrouch) {
         if (!actor.getCollision().active) return;
 
         if (wantsCrouch == crouched) return;
-        if (!wantsCrouch) {
-            Rectangle body = actor.getCollision().bounds;
-            if (!TerrainQueries.isAreaClear(RoomSimulationContext.currentTerrain(),
-                    body.x, body.y + body.height, body.width, NYAM_LOGICAL_HEIGHT - body.height)) return;
-        }
 
         crouched = wantsCrouch;
         actor.getTransform().size.y = crouched ? NYAM_LOGICAL_HEIGHT / 2 : NYAM_LOGICAL_HEIGHT;

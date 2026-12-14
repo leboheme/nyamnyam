@@ -1,0 +1,292 @@
+{
+  "version": 1,
+  "theme": "rd",
+  "tilePixels": 16,
+  "source": "art_files/environment/themes/rd/rd.aseprite",
+  "pieces": [
+    {
+      "id": "base_bolts",
+      "layer": "base",
+      "x": 0,
+      "y": 0,
+      "width": 16,
+      "height": 16,
+      "weight": 9
+    },
+    {
+      "id": "base_hatch",
+      "layer": "base",
+      "x": 16,
+      "y": 0,
+      "width": 16,
+      "height": 16,
+      "weight": 6
+    },
+    {
+      "id": "base_plain",
+      "layer": "base",
+      "x": 32,
+      "y": 0,
+      "width": 16,
+      "height": 16,
+      "weight": 80
+    },
+    {
+      "id": "base_vent",
+      "layer": "base",
+      "x": 48,
+      "y": 0,
+      "width": 16,
+      "height": 16,
+      "weight": 5
+    },
+    {
+      "id": "border_0",
+      "layer": "border",
+      "x": 64,
+      "y": 0,
+      "width": 16,
+      "height": 16
+    },
+    {
+      "id": "border_1",
+      "layer": "border",
+      "x": 80,
+      "y": 0,
+      "width": 16,
+      "height": 16
+    },
+    {
+      "id": "border_10",
+      "layer": "border",
+      "x": 96,
+      "y": 0,
+      "width": 16,
+      "height": 16
+    },
+    {
+      "id": "border_11",
+      "layer": "border",
+      "x": 112,
+      "y": 0,
+      "width": 16,
+      "height": 16
+    },
+    {
+      "id": "border_12",
+      "layer": "border",
+      "x": 128,
+      "y": 0,
+      "width": 16,
+      "height": 16
+    },
+    {
+      "id": "border_13",
+      "layer": "border",
+      "x": 144,
+      "y": 0,
+      "width": 16,
+      "height": 16
+    },
+    {
+      "id": "border_14",
+      "layer": "border",
+      "x": 160,
+      "y": 0,
+      "width": 16,
+      "height": 16
+    },
+    {
+      "id": "border_15",
+      "layer": "border",
+      "x": 176,
+      "y": 0,
+      "width": 16,
+      "height": 16
+    },
+    {
+      "id": "border_2",
+      "layer": "border",
+      "x": 192,
+      "y": 0,
+      "width": 16,
+      "height": 16
+    },
+    {
+      "id": "border_3",
+      "layer": "border",
+      "x": 208,
+      "y": 0,
+      "width": 16,
+      "height": 16
+    },
+    {
+      "id": "border_4",
+      "layer": "border",
+      "x": 224,
+      "y": 0,
+      "width": 16,
+      "height": 16
+    },
+    {
+      "id": "border_5",
+      "layer": "border",
+      "x": 240,
+      "y": 0,
+      "width": 16,
+      "height": 16
+    },
+    {
+      "id": "border_6",
+      "layer": "border",
+      "x": 0,
+      "y": 16,
+      "width": 16,
+      "height": 16
+    },
+    {
+      "id": "border_7",
+      "layer": "border",
+      "x": 16,
+      "y": 16,
+      "width": 16,
+      "height": 16
+    },
+    {
+      "id": "border_8",
+      "layer": "border",
+      "x": 32,
+      "y": 16,
+      "width": 16,
+      "height": 16
+    },
+    {
+      "id": "border_9",
+      "layer": "border",
+      "x": 48,
+      "y": 16,
+      "width": 16,
+      "height": 16
+    },
+    {
+      "id": "border_inner_ne",
+      "layer": "border",
+      "x": 64,
+      "y": 16,
+      "width": 16,
+      "height": 16
+    },
+    {
+      "id": "border_inner_nw",
+      "layer": "border",
+      "x": 80,
+      "y": 16,
+      "width": 16,
+      "height": 16
+    },
+    {
+      "id": "border_inner_se",
+      "layer": "border",
+      "x": 96,
+      "y": 16,
+      "width": 16,
+      "height": 16
+    },
+    {
+      "id": "border_inner_sw",
+      "layer": "border",
+      "x": 112,
+      "y": 16,
+      "width": 16,
+      "height": 16
+    },
+    {
+      "id": "collision_0",
+      "layer": "collision",
+      "x": 128,
+      "y": 16,
+      "width": 16,
+      "height": 16
+    },
+    {
+      "id": "collision_1",
+      "layer": "collision",
+      "x": 144,
+      "y": 16,
+      "width": 16,
+      "height": 16
+    },
+    {
+      "id": "collision_2",
+      "layer": "collision",
+      "x": 160,
+      "y": 16,
+      "width": 16,
+      "height": 16
+    },
+    {
+      "id": "collision_3",
+      "layer": "collision",
+      "x": 176,
+      "y": 16,
+      "width": 16,
+      "height": 16
+    },
+    {
+      "id": "collision_4",
+      "layer": "collision",
+      "x": 192,
+      "y": 16,
+      "width": 16,
+      "height": 16
+    },
+    {
+      "id": "collision_5",
+      "layer": "collision",
+      "x": 208,
+      "y": 16,
+      "width": 16,
+      "height": 16
+    },
+    {
+      "id": "collision_6",
+      "layer": "collision",
+      "x": 224,
+      "y": 16,
+      "width": 16,
+      "height": 16
+    },
+    {
+      "id": "collision_7",
+      "layer": "collision",
+      "x": 240,
+      "y": 16,
+      "width": 16,
+      "height": 16
+    },
+    {
+      "id": "collision_top_end_left",
+      "layer": "collision",
+      "x": 0,
+      "y": 32,
+      "width": 16,
+      "height": 16
+    },
+    {
+      "id": "collision_top_end_right",
+      "layer": "collision",
+      "x": 16,
+      "y": 32,
+      "width": 16,
+      "height": 16
+    },
+    {
+      "id": "collision_top_isolated",
+      "layer": "collision",
+      "x": 32,
+      "y": 32,
+      "width": 16,
+      "height": 16
+    }
+  ]
+}

@@ -63,6 +63,7 @@ exporters update the runtime files in `assets/data/game/`.
 sources, or just `THEME`. Each source has one 16×16 frame and piece layers grouped
 under `base`, `border` and `collision`. Hidden piece layers are exported too.
 It generates `tiles.png`, a LibGDX `tiles.atlas` and `tiles.json` with piece IDs,
-families and coordinates in `build/art/themes/<theme>/`. Theme outputs are review
-artifacts for now; the game still uses its existing environment renderer.
+families and coordinates in `assets/data/game/themes/<theme>/`. The generated theme index is loaded by
+`MediaManager.GAME`; rooms choose their visual theme with `terrainTheme` (default `rd`).
+Optional `catalog.json` beside the Aseprite defines `baseWeights` by layer ID.
 See the [R&D art study](art_files/environment/themes/rd/README.md).

@@ -78,9 +78,9 @@ public final class TerrainQueries {
             for (int row = bottom; row <= top; row++) {
                 if (!world.hasTile(col, row)) continue;
                 TileType type = world.getTileType(col, row);
-                if ((right ? type.blocksFromLeft() : type.blocksFromRight())
-                        && body.y + body.height > (row + type.solidBottomFraction()) * tile
-                                + COLLISION_EPSILON) return true;
+                if (type.crosses(body.x,body.y,body.width,body.height,
+                        right ? distance + COLLISION_EPSILON : -distance - COLLISION_EPSILON,0,
+                        col*tile,row*tile,tile)) return true;
             }
         }
         return false;
@@ -104,7 +104,7 @@ public final class TerrainQueries {
             if (!world.hasTile(col, row)) continue;
             TileType type = world.getTileType(col, row);
             if ((right ? type.blocksFromLeft() : type.blocksFromRight())
-                    && body.y + body.height > (row + type.solidBottomFraction()) * tile
+                    && body.y + body.height > (row + 0f) * tile
                             + COLLISION_EPSILON) {
                 wallCol = col;
                 break;
@@ -135,7 +135,7 @@ public final class TerrainQueries {
     }
 
     /**
-     * No material and no excluded/outside cells. Stricter than one-way collision.
+     * No physical face intersects the rectangle; decorative terrain is ignored.
      */
     public static boolean isAreaClear(CollisionWorld world, float x, float y, float width, float height) {
         if (!world.containsBounds(x, y, width, height)) return false;
@@ -148,9 +148,7 @@ public final class TerrainQueries {
             for (int row = bottom; row <= top; row++) {
                 if (!world.hasTile(col, row)) continue;
                 TileType type = world.getTileType(col, row);
-                if (type == TileType.SLAB) {
-                    if (y + height > (row + 1) * tile + COLLISION_EPSILON) return false;
-                } else return false;
+                if (type.overlaps(x,y,width,height,col*tile,row*tile,tile)) return false;
             }
         }
         return true;
@@ -216,8 +214,7 @@ public final class TerrainQueries {
         boolean platform = false;
         for (int col = left; col <= right; col++) {
             TileType type = world.getTileType(col, sourceRow);
-            if (type == TileType.PLATFORM) platform = true;
-            else if (type.supportsTop()) return null;
+            if (type.supportsTop()) platform = true;
         }
         if (!platform) return null;
 
@@ -259,9 +256,8 @@ public final class TerrainQueries {
         for (int row = (int) (body.y / tile); row < Math.ceil(top / tile); row++) {
             for (int col = (int) (left / tile); col < Math.ceil(right / tile); col++) {
                 TileType type = world.getTileType(col, row);
-                if (type == TileType.SOLID
-                        || (type == TileType.SLAB
-                        && top > (row + 1) * tile + COLLISION_EPSILON)) return false;
+                TileType sides = TileType.fromMask(type.getMask() & 6);
+                if (sides.overlaps(left,body.y,right-left,top-body.y,col*tile,row*tile,tile)) return false;
             }
         }
         return true;
@@ -347,13 +343,19 @@ public final class TerrainQueries {
                                        float x, float y, float dx, float dy) {
         if (!world.blocksSight(col, row)) return false;
         TileType type = world.getTileType(col, row);
-        if (type != TileType.SLAB) return true;
         float tile = world.getTileSize();
-        float line = (row + 1) * tile;
-        float left = col * tile, right = left + tile;
-        if (dy == 0) return y == line && Math.max(x, x + dx) >= left && Math.min(x, x + dx) <= right;
-        float t = (line - y) / dy;
-        float crossing = x + t * dx;
-        return t >= 0 && t <= 1 && crossing >= left && crossing <= right;
+        if (type == TileType.NO_BLOCK) return true; // Excluded/outside room area.
+        float left=col*tile, bottom=row*tile;
+        if (type.supportsTop() && intersectsFace(x,y,dx,dy,left,bottom+tile,tile,true)) return true;
+        if (type.blocksFromLeft() && intersectsFace(x,y,dx,dy,left,bottom,tile,false)) return true;
+        return type.blocksFromRight() && intersectsFace(x,y,dx,dy,left+tile,bottom,tile,false);
+    }
+
+    private static boolean intersectsFace(float x,float y,float dx,float dy,float fx,float fy,float length,boolean horizontal) {
+        float delta=horizontal ? dy : dx, origin=horizontal ? y : x, line=horizontal ? fy : fx;
+        float start=horizontal ? x : y, travel=horizontal ? dx : dy, edge=horizontal ? fx : fy;
+        if (delta==0) return origin==line && Math.max(start,start+travel)>=edge && Math.min(start,start+travel)<=edge+length;
+        float t=(line-origin)/delta, hit=start+t*travel;
+        return t>=0 && t<=1 && hit>=edge && hit<=edge+length;
     }
 }

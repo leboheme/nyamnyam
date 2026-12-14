@@ -4,109 +4,64 @@ import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.graphics.g2d.TextureAtlas;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
-import java.util.HashMap;
-import java.util.Map;
 import java.util.Set;
-
 import static com.aramirezochoa.nyamnyam.Constant.WORLD_PIXELS_PER_METER;
 
-/** Draws the park's projected displays, modular terrain and perimeter without changing collision. */
-public class RoomRenderer {
-    private static final int TOP = 1, RIGHT = 2, BOTTOM = 4, LEFT = 8;
-    private static final float[] SHADOW_ALPHA = {0.10f, 0.07f, 0.04f, 0.02f};
+/** Background displays, independently authored substrate/contours/physical faces, then perimeter. */
+public final class RoomRenderer {
+    private static final float[] SHADOW_ALPHA = {0.10f,0.07f,0.04f,0.02f};
     private final RoomBackgroundRenderer background;
     private final RoomPerimeterRenderer perimeter;
-    private final TextureRegion[] edges;
-    private final TextureRegion[] platformEnds;
-    private final TextureRegion[] slabEnds;
-    private final RoomTileComposition composition;
-    private final Map<String, TextureRegion> modules = new HashMap<>();
+    private final RoomTileCatalog catalog;
+    private final long seed;
 
-    public RoomRenderer(TextureAtlas atlas, RoomTileCatalog catalog, long seed, Set<String> linkedSlots) {
-        background = new RoomBackgroundRenderer(atlas);
-        perimeter = new RoomPerimeterRenderer(atlas,
-                Gdx.files.internal("data/game/environment-perimeter.json"), seed ^ 0x5041524bL, linkedSlots);
-        edges = regions(atlas, "EDGE", 16);
-        platformEnds = regions(atlas, "PLATFORM_END", 4);
-        slabEnds = regions(atlas, "SLAB_END", 4);
-        composition = new RoomTileComposition(catalog, seed);
-        for (RoomTileCatalog.Piece piece : catalog.getPieces()) {
-            TextureRegion region = atlas.findRegion(piece.region());
-            if (region == null || region.getRegionWidth() != piece.width() * 16
-                    || region.getRegionHeight() != piece.height() * 16) {
-                throw new IllegalArgumentException("Missing or incorrectly sized module: " + piece.region());
-            }
-            modules.put(piece.region(), region);
-        }
+    public RoomRenderer(TextureAtlas environment, RoomTileCatalog catalog, long seed, Set<String> linkedSlots) {
+        this.catalog=catalog; this.seed=seed;
+        background=new RoomBackgroundRenderer(environment);
+        perimeter=new RoomPerimeterRenderer(environment,
+                Gdx.files.internal("data/game/environment-perimeter.json"),seed^0x5041524bL,linkedSlots);
     }
 
-    private static TextureRegion[] regions(TextureAtlas atlas, String name, int count) {
-        TextureRegion[] result = new TextureRegion[count];
-        for (int i = 0; i < count; i++) {
-            result[i] = atlas.findRegion("ENV_" + name, i);
-            if (result[i] == null) throw new IllegalArgumentException("Missing environment tile " + name + ":" + i);
-        }
-        return result;
-    }
-
-    /** The caller owns the batch and its projection; all layers use the existing half-meter grid. */
     public void render(RoomInstance room, SpriteBatch batch) {
-        float tile = room.getTileSize();
-        background.render(room, batch);
-        float color = batch.getPackedColor();
+        background.render(room,batch);
+        float color=batch.getPackedColor();
         try {
-            for (int step = 0; step < SHADOW_ALPHA.length; step++) {
-                batch.setColor(0, 0, 0, SHADOW_ALPHA[step]);
-                renderModules(room, batch, (step + 1) * 2f
-                        / WORLD_PIXELS_PER_METER);
+            for (int step=0;step<SHADOW_ALPHA.length;step++) {
+                batch.setColor(0,0,0,SHADOW_ALPHA[step]);
+                renderLayer(room,batch,0,(step+1)*2f/WORLD_PIXELS_PER_METER);
+                renderLayer(room,batch,2,(step+1)*2f/WORLD_PIXELS_PER_METER);
             }
-        } finally {
-            batch.setPackedColor(color);
-        }
-        renderModules(room, batch, 0);
-        for (int row = 0; row < room.getHeight(); row++) {
-            for (int col = 0; col < room.getWidth(); col++) {
-                float x = (col + 1) * tile;
-                float y = (room.getHeight() - row) * tile;
-                RoomMaterial material = room.getMaterialAt(col, row);
-                if (material == null) continue;
-                TextureRegion region = switch (material) {
-                    case SOLID -> edges[solidEdges(room, col, row)];
-                    case PLATFORM, SLAB -> edges[TOP];
-                    case DEFAULT, REBOUND, UPPER_HALF -> null;
-                };
-                if (region != null) batch.draw(region, x, y, tile, tile);
-                if (material == RoomMaterial.PLATFORM || material == RoomMaterial.SLAB) {
-                    int ends = (matches(room, col - 1, row, material) ? 0 : 1)
-                            | (matches(room, col + 1, row, material) ? 0 : 2);
-                    batch.draw((material == RoomMaterial.PLATFORM ? platformEnds : slabEnds)[ends],
-                            x, y, tile, tile);
-                }
-            }
-        }
-        perimeter.render(room, batch);
+        } finally { batch.setPackedColor(color); }
+        for (int layer=0;layer<3;layer++) renderLayer(room,batch,layer,0);
+        perimeter.render(room,batch);
     }
 
-    private void renderModules(RoomInstance room, SpriteBatch batch, float downwardOffset) {
-        float tile = room.getTileSize();
-        for (RoomTileComposition.Placement placement : composition.getPlacements(room)) {
-            RoomTileCatalog.Piece piece = placement.piece();
-            batch.draw(modules.get(piece.region()), (placement.col() + 1) * tile,
-                    (room.getHeight() - placement.row() - piece.height() + 1) * tile - downwardOffset,
-                    piece.width() * tile, piece.height() * tile);
+    private void renderLayer(RoomInstance room, SpriteBatch batch, int layer, float down) {
+        float tile=room.getTileSize();
+        for (int row=0;row<room.getHeight();row++) for (int col=0;col<room.getWidth();col++) {
+            int border=room.getTerrainBorderAt(col,row);
+            TextureRegion region;
+            if (layer==0) region=border<0 ? null : catalog.base(seed,col,row);
+            else if (layer==1) region=border<0 ? null : catalog.border(border);
+            else region=physical(room,col,row);
+            if (region!=null) batch.draw(region,(col+1)*tile,(room.getHeight()-row)*tile-down,tile,tile);
         }
     }
 
-    private int solidEdges(RoomInstance room, int col, int row) {
-        return (matches(room, col, row - 1, RoomMaterial.SOLID) ? 0 : TOP)
-                | (matches(room, col + 1, row, RoomMaterial.SOLID) ? 0 : RIGHT)
-                | (matches(room, col, row + 1, RoomMaterial.SOLID) ? 0 : BOTTOM)
-                | (matches(room, col - 1, row, RoomMaterial.SOLID) ? 0 : LEFT);
+    private TextureRegion physical(RoomInstance room,int x,int y) {
+        int mask=room.getCollisionTypeAt(x,y).getMask();
+        if (mask==0) return null;
+        if (mask==1) {
+            boolean left=hasTop(room,x-1,y),right=hasTop(room,x+1,y);
+            String terminal=!left && !right ? "collision_top_isolated"
+                    : !left ? "collision_top_end_left" : !right ? "collision_top_end_right" : null;
+            TextureRegion region=terminal==null ? null : catalog.optional(terminal);
+            if (region!=null) return region;
+        }
+        return catalog.collision(mask);
     }
 
-    private boolean matches(RoomInstance room, int col, int row, RoomMaterial material) {
-        return col >= 0 && row >= 0 && col < room.getWidth() && row < room.getHeight()
-                && room.getMaterialAt(col, row) == material;
+    private boolean hasTop(RoomInstance room,int x,int y) {
+        return x>=0 && x<room.getWidth() && room.getCollisionTypeAt(x,y).supportsTop();
     }
-
 }

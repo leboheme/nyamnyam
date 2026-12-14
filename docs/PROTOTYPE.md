@@ -12,12 +12,12 @@ La prioridad actual es comparar cómo se sienten los cambios de geometría y gam
 
 Usar los [controles del revamp](REMAKE_DIRECTION.md#controles-y-consola).
 
-- Activar F10 para ver las franjas de rebote. Probar una segunda pulsación junto a los cantos de SOLID y SLAB y desde debajo de PLATFORM, tanto en el centro como cerca de un extremo. Comprobar que una pulsación fuera de la franja conserva la carga.
-- Colocar un SOLID en la diagonal superior exterior de un extremo de SLAB. Con F10, comprobar que desaparece la franja de ese extremo y se conserva la del extremo despejado.
-- Gastar el doble salto en un canto y volver a pulsar antes de aterrizar. Rebotar sobre una burbuja y comprobar que el siguiente canto vuelve a conceder el doble salto.
-- Probar disparo y movimiento durante el doble salto, plataformas finas desde abajo y sólidos en pasos estrechos.
-- Sobre dos PLATFORM superpuestas, mantener S y pulsar ↑ para bajar una sola altura. Mantener ambos controles hasta aterrizar y comprobar que la siguiente bajada requiere otra pulsación de ↑. Repetir sobre SOLID y SLAB para comprobar que sostienen a Nyam.
-- Pintar una fila de SLAB y otra de PLATFORM a la misma altura. Pasar por el hueco inferior, intentar atravesarlas con un salto y aterrizar sobre ambas. La losa continua bloquea al alcanzar el segmento desde abajo. La discontinua permite cruzar desde abajo.
+- Activar F10 y comprobar rebote horizontal bajo TOP y lateral en una esquina TOP+LEFT/RIGHT; una pared continua no debe producir cantos nuevos en cada celda.
+- Atravesar cualquier TOP hacia arriba y aterrizar sobre él al caer. Repetir con TOP+LEFT y TOP+RIGHT.
+- Mantener abajo y pulsar salto para bajar solo del apoyo actual; soltar y volver a pulsar para bajar del siguiente. Las caras laterales siguen bloqueando.
+- Probar LEFT desde ambos lados y RIGHT desde ambos lados: solo bloquea la entrada por la cara marcada. Repetir a velocidad alta.
+- Agacharse manualmente y soltar el control para incorporarse. Ya no hay entrada asistida en huecos ni bloqueo de cabeza por tiles.
+- Pintar relleno sin colisión y una cara física sin terreno. El relleno no debe bloquear movimiento ni visión; la cara física debe conservar su colisión.
 
 Para comparar variantes, repetir la misma sala con `room <nombre>` y `restart`, y anotar qué cambió en cada prueba. Fijarse en dónde hay espacio para saltar y disparar, cómo se vuelve al combate tras esquivar y qué rutas toman las criaturas. F10 permite inspeccionar las cajas y F11 los apoyos y las subidas detectadas. La sección de [combate](#combate-burbujas-y-derrota) recoge las comprobaciones específicas de `room boofs`.
 
@@ -52,9 +52,7 @@ Cada run de `world_01` empieza en `intro`, una sala despejada con un muñeco que
 
 En Intro, usar el [contrato de controles](REMAKE_DIRECTION.md#controles-y-consola) para comprobar que se puede correr hacia un lado y disparar al contrario, también en el aire. Probar el disparo táctil en la dirección de la mirada y que la interacción de teclado no dispara ni salta.
 
-En un paso bajo, usar F10 para comprobar que la caja física y la zona vulnerable siguen la postura. Soltar agacharse e intentar saltar bajo el techo. Nyam se incorpora al salir. Pulsar agacharse durante un salto y comprobar que la postura se activa al aterrizar si sigue pulsado.
-
-En Intro, activar F10 y comprobar que las franjas ámbar de los pasos de 0,5 m entre un apoyo SOLID o SLAB y un techo SOLID se centran en la superficie del apoyo: cubren 0,5 m de su lateral y 0,5 m del hueco. En esas bocas no debe aparecer una franja roja de rebote ordinario, ni una franja ámbar en PLATFORM o en un lateral cerrado.
+En Intro, comprobar que el agachado manual conserva pies y hitbox y que el rebote de canto sigue respondiendo. No deben aparecer franjas ámbar ni una secuencia automática de entrada en pasos bajos.
 
 ## Combate, burbujas y derrota
 
@@ -136,3 +134,18 @@ El perímetro conserva cobertura y puertas al limitar las lámparas al lado supe
 ### Puertas del parque
 
 La primera adaptación de la referencia lateral usa cuatro sprites nativos para puerta lateral y frontal, cada una abierta y cerrada. Revisar en una run los huecos W/E con persiana durante el combate y abiertos tras resolverlo. Si el acceso potencial no quedó conectado por la distribución, debe desaparecer: el marco lateral se dibuja continuo y no aparece puerta frontal. Revisar la lectura de la frontal al pulsar W: su boca visible es más ancha que el rectángulo de interacción actual. En `gallery`, inspeccionar las puertas laterales altas y la frontal N. F10 permite comparar los sprites con los conectores físicos enlazados; comprobar que los remates no ocultan a Nyam ni parecen una barrera cuando el paso está abierto. La prueba visual dentro del juego queda pendiente.
+
+## Terreno por caras y dos capas de autoría
+
+`intro.tmx` se compila desde `terrain`/`collision`; los seis mapas restantes conservan
+la importación del formato anterior. Verificar bordes internos indicados manualmente,
+continuidad de cubiertas, variantes de base estables al volver a una sala y lectura
+de colisión con F10/F11. La revisión de feeling y presentación se realiza jugando;
+no se ha lanzado la aplicación como parte de esta migración.
+
+Verificación de esta migración: `make compile-room` compila las siete salas y
+el build Gradle completo pasa. Una inspección de la API con JShell, sin abrir
+el juego ni añadir tests al repositorio, carga las siete salas y sus mapas de
+navegación y comprueba con `PhysicsSystem` ascenso, aterrizaje, descenso del apoyo
+actual y cruces independientes de LEFT/RIGHT. Pendiente comprobar manualmente
+el salto de canto, el agachado, las burbujas, las criaturas y el nuevo arte.

@@ -62,6 +62,10 @@ public enum MediaManager {
         public void loadAssets(AssetManager manager) {
             manager.load("data/game/game.atlas", TextureAtlas.class);
             manager.load("data/game/environment.atlas", TextureAtlas.class);
+            for (com.badlogic.gdx.utils.JsonValue theme : new com.badlogic.gdx.utils.JsonReader()
+                    .parse(Gdx.files.internal("data/game/themes/catalog.json")).require("themes")) {
+                manager.load("data/game/themes/" + theme.asString() + "/tiles.atlas", TextureAtlas.class);
+            }
             manager.load("data/game/background.atlas", TextureAtlas.class);
             manager.load("data/game/gui.atlas", TextureAtlas.class);
             manager.load("data/game/font-24.fnt", BitmapFont.class);

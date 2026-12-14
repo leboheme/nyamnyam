@@ -77,7 +77,7 @@ public final class PlayerRenderer implements Renderer, ActorComponent {
                 case BOTTOM -> BOTTOM;
             };
         }
-        if (motor.isCrouched()) animation = motor.isEnteringLowGap() || animation == RUN ? CRAWL : CROUCH;
+        if (motor.isCrouched()) animation = animation == RUN ? CRAWL : CROUCH;
         if (!player.canReceiveHit()) animation = HURT;
         if (action >= 0) animation = action;
         if (player.isDefeated()) animation = DEAD;

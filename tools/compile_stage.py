@@ -447,6 +447,44 @@ def read_tileset_materials(map_root, source_path):
     return materials
 
 
+def read_face_layers(root, source, width, height):
+    layers = {name: [layer for layer in root.findall("layer") if layer.get("name") == name]
+              for name in ("terrain", "collision")}
+    if not any(layers.values()):
+        return None
+    if any(len(value) != 1 for value in layers.values()):
+        raise ValueError("Exactly one terrain and one collision layer are required")
+    definitions = {}
+    for reference in root.findall("tileset"):
+        tileset = ET.parse(source.parent / reference.get("source")).getroot() if reference.get("source") else reference
+        first = int(reference.get("firstgid"))
+        for tile in tileset.findall("tile"):
+            definitions[first + int(tile.get("id"))] = read_properties(tile)
+    result = {}
+    for name, empty, prop, maximum in (("terrain", -1, "borderMask", 15), ("collision", 0, "collisionMask", 7)):
+        layer = layers[name][0]
+        if int(layer.get("width")) != width or int(layer.get("height")) != height:
+            raise ValueError("Layer dimensions differ from room: " + name)
+        if any(float(layer.get(key, "0")) != 0 for key in ("offsetx", "offsety", "x", "y")):
+            raise ValueError("Directional layers must not have offsets")
+        rows = []
+        for y, row in enumerate(read_layer(layer, width, height)):
+            cells = []
+            for x, gid in enumerate(row):
+                if gid & ~GID_MASK:
+                    raise ValueError("Directional tiles cannot be flipped or rotated at {},{}".format(x,y))
+                if not gid:
+                    cells.append(empty)
+                    continue
+                value = definitions.get(gid, {}).get(prop)
+                if value is None or not re.fullmatch(r"\d+", value) or not 0 <= int(value) <= maximum:
+                    raise ValueError("Invalid {} at {},{}".format(prop,x,y))
+                cells.append(int(value))
+            rows.append(cells)
+        result[name] = rows
+    return result
+
+
 def read_layer(layer, width, height):
     if int(layer.get("width", width)) != width or int(layer.get("height", height)) != height:
         raise ValueError("Room layer dimensions must match the map")
@@ -464,6 +502,11 @@ def read_layer(layer, width, height):
             raw = gzip.decompress(raw)
         elif compression:
             raise ValueError("Unsupported TMX compression: " + compression)
+    elif encoding == "csv":
+        values = [int(value.strip()) for value in (data.text or "").split(",") if value.strip()]
+        if len(values) != width * height:
+            raise ValueError("Room layer tile count does not match its dimensions")
+        return [values[y * width:(y + 1) * width] for y in range(height)]
     elif encoding is None:
         values = [int(tile.get("gid", "0")) for tile in data.findall("tile")]
         if len(values) != width * height:
@@ -498,29 +541,36 @@ def read_room(room_id):
         raise ValueError("Room tileMeters must be 0.5, or 1 for legacy authoring")
     footprint = read_footprint(root, source)
 
-    layers = [layer for layer in root.findall("layer") if layer.get("name") == "room"]
-    if len(layers) != 1:
-        raise ValueError("Room TMX must contain exactly one tile layer named 'room'")
-    tileset_materials = read_tileset_materials(root, source)
-    tile_data = read_layer(layers[0], width, height)
+    faces = read_face_layers(root, source, width, height)
+    if faces is not None:
+        if tile_meters != 0.5:
+            raise ValueError("Directional rooms require 0.5 m cells")
+        # Structural validators receive physical occupancy, never decorative terrain.
+        rows = ["".join("s" if mask else "." for mask in row) for row in faces["collision"]]
+    else:
+        layers = [layer for layer in root.findall("layer") if layer.get("name") == "room"]
+        if len(layers) != 1:
+            raise ValueError("Room TMX must contain exactly one tile layer named 'room'")
+        tileset_materials = read_tileset_materials(root, source)
+        tile_data = read_layer(layers[0], width, height)
 
-    rows = []
-    for y, row in enumerate(tile_data):
-        encoded_row = []
-        for x, gid in enumerate(row):
-            gid &= GID_MASK
-            if not gid:
-                encoded_row.append(".")
-                continue
-            material = tileset_materials.get(gid)
-            # Archived authoring maps use the old name; compile it as solid, not a third material.
-            if material == "floor":
-                material = "solid"
-            code = MATERIAL_CODES.get(material)
-            if code is None:
-                raise ValueError("Unsupported material at ({}, {}): {}".format(x, y, material or "<missing>"))
-            encoded_row.append(code)
-        rows.append("".join(encoded_row))
+        rows = []
+        for y, row in enumerate(tile_data):
+            encoded_row = []
+            for x, gid in enumerate(row):
+                gid &= GID_MASK
+                if not gid:
+                    encoded_row.append(".")
+                    continue
+                material = tileset_materials.get(gid)
+                # Archived authoring maps use the old name; compile it as solid, not a third material.
+                if material == "floor":
+                    material = "solid"
+                code = MATERIAL_CODES.get(material)
+                if code is None:
+                    raise ValueError("Unsupported material at ({}, {}): {}".format(x, y, material or "<missing>"))
+                encoded_row.append(code)
+            rows.append("".join(encoded_row))
     playable_cells = read_playable_cells(root, footprint, width, height, tile_width, rows) if footprint is not None else None
     connectors = read_connectors(root, footprint, width, height, tile_width, rows, playable_cells) if footprint is not None else None
 
@@ -548,6 +598,17 @@ def read_room(room_id):
         "portals": read_portals(objects["portal"], width, height, tile_width),
         "bubbleEmitters": read_bubble_emitters(objects["bubbleEmitter"], width, height, tile_width),
     }
+    if faces is not None:
+        result["version"] = 2
+        result["terrainTheme"] = read_properties(root).get("terrainTheme", "rd")
+        if not re.fullmatch(r"[a-z][a-z0-9_]*", result["terrainTheme"]):
+            raise ValueError("Invalid terrain theme ID")
+        result.update(faces)
+        if playable_cells is not None:
+            for y in range(height):
+                for x in range(width):
+                    if playable_cells[y][x] == "0" and (faces["terrain"][y][x] >= 0 or faces["collision"][y][x]):
+                        raise ValueError("Terrain/collision outside playable area")
     if footprint is None and connectors:
         result["connectors"] = connectors
     if footprint is not None:

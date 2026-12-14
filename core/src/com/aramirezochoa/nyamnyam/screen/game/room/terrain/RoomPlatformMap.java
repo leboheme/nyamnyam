@@ -37,12 +37,14 @@ public final class RoomPlatformMap {
 
     private record Layer(Span[][] bySupport, List<Span> spans, List<VerticalLink> links) { }
 
+    private final CollisionWorld terrain;
     private final float tile;
     private final int columns;
     private final int rows;
     private final Layer[] layers = new Layer[Profile.values().length];
 
     public RoomPlatformMap(CollisionWorld terrain) {
+        this.terrain = terrain;
         tile = terrain.getTileSize();
         columns = (int) (terrain.getWidth() / tile);
         rows = (int) (terrain.getHeight() / tile);
@@ -53,12 +55,8 @@ public final class RoomPlatformMap {
             for (int col = 0; col < columns; col++) {
                 float centerX = (col + 0.5f) * tile;
                 float footY = row * tile;
-                TileType type = terrain.getTileType(col, row);
-                if (!terrain.containsBounds(centerX, footY, 0.0625f, tile) || type == TileType.SOLID) continue;
-                clearance[row][col] = tile;
-                if (type != TileType.SLAB) {
-                    clearance[row][col] = tile + (row + 1 < rows ? clearance[row + 1][col] : 0);
-                }
+                if (!terrain.containsBounds(centerX, footY, 0.0625f, tile)) continue;
+                clearance[row][col] = tile + (row + 1 < rows ? clearance[row + 1][col] : 0);
                 supported[row][col] = TerrainQueries.hasSupportAt(terrain, centerX, footY);
             }
         }
@@ -91,11 +89,11 @@ public final class RoomPlatformMap {
         for (int col = 0; col < columns; col++) {
             int platform = 0;
             for (int row = rows - 1; row >= 0; row--) {
-                if (clearance[row][col] == 0 || terrain.getTileType(col, row) == TileType.SLAB) {
+                if (clearance[row][col] == 0) {
                     platform = 0;
                 } else if (supported[row][col]) {
                     platformAbove[row][col] = platform;
-                    platform = row > 0 && terrain.getTileType(col, row - 1) == TileType.PLATFORM ? row : 0;
+                    platform = row > 0 && terrain.getTileType(col, row - 1).supportsTop() ? row : 0;
                 }
             }
         }
@@ -115,11 +113,12 @@ public final class RoomPlatformMap {
                 int first = col;
                 do {
                     col++;
-                } while (col < columns && supported[row][col] && clearance[row][col] >= height);
+                } while (col < columns && supported[row][col] && clearance[row][col] >= height
+                        && !wallAtBoundary(row,col,height));
                 Span span = new Span(first * tile, col * tile, row * tile,
-                        endAt(clearance[row], first - 1, height), endAt(clearance[row], col, height),
-                        gapWidth(clearance[row], supported[row], first - 1, -1, height),
-                        gapWidth(clearance[row], supported[row], col, 1, height));
+                        endAt(clearance[row], first - 1, height, row, -1), endAt(clearance[row], col, height, row, 1),
+                        gapWidth(clearance[row], supported[row], first - 1, -1, height, row),
+                        gapWidth(clearance[row], supported[row], col, 1, height, row));
                 spans.add(span);
                 for (int covered = first; covered < col; covered++) {
                     bySupport[row][covered] = span;
@@ -153,12 +152,21 @@ public final class RoomPlatformMap {
         return List.copyOf(links);
     }
 
-    private End endAt(float[] clearance, int column, float height) {
-        return column < 0 || column >= columns || clearance[column] < height ? End.WALL : End.EDGE;
+    private boolean wallAtBoundary(int footRow, int boundary, float height) {
+        for (int row = footRow; row < Math.min(rows, footRow + (int)Math.ceil(height/tile)); row++) {
+            if (terrain.getTileType(boundary,row).blocksFromLeft()
+                    || terrain.getTileType(boundary-1,row).blocksFromRight()) return true;
+        }
+        return false;
     }
 
-    private float gapWidth(float[] clearance, boolean[] supported, int start, int direction, float height) {
-        for (int col = start; endAt(clearance, col, height) == End.EDGE; col += direction) {
+    private End endAt(float[] clearance, int column, float height, int row, int direction) {
+        return column < 0 || column >= columns || clearance[column] < height
+                || wallAtBoundary(row,direction < 0 ? column+1 : column,height) ? End.WALL : End.EDGE;
+    }
+
+    private float gapWidth(float[] clearance, boolean[] supported, int start, int direction, float height, int row) {
+        for (int col = start; endAt(clearance, col, height, row, direction) == End.EDGE; col += direction) {
             if (supported[col]) return Math.abs(col - start) * tile;
         }
         return -1;

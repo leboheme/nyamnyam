@@ -1,6 +1,6 @@
 # R&D — 16×16 art study
 
-Visual prototype only. Not exported to the game, and not a runtime catalog contract.
+Prototype art integrated with the directional terrain renderer.
 
 `rd.aseprite` contains one frame and 35 piece layers on a 16×16 canvas, without tags.
 The layers are grouped into `base`, `border` and `collision`. Initially only
@@ -9,7 +9,7 @@ layers to inspect or combine them without stacking every variant at once.
 The grid is the existing 0.5 m terrain cell, at 32 px/m.
 
 To export the edited layers without regenerating or overwriting this source, use
-`make compile-tiles THEME=rd`. Outputs go to `build/art/themes/rd/`; the build
+`make compile-tiles THEME=rd`. Outputs go to `assets/data/game/themes/rd/`; the build
 entry points and output contract are documented in the root [README](../../../../README.md#aseprite-exports).
 
 | Piece layers | Meaning |
@@ -20,8 +20,8 @@ entry points and output contract are documented in the root [README](../../../..
 | `collision_0` … `collision_7` | Strong physical remnant; top=1, left=2, right=4 |
 | `collision_top_end_left/right`, `collision_top_isolated` | Shaped top-cap terminals |
 
-Border and collision masks deliberately have different bit assignments in this
-art study. Their eventual runtime representation has not been agreed yet.
+Border and collision masks have the same assignments as the two Tiled palettes.
+`catalog.json` owns the weighted base distribution used by the runtime.
 There is no bottom collision artwork. A bottom decorative outline is available.
 
 `assembly.aseprite` is a separate layered review canvas, not another theme source.

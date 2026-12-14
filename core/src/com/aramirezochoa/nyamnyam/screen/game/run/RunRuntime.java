@@ -46,7 +46,8 @@ public class RunRuntime {
         visualSeed = visualSeed * 31 + placement.getModuleX();
         visualSeed = visualSeed * 31 + placement.getModuleY();
         roomRenderer = new RoomRenderer(environment,
-                new RoomTileCatalog(Gdx.files.internal("data/game/environment-modules.json")),
+                new RoomTileCatalog(mediaManager.get("data/game/themes/" + placement.getRoom().getTerrainTheme() + "/tiles.atlas"),
+                        Gdx.files.internal("data/game/themes/" + placement.getRoom().getTerrainTheme() + "/tiles.json")),
                 visualSeed, placement.getLinks().keySet());
         doorRenderer = new RoomDoorRenderer(environment);
         roomRuntime = new RoomRuntime(mediaManager, gameStatus, runState,
@@ -124,7 +125,6 @@ public class RunRuntime {
             if (actorDebug) {
                 navigationDebugRenderer.renderActors(roomRuntime.getWorld(), projection);
                 navigationDebugRenderer.renderLedges(room, projection);
-                navigationDebugRenderer.renderLowGapEdges(room, projection);
                 navigationDebugRenderer.renderResistance(roomRuntime.getWorld(), entityBatch, debugResistanceFont);
             }
         } finally {

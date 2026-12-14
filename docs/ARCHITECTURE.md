@@ -63,4 +63,4 @@ El estado de partida y el estado de cada room se mantienen separados de las defi
 
 ## Composición visual del terreno
 
-`RoomRenderer` posee la composición de módulos y lee la geometría de la sala fuera de la simulación. `RoomTileCatalog` define las piezas visuales mediante datos y `RoomTileComposition` las coloca sin cambiar materiales físicos. Sus tiradas usan una seed propia y no consumen azar de gameplay. Los detalles de autoría y del algoritmo pertenecen al [contrato de presentación](REMAKE_DIRECTION.md#presentación-modular-del-escenario).
+`RoomRenderer` compone terreno visual, bordes finos y caras físicas fuera de la simulación. `RoomTileCatalog` carga las piezas y pesos del tema; la elección de base usa una seed independiente del azar de gameplay. La cuadrícula de caras es propiedad de `RoomInstance` y no se deriva del dibujo. El loader es la frontera de compatibilidad para los catálogos antiguos. Los detalles de autoría pertenecen al [contrato de presentación](REMAKE_DIRECTION.md#presentación-modular-del-escenario).

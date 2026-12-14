@@ -6,7 +6,11 @@ La [guía de arquitectura](ARCHITECTURE.md) describe la organización del códig
 
 ## Autoría de salas
 
-En el TMX de una room, la capa `room` define el material. El grupo `content` contiene un object layer por alternativa de layout; los objetos con nombre de enum (por ejemplo, `WALKER`) se convierten a spawns tipados. Los objetos se alinean a la cuadrícula y usan coordenadas de tiles desde la esquina inferior izquierda en el JSON. `art_files/stages/rooms/everything.tmx` sirve de paleta independiente de materiales, criaturas, objetos y conectores para copiar en Tiled. Queda fuera del catálogo del mundo.
+Los mapas nuevos usan dos tile layers de 16×16: `terrain` y `collision`. Cada tile del tileset declara `borderMask` (TOP=1, RIGHT=2, BOTTOM=4, LEFT=8) o `collisionMask` (TOP=1, LEFT=2, RIGHT=4). Vacío significa sin terreno en la primera capa y sin caras físicas en la segunda. Los bordes finos son explícitos y pueden separar masas que se solapan; no se eliminan por adyacencia. Los tiles técnicos no se rotan ni reflejan. La propiedad opcional de mapa `terrainTheme` elige el catálogo visual; por defecto es `rd`.
+
+El compilador da prioridad a ambas capas cuando existen y exige la pareja completa. Exporta `nyam-room` versión 2 con `terrain` (máscaras -1…15), `collision` (0…7) y `terrainTheme`. Conserva `cells/materials` como representación auxiliar para validadores existentes; la física y el render de versión 2 leen las cuadrículas independientes. Los mapas que aún usan `room` siguen compilando como versión 1 y el loader convierte sus materiales a caras expuestas: SOLID aporta TOP/LEFT/RIGHT exteriores, PLATFORM y SLAB pasan a TOP. No cambia la escala de 0,5 m.
+
+El grupo `content` conserva un object layer por alternativa de layout; sus objetos se convierten a spawns tipados. `everything.tmx` sigue siendo la paleta independiente de contenido y queda fuera del catálogo del mundo.
 
 ### Portales internos — autoría y runtime
 
@@ -58,33 +62,25 @@ Los layouts de contenido declaran enemigos con los nombres de `CreatureType`. El
 
 La cámara sigue al protagonista dentro de los límites de la sala. Limita la velocidad de seguimiento a partir de su velocidad física y recupera distancia de forma proporcional. Usa el tiempo del frame y toma la posición inicial directamente al entrar. Al redimensionar, conserva la posición. En un tránsito por portal, interpola desde el encuadre actual hasta el de salida y mantiene ese encuadre durante la espera.
 
-### Materiales y doble salto
+### Caras físicas y doble salto
 
-`PlayerMotor` aplica la velocidad horizontal en metros por segundo según las fórmulas de [CHARACTERS.md](CHARACTERS.md#movimiento). La asistencia de entrada por cantos de pasos bajos pertenece al doble salto descrito a continuación.
+`TileType` contiene NO_BLOCK y las siete combinaciones de TOP, LEFT y RIGHT. Las consultas `supportsTop()`, `blocksFromLeft()` y `blocksFromRight()` leen la misma máscara. No existe bloqueo inferior. `TileType.crosses()` resuelve cruces desde la dirección bloqueante; `overlaps()` comprueba intersección estricta de un rectángulo con segmentos físicos para llegadas y colocaciones. No se considera relleno sólido al interior de una celda.
 
-El tileset `room-tools/materials-16.tsx` asigna SOLID, PLATFORM y SLAB a los códigos `s`, `p` y `l`. Los laboratorios antiguos conservan sus tilesets. El compilador acepta el nombre histórico `floor` como SOLID. `RoomMaterial.UPPER_HALF` queda como marcador de importación de catálogos antiguos y se convierte al cargar. La física usa SOLID, SLAB, PLATFORM y NO_BLOCK. Las cajas de actores empiezan en DEFAULT y las burbujas usan REBOUND. Las reglas de superficies y doble salto pertenecen a [GAME_DESIGN.md](GAME_DESIGN.md#movimiento-y-terreno--prueba-provisional).
+`RoomInstance.getCollisionTypeAt(x,y)` devuelve la cuadrícula física. `setCollisionTypeAt(x,y,type)` actualiza sus franjas de canto; `setMaterialAt()` solo cambia terreno visual. `getTerrainBorderAt()` devuelve el contorno visual explícito, o -1 sin relleno. `RoomMaterial` permanece para cajas de actores y para importar catálogos anteriores, no como selector de física de las nuevas tiles. Las burbujas mantienen REBOUND.
 
-`RoomInstance` cachea los laterales expuestos de superficies con espacio jugable encima. Al mutar el terreno actualiza los cantos vecinos y los apoyos hasta dos filas por debajo. Al pulsar salto se consultan únicamente las celdas que toca el cuerpo lógico. Nyam usa una caja de aproximadamente 0,7383×0,7383 m para terreno y daño de contacto. Es la caja anterior de 0,875 m reducida por el factor 27/32 de la escala visual de Nyam redondo. Agachado, conserva el ancho y reduce la altura a aproximadamente 0,3691 m. La búsqueda de posiciones iniciales y llegadas de puertas recibe estas dimensiones desde `PrototypeBalance`.
+`RoomInstance.getLedgesAt()` y `findAirJumpSupport(x,y,width,height,towardRight)` derivan apoyos desde caras y continuidad. El motor conserva carga, impulso, buffer y coyote. Se elimina el precálculo de pasos bajos, la secuencia de alineación/entrada automática y el ajuste horizontal exclusivo de SLAB; el agachado manual permanece. Las reglas jugables pertenecen al [GDD](GAME_DESIGN.md#movimiento-y-terreno--prueba-provisional).
+
+`PlayerMotor` aplica la velocidad horizontal en metros por segundo según las fórmulas de [CHARACTERS.md](CHARACTERS.md#movimiento).
+
+Nyam usa una caja de aproximadamente 0,7383×0,7383 m para terreno y daño de contacto. Es la caja anterior de 0,875 m reducida por el factor 27/32 de la escala visual de Nyam redondo. Agachado, conserva el ancho y reduce la altura a aproximadamente 0,3691 m. La búsqueda de posiciones iniciales y llegadas de puertas recibe estas dimensiones desde `PrototypeBalance`.
 
 `CreatureType` define los cuerpos de las criaturas. Las tres variantes Walker usan un cuerpo de aproximadamente 0,4746×0,4746 m. La ampliación de su silueta de 14 a 18 px aplica el mismo factor 18/14 a su caja anterior. Hopper usa el mismo cuerpo que Nyam, aproximadamente 0,7383×0,7383 m. Boof usa 1×1 m. `CreatureFactory` aplica esas dimensiones al cuerpo físico y a la zona de daño por contacto. Las proporciones del dibujo se documentan en la [guía de arte](ART_GUIDE.md#criaturas-redondas-en-aseprite).
 
-`RoomInstance.getLowGapEdgesAt(col, row)` devuelve los cantos laterales de un apoyo SOLID o SLAB con una celda vacía encima y un techo SOLID en la siguiente fila, con las tres celdas de aproximación despejadas en ese lateral. Cada `RoomLowGapEdge` conserva el lado de entrada, la X del canto y la altura del apoyo en metros. La room actualiza estos cantos con las mutaciones locales del terreno. Esos cantos sustituyen los de rebote ordinario en la misma boca, tanto en el apoyo como en el techo. F10 los muestra como franjas ámbar.
-
 `PlayerMotor` gestiona la disponibilidad del doble salto según las [reglas de movilidad](GAME_DESIGN.md#movimiento-y-terreno--prueba-provisional). La altura del doble salto y del rebote sobre burbujas se ajusta en `PrototypeBalance.NYAM_REBOUND_JUMP_APEX_METERS`.
-
-`PlayerMotor` consulta esos cantos locales durante la ventana de una nueva pulsación aérea de salto. La franja de activación tiene 0,1 m de grosor y un metro de alto, centrada en la superficie del apoyo: cubre 0,5 m de su lateral y 0,5 m del hueco; F10 dibuja esa misma franja. Antes de iniciar la entrada comprueba el espacio de alineación con el cuerpo completo y el destino con el cuerpo agachado mediante `TerrainQueries.isAreaClear()`. La fase de alineación mantiene la caja completa fuera del terreno; al llegar al canto, la fase de entrada reduce la postura y avanza dentro con la física y los contactos activos. Mientras dura el guiado, el motor controla la velocidad y suspende la gravedad, con un límite temporal para liberar al actor si queda bloqueado. Al terminar restablece la gravedad y la postura habitual vuelve a depender del apoyo y del espacio libre.
 
 Al ejecutar el rebote, el motor registra el apoyo para la animación. SIDE indica un canto lateral y guarda la dirección desde Nyam hacia el canto. TOP indica una plataforma sobre Nyam y BOTTOM una burbuja debajo. El dato se limpia al recuperar suelo o cambiar de sala.
 
 La implementación de combate de Nyam usa los valores de `CharacterStats` de la run. El [documento de personajes](CHARACTERS.md) fija las fórmulas. `PlayerFactory` conecta esa instancia con `PlayerBiteController` cada vez que se crea el actor. El controlador calcula el daño, el alcance, la velocidad de vuelo y la recuperación al ejecutar el ataque. El cooldown del activo pertenece a `RunState` y se conserva al cambiar de sala. La sala coordina su resolución tras la física.
-
-
-`PrototypeBalance.NYAM_SHOT_FORWARD_FRACTION` controla la posición horizontal del centro del BEAM normal, reflejada al disparar a la izquierda. El cuerpo lógico del BEAM usa la altura `BEAM_LOGICAL_HEIGHT`, centrado verticalmente en Nyam; el sprite conserva su tamaño y se centra sobre ese cuerpo. Al crearlo, su cara de avance puede ajustar el origen vertical hasta `BEAM_ORIGIN_VERTICAL_ADJUSTMENT` para aprovechar una abertura próxima, sin desplazarlo horizontalmente. `PlayerFireController` coloca el proyectil y `BeamController` se encarga de su recorrido.
-
-La fórmula de alcance del Beam se define en el [kit de Nyam](CHARACTERS.md#ataque-principal). El límite mide el recorrido desde el origen. La anchura del cuerpo del Beam puede hacer que contacte con un enemigo antes de que su centro recorra toda esa distancia.
-
-Al convertirse en burbuja, el BEAM conserva el centro como origen de referencia. `BubbleTerrain.findFreePosition()` busca la posición libre más cercana dentro de `BUBBLE_SPAWN_ADJUSTMENT` por eje, usando caras de tiles como candidatos. Si no cabe el cuerpo completo de la burbuja, esta revienta. Se mantiene la explosión por solapamiento con el tirador al acabar un disparo bloqueado, así como el retraso existente de conversión BEAM→burbuja; no hay inmunidad especial para saltar sobre una recién creada.
-
 
 ### Combate y ciclo de vida
 
@@ -167,13 +163,13 @@ Los IDs `WALKER`, `WALKER_B` y `WALKER_X` comparten patrulla, tamaño y sprite p
 - `hasGroundAhead()`: aplica la consulta de apoyo al pie delantero tras un desplazamiento solicitado; el inset se proporciona explícitamente.
 - `hasWallAhead()`: comprueba el recinto barrido y las caras laterales en las filas que ocupa el cuerpo completo.
 - `hasClearanceOverWall()`: mide el muro desde los pies dentro de la distancia dada, limita anchura/altura y comprueba espacio sobre el despegue y el obstáculo. No comprueba grounded, habilidades ni estados; esas condiciones pertenecen a decisión/ejecución.
-- `isAreaClear()`: espacio sin material ni exclusiones; deliberadamente más restrictivo que la colisión de plataformas atravesables desde abajo.
+- `isAreaClear()`: rectángulo dentro del recinto que no cruza ningún segmento físico; ignora el relleno visual y permite ocupar el interior de una masa dibujada.
 
-Las consultas recorren directamente filas y columnas afectadas, sin barridos por píxel, simulación, objetos temporales ni recorridos de toda la sala. Usan materiales, área jugable y tipos de colisión ya disponibles en `CollisionWorld`; no mantienen una segunda caché geométrica. Los cambios de material siguen siendo visibles mediante la actualización local de colisiones de `RoomInstance`. Esto no representa una medición de rendimiento en HTML/móvil.
+Las consultas recorren directamente filas y columnas afectadas, sin barridos por píxel, simulación, objetos temporales ni recorridos de toda la sala. Usan materiales, área jugable y tipos de colisión ya disponibles en `CollisionWorld`; no mantienen una segunda caché geométrica. Los cambios de caras siguen siendo visibles mediante `RoomInstance.setCollisionTypeAt()`. Esto no representa una medición de rendimiento en HTML/móvil.
 
-`TileType` declara una única vez sus caras de apoyo, bloqueo lateral y el inicio vertical del volumen sólido. Sus métodos de colisión y las consultas leen esas mismas propiedades; La percepción no confunde celda ocupada con bloqueo en todas las direcciones. La consulta de recinto es geométrica general; no aplica la excepción específica del protagonista al atravesar parcialmente puertas abiertas.
+`TileType` es la fuente de verdad de las caras físicas. La visión comprueba intersecciones con esas caras y no se oculta por terreno decorativo. La consulta de recinto no aplica la excepción específica del protagonista al atravesar parcialmente puertas abiertas.
 
-El mapa de plataformas proyecta cada columna de `PLATFORM` hacia abajo hasta el primer apoyo de la misma columna. Por perfil, agrupa columnas consecutivas con el mismo tramo de origen y destino, y conserva el intervalo horizontal de origen y el desnivel en metros. En F11 las flechas violetas unen esos apoyos y el número muestra el desnivel. `AiQueries.findPlatformRise(actor, maxRise, apexMargin, minBodyFraction)` busca un apoyo superior alcanzable y `AiQueries.findPlatformDrop(actor, minBodyFraction)` busca el inferior atravesando `PLATFORM`. Por dentro, `TerrainQueries.hasJumpClearance` comprueba el recinto barrido contra los límites y los sólidos, y `TerrainQueries.hasLandingSupport` comprueba que un mismo tramo a la altura de despegue sostiene la fracción de cuerpo pedida en todo el intervalo de aterrizaje. Las consultas usan unidades del mundo. Cada criatura decide si puede ejecutar el salto con su locomoción.
+El mapa de plataformas proyecta cada TOP hacia abajo hasta el primer apoyo de la misma columna. Agrupa apoyos por perfil de altura, separándolos también en los límites con caras laterales. F11 conserva las subidas y bajadas. `hasJumpClearance()` ignora TOP durante el ascenso y comprueba límites y paredes laterales. Las firmas de `AiQueries.findPlatformRise()` y `findPlatformDrop()` se mantienen; el cerebro sigue usando exclusivamente esa fachada.
 
 ### Proyección de movimiento
 
@@ -195,13 +191,9 @@ Las regiones `BUBBLE_COLD`, `BUBBLE_WARM` y `BUBBLE_HOT` siguen las fases de vid
 
 ### Presentación modular del escenario
 
-`MediaManager.GAME` carga `data/game/environment.atlas`, incluidas sus páginas de módulos y contornos. `RunRuntime` entrega ese atlas, el catálogo compilado `environment-modules.json` y una seed visual a `RoomRenderer`. Deriva esa seed de la seed del piso, la ruta de plantilla y la posición modular. El renderer dibuja con el `SpriteBatch` antes de los overlays y actores. Las texturas pertenecen al gestor de recursos, sin renderers adicionales que liberar por room.
+`RoomRenderer` compone base, borde fino y caras físicas, todas de 16×16. `RoomTileCatalog` valida las regiones y pesos del tema exportado. La selección de base usa un hash estable de seed visual y coordenadas, sin consumir azar de gameplay; una variante se añade editando el Aseprite y su peso en el catálogo, sin lista Java de bases. El contorno fino respeta exactamente `borderMask`, incluidos los bordes internos entre celdas ocupadas. Los remates físicos se eligen por `collisionMask`; los extremos de TOP se conectan consultando continuidad horizontal. Se retira la composición de rectángulos grandes por material.
 
-`RoomTileCatalog` lee y valida los materiales, tamaños y pesos del catálogo. `RoomTileComposition.getPlacements(RoomInstance)` recorre la geometría desde la esquina superior izquierda y cubre las celdas con rectángulos del mismo material. Prioriza el área mayor que encaja completamente; entre candidatos de esa área, elige por peso. Las piezas 1×1 garantizan cobertura. No rota, refleja ni estira módulos para rellenar huecos. El resultado depende solo del catálogo, la geometría y la seed visual, con independencia de las tiradas de gameplay.
-
-La composición se guarda en el renderer. Compara los materiales con una copia local y recompone al cambiar el terreno; la misma geometría y seed recuperan el mismo resultado. Una mutación puede redistribuir piezas en otras zonas de la room. Este cache de presentación no añade estado a la simulación ni modifica mapas, apoyos o colisiones.
-
-`RoomRenderer.render(RoomInstance, SpriteBatch)` delega el fondo en `RoomBackgroundRenderer` y dibuja los módulos, los contornos expuestos y el marco implícito. SOLID obtiene sus cantos de los cuatro vecinos del mismo material; las repisas tienen tapa superior y remates según sus vecinos horizontales. Mantiene los huecos laterales del perímetro y los overlays de navegación existentes. Las fuentes y el flujo para añadir piezas pertenecen a la [guía de arte](ART_GUIDE.md#catálogo-de-módulos-estructurales).
+`make compile-tiles` exporta los temas a `assets/data/game/themes/<theme>/` y genera el índice `themes/catalog.json`. `MediaManager.GAME` carga sus atlas. Cada room elige su tema mediante `terrainTheme`. Fondo y perímetro conservan sus renderers independientes. Las convenciones de capas pertenecen a la [guía de arte](ART_GUIDE.md#estudio-de-terreno-temático-de-16×16).
 
 #### Proyección inicial y retícula de fondo
 
@@ -219,6 +211,6 @@ El renderer guarda las colocaciones y regiones reflejadas para su room. Mantiene
 
 #### Sombras del terreno y halos
 
-`RoomRenderer` dibuja el fondo, cuatro siluetas negras de los módulos desplazadas verticalmente 2, 4, 6 y 8 px, los módulos a color y sus contornos, y finalmente el perímetro. Las opacidades provisionales son 0,10, 0,07, 0,04 y 0,02. La sombra procede del alpha de los sprites, sin consultar iluminación ni modificar geometría de simulación. El estado de color del batch se restaura antes del terreno.
+`RoomRenderer` dibuja el fondo, cuatro siluetas negras del relleno y los remates físicos desplazadas verticalmente 2, 4, 6 y 8 px, las tres capas de terreno a color, y finalmente el perímetro. Las opacidades provisionales son 0,10, 0,07, 0,04 y 0,02. La sombra procede del alpha de los sprites, sin consultar iluminación ni modificar geometría de simulación. El estado de color del batch se restaura antes del terreno.
 
 `RoomPerimeterRenderer` dibuja la estructura, los halos y los tubos de las lámparas. Los halos usan la máscara del atlas y mezcla `SRC_ALPHA, ONE`, restaurando después color y factores de mezcla, incluidos los factores de alpha. No crea texturas propias. Los halos son presentación local y no alteran luces, visión o percepción de actores. Las sombras no cambian de dirección en función de cada foco en esta pasada.

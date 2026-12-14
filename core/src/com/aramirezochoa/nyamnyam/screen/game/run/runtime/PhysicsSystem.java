@@ -3,7 +3,8 @@ package com.aramirezochoa.nyamnyam.screen.game.run.runtime;
 import com.aramirezochoa.nyamnyam.screen.game.room.RoomCollisionWorld;
 import com.aramirezochoa.nyamnyam.screen.game.room.RoomInstance;
 import com.aramirezochoa.nyamnyam.screen.game.room.RoomMaterial;
-import com.aramirezochoa.nyamnyam.screen.game.run.runtime.player.PlayerMotor;
+import com.aramirezochoa.nyamnyam.screen.game.room.TileType;
+import com.aramirezochoa.nyamnyam.screen.game.room.TerrainQueries;
 import com.badlogic.gdx.math.Intersector;
 import com.badlogic.gdx.math.Rectangle;
 import com.badlogic.gdx.utils.Array;
@@ -226,10 +227,6 @@ public final class PhysicsSystem {
 
     private void moveHorizontal(Actor actor, float dx) {
         Rectangle bounds = actor.getCollision().bounds;
-        if (actor.getCollision().layer == CollisionLayer.PLAYER) {
-            PlayerMotor motor = actor.getComponent(PlayerMotor.class);
-            if (motor != null) dx = motor.limitSlabReboundX(bounds, dx, actor.getMotion().velocity.y);
-        }
         if (dx == 0) return;
         float allowed = movementFraction(actor, bounds, dx, 0);
         move(actor, dx * allowed, 0);
@@ -252,7 +249,7 @@ public final class PhysicsSystem {
                 return;
             }
         }
-        float displacement = dy > 0 ? limitAtSlab(bounds, dy) : dy;
+        float displacement = dy;
         float allowed = movementFraction(actor, bounds, 0, displacement);
         move(actor, 0, displacement * allowed);
         if (allowed < 1 || displacement != dy) {
@@ -268,24 +265,6 @@ public final class PhysicsSystem {
     private void move(Actor actor, float dx, float dy) {
         actor.getTransform().position.add(dx, dy);
         actor.syncCollisionBounds();
-    }
-
-    /** SLAB is a horizontal segment, so only a rising top can hit its underside. */
-    private float limitAtSlab(Rectangle bounds, float dy) {
-        float tile = collisionWorld.getTileSize();
-        float top = bounds.y + bounds.height;
-        int left = (int) Math.floor((bounds.x + COLLISION_EPSILON) / tile);
-        int right = (int) Math.floor((bounds.x + bounds.width - COLLISION_EPSILON) / tile);
-        int first = (int) Math.ceil((top - COLLISION_EPSILON) / tile);
-        int last = (int) Math.floor((top + dy) / tile);
-        for (int line = first; line <= last; line++) {
-            for (int col = left; col <= right; col++) {
-                if (materialAt(col, line - 1) == RoomMaterial.SLAB) {
-                    return Math.max(0, line * tile - top);
-                }
-            }
-        }
-        return dy;
     }
 
     /** A supporting top is hit only when crossed downwards from above. */
@@ -304,9 +283,9 @@ public final class PhysicsSystem {
             float top = (row + 1) * tile;
             if (!Float.isNaN(floor) && top <= floor) continue;
             for (int column = firstColumn; column <= lastColumn; column++) {
-                RoomMaterial material = materialAt(column, row);
-                boolean platform = material == RoomMaterial.PLATFORM;
-                if (!material.supportsTop() || (platform && motion.droppedPlatformTop == top)) {
+                TileType type = collisionWorld.getTileType(column, row);
+                boolean platform = type.supportsTop();
+                if (!type.supportsTop() || (platform && motion.droppedPlatformTop == top)) {
                     continue;
                 }
                 tileBounds.set(column * tile, row * tile, tile, tile);
@@ -334,14 +313,6 @@ public final class PhysicsSystem {
         return floor;
     }
 
-    private RoomMaterial materialAt(int column, int row) {
-        RoomInstance room = room();
-        if (column < 1 || column > room.getWidth() || row < 1 || row > room.getHeight())
-            return RoomMaterial.DEFAULT;
-        RoomMaterial material = room.getMaterialAt(column - 1, room.getHeight() - row);
-        return material == null ? RoomMaterial.DEFAULT : material;
-    }
-
     private float movementFraction(Actor actor, Rectangle bounds, float dx, float dy) {
         if (canOccupy(actor, bounds, dx, dy)) return 1;
         float allowed = 0;
@@ -355,25 +326,30 @@ public final class PhysicsSystem {
     }
 
     private boolean canOccupy(Actor actor, Rectangle bounds, float dx, float dy) {
-        return canOccupy(actor, bounds.x + dx, bounds.y + dy, bounds.width, bounds.height);
+        float x = bounds.x + dx, y = bounds.y + dy;
+        if (!containment.contains(actor, x, y, bounds.width, bounds.height)) return false;
+        float tile = collisionWorld.getTileSize();
+        int left = (int) Math.floor((Math.min(bounds.x,x) - COLLISION_EPSILON) / tile);
+        int right = (int) Math.floor((Math.max(bounds.x,x) + bounds.width + COLLISION_EPSILON) / tile);
+        int bottom = (int) Math.floor((Math.min(bounds.y,y) + COLLISION_EPSILON) / tile);
+        int top = (int) Math.floor((Math.max(bounds.y,y) + bounds.height - COLLISION_EPSILON) / tile);
+        // TOP is resolved by findCrossedFloor (including deliberate drop-through).
+        for (int row = bottom; row <= top; row++) for (int col = left; col <= right; col++) {
+            TileType type = collisionWorld.getTileType(col,row);
+            TileType sides = TileType.fromMask(type.getMask() & 6);
+            if (sides.crosses(bounds.x,bounds.y,bounds.width,bounds.height,dx,dy,col*tile,row*tile,tile)
+                    && !containment.allowsBlockingCellOverlap(actor,x,y,bounds.width,bounds.height,col,row)) return false;
+        }
+        return actorsAllowOccupancy(actor,x,y,bounds.width,bounds.height);
     }
 
     boolean canOccupy(Actor actor, float x, float y, float width, float height) {
         if (!containment.contains(actor, x, y, width, height)) return false;
-        float tile = collisionWorld.getTileSize();
-        int firstColumn = (int) Math.floor((x + COLLISION_EPSILON) / tile);
-        int lastColumn = (int) Math.floor((x + width - COLLISION_EPSILON) / tile);
-        int firstRow = (int) Math.floor((y + COLLISION_EPSILON) / tile);
-        int lastRow = (int) Math.floor((y + height - COLLISION_EPSILON) / tile);
-        for (int row = firstRow; row <= lastRow; row++) {
-            for (int column = firstColumn; column <= lastColumn; column++) {
-                RoomMaterial material = materialAt(column, row);
-                if (material.blocksOccupancy()
-                        && y + height > (row + material.getCollisionType().solidBottomFraction()) * tile
-                                + COLLISION_EPSILON
-                        && !containment.allowsBlockingCellOverlap(actor, x, y, width, height, column, row)) return false;
-            }
-        }
+        if (!TerrainQueries.isAreaClear(collisionWorld,x,y,width,height)) return false;
+        return actorsAllowOccupancy(actor,x,y,width,height);
+    }
+
+    private boolean actorsAllowOccupancy(Actor actor, float x, float y, float width, float height) {
         Array<Actor> actors = world.getActors();
         for (int i = 0; i < actors.size; i++) {
             Actor candidate = actors.get(i);

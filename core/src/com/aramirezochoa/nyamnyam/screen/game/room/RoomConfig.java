@@ -12,6 +12,9 @@ public class RoomConfig {
     public float tileMeters = 1f;
     public HashMap<String, RoomMaterial> materials;
     public String[] cells;
+    public String terrainTheme = "rd";
+    public int[][] terrain;
+    public int[][] collision;
     public RoomLayoutDefinition[] layoutDefinitions;
     public RoomAttractorConfig[] attractors;
     public RoomModuleConfig[] footprint;

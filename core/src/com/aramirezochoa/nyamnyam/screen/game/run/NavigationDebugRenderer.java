@@ -4,7 +4,6 @@ import com.aramirezochoa.nyamnyam.screen.game.room.RoomBubbleEmitter;
 import com.aramirezochoa.nyamnyam.screen.game.room.RoomConnector;
 import com.aramirezochoa.nyamnyam.screen.game.room.RoomInstance;
 import com.aramirezochoa.nyamnyam.screen.game.room.RoomLedge;
-import com.aramirezochoa.nyamnyam.screen.game.room.RoomLowGapEdge;
 import com.aramirezochoa.nyamnyam.screen.game.room.RoomPortal;
 import com.aramirezochoa.nyamnyam.screen.game.room.terrain.RoomPlatformMap;
 import com.aramirezochoa.nyamnyam.screen.game.run.actor.DirectionType;
@@ -141,23 +140,6 @@ final class NavigationDebugRenderer {
         if (end == RoomPlatformMap.End.WALL) renderer.setColor(1f, 0.35f, 0.3f, 1f);
         else renderer.setColor(1f, 0.8f, 0.25f, 1f);
         renderer.line(x, y, x, y + 0.25f);
-    }
-
-    /** Passage lips, distinct from ordinary rebound strips. */
-    void renderLowGapEdges(RoomInstance room, Matrix4 projection) {
-        renderer.setProjectionMatrix(projection);
-        renderer.begin(ShapeRenderer.ShapeType.Line);
-        renderer.setColor(1f, 0.65f, 0.15f, 1f);
-        for (int row = 0; row < room.getHeight(); row++) {
-            for (int col = 0; col < room.getWidth(); col++) {
-                for (RoomLowGapEdge edge : room.getLowGapEdgesAt(col, row)) {
-                    float x = edge.side() == RoomLowGapEdge.Side.LEFT
-                            ? edge.lipX() - 0.1f : edge.lipX();
-                    renderer.rect(x, edge.supportY() - 0.5f, 0.1f, 1f);
-                }
-            }
-        }
-        renderer.end();
     }
 
     /** Exact terrain strips that support an air jump. */

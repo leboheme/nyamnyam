@@ -12,10 +12,15 @@ import tempfile
 
 ROOT = Path(__file__).resolve().parents[1]
 SOURCE = ROOT / 'art_files/environment/themes'
-TARGET = ROOT / 'build/art/themes'
+TARGET = ROOT / 'assets/data/game/themes'
 
 
 def compile_theme(aseprite, source, temporary):
+    if not re.fullmatch(r'[a-z][a-z0-9_]*', source.stem):
+        raise SystemExit(f'Invalid theme ID: {source.stem}')
+    settings_path = source.parent / 'catalog.json'
+    settings = json.loads(settings_path.read_text(encoding='utf-8')) if settings_path.is_file() else {}
+    weights = settings.get('baseWeights', {})
     subprocess.run([
         aseprite, '--batch', '--script-param', f'source={source}',
         '--script-param', f'output={temporary}',
@@ -30,6 +35,17 @@ def compile_theme(aseprite, source, temporary):
         name, family, x, y = row.split('\t')
         pieces.append({'id': name, 'layer': family, 'x': int(x), 'y': int(y),
                        'width': 16, 'height': 16})
+        if family == 'base':
+            weight = weights.get(name, 1)
+            if type(weight) not in (int, float) or not 0 < weight < float('inf'):
+                raise SystemExit(f'Invalid base weight: {name}')
+            pieces[-1]['weight'] = weight
+    ids = {piece['id'] for piece in pieces}
+    required = {f'border_{mask}' for mask in range(16)} | {f'collision_{mask}' for mask in range(8)}
+    if not required <= ids or not any(piece['layer'] == 'base' for piece in pieces):
+        raise SystemExit(f'{source.stem} requires a base, 16 border masks and 8 collision masks')
+    if weights.keys() - {piece['id'] for piece in pieces if piece['layer'] == 'base'}:
+        raise SystemExit(f'Unknown base IDs in {settings_path}')
     atlas = ['tiles.png', f'size: {width},{height}', 'format: RGBA8888',
              'filter: Nearest,Nearest', 'repeat: none']
     for piece in pieces:
@@ -71,6 +87,8 @@ def main():
         (target / 'tiles.atlas').write_text(atlas, encoding='utf-8')
         (target / 'tiles.json').write_text(metadata, encoding='utf-8')
         print(f'Exported {theme}: {target.relative_to(ROOT)}/tiles.{{png,atlas,json}}')
+    themes = sorted(path.parent.name for path in TARGET.glob('*/tiles.atlas'))
+    (TARGET / 'catalog.json').write_text(json.dumps({'version': 1, 'themes': themes}, indent=2) + '\n', encoding='utf-8')
 
 
 if __name__ == '__main__':
