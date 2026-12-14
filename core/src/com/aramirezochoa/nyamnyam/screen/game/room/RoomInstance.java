@@ -16,6 +16,7 @@ public class RoomInstance {
     public record AirJumpSupport(RoomLedge.Side side) { }
 
     private final String terrainTheme;
+    private final RoomVisualConfig visual;
     private final int width;
     private final int height;
     private final float tileSize;
@@ -35,7 +36,8 @@ public class RoomInstance {
 
     RoomInstance(int width, int height, float tileSize, RoomMaterial[][] sourceMaterials, RoomLayout layout,
                  Array<RoomAttractor> attractors, Array<RoomModule> footprint, Array<RoomConnector> connectors,
-                 boolean[][] playableCells, Array<RoomPortal> portals, Array<RoomBubbleEmitter> bubbleEmitters, int[][] terrain, int[][] collision, String terrainTheme) {
+                 boolean[][] playableCells, Array<RoomPortal> portals, Array<RoomBubbleEmitter> bubbleEmitters, int[][] terrain, int[][] collision, String terrainTheme, RoomVisualConfig visual) {
+        this.visual = visual;
         this.terrainTheme = terrainTheme;
         this.width = width;
         this.height = height;
@@ -66,6 +68,8 @@ public class RoomInstance {
             }
         }
     }
+
+    public RoomVisualConfig getVisual() { return visual; }
 
     public String getTerrainTheme() { return terrainTheme; }
 

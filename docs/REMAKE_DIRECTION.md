@@ -6,7 +6,7 @@ La [guía de arquitectura](ARCHITECTURE.md) describe la organización del códig
 
 ## Autoría de salas
 
-Los mapas nuevos usan dos tile layers de 16×16: `terrain` y `collision`. Cada tile del tileset declara `borderMask` (TOP=1, RIGHT=2, BOTTOM=4, LEFT=8) o `collisionMask` (TOP=1, LEFT=2, RIGHT=4). Vacío significa sin terreno en la primera capa y sin caras físicas en la segunda. Los bordes finos son explícitos y pueden separar masas que se solapan; no se eliminan por adyacencia. Los tiles técnicos no se rotan ni reflejan. La propiedad opcional de mapa `terrainTheme` elige el catálogo visual; por defecto es `rd`.
+Los mapas anteriores a la prueba manual usan dos tile layers de 16×16: `terrain` y `collision`. Cada tile del tileset declara `borderMask` (TOP=1, RIGHT=2, BOTTOM=4, LEFT=8) o `collisionMask` (TOP=1, LEFT=2, RIGHT=4). Vacío significa sin terreno en la primera capa y sin caras físicas en la segunda. Los bordes finos son explícitos y pueden separar masas que se solapan; no se eliminan por adyacencia. Los tiles técnicos no se rotan ni reflejan. La propiedad opcional de mapa `terrainTheme` elige el catálogo visual; por defecto es `rd`.
 
 El compilador da prioridad a ambas capas cuando existen y exige la pareja completa. Exporta `nyam-room` versión 2 con `terrain` (máscaras -1…15), `collision` (0…7) y `terrainTheme`. Conserva `cells/materials` como representación auxiliar para validadores existentes; la física y el render de versión 2 leen las cuadrículas independientes. Los mapas que aún usan `room` siguen compilando como versión 1 y el loader convierte sus materiales a caras expuestas: SOLID aporta TOP/LEFT/RIGHT exteriores, PLATFORM y SLAB pasan a TOP. No cambia la escala de 0,5 m.
 
@@ -22,13 +22,37 @@ El tránsito de [P6.D](GAME_DESIGN.md#p6d--portales-dentro-de-una-sala) dedica 0
 
 `Motion` guarda velocidad efectiva e inercia en cada actor. `setMovementX` combina el movimiento que pide el motor con la inercia horizontal. La gravedad actúa sobre la velocidad efectiva y reduce la inercia vertical de sentido opuesto. La física cancela la inercia normal al bloquear un eje contra terreno y aplica roce a la tangencial. Los snapshots de drops guardan ambas componentes.
 
+### Tilesets pintados en Tiled
+
+La autoría manual usa tres tile layers de 16×16: `tiles`, `props` y `collision`.
+Las dos primeras referencian arte compartido de `art_files/stages/tilesets/`; cualquier mundo puede usar cualquier tileset mediante TSX externos
+relativos dentro del proyecto, sin nombres de tema fijados en Java. El compilador
+resuelve cada GID al rectángulo de su imagen PNG y conserva las celdas vacías.
+Valida dimensiones, referencias, índices y cuadrícula. Esta primera integración
+exige capas visibles y opacas, sin desplazamientos, sin flips/rotaciones y tilesets
+sin márgenes ni separación; son límites provisionales del importador.
+
+Exporta `nyam-room` versión 3, con `visual.images`, una paleta de rectángulos de
+16×16 y las cuadrículas `visual.tiles` y `visual.props`. Cero representa vacío;
+los demás valores son índices de paleta empezando en uno. Mantiene `terrain`
+vacío y `collision` con el contrato físico anterior. `cells/materials` sigue siendo
+auxiliar. El empaquetado copia las imágenes necesarias a `assets/data/worlds/tilesets/`
+con nombres derivados de su contenido, compartiendo imágenes iguales y evitando
+colisiones entre archivos homónimos. No se restringe el origen al mundo de la room.
+
+`MediaManager.GAME` lee las imágenes declaradas por los paquetes de mundo y las
+carga como texturas compartidas. `RoomVisualRenderer` dibuja `tiles` y luego `props`
+a la escala existente. Fondo y perímetro permanecen; no se añaden bordes, variantes,
+sombras de terreno ni overlays físicos sobre el arte manual. No cambia ninguna
+consulta de física, percepción o apoyo de salto.
+
 ### Catálogos de mundo y compilación
 
 Los TMX de diseño de `world_01` están en `art_files/stages/rooms/world_01/1x1/` y `1x2/`, según [P6.C](GAME_DESIGN.md#p6c--mapa-modular-y-salas-artesanales). Cada pieza describe una room completa. La capa `connectors` usa segmentos laterales de 0×4 tiles y rectángulos frontales de 4×4 tiles, alineados a la cuadrícula. Incluyen sus marcos visuales: media tile arriba y abajo. El umbral físico empieza al nivel del suelo del conector, sin escalón por el marco inferior; solo se descuenta media tile superior. Las frontales también descuentan media tile a cada lado para la interacción. Pueden solaparse con terreno. Las puertas laterales enlazadas permiten cruzar con el centro del cuerpo hacia W/E tras limpiar el combate. `NavigationCollisionWorld.allowsPlayerDoorCellOverlap` exime las caras de terreno dentro del hueco abierto para Nyam; `PhysicsSystem` aplica la misma excepción al apoyo TOP. Al llegar se conserva una excepción local de salida del hueco de entrada, aunque la nueva sala tenga combate; se retira al abandonar el entorno inmediato de esa puerta y no habilita transiciones con combate pendiente. El terreno y la física de las criaturas permanecen intactos. El slot determina la conexión en el mapa con independencia de la posición física. Las dos alturas de una room `1×2` conservan los slots laterales numerados por orden ascendente.
 
 En `world_01`, la capa opcional `objects` reúne portales, emisores de burbujas y atractores. En Tiled, asigna la clase `portal`, `bubbleEmitter` o `attractor` a cada objeto. Los atractores usan la tile correspondiente de `room-tools/room.tsx`. El compilador indica el ID si la clase falta o es desconocida. Los mapas anteriores pueden seguir usando las capas `portals`, `bubbleEmitters` y `attractors` por separado.
 
-`make compile-room` valida todos los mundos de las carpetas `world_*` antes de reemplazar sus paquetes en `assets/data/worlds/`. `make compile-world WORLD=world_01 FORCE=1` recompila un solo mundo. El paquete `nyam-world` (versión 2) incluye el tema y el objeto `rooms` con geometría, conectores, portales y layouts completos por ruta de pieza. `tools/compile_stage.py` permite compilar laboratorios independientes.
+`make compile-room` vuelve a compilar todos los mundos de `world_*`; las siete rooms de `world_01` usan `tiles`, `props` y `collision` con el mismo tileset de arte. La migración de las seis rooms anteriores conserva exactamente las caras expuestas de los materiales antiguos, además de objetos y conexiones. `intro` conserva el pintado del usuario. La opción `make compile-room ROOM=1x1/intro` permite aislar temporalmente una pieza: exporta `previewRoom` y el runtime genera una sola sala sin conexiones, sin validar llegadas a puertas que no estarán enlazadas. Ejecutar el comando sin `ROOM` restaura el catálogo completo. `make compile-world WORLD=world_01 FORCE=1` recompila un solo mundo. El paquete `nyam-world` (versión 2) incluye el tema y el objeto `rooms` con geometría, conectores, portales y layouts completos por ruta de pieza. `tools/compile_stage.py` permite compilar laboratorios independientes.
 
 ### Unidades de la simulación
 

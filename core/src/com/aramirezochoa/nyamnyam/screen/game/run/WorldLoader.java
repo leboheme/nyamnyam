@@ -31,6 +31,8 @@ final class WorldLoader {
                 || config.rooms == null || config.rooms.isEmpty()) {
             throw new IllegalArgumentException("Invalid or empty world: " + name);
         }
+        if (config.previewRoom != null && (config.rooms.size() != 1 || !config.rooms.containsKey(config.previewRoom)))
+            throw new IllegalArgumentException("Preview world must contain only its selected room");
         for (String path : config.rooms.keySet()) {
             if (path == null || !path.matches("[A-Za-z0-9][A-Za-z0-9_-]*(/[A-Za-z0-9][A-Za-z0-9_-]*)*")
                     || config.rooms.get(path) == null) {

@@ -10,6 +10,7 @@ public class WorldConfig {
     public int version;
     public HashMap<String, RoomConfig> rooms;
     public RoomAppearance theme;
+    public String previewRoom;
 
     public WorldConfig() {
     }

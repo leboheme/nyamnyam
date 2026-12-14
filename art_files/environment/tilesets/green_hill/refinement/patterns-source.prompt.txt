@@ -1,0 +1,7 @@
+Green Hill terrain sheet of preassembled small shapes for selecting blocks in Tiled,
+in the workflow of Earm. Eight logical cells across and down in the source.
+Two 4x3 blocks; 4x1 and 2x1 floating platforms; two 1x1 stepping stones;
+a 4x4 L/step and two 2x4 columns. Rounded hand-drawn cartoon grass caps,
+strong readable outlines, orange/brown checker earth with one square per tile.
+True transparent background. No grid, lettering, characters, logos or props.
+Cropped and normalized per shape in Aseprite to exact 16px cell multiples.

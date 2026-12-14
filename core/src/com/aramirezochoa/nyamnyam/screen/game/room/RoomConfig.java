@@ -15,6 +15,7 @@ public class RoomConfig {
     public String terrainTheme = "rd";
     public int[][] terrain;
     public int[][] collision;
+    public RoomVisualConfig visual;
     public RoomLayoutDefinition[] layoutDefinitions;
     public RoomAttractorConfig[] attractors;
     public RoomModuleConfig[] footprint;

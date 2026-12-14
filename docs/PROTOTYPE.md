@@ -162,3 +162,28 @@ El usuario valida visualmente el resultado y el acceso tras corregir el umbral:
 ambas puertas admiten el cuerpo entre 0 y 3,5 tiles desde la base, sin salto obligatorio.
 Compilación completa y `git diff --check` correctos; la corrección final del umbral
 pasa también `:core:compileJava`.
+
+### Prueba de intro con tileset manual
+
+`make compile-room` compila solo `world_01/1x1/intro` como `previewRoom`.
+Se verifican por inspección la conservación de las celdas pintadas y de todas las
+máscaras físicas, así como la copia de las imágenes referenciadas. JShell carga
+la room versión 3, encuentra el spawn inicial y genera una sola sala con seed 42.
+La compilación normal de las siete rooms se comprueba en memoria sin reemplazar
+el paquete de prueba. Build completo correcto. No se ha ejecutado la aplicación.
+Validación manual pendiente: correspondencia visual con Tiled, plataformas y
+saltos, props, captura/burbujas y perímetro dentro de intro.
+
+### Migración completa al tileset manual de Earm
+
+Las seis rooms restantes de `world_01` pasan a `tiles`, `props` y `collision`.
+La igualdad de cada cara física antes/después se comprueba cargando ambos
+catálogos con `RoomLoader`, además de los spawns iniciales y todas las llegadas.
+Enemigos, conectores, portales, emisores y atractores conservan su autoría.
+`intro.tmx` no se modifica en este paso. Se añaden props en espacios libres de
+las seis rooms, sin cambiar terreno físico ni poblar nuevas criaturas.
+
+`make compile-room` vuelve a compilar siete rooms sin filtro. Se generan y validan
+30 seeds completas con el catálogo migrado. Build completo y `git diff --check`
+correctos. No se ha abierto el juego; queda pendiente la revisión manual de arte,
+decoración, transiciones y combates en el recorrido completo.

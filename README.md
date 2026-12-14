@@ -53,10 +53,12 @@ With `aseprite` on PATH, export editable game art without opening the export dia
 make compile-assets
 make compile-tiles
 make compile-tiles THEME=rd
+make compile-tilesets
+make compile-tilesets TILESET=green_hill
 ```
 
 `compile-assets` runs the existing character, creature, bubble and environment
-exporters sequentially, then exports the layered tile themes. The existing
+exporters sequentially, then exports the layered tile themes and the manual Tiled sheets. The existing
 exporters update the runtime files in `assets/data/game/`.
 
 `compile-tiles` exports all `art_files/environment/themes/<theme>/<theme>.aseprite`
@@ -67,3 +69,15 @@ families and coordinates in `assets/data/game/themes/<theme>/`. The generated th
 `MediaManager.GAME`; rooms choose their visual theme with `terrainTheme` (default `rd`).
 Optional `catalog.json` beside the Aseprite defines `baseWeights` by layer ID.
 See the [R&D art study](art_files/environment/themes/rd/README.md).
+
+`compile-tilesets` exports shared art sheets from the Aseprite sources in
+`art_files/stages/tilesets/`, placing its PNG and external TSX beside
+it. Each source combines terrain and decoration on a single sheet, with editable
+layers `tiles` and `props`. The room compiler resolves TSX images and packages them for the authored visual
+layers; `collision` remains independent.
+See the [manual tileset workflow](art_files/environment/tilesets/README.md).
+
+`make compile-room` compiles all authored worlds again. All seven `world_01`
+rooms use the shared manual art tileset. To isolate one room temporarily, use
+`make compile-room ROOM=1x1/intro`; rerun without `ROOM` to restore the full world.
+`make compile-world WORLD=world_01 FORCE=1` recompiles one complete world.

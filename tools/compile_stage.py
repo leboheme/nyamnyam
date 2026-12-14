@@ -5,6 +5,7 @@ import argparse
 import math
 import base64
 import gzip
+import hashlib
 import json
 import re
 import struct
@@ -447,9 +448,77 @@ def read_tileset_materials(map_root, source_path):
     return materials
 
 
+def read_visual_layers(root, source, width, height):
+    layers = {name: root.findall("layer[@name='" + name + "']") for name in ("tiles", "props")}
+    if not any(layers.values()):
+        return None
+    if any(len(value) != 1 for value in layers.values()):
+        raise ValueError("Exactly one tiles and one props layer are required")
+    definitions = {}
+    for reference in root.findall("tileset"):
+        path = (source.parent / reference.get("source")).resolve() if reference.get("source") else source
+        if not path.is_relative_to(ROOT):
+            raise ValueError("Tileset must be inside the project")
+        tileset = ET.parse(path).getroot() if reference.get("source") else reference
+        image = tileset.find("image")
+        if image is None:
+            continue
+        first = int(reference.get("firstgid"))
+        count, columns = int(tileset.get("tilecount")), int(tileset.get("columns"))
+        for local in range(count):
+            definitions[first + local] = (path, tileset, image, local, columns)
+    images, palette, ids = [], [], {}
+    result = {}
+    for name in ("tiles", "props"):
+        layer = layers[name][0]
+        if (int(layer.get("width")), int(layer.get("height"))) != (width, height):
+            raise ValueError("Visual layer dimensions differ from room: " + name)
+        if any(float(layer.get(key, "0")) != 0 for key in ("x", "y", "offsetx", "offsety")):
+            raise ValueError("Visual layers must align to the room grid")
+        if float(layer.get("opacity", "1")) != 1 or layer.get("visible", "1") != "1":
+            raise ValueError("Visual layers must be visible and fully opaque")
+        cells = []
+        for row in read_layer(layer, width, height):
+            values = []
+            for gid in row:
+                if gid & ~GID_MASK:
+                    raise ValueError("Flipped or rotated visual tiles are not supported in this prototype")
+                if gid == 0:
+                    values.append(0)
+                    continue
+                if gid not in ids:
+                    if gid not in definitions:
+                        raise ValueError("Unknown visual tile GID: " + str(gid))
+                    path, tileset, image, local, columns = definitions[gid]
+                    if (int(tileset.get("tilewidth")), int(tileset.get("tileheight"))) != (16, 16) or columns < 1:
+                        raise ValueError("Visual tilesets require 16x16 cells")
+                    if int(tileset.get("spacing", "0")) or int(tileset.get("margin", "0")):
+                        raise ValueError("Visual tilesets require zero margin and spacing")
+                    image_path = (path.parent / image.get("source")).resolve()
+                    if not image_path.is_relative_to(ROOT) or not image_path.is_file():
+                        raise ValueError("Tileset image must exist inside the project: " + str(image_path))
+                    data = image_path.read_bytes()
+                    if data[:8] != b"\x89PNG\r\n\x1a\n" or struct.unpack(">II", data[16:24]) != (int(image.get("width")), int(image.get("height"))):
+                        raise ValueError("Invalid visual PNG dimensions: " + str(image_path))
+                    if (local % columns + 1) * 16 > int(image.get("width")) or (local // columns + 1) * 16 > int(image.get("height")):
+                        raise ValueError("Visual tile is outside its image")
+                    relative = image_path.relative_to(ROOT).as_posix()
+                    if relative not in images:
+                        images.append(relative)
+                    palette.append({"image": images.index(relative), "x": local % columns * 16, "y": local // columns * 16})
+                    ids[gid] = len(palette)
+                values.append(ids[gid])
+            cells.append(values)
+        result[name] = cells
+    return {"images": images, "palette": palette, **result}
+
+
 def read_face_layers(root, source, width, height):
     layers = {name: [layer for layer in root.findall("layer") if layer.get("name") == name]
               for name in ("terrain", "collision")}
+    manual = root.find("layer[@name='tiles']") is not None
+    if manual and not layers["terrain"]:
+        layers["terrain"] = [None]
     if not any(layers.values()):
         return None
     if any(len(value) != 1 for value in layers.values()):
@@ -463,6 +532,9 @@ def read_face_layers(root, source, width, height):
     result = {}
     for name, empty, prop, maximum in (("terrain", -1, "borderMask", 15), ("collision", 0, "collisionMask", 7)):
         layer = layers[name][0]
+        if layer is None:
+            result[name] = [[empty] * width for _ in range(height)]
+            continue
         if int(layer.get("width")) != width or int(layer.get("height")) != height:
             raise ValueError("Layer dimensions differ from room: " + name)
         if any(float(layer.get(key, "0")) != 0 for key in ("offsetx", "offsety", "x", "y")):
@@ -541,6 +613,7 @@ def read_room(room_id):
         raise ValueError("Room tileMeters must be 0.5, or 1 for legacy authoring")
     footprint = read_footprint(root, source)
 
+    visual = read_visual_layers(root, source, width, height)
     faces = read_face_layers(root, source, width, height)
     if faces is not None:
         if tile_meters != 0.5:
@@ -609,6 +682,9 @@ def read_room(room_id):
                 for x in range(width):
                     if playable_cells[y][x] == "0" and (faces["terrain"][y][x] >= 0 or faces["collision"][y][x]):
                         raise ValueError("Terrain/collision outside playable area")
+    if visual is not None:
+        result["version"] = 3
+        result["visual"] = visual
     if footprint is None and connectors:
         result["connectors"] = connectors
     if footprint is not None:
@@ -619,6 +695,21 @@ def read_room(room_id):
     return result
 
 
+def package_visual_images(rooms):
+    """Resolve referenced art to stable runtime paths after room validation."""
+    images = {}
+    for room in rooms:
+        visual = room.get("visual")
+        if visual is None:
+            continue
+        for index, source in enumerate(visual["images"]):
+            data = (ROOT / source).read_bytes()
+            path = "data/worlds/tilesets/" + hashlib.sha256(data).hexdigest() + ".png"
+            images[path] = data
+            visual["images"][index] = path
+    return images
+
+
 def compile_room(room_id, force=False):
     if len(room_id.split("/")) >= 3 and room_id.split("/")[1] in ("1x1", "1x2"):
         raise ValueError("World areas are bundled; use make compile-world WORLD=" + room_id.split("/")[0] + " FORCE=1")
@@ -627,6 +718,11 @@ def compile_room(room_id, force=False):
     target = OUTPUT_DIR / (room_id + ".json")
     if target.exists() and not force:
         raise ValueError("Room JSON already exists; pass --force to replace it: " + str(target))
+    images = package_visual_images([result])
+    for path, data in images.items():
+        image_target = ROOT / "assets" / path
+        image_target.parent.mkdir(parents=True, exist_ok=True)
+        image_target.write_bytes(data)
     target.parent.mkdir(parents=True, exist_ok=True)
     target.write_text(json.dumps(result, separators=(",", ":")) + "\n", encoding="utf-8")
     print("Compiled room " + room_id + " to " + str(target.relative_to(ROOT)))

@@ -45,6 +45,7 @@ final class RoomGenerator {
                 throw new IllegalArgumentException("Unexpected world room dimensions: " + path);
             }
             for (RoomConnector door : preview.getConnectors()) {
+                if (world.previewRoom != null) continue;
                 try {
                     RoomEntryResolver.atConnector(preview, door, NYAM_LOGICAL_WIDTH, NYAM_LOGICAL_HEIGHT);
                 } catch (IllegalStateException exception) {
@@ -59,11 +60,16 @@ final class RoomGenerator {
             catalog.add(template);
             if (!hasIntro && preview.getHeight() == baseHeight) roots.add(template);
         }
-        if (!hasIntro && roots.isEmpty()) throw new IllegalArgumentException("World needs a 1x1 starting room");
+        if (world.previewRoom == null && !hasIntro && roots.isEmpty()) throw new IllegalArgumentException("World needs a 1x1 starting room");
     }
 
     FloorState generate(long seed) {
         Random random = new Random(seed);
+        if (world.previewRoom != null) {
+            FloorState floor = new FloorState(seed);
+            floor.addPlacement(createRoom(world.previewRoom, 0, 0, random));
+            return floor;
+        }
         int roomCount = MIN_ROOMS + random.nextInt(MAX_ROOMS - MIN_ROOMS + 1);
         for (int attempt = 0; attempt < MAX_ATTEMPTS; attempt++) {
             FloorState floor = new FloorState(seed);

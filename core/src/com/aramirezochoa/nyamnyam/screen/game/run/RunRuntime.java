@@ -48,7 +48,7 @@ public class RunRuntime {
         roomRenderer = new RoomRenderer(environment,
                 new RoomTileCatalog(mediaManager.get("data/game/themes/" + placement.getRoom().getTerrainTheme() + "/tiles.atlas"),
                         Gdx.files.internal("data/game/themes/" + placement.getRoom().getTerrainTheme() + "/tiles.json")),
-                visualSeed, placement.getLinks().keySet());
+                visualSeed, placement.getLinks().keySet(), placement.getRoom().getVisual(), mediaManager);
         doorRenderer = new RoomDoorRenderer(environment);
         roomRuntime = new RoomRuntime(mediaManager, gameStatus, runState,
                 placement, spawnX, spawnY, playerInput);

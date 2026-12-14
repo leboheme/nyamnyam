@@ -68,6 +68,18 @@ El tamaño contenido ayuda a limitar superficie de frames, memoria de texturas y
 
 Probar el primer personaje nativo con animaciones dentro del encuadre actual, sobre fondos representativos y en móvil. Revisar lectura de cara y rasgo dominante, diferenciación entre personajes, alineación con suelo/colisión y espacio visual durante el combate. Reajustar esta guía si esas pruebas lo piden; no aumentar cámara o hitbox automáticamente para acomodar el arte.
 
+## Composición manual en Tiled: estudio R&D y Green Hill
+
+La siguiente dirección visual usa hojas de terreno y props colocados manualmente,
+con capas `tiles`, `props` y `collision`. El estudio de arte está en
+[tilesets](../art_files/environment/tilesets/README.md): cada tileset tiene un Aseprite
+con dos capas que reúne terreno y decoración en una única hoja PNG y un TSX de
+16×16, dentro de `art_files/stages/tilesets/`. No se asigna colisión
+al arte. Los props de 32×32 se colocan como bloques de 2×2 tiles.
+El compilador y renderer conservan las tiles elegidas en Tiled: se dibuja `tiles`
+y después `props`, sin bordes ni dibujo de colisión añadidos. Los mapas antiguos
+siguen usando su formato de terreno durante la migración.
+
 ## Estudio de terreno temático de 16×16
 
 La nueva prueba visual de [R&D](../art_files/environment/themes/rd/README.md) reúne

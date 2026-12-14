@@ -5,7 +5,7 @@ JAVA17_HOME ?= $(shell /usr/libexec/java_home -v 17 2>/dev/null)
 GRADLE := $(if $(JAVA17_HOME),JAVA_HOME="$(JAVA17_HOME)" ,)./gradlew
 LAN_IP := $(shell ipconfig getifaddr en0 2>/dev/null || ipconfig getifaddr en1 2>/dev/null || hostname -I 2>/dev/null | awk '{print $$1}')
 
-.PHONY: compile web-runtime web-dev html-build html-serve html-zip promote-stages compile-room compile-world compile-tiles compile-assets
+.PHONY: compile web-runtime web-dev html-build html-serve html-zip promote-stages compile-room compile-world compile-tiles compile-tilesets compile-assets
 
 compile:
 	$(GRADLE) :core:compileJava :desktop:compileJava :html:compileJava
@@ -36,7 +36,7 @@ promote-stages:
 	python3 tools/promote_stages.py $(STAGES)
 
 compile-room:
-	python3 tools/compile_world.py --all --force
+	python3 tools/compile_world.py $(if $(ROOM),world_01 --room "$(ROOM)",--all) --force
 
 compile-world:
 	@if [ -z "$(WORLD)" ]; then echo 'Usage: make compile-world WORLD=world_01'; exit 2; fi
@@ -45,6 +45,9 @@ compile-world:
 compile-tiles:
 	python3 tools/export_tiles.py $(if $(THEME),"$(THEME)",)
 
+compile-tilesets:
+	python3 tools/export_tiled_tilesets.py $(if $(TILESET),"$(TILESET)",)
+
 # Keep atlas writers sequential, including when Make is invoked with -j.
 compile-assets:
 	python3 tools/export_nyam.py
@@ -52,3 +55,4 @@ compile-assets:
 	python3 tools/export_bubbles.py
 	python3 tools/export_environment.py
 	$(MAKE) compile-tiles
+	$(MAKE) compile-tilesets

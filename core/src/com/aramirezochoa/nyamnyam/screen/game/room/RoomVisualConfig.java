@@ -1,0 +1,40 @@
+package com.aramirezochoa.nyamnyam.screen.game.room;
+
+/** Authored visual cells, independent of terrain and collision queries. Zero cells are empty. */
+public class RoomVisualConfig {
+    public String[] images;
+    public Tile[] palette;
+    public int[][] tiles;
+    public int[][] props;
+
+    public static class Tile {
+        public int image;
+        public int x;
+        public int y;
+    }
+
+    void validate(int width, int height) {
+        if (images == null || palette == null) throw new IllegalArgumentException("Missing room visual palette");
+        for (String image : images) {
+            if (image == null || !image.matches("data/worlds/tilesets/[a-f0-9]{64}\\.png"))
+                throw new IllegalArgumentException("Invalid room visual image path");
+        }
+        for (Tile tile : palette) {
+            if (tile == null || tile.image < 0 || tile.image >= images.length
+                    || tile.x < 0 || tile.y < 0 || tile.x % 16 != 0 || tile.y % 16 != 0)
+                throw new IllegalArgumentException("Invalid room visual tile");
+        }
+        validateLayer(tiles, width, height);
+        validateLayer(props, width, height);
+    }
+
+    private void validateLayer(int[][] layer, int width, int height) {
+        if (layer == null || layer.length != height) throw new IllegalArgumentException("Invalid visual layer height");
+        for (int[] row : layer) {
+            if (row == null || row.length != width) throw new IllegalArgumentException("Invalid visual layer width");
+            for (int cell : row) {
+                if (cell < 0 || cell > palette.length) throw new IllegalArgumentException("Invalid visual cell index");
+            }
+        }
+    }
+}
