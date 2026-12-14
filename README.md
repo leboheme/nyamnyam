@@ -44,3 +44,25 @@ Bitmap fonts are generated from the original screen TTF assets with:
 
 The generated `.fnt` and `.png` files are checked in as runtime assets. This
 keeps font rendering independent of native FreeType in the browser build.
+
+## Aseprite exports
+
+With `aseprite` on PATH, export editable game art without opening the export dialog:
+
+```bash
+make compile-assets
+make compile-tiles
+make compile-tiles THEME=rd
+```
+
+`compile-assets` runs the existing character, creature, bubble and environment
+exporters sequentially, then exports the layered tile themes. The existing
+exporters update the runtime files in `assets/data/game/`.
+
+`compile-tiles` exports all `art_files/environment/themes/<theme>/<theme>.aseprite`
+sources, or just `THEME`. Each source has one 16×16 frame and piece layers grouped
+under `base`, `border` and `collision`. Hidden piece layers are exported too.
+It generates `tiles.png`, a LibGDX `tiles.atlas` and `tiles.json` with piece IDs,
+families and coordinates in `build/art/themes/<theme>/`. Theme outputs are review
+artifacts for now; the game still uses its existing environment renderer.
+See the [R&D art study](art_files/environment/themes/rd/README.md).

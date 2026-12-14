@@ -68,6 +68,22 @@ El tamaño contenido ayuda a limitar superficie de frames, memoria de texturas y
 
 Probar el primer personaje nativo con animaciones dentro del encuadre actual, sobre fondos representativos y en móvil. Revisar lectura de cara y rasgo dominante, diferenciación entre personajes, alineación con suelo/colisión y espacio visual durante el combate. Reajustar esta guía si esas pruebas lo piden; no aumentar cámara o hitbox automáticamente para acomodar el arte.
 
+## Estudio de terreno temático de 16×16
+
+La nueva prueba visual de [R&D](../art_files/environment/themes/rd/README.md) reúne
+las piezas de un tema en un único `rd.aseprite`, con canvas de 16×16, un frame y
+una capa por pieza dentro de los grupos `base`, `border` y `collision`, sin tags.
+La base busca continuidad sin marcos
+entre celdas; el borde fino delimita el contorno decorativo y el remate físico
+marca solo las caras que bloquean. Las variantes de base admiten frecuencias
+distintas; la muestra usa 80/9/6/5 como pesos provisionales.
+
+Esta dirección permite terreno tematizado independiente de los paneles de fondo:
+R&D usa metal y otro tema podrá usar tierra y hierba. El estudio y su montaje están
+pendientes de validación visual; no sustituyen todavía el catálogo modular que
+renderiza el juego ni modifican sus tipos de colisión. Los detalles de recorte,
+capas y muestras nativas/ampliadas pertenecen al README del estudio.
+
 ## Nyam redondo en Aseprite
 
 La [referencia de diseño](../art_files/actors/nyam/design-reference.png) define la masa redonda, las orejas caídas, el mechón y la barriga crema, los dos colmillos y la baba. La [hoja generada](../art_files/actors/nyam/reference-sheet.png) y su [prompt](../art_files/actors/nyam/reference-sheet.prompt.txt) conservan el origen de las poses. La adaptación usa 36×36 px con apoyo en y=35 y orientación derecha.
