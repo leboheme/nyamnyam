@@ -358,12 +358,14 @@ public class RoomLoader {
             boolean worldRoom = config.width * config.tileMeters == Constant.WORLD_ROOM_TILES_WIDTH * Constant.TILE_SIZE
                     && config.tileSize / config.tileMeters == Constant.WORLD_PIXELS_PER_METER;
             boolean compactFrontDoor = config.width == 26 || config.width == 30;
-            float expectedWidth = (lateral ? 0 : worldRoom ? 1 : 2) * config.tileSize / config.tileMeters;
-            float expectedHeight = (worldRoom ? (lateral ? 2 : 1)
+            float expectedWidth = (lateral ? 0 : 2) * config.tileSize / config.tileMeters;
+            float expectedHeight = (worldRoom ? 2
                     : !lateral && compactFrontDoor ? 2 : 3) * config.tileSize / config.tileMeters;
             if (!Float.isFinite(connector.x) || !Float.isFinite(connector.y)
                     || !Float.isFinite(connector.width) || !Float.isFinite(connector.height)
                     || connector.width != expectedWidth || connector.height != expectedHeight
+                    || Math.abs(connector.x / config.tileSize - Math.round(connector.x / config.tileSize)) > 0.001f
+                    || Math.abs(connector.y / config.tileSize - Math.round(connector.y / config.tileSize)) > 0.001f
                     || connector.x < 0 || connector.y < 0
                     || connector.x + connector.width > limitX
                     || connector.y + connector.height > limitY) {

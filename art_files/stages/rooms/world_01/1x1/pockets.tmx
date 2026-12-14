@@ -20,6 +20,6 @@
   <object id="12" name="E0" type="door" x="576" y="192">
    <polyline points="0,0 0,64" />
   </object>
-  <object id="13" name="S0" type="door" x="176" y="224" width="32" height="32" />
+  <object id="13" name="S0" type="door" x="160" y="192" width="64" height="64" />
  </objectgroup>
 </map>

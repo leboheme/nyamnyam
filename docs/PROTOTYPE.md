@@ -149,3 +149,16 @@ el juego ni añadir tests al repositorio, carga las siete salas y sus mapas de
 navegación y comprueba con `PhysicsSystem` ascenso, aterrizaje, descenso del apoyo
 actual y cruces independientes de LEFT/RIGHT. Pendiente comprobar manualmente
 el salto de canto, el agachado, las burbujas, las criaturas y el nuevo arte.
+
+### Puertas superpuestas, 4 tiles de altura
+
+Fuentes unificadas en `doors.aseprite`; exportación de las cuatro capas verificada.
+Los siete mapas del mundo compilan con frontales 4×4, manteniendo su centro y base.
+Verificación manual pendiente: paso lateral por el hueco, interacción frontal,
+solapamiento con caras TOP/laterales, llegada y reentrada, cierre durante combate
+y ajuste visual de los 16 px exteriores / 8 interiores.
+
+El usuario valida visualmente el resultado y el acceso tras corregir el umbral:
+ambas puertas admiten el cuerpo entre 0 y 3,5 tiles desde la base, sin salto obligatorio.
+Compilación completa y `git diff --check` correctos; la corrección final del umbral
+pasa también `:core:compileJava`.

@@ -199,8 +199,8 @@ def read_connectors(map_root, footprint, width, height, tile_size, rows, playabl
         footprint = [{"x": 0, "y": module} for module in range(height // module_height)]
     slots = connector_slots(footprint)
     lateral_height = round(2 / tile_meters) if world_room else 3
-    front_width = round(1 / tile_meters) if world_room else 2
-    front_height = round(1 / tile_meters) if world_room else 2 if standalone_room else 3
+    front_width = round(2 / tile_meters) if world_room else 2
+    front_height = round(2 / tile_meters) if world_room else 2 if standalone_room else 3
     def door_module(col, row):
         if standalone_room:
             return 0, (height - 1 - row) // module_height
@@ -271,7 +271,7 @@ def read_connectors(map_root, footprint, width, height, tile_size, rows, playabl
         module = slots[name]
         if not inside or not all(0 <= cx < width and 0 <= cy < height
                                  and (not lateral or door_module(cx, cy) == module)
-                                 and (standalone_room or playable_cells[cy][cx] == "1") and rows[cy][cx] == "."
+                                 and (standalone_room or playable_cells[cy][cx] == "1")
                                  for cx, cy in inside):
             raise ValueError("Door passage is outside its playable area or blocked: " + name)
         if lateral and not world_room and not all(outside_module(cx, cy) for cx, cy in outside):

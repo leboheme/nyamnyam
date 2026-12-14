@@ -6,13 +6,36 @@ import com.aramirezochoa.nyamnyam.screen.game.room.RoomConnector;
 /** Open lateral doors admit half the player while other bodies stay inside the room. */
 final class NavigationCollisionWorld extends RoomCollisionWorld {
     private final PlacedRoom placement;
+    private RoomConnector arrivalDoor;
 
-    NavigationCollisionWorld(PlacedRoom placement) {
+    NavigationCollisionWorld(PlacedRoom placement, float spawnX, float spawnY) {
         super(placement.getRoom());
         this.placement = placement;
+        float tile = getTileSize();
+        for (RoomConnector door : placement.getRoom().getConnectors()) {
+            if (placement.getLink(door.getSlot()) == null) continue;
+            float plane = door.getX() + tile;
+            float bottom = door.getY() + tile;
+            boolean lateral = door.getWidth() == 0;
+            if (spawnY >= bottom && spawnY < bottom + door.getHeight() - tile / 2f
+                    && (lateral ? Math.abs(spawnX - plane) < PrototypeBalance.NYAM_LOGICAL_WIDTH + tile / 2f
+                    : spawnX >= plane + tile / 2f && spawnX < plane + door.getWidth() - tile / 2f)) {
+                arrivalDoor = door;
+                break;
+            }
+        }
     }
 
     boolean containsRuntimePlayerBounds(float x, float y, float width, float height) {
+        if (arrivalDoor != null) {
+            float tile = getTileSize();
+            float plane = arrivalDoor.getX() + tile;
+            float bottom = arrivalDoor.getY() + tile;
+            boolean lateral = arrivalDoor.getWidth() == 0;
+            if (y + height < bottom || y > bottom + arrivalDoor.getHeight() - tile / 2f
+                    || (lateral ? x > plane + width + tile / 2f || x + width < plane - width - tile / 2f
+                    : x > plane + arrivalDoor.getWidth() || x + width < plane)) arrivalDoor = null;
+        }
         return super.containsBounds(x, y, width, height)
                 || containsPlayerDoorBounds(x, y, width, height);
     }
@@ -26,16 +49,22 @@ final class NavigationCollisionWorld extends RoomCollisionWorld {
     }
 
     boolean allowsPlayerDoorCellOverlap(float x, float y, float width, float height, int column, int row) {
-        if (!placement.getRoom().isCombatCleared()) return false;
         float tile = getTileSize();
         for (RoomConnector door : placement.getRoom().getConnectors()) {
-            float plane = door.getX() + tile;
+            if (placement.getLink(door.getSlot()) == null
+                    || (!placement.getRoom().isCombatCleared() && door != arrivalDoor)) continue;
             float bottom = door.getY() + tile;
-            if (row * tile < bottom || (row + 1) * tile > bottom + door.getHeight()) continue;
+            float top = bottom + door.getHeight() - tile / 2f;
+            if (y < bottom || y + height > top) continue;
+            float plane = door.getX() + tile;
             char side = door.getSlot().charAt(0);
-            boolean beyondPlane = side == 'W' && (column + 1) * tile <= plane
-                    || side == 'E' && column * tile >= plane;
-            if (beyondPlane && admitsHalfBody(door, x, y, width, height)) return true;
+            float left = side == 'W' ? plane - width / 2f
+                    : side == 'E' ? plane - width - tile / 2f : plane + tile / 2f;
+            float right = side == 'W' ? plane + width + tile / 2f
+                    : side == 'E' ? plane + width / 2f : plane + door.getWidth() - tile / 2f;
+            if (x >= left && x + width <= right
+                    && (column + 1) * tile > left && column * tile < right
+                    && (row + 1) * tile > bottom && row * tile < top) return true;
         }
         return false;
     }
@@ -43,7 +72,7 @@ final class NavigationCollisionWorld extends RoomCollisionWorld {
     private boolean admitsHalfBody(RoomConnector door, float x, float y, float width, float height) {
         if (placement.getLink(door.getSlot()) == null) return false;
         float bottom = door.getY() + getTileSize();
-        if (y < bottom || y + height > bottom + door.getHeight()) return false;
+        if (y < bottom || y + height > bottom + door.getHeight() - getTileSize() / 2f) return false;
         float plane = door.getX() + getTileSize();
         char side = door.getSlot().charAt(0);
         if (side == 'W' && x < plane && x >= plane - width / 2f && x + width > plane) {

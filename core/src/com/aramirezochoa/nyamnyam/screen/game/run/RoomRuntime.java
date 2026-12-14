@@ -67,7 +67,7 @@ final class RoomRuntime {
         navigation = placement.getRoom().getConnectors().size == 0 ? null : new RoomNavigation(placement);
         textureAtlas = mediaManager.get("data/game/game.atlas");
         collisionWorld = navigation == null ? new RoomCollisionWorld(room)
-                : new NavigationCollisionWorld(placement);
+                : new NavigationCollisionWorld(placement, spawnX, spawnY);
         platformMap = new RoomPlatformMap(collisionWorld);
         physicsSystem = new PhysicsSystem(collisionWorld, new ActorContainment() {
             @Override

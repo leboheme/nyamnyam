@@ -39,7 +39,7 @@ final class RoomNavigation {
         float bottom = door.getY() + tileSize;
         return reached
                 && player.y >= bottom
-                && player.y + player.height <= bottom + door.getHeight();
+                && player.y + player.height <= bottom + door.getHeight() - tileSize / 2f;
     }
 
     RoomLink findFrontTransition(Rectangle player) {
@@ -47,8 +47,8 @@ final class RoomNavigation {
         for (RoomConnector door : placement.getRoom().getConnectors()) {
             RoomLink link = placement.getLink(door.getSlot());
             if (link != null && door.getWidth() > 0
-                    && PortalSystem.overlapsMostOfBody(player, door.getX() + tileSize,
-                            door.getY() + tileSize, door.getWidth(), door.getHeight())) return link;
+                    && PortalSystem.overlapsMostOfBody(player, door.getX() + tileSize * 1.5f,
+                            door.getY() + tileSize, door.getWidth() - tileSize, door.getHeight() - tileSize / 2f)) return link;
         }
         return null;
     }

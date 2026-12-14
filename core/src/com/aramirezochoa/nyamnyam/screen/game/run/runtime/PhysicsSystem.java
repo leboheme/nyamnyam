@@ -285,7 +285,8 @@ public final class PhysicsSystem {
             for (int column = firstColumn; column <= lastColumn; column++) {
                 TileType type = collisionWorld.getTileType(column, row);
                 boolean platform = type.supportsTop();
-                if (!type.supportsTop() || (platform && motion.droppedPlatformTop == top)) {
+                if (!type.supportsTop() || (platform && motion.droppedPlatformTop == top)
+                        || containment.allowsBlockingCellOverlap(actor, bounds.x, top, bounds.width, bounds.height, column, row)) {
                     continue;
                 }
                 tileBounds.set(column * tile, row * tile, tile, tile);

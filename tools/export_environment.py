@@ -76,28 +76,18 @@ def compile_modules(aseprite):
 
 def compile_doors(aseprite):
     source = ROOT / 'art_files/environment/doors'
-    sizes = {'side_open': (24, 80), 'side_closed': (24, 80),
-             'front_open': (64, 80), 'front_closed': (64, 80)}
+    sizes = {'side_open': (24, 64), 'side_closed': (24, 64),
+             'front_open': (64, 64), 'front_closed': (64, 64)}
     with tempfile.TemporaryDirectory(prefix='door-export-') as temporary:
         image = Path(temporary) / 'environment-doors.png'
-        metadata = Path(temporary) / 'doors.json'
-        sources = [str(source / (name + '.aseprite')) for name in sizes]
-        subprocess.run([aseprite, '-b', *sources, '--sheet', str(image), '--sheet-type', 'packed',
-                        '--data', str(metadata), '--format', 'json-array', '--filename-format', '{title}'], check=True)
-        data = json.loads(metadata.read_text(encoding='utf-8'))
-        frames = {frame['filename']: frame for frame in data['frames']}
-        if len(data['frames']) != len(sizes) or set(frames) != set(sizes):
-            raise SystemExit('Each door source requires exactly one uniquely named frame')
-        page = data['meta']['size']
-        lines = ['environment-doors.png', f"size: {page['w']},{page['h']}",
+        subprocess.run([aseprite, '-b', '--script-param', 'source=' + str(source / 'doors.aseprite'),
+                        '--script-param', 'output=' + str(image), '--script',
+                        str(ROOT / 'tools/export_door_layers.lua')], check=True)
+        lines = ['environment-doors.png', 'size: 256,64',
                  'format: RGBA8888', 'filter: Nearest,Nearest', 'repeat: none']
-        for name, (width, height) in sizes.items():
-            frame = frames[name]
-            if frame['sourceSize'] != {'w': width, 'h': height} or frame['trimmed'] or frame['rotated']:
-                raise SystemExit(f'Incorrect door source dimensions: {name}')
-            rect = frame['frame']
+        for index, (name, (width, height)) in enumerate(sizes.items()):
             lines.extend(['ENV_DOOR_' + name.upper(), '  rotate: false',
-                          f"  xy: {rect['x']}, {rect['y']}", f'  size: {width}, {height}',
+                          f'  xy: {index * 64}, 0', f'  size: {width}, {height}',
                           f'  orig: {width}, {height}', '  offset: 0, 0', '  index: -1'])
         return '\n'.join(lines), image.read_bytes()
 

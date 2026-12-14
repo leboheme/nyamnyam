@@ -20,9 +20,10 @@ public final class RoomEntryResolver {
         char side = connector.getSlot().charAt(0);
         if (side == 'W' || side == 'E') {
             float x = side == 'W' ? left + EDGE_INSET : left - width - EDGE_INSET;
-            for (float offset : new float[]{0, 1f, 2f, -1f}) {
+            for (float offset : new float[]{0, tile / 2f}) {
                 float y = bottom + offset;
-                if (clear(world, x, y, width, height) && supported(world, x, y, width)) {
+                if (y + height <= bottom + connector.getHeight() - tile / 2f
+                        && world.containsBounds(x, y, width, height)) {
                     return new Vector2(x, y);
                 }
             }
@@ -37,6 +38,11 @@ public final class RoomEntryResolver {
             for (float x : sides) {
                 if (clear(world, x, bottom, width, height)) return new Vector2(x, bottom);
             }
+        }
+        if (connector.getWidth() > 0) {
+            float x = left + (connector.getWidth() - width) / 2f;
+            if (width <= connector.getWidth() - tile && height <= connector.getHeight() - tile / 2f
+                    && world.containsBounds(x, bottom, width, height)) return new Vector2(x, bottom);
         }
         throw new IllegalStateException("No clear entry at connector " + connector.getSlot());
     }

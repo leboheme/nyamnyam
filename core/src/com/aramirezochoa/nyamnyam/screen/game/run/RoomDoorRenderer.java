@@ -12,10 +12,10 @@ final class RoomDoorRenderer {
     private final TextureRegion sideOpenEast, sideClosedEast;
 
     RoomDoorRenderer(TextureAtlas atlas) {
-        sideOpen = require(atlas, "ENV_DOOR_SIDE_OPEN", 24, 80);
-        sideClosed = require(atlas, "ENV_DOOR_SIDE_CLOSED", 24, 80);
-        frontOpen = require(atlas, "ENV_DOOR_FRONT_OPEN", 64, 80);
-        frontClosed = require(atlas, "ENV_DOOR_FRONT_CLOSED", 64, 80);
+        sideOpen = require(atlas, "ENV_DOOR_SIDE_OPEN", 24, 64);
+        sideClosed = require(atlas, "ENV_DOOR_SIDE_CLOSED", 24, 64);
+        frontOpen = require(atlas, "ENV_DOOR_FRONT_OPEN", 64, 64);
+        frontClosed = require(atlas, "ENV_DOOR_FRONT_CLOSED", 64, 64);
         sideOpenEast = flipped(sideOpen);
         sideClosedEast = flipped(sideClosed);
     }
@@ -43,12 +43,12 @@ final class RoomDoorRenderer {
             float bottom = door.getY() + tile;
             switch (door.getSide()) {
                 case WEST -> batch.draw(open ? sideOpen : sideClosed,
-                        0, bottom, tile * 1.5f, tile * 5f);
+                        door.getX(), bottom, tile * 1.5f, tile * 4f);
                 case EAST -> batch.draw(open ? sideOpenEast : sideClosedEast,
-                        (room.getWidth() + 0.5f) * tile, bottom, tile * 1.5f, tile * 5f);
+                        door.getX() + tile * 0.5f, bottom, tile * 1.5f, tile * 4f);
                 case NORTH, SOUTH -> batch.draw(open ? frontOpen : frontClosed,
                         door.getX() + tile + door.getWidth() / 2f - tile * 2f,
-                        bottom, tile * 4f, tile * 5f);
+                        bottom, tile * 4f, tile * 4f);
             }
         }
     }
