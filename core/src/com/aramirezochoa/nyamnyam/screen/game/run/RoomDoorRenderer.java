@@ -12,10 +12,10 @@ final class RoomDoorRenderer {
     private final TextureRegion sideOpenEast, sideClosedEast;
 
     RoomDoorRenderer(TextureAtlas atlas) {
-        sideOpen = require(atlas, "ENV_DOOR_SIDE_OPEN", 24, 64);
-        sideClosed = require(atlas, "ENV_DOOR_SIDE_CLOSED", 24, 64);
-        frontOpen = require(atlas, "ENV_DOOR_FRONT_OPEN", 64, 64);
-        frontClosed = require(atlas, "ENV_DOOR_FRONT_CLOSED", 64, 64);
+        sideOpen = require(atlas, "ENV_DOOR_SIDE_OPEN", 48, 128);
+        sideClosed = require(atlas, "ENV_DOOR_SIDE_CLOSED", 48, 128);
+        frontOpen = require(atlas, "ENV_DOOR_FRONT_OPEN", 128, 128);
+        frontClosed = require(atlas, "ENV_DOOR_FRONT_CLOSED", 128, 128);
         sideOpenEast = flipped(sideOpen);
         sideClosedEast = flipped(sideClosed);
     }

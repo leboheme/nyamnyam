@@ -16,18 +16,18 @@ TARGET = ROOT / 'assets/data/game'
 
 def compile_doors(aseprite):
     source = ROOT / 'art_files/environment/doors'
-    sizes = {'side_open': (24, 64), 'side_closed': (24, 64),
-             'front_open': (64, 64), 'front_closed': (64, 64)}
+    sizes = {'side_open': (48, 128), 'side_closed': (48, 128),
+             'front_open': (128, 128), 'front_closed': (128, 128)}
     with tempfile.TemporaryDirectory(prefix='door-export-') as temporary:
         image = Path(temporary) / 'environment-doors.png'
         subprocess.run([aseprite, '-b', '--script-param', 'source=' + str(source / 'doors.aseprite'),
                         '--script-param', 'output=' + str(image), '--script',
                         str(ROOT / 'tools/export_door_layers.lua')], check=True)
-        lines = ['environment-doors.png', 'size: 256,64',
+        lines = ['environment-doors.png', 'size: 512,128',
                  'format: RGBA8888', 'filter: Nearest,Nearest', 'repeat: none']
         for index, (name, (width, height)) in enumerate(sizes.items()):
             lines.extend(['ENV_DOOR_' + name.upper(), '  rotate: false',
-                          f'  xy: {index * 64}, 0', f'  size: {width}, {height}',
+                          f'  xy: {index * 128}, 0', f'  size: {width}, {height}',
                           f'  orig: {width}, {height}', '  offset: 0, 0', '  index: -1'])
         return '\n'.join(lines), image.read_bytes()
 
@@ -38,15 +38,15 @@ def main():
         raise SystemExit('Aseprite must be available on PATH')
     displays, display_image, _ = compile_actor_page(
         aseprite, ROOT / 'art_files/environment/background/displays.aseprite',
-        'environment-displays.png', 'ENV_DISPLAY_', {'off', 'glass'}, 32)
+        'environment-displays.png', 'ENV_DISPLAY_', {'off', 'glass'}, 64)
     landscape, landscape_image, _ = compile_actor_page(
         aseprite, ROOT / 'art_files/environment/background/forest.aseprite',
-        'environment-landscape.png', 'ENV_', {'landscape'}, (576, 256))
+        'environment-landscape.png', 'ENV_', {'landscape'}, (1152, 512))
     perimeter, perimeter_image, perimeter_catalog = compile_perimeter(
         aseprite, ROOT / 'art_files/environment/perimeter')
     lighting, lighting_image, _ = compile_actor_page(
         aseprite, ROOT / 'art_files/environment/perimeter/glow.aseprite',
-        'environment-lighting.png', 'ENV_LIGHT_', {'glow'}, (64, 32))
+        'environment-lighting.png', 'ENV_LIGHT_', {'glow'}, (128, 64))
     doors, door_image = compile_doors(aseprite)
     # Validate all sources before replacing runtime assets.
     for name, image in [('environment-displays.png', display_image),

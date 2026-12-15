@@ -1,5 +1,7 @@
 package com.aramirezochoa.nyamnyam.screen.game.room;
 
+import static com.aramirezochoa.nyamnyam.Constant.WORLD_TILE_PIXELS;
+
 import com.aramirezochoa.nyamnyam.media.MediaManager;
 import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
@@ -16,9 +18,9 @@ final class RoomVisualRenderer {
         for (int i = 0; i < palette.length; i++) {
             RoomVisualConfig.Tile tile = visual.palette[i];
             Texture texture = media.get(visual.images[tile.image]);
-            if (tile.x + 16 > texture.getWidth() || tile.y + 16 > texture.getHeight())
+            if (tile.x + WORLD_TILE_PIXELS > texture.getWidth() || tile.y + WORLD_TILE_PIXELS > texture.getHeight())
                 throw new IllegalArgumentException("Visual tile exceeds its texture");
-            palette[i] = new TextureRegion(texture, tile.x, tile.y, 16, 16);
+            palette[i] = new TextureRegion(texture, tile.x, tile.y, WORLD_TILE_PIXELS, WORLD_TILE_PIXELS);
         }
     }
 

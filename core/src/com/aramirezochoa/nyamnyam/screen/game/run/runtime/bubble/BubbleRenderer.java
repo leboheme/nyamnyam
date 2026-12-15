@@ -64,7 +64,7 @@ public final class BubbleRenderer implements Renderer {
         }
 
         TextureRegion rim = frames.get(index);
-        // The 48 px canvas includes particle margins around a 32 px resting circle.
+        // The 96 px canvas includes particle margins around a 64 px resting circle.
         float width = rim.getRegionWidth() / (float) WORLD_PIXELS_PER_METER * body.size.x;
         float height = rim.getRegionHeight() / (float) WORLD_PIXELS_PER_METER * body.size.y;
         boolean pushedLeft = phase == Phase.PRESSED && actor.getMotion().velocity.x < 0;

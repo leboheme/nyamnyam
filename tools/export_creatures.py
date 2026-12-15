@@ -11,12 +11,12 @@ ROOT = Path(__file__).resolve().parents[1]
 ATLAS = ROOT / "assets/data/game/game.atlas"
 COMMON = {"idle", "walk", "hurt", "dead", "trapped"}
 SPECIES = {
-    "walker": (32, COMMON | {"rush"}),
-    "walker_b": (32, COMMON | {"warn", "charge", "recover"}),
-    "walker_x": (32, COMMON | {"warn", "charge", "recover"}),
-    "hopper": (40, COMMON | {"rush", "rise", "fall", "warn", "charge", "recover"}),
-    "boof": (52, COMMON | {"rush", "rise", "fall"}),
-    "dummy": ((22, 48), COMMON),
+    "walker": COMMON | {"rush"},
+    "walker_b": COMMON | {"warn", "charge", "recover"},
+    "walker_x": COMMON | {"warn", "charge", "recover"},
+    "hopper": COMMON | {"rush", "rise", "fall", "warn", "charge", "recover"},
+    "boof": COMMON | {"rush", "rise", "fall"},
+    "dummy": COMMON,
 }
 
 
@@ -26,12 +26,12 @@ def main():
         raise SystemExit("Aseprite must be available on PATH")
     atlas = ATLAS.read_text(encoding="utf-8")
     exports = []
-    for species, (canvas, animations) in SPECIES.items():
+    for species, animations in SPECIES.items():
         source = ROOT / "art_files/actors/creatures" / (species + ".aseprite")
         name = "creature-" + species + ".png"
         page, image, count = compile_actor_page(aseprite, source, name,
                                                "CREATURE_" + species.upper() + "_",
-                                               animations, canvas, trim_animations={"trapped"})
+                                               animations, None, trim_animations={"trapped"})
         atlas = replace_actor_page(atlas, name, page)
         exports.append((name, image, count))
 

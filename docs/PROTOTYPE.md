@@ -193,3 +193,9 @@ decoración, transiciones y combates en el recorrido completo.
 Tras la prueba aislada de intro, se adapta el catálogo completo a la base descrita en [P6.C](GAME_DESIGN.md#p6c--mapa-modular-y-salas-artesanales). Se recolocan terreno, caras físicas, decoraciones y objetos sobre la cuadrícula, conservando el tamaño de sprites, props, puertas y actores. La room alta pasa a 24×24.
 
 Verificación: compilación de las siete rooms, build completo, carga real con `RoomLoader`, aparición inicial y llegada por cada conector, y generación de 30 pisos (seeds 0–29). Pendiente: recorrido manual de todas las rooms, accesibilidad de plataformas y ritmo de los encuentros con sus poblaciones actuales. No se ha ejecutado la aplicación.
+
+### Densidad global de arte a 64 px/m
+
+Se duplican las fuentes activas, los assets exportados y las coordenadas de objetos de las siete rooms; las tiles pasan de 16 a 32 px manteniendo 0,5 m. Los cambios de canvas de Nyam y el beam se dibujan con sus medidas nativas por eje, sin un canvas fijo en metros. Se conservan las fuentes duplicadas manualmente por el autor.
+
+Verificación: exportación completa, compilación del mundo, build completo, igualdad de cuadrículas físicas y layouts, equivalencia en metros de puertas/portales/emisores, carga de las siete rooms y generación de 30 pisos. Pendiente: revisión visual jugando; no se ha abierto la aplicación.

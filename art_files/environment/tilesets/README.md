@@ -22,12 +22,13 @@ make compile-tilesets TILESET=green_hill
 
 The exporter discovers shared Aseprite sources; there is no list of worlds or
 themes in the script. It exports the entire canvas and regenerates the PNG/TSX beside the source.
-Sources require a 16px-aligned canvas, one frame and two layers named `tiles` and
+Sources require a 32px-aligned canvas, one frame and two layers named `tiles` and
 `props`, without tags, using Normal blending and full opacity. Hidden layers are
 included. Place artwork in separate parts of the canvas so it does not overlap.
 
 The active sheet is the user's compact Earm-derived artwork, imported unchanged
-at 160×160 pixels: 10×10 cells of 16px. Terrain and props occupy separate areas
+at 160×160 pixels, subsequently enlarged exactly 2× for 64 px/m:
+the active canvas is 320×320 pixels, with 10×10 cells of 32px. Terrain and props occupy separate areas
 of one PNG and retain exactly the positions in the supplied image. The source
 Aseprite separates these areas into `tiles` and `props` layers. The original
 user-supplied PNG is preserved in
@@ -44,4 +45,5 @@ use the reserved cells; moving pieces requires remapping existing maps.
 
 The R&D source remains in [rd/r&d.aseprite](rd/r&d.aseprite) as an unused art
 study, outside the world exporter. The active sheet's proportions and pixels
-were verified during Aseprite import; there was no resizing or redrawing.
+were verified during Aseprite import. The later density migration enlarges
+the active source exactly 2×, without redrawing or changing tile IDs.

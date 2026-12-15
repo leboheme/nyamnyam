@@ -125,7 +125,8 @@ public class RoomLoader {
                 }
                 attractors.add(new RoomAttractor(attractor.x * config.tileMeters + Constant.TILE_SIZE,
                         attractor.y * config.tileMeters + Constant.TILE_SIZE,
-                        64f * config.tileMeters / config.tileSize, 64f * config.tileMeters / config.tileSize));
+                        config.tileMeters == Constant.TILE_SIZE ? 4 * config.tileMeters : 64f / config.tileSize,
+                        config.tileMeters == Constant.TILE_SIZE ? 4 * config.tileMeters : 64f / config.tileSize));
             }
         }
         Array<RoomModule> footprint = loadFootprint(config, internalPath);

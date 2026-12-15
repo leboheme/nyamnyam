@@ -37,8 +37,8 @@ public final class RoomRenderer {
         try {
             for (int step=0;step<SHADOW_ALPHA.length;step++) {
                 batch.setColor(0,0,0,SHADOW_ALPHA[step]);
-                renderLayer(room,batch,0,(step+1)*2f/WORLD_PIXELS_PER_METER);
-                renderLayer(room,batch,2,(step+1)*2f/WORLD_PIXELS_PER_METER);
+                renderLayer(room,batch,0,(step+1)*4f/WORLD_PIXELS_PER_METER);
+                renderLayer(room,batch,2,(step+1)*4f/WORLD_PIXELS_PER_METER);
             }
         } finally { batch.setPackedColor(color); }
         for (int layer=0;layer<3;layer++) renderLayer(room,batch,layer,0);

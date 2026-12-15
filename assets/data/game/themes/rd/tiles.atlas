@@ -1,250 +1,250 @@
 tiles.png
-size: 256,48
+size: 512,96
 format: RGBA8888
 filter: Nearest,Nearest
 repeat: none
 base_bolts
   rotate: false
   xy: 0, 0
-  size: 16, 16
-  orig: 16, 16
+  size: 32, 32
+  orig: 32, 32
   offset: 0, 0
   index: -1
 base_hatch
   rotate: false
-  xy: 16, 0
-  size: 16, 16
-  orig: 16, 16
+  xy: 32, 0
+  size: 32, 32
+  orig: 32, 32
   offset: 0, 0
   index: -1
 base_plain
   rotate: false
-  xy: 32, 0
-  size: 16, 16
-  orig: 16, 16
+  xy: 64, 0
+  size: 32, 32
+  orig: 32, 32
   offset: 0, 0
   index: -1
 base_vent
   rotate: false
-  xy: 48, 0
-  size: 16, 16
-  orig: 16, 16
+  xy: 96, 0
+  size: 32, 32
+  orig: 32, 32
   offset: 0, 0
   index: -1
 border_0
   rotate: false
-  xy: 64, 0
-  size: 16, 16
-  orig: 16, 16
+  xy: 128, 0
+  size: 32, 32
+  orig: 32, 32
   offset: 0, 0
   index: -1
 border_1
   rotate: false
-  xy: 80, 0
-  size: 16, 16
-  orig: 16, 16
+  xy: 160, 0
+  size: 32, 32
+  orig: 32, 32
   offset: 0, 0
   index: -1
 border_10
   rotate: false
-  xy: 96, 0
-  size: 16, 16
-  orig: 16, 16
+  xy: 192, 0
+  size: 32, 32
+  orig: 32, 32
   offset: 0, 0
   index: -1
 border_11
   rotate: false
-  xy: 112, 0
-  size: 16, 16
-  orig: 16, 16
+  xy: 224, 0
+  size: 32, 32
+  orig: 32, 32
   offset: 0, 0
   index: -1
 border_12
   rotate: false
-  xy: 128, 0
-  size: 16, 16
-  orig: 16, 16
+  xy: 256, 0
+  size: 32, 32
+  orig: 32, 32
   offset: 0, 0
   index: -1
 border_13
   rotate: false
-  xy: 144, 0
-  size: 16, 16
-  orig: 16, 16
+  xy: 288, 0
+  size: 32, 32
+  orig: 32, 32
   offset: 0, 0
   index: -1
 border_14
   rotate: false
-  xy: 160, 0
-  size: 16, 16
-  orig: 16, 16
+  xy: 320, 0
+  size: 32, 32
+  orig: 32, 32
   offset: 0, 0
   index: -1
 border_15
   rotate: false
-  xy: 176, 0
-  size: 16, 16
-  orig: 16, 16
+  xy: 352, 0
+  size: 32, 32
+  orig: 32, 32
   offset: 0, 0
   index: -1
 border_2
   rotate: false
-  xy: 192, 0
-  size: 16, 16
-  orig: 16, 16
+  xy: 384, 0
+  size: 32, 32
+  orig: 32, 32
   offset: 0, 0
   index: -1
 border_3
   rotate: false
-  xy: 208, 0
-  size: 16, 16
-  orig: 16, 16
+  xy: 416, 0
+  size: 32, 32
+  orig: 32, 32
   offset: 0, 0
   index: -1
 border_4
   rotate: false
-  xy: 224, 0
-  size: 16, 16
-  orig: 16, 16
+  xy: 448, 0
+  size: 32, 32
+  orig: 32, 32
   offset: 0, 0
   index: -1
 border_5
   rotate: false
-  xy: 240, 0
-  size: 16, 16
-  orig: 16, 16
+  xy: 480, 0
+  size: 32, 32
+  orig: 32, 32
   offset: 0, 0
   index: -1
 border_6
   rotate: false
-  xy: 0, 16
-  size: 16, 16
-  orig: 16, 16
+  xy: 0, 32
+  size: 32, 32
+  orig: 32, 32
   offset: 0, 0
   index: -1
 border_7
   rotate: false
-  xy: 16, 16
-  size: 16, 16
-  orig: 16, 16
+  xy: 32, 32
+  size: 32, 32
+  orig: 32, 32
   offset: 0, 0
   index: -1
 border_8
   rotate: false
-  xy: 32, 16
-  size: 16, 16
-  orig: 16, 16
+  xy: 64, 32
+  size: 32, 32
+  orig: 32, 32
   offset: 0, 0
   index: -1
 border_9
   rotate: false
-  xy: 48, 16
-  size: 16, 16
-  orig: 16, 16
+  xy: 96, 32
+  size: 32, 32
+  orig: 32, 32
   offset: 0, 0
   index: -1
 border_inner_ne
   rotate: false
-  xy: 64, 16
-  size: 16, 16
-  orig: 16, 16
+  xy: 128, 32
+  size: 32, 32
+  orig: 32, 32
   offset: 0, 0
   index: -1
 border_inner_nw
   rotate: false
-  xy: 80, 16
-  size: 16, 16
-  orig: 16, 16
+  xy: 160, 32
+  size: 32, 32
+  orig: 32, 32
   offset: 0, 0
   index: -1
 border_inner_se
   rotate: false
-  xy: 96, 16
-  size: 16, 16
-  orig: 16, 16
+  xy: 192, 32
+  size: 32, 32
+  orig: 32, 32
   offset: 0, 0
   index: -1
 border_inner_sw
   rotate: false
-  xy: 112, 16
-  size: 16, 16
-  orig: 16, 16
+  xy: 224, 32
+  size: 32, 32
+  orig: 32, 32
   offset: 0, 0
   index: -1
 collision_0
   rotate: false
-  xy: 128, 16
-  size: 16, 16
-  orig: 16, 16
+  xy: 256, 32
+  size: 32, 32
+  orig: 32, 32
   offset: 0, 0
   index: -1
 collision_1
   rotate: false
-  xy: 144, 16
-  size: 16, 16
-  orig: 16, 16
+  xy: 288, 32
+  size: 32, 32
+  orig: 32, 32
   offset: 0, 0
   index: -1
 collision_2
   rotate: false
-  xy: 160, 16
-  size: 16, 16
-  orig: 16, 16
+  xy: 320, 32
+  size: 32, 32
+  orig: 32, 32
   offset: 0, 0
   index: -1
 collision_3
   rotate: false
-  xy: 176, 16
-  size: 16, 16
-  orig: 16, 16
+  xy: 352, 32
+  size: 32, 32
+  orig: 32, 32
   offset: 0, 0
   index: -1
 collision_4
   rotate: false
-  xy: 192, 16
-  size: 16, 16
-  orig: 16, 16
+  xy: 384, 32
+  size: 32, 32
+  orig: 32, 32
   offset: 0, 0
   index: -1
 collision_5
   rotate: false
-  xy: 208, 16
-  size: 16, 16
-  orig: 16, 16
+  xy: 416, 32
+  size: 32, 32
+  orig: 32, 32
   offset: 0, 0
   index: -1
 collision_6
   rotate: false
-  xy: 224, 16
-  size: 16, 16
-  orig: 16, 16
+  xy: 448, 32
+  size: 32, 32
+  orig: 32, 32
   offset: 0, 0
   index: -1
 collision_7
   rotate: false
-  xy: 240, 16
-  size: 16, 16
-  orig: 16, 16
+  xy: 480, 32
+  size: 32, 32
+  orig: 32, 32
   offset: 0, 0
   index: -1
 collision_top_end_left
   rotate: false
-  xy: 0, 32
-  size: 16, 16
-  orig: 16, 16
+  xy: 0, 64
+  size: 32, 32
+  orig: 32, 32
   offset: 0, 0
   index: -1
 collision_top_end_right
   rotate: false
-  xy: 16, 32
-  size: 16, 16
-  orig: 16, 16
+  xy: 32, 64
+  size: 32, 32
+  orig: 32, 32
   offset: 0, 0
   index: -1
 collision_top_isolated
   rotate: false
-  xy: 32, 32
-  size: 16, 16
-  orig: 16, 16
+  xy: 64, 64
+  size: 32, 32
+  orig: 32, 32
   offset: 0, 0
   index: -1

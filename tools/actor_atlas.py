@@ -8,7 +8,9 @@ import tempfile
 
 
 def compile_actor_page(aseprite, source, image_name, prefix, animations, canvas, trim_animations=()):
-    width, height = (canvas, canvas) if isinstance(canvas, int) else canvas
+    width, height = (None, None)
+    if canvas is not None:
+        width, height = (canvas, canvas) if isinstance(canvas, int) else canvas
     with tempfile.TemporaryDirectory(prefix="actor-export-") as temporary:
         sheet = Path(temporary) / image_name
         metadata = Path(temporary) / "frames.json"
@@ -20,7 +22,7 @@ def compile_actor_page(aseprite, source, image_name, prefix, animations, canvas,
         missing = animations - {tag["name"] for tag in tags}
         if missing:
             raise SystemExit(f"Missing animations in {source.name}: " + ", ".join(sorted(missing)))
-        if any(frame["sourceSize"] != {"w": width, "h": height} for frame in data["frames"]):
+        if canvas is not None and any(frame["sourceSize"] != {"w": width, "h": height} for frame in data["frames"]):
             raise SystemExit(f"{source.name} requires a {width} by {height} canvas")
 
         cropped_frames = None

@@ -38,8 +38,8 @@ def main():
                 raise SystemExit('Invalid exported PNG: ' + str(source))
             width, height = struct.unpack('>II', image[16:24])
             tileset = ET.Element('tileset', version='1.10', tiledversion='1.12.0', name=name,
-                                 tilewidth='16', tileheight='16', tilecount=str(width * height // 256),
-                                 columns=str(width // 16))
+                                 tilewidth='32', tileheight='32', tilecount=str(width * height // 1024),
+                                 columns=str(width // 32))
             ET.SubElement(tileset, 'image', source=name + '.png', width=str(width), height=str(height))
             ET.indent(tileset)
             compiled.append((source, image, ET.tostring(tileset, encoding='utf-8', xml_declaration=True)))

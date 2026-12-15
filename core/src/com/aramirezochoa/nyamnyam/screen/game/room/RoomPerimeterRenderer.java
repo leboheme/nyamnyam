@@ -1,5 +1,7 @@
 package com.aramirezochoa.nyamnyam.screen.game.room;
 
+import static com.aramirezochoa.nyamnyam.Constant.WORLD_TILE_PIXELS;
+
 import com.badlogic.gdx.files.FileHandle;
 import com.badlogic.gdx.graphics.GL20;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
@@ -31,8 +33,8 @@ public final class RoomPerimeterRenderer {
             draws.clear();
             for (RoomPerimeterLayout.Placement placement : layout.compose(room)) {
                 TextureRegion source = atlas.findRegion(placement.region());
-                if (source == null || source.getRegionWidth() != placement.width() * 16
-                        || source.getRegionHeight() != placement.height() * 16) {
+                if (source == null || source.getRegionWidth() != placement.width() * WORLD_TILE_PIXELS
+                        || source.getRegionHeight() != placement.height() * WORLD_TILE_PIXELS) {
                     throw new IllegalArgumentException("Missing or incorrectly sized perimeter asset: " + placement.region());
                 }
                 TextureRegion region = new TextureRegion(source);

@@ -99,11 +99,10 @@ public final class PlayerRenderer implements Renderer, ActorComponent {
                 ? frameNumber % frames.size : Math.min(frames.size - 1, frameNumber);
         TextureRegion frame = frames.get(index);
         Transform transform = actor.getTransform();
-        float heightScale = motor.isCrouched() ? 0.5f : 1f;
-        float size = frame.getRegionWidth() / (float) WORLD_PIXELS_PER_METER;
-        float drawScaleY = animation == CRAWL || animation == CROUCH ? 1f : heightScale;
-        batch.draw(frame, transform.position.x - (size - transform.size.x) / 2,
-                transform.position.y - drawScaleY / WORLD_PIXELS_PER_METER, size, size * drawScaleY);
+        float width = frame.getRegionWidth() / (float) WORLD_PIXELS_PER_METER;
+        float height = frame.getRegionHeight() / (float) WORLD_PIXELS_PER_METER;
+        batch.draw(frame, transform.position.x - (width - transform.size.x) / 2,
+                transform.position.y - 2f / WORLD_PIXELS_PER_METER, width, height);
     }
 
     private int animationFor(Motion motion) {

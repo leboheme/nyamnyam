@@ -4,13 +4,13 @@ Fuente de verdad de la **escala visual y las convenciones de producción de arte
 
 ## Base de producción provisional
 
-**Personajes normales con canvas nativo de 36×36 px**. Nyam usa una silueta redonda continua, manos pequeñas y pies cortos. Mantener el encuadre actual como referencia de las pruebas de arte. Esta base procede de las comparativas visuales aportadas por el autor; se revisará si las animaciones o nuevas pruebas de gameplay lo requieren.
+**Arte del mundo a 64 px por metro; Nyam usa actualmente un canvas de 72×72 px**. Las dimensiones de las texturas determinan su tamaño visual; no hay un canvas fijo en metros que fuerce todas las poses al mismo tamaño. Nyam usa una silueta redonda continua, manos pequeñas y pies cortos. Mantener el encuadre actual como referencia de las pruebas de arte. Esta base procede de las comparativas visuales aportadas por el autor; se revisará si las animaciones o nuevas pruebas de gameplay lo requieren.
 
-El canvas incluye transparencia: no implica una silueta de 36 px de ancho ni una hitbox de ese tamaño. Diseñar primero para legibilidad, personalidad y espacio disponible en escena.
+El canvas incluye transparencia: no implica una silueta de 72 px de ancho ni una hitbox de ese tamaño. Diseñar primero para legibilidad, personalidad y espacio disponible en escena.
 
 ## Referencia técnica actual
 
-La escala visual usa 32 px por metro. Cada tile de terreno mide 16×16 px y representa 0,5×0,5 m. El canvas de personajes conserva su tamaño nativo al cambiar la cuadrícula. Nyam usa esa escala nativa. Los 27 px visibles de su primera pose de reposo representan 0,84375 m de altura dentro del canvas de 1,125×1,125 m. La respiración y las demás poses pueden variar esa silueta. El contrato de conversión pertenece a [las unidades de simulación](REMAKE_DIRECTION.md#unidades-de-la-simulación).
+La escala visual usa 64 px por metro. Cada tile de terreno mide 32×32 px y representa 0,5×0,5 m. El canvas de personajes conserva su tamaño nativo al cambiar la cuadrícula. Nyam usa esa escala nativa. Los 54 px visibles de su primera pose de reposo representan 0,84375 m de altura dentro del canvas de 1,125×1,125 m. La respiración y las demás poses pueden variar esa silueta. El contrato de conversión pertenece a [las unidades de simulación](REMAKE_DIRECTION.md#unidades-de-la-simulación).
 
 Para integrar un sprite, consultar la [cámara](REMAKE_DIRECTION.md#cámara), el [cuerpo de Nyam](REMAKE_DIRECTION.md#materiales-y-doble-salto) y la [geometría de salas](GAME_DESIGN.md#p6c--mapa-modular-y-salas-artesanales).
 
@@ -20,12 +20,12 @@ Comprobar alineación al suelo, centrado y márgenes transparentes al integrar e
 
 El personaje anterior dedica casi toda su silueta a la cara: funciona como una cabeza con patas. Un bípedo con torso, brazos y rasgos propios necesita repartir ese mismo espacio.
 
-Según las pruebas aportadas, se compararon versiones aisladas de 96×96, 48×48 y 32×32, y tamaños en escena actual, 36×36, 40×40 y 48×48:
+Referencia histórica anterior al paso a 64 px/m: según las pruebas aportadas, se compararon versiones aisladas de 96×96, 48×48 y 32×32, y tamaños en escena actual, 36×36, 40×40 y 48×48:
 
 - **96×96:** conserva detalle y personalidad; útil como referencia, retrato o promo, sin usarlo directamente a ese tamaño en gameplay normal.
 - **48×48:** buena lectura, pero más presencia y menos aire en la sala. 40×40 también aumenta esa presencia respecto a 36×36.
 - **32×32:** viable, con menos margen para una anatomía bípeda y rasgos adicionales.
-- **36×36:** equilibrio elegido para producción. La muestra tenía una silueta aproximada de 28×34 px dentro del canvas, aun sin ajuste manual nativo. No es una caja obligatoria para todos los sprites.
+- **36×36:** equilibrio elegido para aquella prueba. La muestra tenía una silueta aproximada de 28×34 px dentro del canvas, aun sin ajuste manual nativo. No es una caja obligatoria para todos los sprites.
 
 Son observaciones visuales, no una medición final de todas las animaciones ni del rendimiento.
 
@@ -57,9 +57,9 @@ Un objeto característico puede diferenciar a un glotón: pañuelo, caramelo, cu
 | Familia de arte | Orientación de producción |
 | --- | --- |
 | Glotones normales | [Base de producción](#base-de-producción-provisional) |
-| Enemigos pequeños o simples | 36×36 o menos según rol; no obliga a cambiar todos los enemigos actuales |
-| Especiales / minibosses | Considerar 48×48 o 64×64 si el diseño lo requiere |
-| Bosses nuevos | Tamaño por caso: 64×64, 96×96 o mayor; no redefine sus dimensiones lógicas actuales |
+| Enemigos pequeños o simples | Canvas según rol, sin tamaño obligatorio; ver los assets actuales abajo |
+| Especiales / minibosses | Canvas según el tamaño en metros y la densidad de 64 px/m |
+| Bosses nuevos | Tamaño por caso, independiente de su caja física |
 | Retratos, selección, UI y promo | Piezas independientes de mayor resolución, por ejemplo 64×64 o 96×96 |
 
 El tamaño contenido ayuda a limitar superficie de frames, memoria de texturas y trabajo de dibujo. El coste real también depende de número de frames, atlas y efectos: **36×36 no es por sí solo una garantía de rendimiento HTML/móvil**.
@@ -74,16 +74,16 @@ La siguiente dirección visual usa hojas de terreno y props colocados manualment
 con capas `tiles`, `props` y `collision`. El estudio de arte está en
 [tilesets](../art_files/environment/tilesets/README.md): cada tileset tiene un Aseprite
 con dos capas que reúne terreno y decoración en una única hoja PNG y un TSX de
-16×16, dentro de `art_files/stages/tilesets/`. No se asigna colisión
-al arte. Los props de 32×32 se colocan como bloques de 2×2 tiles.
+32×32, dentro de `art_files/stages/tilesets/`. No se asigna colisión
+al arte. Los props de 64×64 se colocan como bloques de 2×2 tiles.
 El compilador y renderer conservan las tiles elegidas en Tiled: se dibuja `tiles`
 y después `props`, sin bordes ni dibujo de colisión añadidos. Los mapas antiguos
 siguen usando su formato de terreno durante la migración.
 
-## Estudio de terreno temático de 16×16
+## Estudio de terreno temático de 32×32
 
 La nueva prueba visual de [R&D](../art_files/environment/themes/rd/README.md) reúne
-las piezas de un tema en un único `rd.aseprite`, con canvas de 16×16, un frame y
+las piezas de un tema en un único `rd.aseprite`, con canvas de 32×32, un frame y
 una capa por pieza dentro de los grupos `base`, `border` y `collision`, sin tags.
 La base busca continuidad sin marcos
 entre celdas; el borde fino delimita el contorno decorativo y el remate físico
@@ -95,14 +95,14 @@ R&D usa metal y otro tema podrá usar tierra y hierba. El Aseprite de R&D ya ali
 se conserva como muestra visual. Los módulos grandes de la primera pasada quedan como referencia. Los detalles de recorte,
 capas y muestras nativas/ampliadas pertenecen al README del estudio.
 
-La prueba de autoría de `intro.tmx` añade las paletas técnicas
+La prueba histórica de autoría añadió las paletas técnicas
 [`terrain-16.tsx`](../art_files/stages/room-tools/terrain-16.tsx) y
 [`collision-16.tsx`](../art_files/stages/room-tools/collision-16.tsx).
 `terrain` usa relleno gris y 16 combinaciones de borde fino negro, incluidos
 ninguno y los cuatro lados; `collision` contiene siete combinaciones rojas de
 superior, izquierda y derecha sobre transparencia. Borrar una celda de colisión
 equivale a ninguna cara. Las propiedades `borderMask` (T=1, R=2, B=4, L=8) y
-`collisionMask` (T=1, L=2, R=4) definen las piezas de autoría que lee el compilador. Se regeneran con
+`collisionMask` (T=1, L=2, R=4) definen las piezas de autoría que lee el compilador. La autoría manual actual usa `collision-32.tsx`, con las mismas máscaras y celdas de 32 px. Se regeneran con
 `python3 tools/create_terrain_palettes.py`.
 
 El mapa conserva su capa `room` oculta y bloqueada; las capas nuevas reproducen
@@ -113,15 +113,15 @@ cuando ambas están presentes.
 
 ## Nyam redondo en Aseprite
 
-La [referencia de diseño](../art_files/actors/nyam/design-reference.png) define la masa redonda, las orejas caídas, el mechón y la barriga crema, los dos colmillos y la baba. La [hoja generada](../art_files/actors/nyam/reference-sheet.png) y su [prompt](../art_files/actors/nyam/reference-sheet.prompt.txt) conservan el origen de las poses. La adaptación usa 36×36 px con apoyo en y=35 y orientación derecha.
+La [referencia de diseño](../art_files/actors/nyam/design-reference.png) define la masa redonda, las orejas caídas, el mechón y la barriga crema, los dos colmillos y la baba. La [hoja generada](../art_files/actors/nyam/reference-sheet.png) y su [prompt](../art_files/actors/nyam/reference-sheet.prompt.txt) conservan el origen de las poses. La adaptación usa 72×72 px con apoyo en y=70 y orientación derecha.
 
 La [fuente editable](../art_files/actors/nyam/nyam.aseprite) usa 100 ms por frame como referencia y contiene 32 frames con los tags `idle`, `run`, `jump`, `fall`, `fire`, `eat`, `hurt`, `dead`, `crouch`, `crawl`, `side`, `top` y `bottom`. Los tags de agachado y avance bajo tienen dibujos propios. Los cantos laterales, la plataforma superior y el rebote sobre burbuja usan poses diferenciadas.
 
-Editar las poses dentro de esos tags manteniendo el canvas y el apoyo. Desde la raíz, ejecutar `python3 tools/export_nyam.py` con Aseprite disponible en PATH. El exportador genera `assets/data/game/nyam.png` y actualiza sus regiones `PLAYER_NYAM_*` en `game.atlas` desde los tags y posiciones exportados. Se puede modificar el número de frames de cada tag. El renderer reproduce el gesto completo de disparo y comida dentro de sus respectivas ventanas de presentación.
+Editar las poses dentro de esos tags manteniendo el apoyo. El exportador usa las dimensiones reales de los frames, también rectangulares; cambiar el canvas modifica su extensión en el mundo a 64 px/m, sin alterar la caja física. No se fuerza un tamaño de 72×72. Desde la raíz, ejecutar `python3 tools/export_nyam.py` con Aseprite disponible en PATH. El exportador genera `assets/data/game/nyam.png` y actualiza sus regiones `PLAYER_NYAM_*` en `game.atlas` desde los tags y posiciones exportados. Se puede modificar el número de frames de cada tag. El renderer reproduce el gesto completo de disparo y comida dentro de sus respectivas ventanas de presentación. El ancho y el alto se convierten por separado desde píxeles a metros, con apoyo inferior y centrado horizontal; las poses de agachado se dibujan a escala nativa, sin aplastarlas por código.
 
 Para actualizar la hoja de revisión, ejecutar `aseprite -b art_files/actors/nyam/nyam.aseprite --sheet art_files/actors/nyam/poses.png --sheet-type rows --sheet-columns 8`. La fuente de verdad editable es el archivo Aseprite. La hoja de revisión es una salida temporal; no se conserva en el repositorio.
 
-El beam conserva su [fuente Aseprite](../art_files/actors/nyam/beam.aseprite) con los tags `flight` e `impact`. Se exporta como hoja horizontal de frames de 32×32 px en `assets/data/game/nyam-beam.png`.
+El beam conserva su [fuente Aseprite](../art_files/actors/nyam/beam.aseprite) con los tags `flight` e `impact`. Se exporta como hoja horizontal de frames de 64×64 px en `assets/data/game/nyam-beam.png`.
 
 La limpieza retira el cuerpo bípedo anterior, sus comparativas y previews y los assets del mordisco retirado. La fuente de Nyam conserva sus poses y su escala al exportar las criaturas.
 
@@ -133,21 +133,21 @@ La carpeta [reference](../art_files/actors/creatures/reference) conserva las hoj
 
 | Especie | Canvas Aseprite | Altura visible de reposo | Frames |
 | --- | --- | --- | --- |
-| Walker | 32×32 px | 18 px, equivalentes a 0,5625 m | 17 |
-| Walker B | 32×32 px | 18 px | 22 |
-| Walker X | 32×32 px | 18 px, incluyendo la mecha | 22 |
-| Hopper | 40×40 px | 27 px, la altura de Nyam | 32 |
-| Boof | 52×52 px | 32 px, equivalentes a 1 m | 25 |
+| Walker | 64×64 px | 36 px, equivalentes a 0,5625 m | 17 |
+| Walker B | 64×64 px | 36 px | 22 |
+| Walker X | 64×64 px | 36 px, incluyendo la mecha | 22 |
+| Hopper | 80×80 px | 54 px, la altura de Nyam | 32 |
+| Boof | 104×104 px | 64 px, equivalentes a 1 m | 25 |
 
-Los canvas incluyen margen para las orejas, la lengua y los avisos. El tamaño visible lo determina la silueta. Todos los frames usan 32 px por metro y apoyo en el borde inferior del canvas. Las [dimensiones físicas](REMAKE_DIRECTION.md#materiales-y-doble-salto) pertenecen a la simulación.
+Los canvas incluyen margen para las orejas, la lengua y los avisos. El tamaño visible lo determina la silueta. Todos los frames usan 64 px por metro y apoyo en el borde inferior del canvas. Las [dimensiones físicas](REMAKE_DIRECTION.md#materiales-y-doble-salto) pertenecen a la simulación.
 
 Las [fuentes editables](../art_files/actors/creatures) conservan los tags de comportamiento existentes. Todas incluyen `idle`, `walk`, `hurt`, `dead` y dos poses `trapped`. Walker añade `rush`. Sus variantes añaden `warn`, `charge` y `recover`. Hopper y Boof tienen poses de ascenso y caída. Boof conserva ocho poses de reposo con respiración y movimiento de lengua. La pose `dead` es el cuerpo ya derrotado que usa el efecto de remate al aterrizar. La cadencia visual es de 100 ms por frame.
 
-Después de editar las fuentes, ejecutar `python3 tools/export_creatures.py` con Aseprite en PATH. El exportador valida las cinco especies y el Dummy antes de escribir los PNG y las regiones `CREATURE_*` del atlas. Las regiones `trapped` se recortan a su contenido visible para que el renderer de burbujas las centre sin depender de los márgenes del canvas. Comparte el compilador de atlas con `tools/export_nyam.py`. El Dummy conserva su canvas de 22×48 px y sus nueve poses normales, y añade dos poses compactas de captura.
+Después de editar las fuentes, ejecutar `python3 tools/export_creatures.py` con Aseprite en PATH. El exportador valida las cinco especies y el Dummy antes de escribir los PNG y las regiones `CREATURE_*` del atlas. Las regiones `trapped` se recortan a su contenido visible para que el renderer de burbujas las centre sin depender de los márgenes del canvas. Comparte el compilador de atlas con `tools/export_nyam.py`. El Dummy usa un canvas de 44×96 px y sus nueve poses normales, y añade dos poses compactas de captura.
 
 ## Burbujas y poses de captura
 
-La [referencia](../art_files/actors/bubbles/reference/design-reference.png) define el cristal lavanda, los brillos blancos y las poses compactas de los cautivos. La [fuente Aseprite](../art_files/actors/bubbles/bubbles.aseprite) tiene 24 frames de 48×48 px con un círculo de reposo de 32 px de diámetro. El margen restante permite dibujar gotas y destellos del estallido. Los tags `cold`, `warm`, `hot` y `pressed` tienen tres poses cada uno. `burst` y `expire` tienen seis poses cada uno.
+La [referencia](../art_files/actors/bubbles/reference/design-reference.png) define el cristal lavanda, los brillos blancos y las poses compactas de los cautivos. La [fuente Aseprite](../art_files/actors/bubbles/bubbles.aseprite) tiene 24 frames de 96×96 px con un círculo de reposo de 64 px de diámetro. El margen restante permite dibujar gotas y destellos del estallido. Los tags `cold`, `warm`, `hot` y `pressed` tienen tres poses cada uno. `burst` y `expire` tienen seis poses cada uno.
 
 El interior queda transparente con un lavado de cristal tenue para leer el cautivo dibujado por debajo. El render centra el círculo sobre la caja de la burbuja y adapta toda la composición cuando la captura ocupa un cuerpo más pequeño. La selección y duración de las fases en juego siguen el [contrato de presentación](REMAKE_DIRECTION.md#presentación-de-burbujas-y-cautivos).
 
@@ -159,7 +159,7 @@ Después de editar el cristal, ejecutar `python3 tools/export_bubbles.py`. Despu
 
 ### Puertas peatonales
 
-La [fuente generada de puertas](../art_files/environment/doors/reference/park-doors-source.png) toma la puerta lateral aprobada como un paso en el canto del perímetro: placa asimétrica, marquesina corta con franjas ámbar, luz de acceso y abertura oscura hacia el lado de salida. La frontal conserva la misma familia de materiales y muestra la entrada completa dentro de la sala. Son puertas ordinarias del parque que se cierran con una persiana vertical. La fuente única [doors.aseprite](../art_files/environment/doors/doors.aseprite) tiene un lienzo de 64×64 px, un frame y cuatro capas: `side_open`, `side_closed`, `front_open` y `front_closed`. Las laterales ocupan los primeros 24×64 px y las frontales 64×64 px. Se exportan también las capas ocultas con `tools/export_door_layers.lua`, invocado por el exportador de entorno. Los marcos nominales son de 8 px, conservando el marco profundo lateral. La lateral ocupa 16 px sobre el marco de room y sobresale 8 px hacia dentro sin añadir colisión. La guía de importación en `reference/` documenta el recorte original anterior a esta unificación.
+La [fuente generada de puertas](../art_files/environment/doors/reference/park-doors-source.png) toma la puerta lateral aprobada como un paso en el canto del perímetro: placa asimétrica, marquesina corta con franjas ámbar, luz de acceso y abertura oscura hacia el lado de salida. La frontal conserva la misma familia de materiales y muestra la entrada completa dentro de la sala. Son puertas ordinarias del parque que se cierran con una persiana vertical. La fuente única [doors.aseprite](../art_files/environment/doors/doors.aseprite) tiene un lienzo de 128×128 px, un frame y cuatro capas: `side_open`, `side_closed`, `front_open` y `front_closed`. Las laterales ocupan los primeros 48×128 px y las frontales 128×128 px. Se exportan también las capas ocultas con `tools/export_door_layers.lua`, invocado por el exportador de entorno. Los marcos nominales son de 16 px, conservando el marco profundo lateral. La lateral ocupa 32 px sobre el marco de room y sobresale 16 px hacia dentro sin añadir colisión. La guía de importación en `reference/` documenta el recorte original anterior a esta unificación.
 
 `tools/export_environment.py` valida los cuatro canvas y los incorpora a `environment-doors.png` y `environment.atlas`. La lateral E refleja horizontalmente la fuente W. La frontal es una primera propuesta que debe revisarse jugando.
 
@@ -172,9 +172,9 @@ los temas de terreno se exportan con `make compile-tiles`.
 
 ### Pantallas de fondo de un metro
 
-La [fuente de las pantallas](../art_files/environment/background/displays.aseprite) tiene canvas de 32×32 px y dos tags estáticos, `off` y `glass`. `off` es el cristal apagado opaco. `glass` es una máscara transparente con lavado tenue, junta de un píxel y una pequeña unión en la esquina. La máscara se repite cada dos celdas de terreno; no contiene fragmentos del paisaje. El render actual usa la versión encendida sobre el panorama continuo.
+La [fuente de las pantallas](../art_files/environment/background/displays.aseprite) tiene canvas de 64×64 px y dos tags estáticos, `off` y `glass`. `off` es el cristal apagado opaco. `glass` es una máscara transparente con lavado tenue, junta de un píxel y una pequeña unión en la esquina. La máscara se repite cada dos celdas de terreno; no contiene fragmentos del paisaje. El render actual usa la versión encendida sobre el panorama continuo.
 
-El [paisaje de prueba](../art_files/environment/background/forest.aseprite) es un frame editable de 576×256 px. Su [referencia generada](../art_files/environment/background/reference/forest-panorama.png) y el [prompt](../art_files/environment/background/reference/forest-panorama.prompt.txt) conservan la procedencia de ImageGen. Se adaptó en Aseprite a la escala nativa. El bosque y el parque lejano son material de prueba visual, sin fijar una temática definitiva de mundo. El borde superior contiene cielo uniforme para poder prolongarlo en rooms altas.
+El [paisaje de prueba](../art_files/environment/background/forest.aseprite) es un frame editable de 1152×512 px. Su [referencia generada](../art_files/environment/background/reference/forest-panorama.png) y el [prompt](../art_files/environment/background/reference/forest-panorama.prompt.txt) conservan la procedencia de ImageGen. Se adaptó en Aseprite a la escala nativa. El bosque y el parque lejano son material de prueba visual, sin fijar una temática definitiva de mundo. El borde superior contiene cielo uniforme para poder prolongarlo en rooms altas.
 
 El exportador de entorno también genera `environment-displays.png` y `environment-landscape.png`, con regiones `ENV_DISPLAY_OFF`, `ENV_DISPLAY_GLASS` y `ENV_LANDSCAPE`. Editar sus fuentes y ejecutar `python3 tools/export_environment.py`.
 
@@ -182,12 +182,12 @@ El exportador de entorno también genera `environment-displays.png` y `environme
 
 La [referencia generada](../art_files/environment/perimeter/reference/frame-source.png), su [prompt](../art_files/environment/perimeter/reference/frame-source.prompt.txt) y los [recortes](../art_files/environment/perimeter/reference/frame-source.import.json) documentan la producción con ImageGen y la reducción en Aseprite. La familia conserva tres bandas, placa exterior, canal de servicio oscuro y labio interior. Las seis fuentes de tramos tienen longitudes de 1, 2 y 3 celdas, con orientación horizontal y vertical. La fuente de esquina ocupa una celda.
 
-El [catálogo de autoría](../art_files/environment/perimeter/catalog.json) declara los diseños, longitudes y pesos de cada eje, la esquina y los overlays de lámpara. Cada fuente contiene un frame sin recorte. Un tramo horizontal de N celdas mide N×16 por 16 px y uno vertical 16 por N×16 px. Una pieza de una celda por eje garantiza que se pueden cerrar todos los tramos. Añadir otra variante o longitud requiere arte y catálogo, seguido de `python3 tools/export_environment.py`, sin registrar IDs en Java.
+El [catálogo de autoría](../art_files/environment/perimeter/catalog.json) declara los diseños, longitudes y pesos de cada eje, la esquina y los overlays de lámpara. Cada fuente contiene un frame sin recorte. Un tramo horizontal de N celdas mide N×32 por 32 px y uno vertical 32 por N×32 px. Una pieza de una celda por eje garantiza que se pueden cerrar todos los tramos. Añadir otra variante o longitud requiere arte y catálogo, seguido de `python3 tools/export_environment.py`, sin registrar IDs en Java.
 
-Los tramos no contienen luces. Las lámparas horizontal y vertical se dibujan sobre canvas transparentes de 16×16 px. La horizontal se ancla en (2,3), dentro de la banda de huecos de la placa, y la vertical en (8,2), dentro del canal lateral. El catálogo define `spacingTiles` y `offsetTiles`, actualmente 8 y 4. La distribución es regular y no depende de la longitud ni del diseño de los tramos. La versión actual coloca lámparas solo en el borde superior, omitiendo posiciones junto a las esquinas. Las fuentes verticales se conservan en el catálogo, pero no se colocan. Esquinas y tramos se reflejan para orientar el labio hacia el interior. El grosor del perímetro y las transiciones conservan sus medidas actuales.
+Los tramos no contienen luces. Las lámparas horizontal y vertical se dibujan sobre canvas transparentes de 32×32 px. La horizontal se ancla en (4,6), dentro de la banda de huecos de la placa, y la vertical en (16,4), dentro del canal lateral. El catálogo define `spacingTiles` y `offsetTiles`, actualmente 8 y 4. La distribución es regular y no depende de la longitud ni del diseño de los tramos. La versión actual coloca lámparas solo en el borde superior, omitiendo posiciones junto a las esquinas. Las fuentes verticales se conservan en el catálogo, pero no se colocan. Esquinas y tramos se reflejan para orientar el labio hacia el interior. El grosor del perímetro y las transiciones conservan sus medidas actuales.
 
 ### Sombras verticales y halo de las luces
 
-La presentación añade una sombra negra suave a partir del alpha de los módulos del terreno, desplazada solo hacia abajo. Se dibuja sobre las pantallas y detrás de todas las tiles, sin desplazamiento horizontal ni modificación de sus fuentes. La primera prueba usa cuatro pasos de 2 px con opacidades decrecientes. Las siluetas transparentes de las repisas conservan sus huecos.
+La presentación añade una sombra negra suave a partir del alpha de los módulos del terreno, desplazada solo hacia abajo. Se dibuja sobre las pantallas y detrás de todas las tiles, sin desplazamiento horizontal ni modificación de sus fuentes. La primera prueba usa cuatro pasos de 4 px con opacidades decrecientes. Las siluetas transparentes de las repisas conservan sus huecos.
 
-Las lámparas del borde superior usan una [máscara editable de halo](../art_files/environment/perimeter/glow.aseprite), de 64×32 px. El renderer aplica color ámbar y mezcla aditiva, conservando el tubo luminoso por encima. El halo queda recortado al límite exterior superior del marco. El exportador añade `environment-lighting.png` a `environment.atlas`. La intensidad final se valida jugando. La dirección variable de sombras según focos queda como posibilidad por explorar.
+Las lámparas del borde superior usan una [máscara editable de halo](../art_files/environment/perimeter/glow.aseprite), de 128×64 px. El renderer aplica color ámbar y mezcla aditiva, conservando el tubo luminoso por encima. El halo queda recortado al límite exterior superior del marco. El exportador añade `environment-lighting.png` a `environment.atlas`. La intensidad final se valida jugando. La dirección variable de sombras según focos queda como posibilidad por explorar.

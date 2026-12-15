@@ -8,8 +8,8 @@ import tempfile
 
 def compile_perimeter(aseprite, source):
     catalog = json.loads((source / 'catalog.json').read_text(encoding='utf-8'))
-    if catalog['version'] != 1 or catalog['tilePixels'] != 16:
-        raise SystemExit('Expected perimeter catalog version 1 with 16 px cells')
+    if catalog['version'] != 1 or catalog['tilePixels'] != 32:
+        raise SystemExit('Expected perimeter catalog version 1 with 32 px cells')
     entries = []
     for axis in ('horizontal', 'vertical'):
         fallback = False
@@ -17,14 +17,14 @@ def compile_perimeter(aseprite, source):
             length = piece['length']
             if type(length) is not int or length < 1 or not 0 < piece['weight'] < float('inf'):
                 raise SystemExit(f'Invalid perimeter segment: {piece}')
-            width, height = (length * 16, 16) if axis == 'horizontal' else (16, length * 16)
+            width, height = (length * 32, 32) if axis == 'horizontal' else (32, length * 32)
             entries.append((piece, width, height))
             fallback |= length == 1
         if not fallback:
             raise SystemExit(f'Perimeter {axis} requires a one-cell fallback')
-    entries.append((catalog['corner'], 16, 16))
+    entries.append((catalog['corner'], 32, 32))
     for axis in ('horizontal', 'vertical'):
-        entries.append((catalog['lights'][axis], 16, 16))
+        entries.append((catalog['lights'][axis], 32, 32))
     spacing, offset = catalog['lights']['spacingTiles'], catalog['lights']['offsetTiles']
     if type(spacing) is not int or spacing < 1 or type(offset) is not int or not 0 <= offset < spacing:
         raise SystemExit('Perimeter lights need a positive integer spacing and an offset within that spacing')

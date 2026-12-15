@@ -8,7 +8,7 @@ import static com.aramirezochoa.nyamnyam.Constant.WORLD_PIXELS_PER_METER;
 
 /** Projects a continuous prototype landscape behind the park's fixed one-meter display grid. */
 public final class RoomBackgroundRenderer {
-    private static final int PANEL_PIXELS = 32;
+    private static final int PANEL_PIXELS = 64;
     private static final float PANEL_METERS = PANEL_PIXELS / (float) WORLD_PIXELS_PER_METER;
     private final TextureRegion landscape;
     private final TextureRegion sky;
@@ -19,7 +19,7 @@ public final class RoomBackgroundRenderer {
         sky = new TextureRegion(landscape, 0, 0, 1, 1);
         TextureRegion mask = required(atlas, "ENV_DISPLAY_GLASS");
         if (mask.getRegionWidth() != PANEL_PIXELS || mask.getRegionHeight() != PANEL_PIXELS) {
-            throw new IllegalArgumentException("Display mask must be 32x32 pixels");
+            throw new IllegalArgumentException("Display mask must be 64x64 pixels");
         }
         // Partial regions preserve the grid for older debug rooms with an odd number of half-meter cells.
         for (int height = 0; height < 2; height++) {

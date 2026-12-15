@@ -23,7 +23,7 @@ MODULE_WIDTH = 20  # Logical world tiles; the outer tile margin is implicit.
 MODULE_HEIGHT = 25
 WORLD_ROOM_WIDTH = 24
 WORLD_ROOM_HEIGHT = 12
-WORLD_TILE_PIXELS = 16
+WORLD_TILE_PIXELS = 32
 STANDALONE_ROOM_MODULE_HEIGHTS = {26: 11, 30: 16, 15: 6}
 JAVA_SOURCE = ROOT / "core" / "src" / "com" / "aramirezochoa" / "nyamnyam" / "screen" / "game" / "core" / "entity"
 
@@ -324,10 +324,10 @@ def read_room_objects(map_root):
     return objects
 
 
-def read_portals(objects, width, height, tile_size):
+def read_portals(objects, width, height, tile_size, tile_meters=1):
     result = []
     pairs = {}
-    size = 32
+    size = max(32, round(tile_size / tile_meters))
     for obj in objects:
         name = obj.get("name", "")
         if (obj.get("type", obj.get("class")) != "portal"
@@ -355,9 +355,9 @@ def read_portals(objects, width, height, tile_size):
     return result
 
 
-def read_bubble_emitters(objects, width, height, tile_size):
+def read_bubble_emitters(objects, width, height, tile_size, tile_meters=1):
     result = []
-    minimum_length = 32
+    minimum_length = max(32, round(tile_size / tile_meters))
     for obj in objects:
         name = obj.get("name", "")
         label = re.fullmatch(r"Bubble_(Empty|Spikes|Tornado)_(North|South|East|West)", name)
@@ -490,8 +490,8 @@ def read_visual_layers(root, source, width, height):
                     if gid not in definitions:
                         raise ValueError("Unknown visual tile GID: " + str(gid))
                     path, tileset, image, local, columns = definitions[gid]
-                    if (int(tileset.get("tilewidth")), int(tileset.get("tileheight"))) != (16, 16) or columns < 1:
-                        raise ValueError("Visual tilesets require 16x16 cells")
+                    if (int(tileset.get("tilewidth")), int(tileset.get("tileheight"))) != (WORLD_TILE_PIXELS, WORLD_TILE_PIXELS) or columns < 1:
+                        raise ValueError("Visual tilesets require 32x32 cells")
                     if int(tileset.get("spacing", "0")) or int(tileset.get("margin", "0")):
                         raise ValueError("Visual tilesets require zero margin and spacing")
                     image_path = (path.parent / image.get("source")).resolve()
@@ -500,12 +500,12 @@ def read_visual_layers(root, source, width, height):
                     data = image_path.read_bytes()
                     if data[:8] != b"\x89PNG\r\n\x1a\n" or struct.unpack(">II", data[16:24]) != (int(image.get("width")), int(image.get("height"))):
                         raise ValueError("Invalid visual PNG dimensions: " + str(image_path))
-                    if (local % columns + 1) * 16 > int(image.get("width")) or (local // columns + 1) * 16 > int(image.get("height")):
+                    if (local % columns + 1) * WORLD_TILE_PIXELS > int(image.get("width")) or (local // columns + 1) * WORLD_TILE_PIXELS > int(image.get("height")):
                         raise ValueError("Visual tile is outside its image")
                     relative = image_path.relative_to(ROOT).as_posix()
                     if relative not in images:
                         images.append(relative)
-                    palette.append({"image": images.index(relative), "x": local % columns * 16, "y": local // columns * 16})
+                    palette.append({"image": images.index(relative), "x": local % columns * WORLD_TILE_PIXELS, "y": local // columns * WORLD_TILE_PIXELS})
                     ids[gid] = len(palette)
                 values.append(ids[gid])
             cells.append(values)
@@ -668,8 +668,8 @@ def read_room(room_id):
         "cells": rows,
         "layoutDefinitions": read_content_layouts(root, width, height, tile_width, tile_height, source),
         "attractors": read_attractors(objects["attractor"], root, width, height, tile_width, tile_height, source),
-        "portals": read_portals(objects["portal"], width, height, tile_width),
-        "bubbleEmitters": read_bubble_emitters(objects["bubbleEmitter"], width, height, tile_width),
+        "portals": read_portals(objects["portal"], width, height, tile_width, tile_meters),
+        "bubbleEmitters": read_bubble_emitters(objects["bubbleEmitter"], width, height, tile_width, tile_meters),
     }
     if faces is not None:
         result["version"] = 2

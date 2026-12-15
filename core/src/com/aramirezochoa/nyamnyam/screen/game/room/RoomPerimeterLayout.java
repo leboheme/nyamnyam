@@ -1,5 +1,7 @@
 package com.aramirezochoa.nyamnyam.screen.game.room;
 
+import static com.aramirezochoa.nyamnyam.Constant.WORLD_TILE_PIXELS;
+
 import com.badlogic.gdx.files.FileHandle;
 import com.badlogic.gdx.utils.JsonReader;
 import com.badlogic.gdx.utils.JsonValue;
@@ -26,7 +28,7 @@ public final class RoomPerimeterLayout {
 
     public RoomPerimeterLayout(FileHandle catalog, long seed, Set<String> linkedSlots) {
         JsonValue root = new JsonReader().parse(catalog);
-        if (root.getInt("version") != 1 || root.getInt("tilePixels") != 16) {
+        if (root.getInt("version") != 1 || root.getInt("tilePixels") != WORLD_TILE_PIXELS) {
             throw new IllegalArgumentException("Unsupported perimeter catalog: " + catalog);
         }
         horizontal = segments(root.require("horizontal"));

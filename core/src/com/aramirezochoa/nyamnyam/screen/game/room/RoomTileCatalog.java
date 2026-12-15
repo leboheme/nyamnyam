@@ -1,5 +1,7 @@
 package com.aramirezochoa.nyamnyam.screen.game.room;
 
+import static com.aramirezochoa.nyamnyam.Constant.WORLD_TILE_PIXELS;
+
 import com.badlogic.gdx.files.FileHandle;
 import com.badlogic.gdx.graphics.g2d.TextureAtlas;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
@@ -20,13 +22,13 @@ public final class RoomTileCatalog {
     public RoomTileCatalog(TextureAtlas atlas, FileHandle file) {
         this.atlas = atlas;
         JsonValue root = new JsonReader().parse(file);
-        if (root.getInt("version") != 1 || root.getInt("tilePixels") != 16)
+        if (root.getInt("version") != 1 || root.getInt("tilePixels") != WORLD_TILE_PIXELS)
             throw new IllegalArgumentException("Unsupported terrain theme: " + file);
         for (JsonValue item : root.require("pieces")) {
             String id = item.getString("id");
             TextureRegion region = atlas.findRegion(id);
-            if (region == null || region.getRegionWidth() != 16 || region.getRegionHeight() != 16)
-                throw new IllegalArgumentException("Missing 16x16 theme piece: " + id);
+            if (region == null || region.getRegionWidth() != WORLD_TILE_PIXELS || region.getRegionHeight() != WORLD_TILE_PIXELS)
+                throw new IllegalArgumentException("Missing native-size theme piece: " + id);
             if (item.getString("layer").equals("base")) {
                 float weight = item.getFloat("weight");
                 if (!Float.isFinite(weight) || weight <= 0) throw new IllegalArgumentException("Invalid weight: " + id);

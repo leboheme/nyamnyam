@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "tilePixels": 16,
+  "tilePixels": 32,
   "horizontal": [
     {
       "id": "horizontal_1",

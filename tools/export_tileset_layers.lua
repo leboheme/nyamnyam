@@ -1,6 +1,6 @@
 local sprite=assert(app.open(app.params.source))
-assert(sprite.width%16==0 and sprite.height%16==0 and #sprite.frames==1 and #sprite.tags==0,
- 'Tilesets require a canvas aligned to 16px, one frame and layers without tags')
+assert(sprite.width%32==0 and sprite.height%32==0 and #sprite.frames==1 and #sprite.tags==0,
+ 'Tilesets require a canvas aligned to 32px, one frame and layers without tags')
 local image=Image(sprite.width,sprite.height,ColorMode.RGB)
 local found={}
 for _,layer in ipairs(sprite.layers) do

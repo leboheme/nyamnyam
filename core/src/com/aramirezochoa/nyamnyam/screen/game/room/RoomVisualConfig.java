@@ -1,5 +1,7 @@
 package com.aramirezochoa.nyamnyam.screen.game.room;
 
+import static com.aramirezochoa.nyamnyam.Constant.WORLD_TILE_PIXELS;
+
 /** Authored visual cells, independent of terrain and collision queries. Zero cells are empty. */
 public class RoomVisualConfig {
     public String[] images;
@@ -21,7 +23,7 @@ public class RoomVisualConfig {
         }
         for (Tile tile : palette) {
             if (tile == null || tile.image < 0 || tile.image >= images.length
-                    || tile.x < 0 || tile.y < 0 || tile.x % 16 != 0 || tile.y % 16 != 0)
+                    || tile.x < 0 || tile.y < 0 || tile.x % WORLD_TILE_PIXELS != 0 || tile.y % WORLD_TILE_PIXELS != 0)
                 throw new IllegalArgumentException("Invalid room visual tile");
         }
         validateLayer(tiles, width, height);

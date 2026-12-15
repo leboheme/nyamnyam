@@ -62,7 +62,7 @@ exporters sequentially, then exports the layered tile themes and the manual Tile
 exporters update the runtime files in `assets/data/game/`.
 
 `compile-tiles` exports all `art_files/environment/themes/<theme>/<theme>.aseprite`
-sources, or just `THEME`. Each source has one 16×16 frame and piece layers grouped
+sources, or just `THEME`. Each source has one 32×32 frame and piece layers grouped
 under `base`, `border` and `collision`. Hidden piece layers are exported too.
 It generates `tiles.png`, a LibGDX `tiles.atlas` and `tiles.json` with piece IDs,
 families and coordinates in `assets/data/game/themes/<theme>/`. The generated theme index is loaded by

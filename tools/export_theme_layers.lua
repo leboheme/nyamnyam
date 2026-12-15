@@ -2,7 +2,7 @@
 local source = assert(app.params.source, 'Missing source')
 local output = assert(app.params.output, 'Missing output')
 local sprite = assert(app.open(source), 'Cannot open theme source')
-assert(sprite.width == 16 and sprite.height == 16, 'Theme canvas must be 16x16')
+assert(sprite.width == 32 and sprite.height == 32, 'Theme canvas must be 32x32')
 assert(#sprite.frames == 1, 'Theme must contain exactly one frame')
 assert(#sprite.tags == 0, 'Theme pieces must use layers, not tags')
 local families = {base=true, border=true, collision=true}
@@ -23,9 +23,9 @@ for _,group in ipairs(sprite.layers) do
     assert(cel, 'Missing piece cel: '..layer.name)
     assert(cel.opacity == 255, 'Piece cel opacity must be 255')
     assert(cel.position.x >= 0 and cel.position.y >= 0
-      and cel.position.x + cel.image.width <= 16
-      and cel.position.y + cel.image.height <= 16, 'Piece exceeds canvas: '..layer.name)
-    local image = Image(16,16,ColorMode.RGB)
+      and cel.position.x + cel.image.width <= 32
+      and cel.position.y + cel.image.height <= 32, 'Piece exceeds canvas: '..layer.name)
+    local image = Image(32,32,ColorMode.RGB)
     image:drawImage(cel.image,cel.position)
     pieces[#pieces+1] = {id=layer.name, family=group.name, image=image}
   end
@@ -38,11 +38,11 @@ table.sort(pieces,function(a,b)
   return a.family < b.family
 end)
 local columns = math.min(16,#pieces)
-local result = Sprite(columns*16,math.ceil(#pieces/columns)*16,ColorMode.RGB)
+local result = Sprite(columns*32,math.ceil(#pieces/columns)*32,ColorMode.RGB)
 local sheet = Image(result.width,result.height,ColorMode.RGB)
 local metadata = assert(io.open(output..'/pieces.tsv','w'))
 for i,piece in ipairs(pieces) do
-  local x,y=((i-1)%columns)*16,math.floor((i-1)/columns)*16
+  local x,y=((i-1)%columns)*32,math.floor((i-1)/columns)*32
   sheet:drawImage(piece.image,Point(x,y))
   metadata:write(piece.id,'\t',piece.family,'\t',x,'\t',y,'\n')
 end

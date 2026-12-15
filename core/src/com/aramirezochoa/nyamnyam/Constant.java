@@ -16,7 +16,8 @@ public class Constant {
     public static final float SCREEN_HEIGHT = 480;
     public static final float SCREEN_GAME_Y_OFFSET = -80f;
     public static final float TILE_SIZE = 0.5f;
-    public static final int WORLD_PIXELS_PER_METER = 32;
+    public static final int WORLD_PIXELS_PER_METER = 64;
+    public static final int WORLD_TILE_PIXELS = 32;
     /** Margin for collision boundaries, in meters. */
     public static final float COLLISION_EPSILON = 0.0003125f;
     /** Allowed difference when matching feet to a support height, in meters. */

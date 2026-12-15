@@ -11,7 +11,6 @@ import com.badlogic.gdx.utils.Array;
 
 /** Draws the directional shot and its impact centred on the logical body. */
 public final class BeamRenderer implements Renderer {
-    private static final float SPRITE_SIZE = 1f;
     private final Array<TextureAtlas.AtlasRegion> flying;
     private final Array<TextureAtlas.AtlasRegion> exploding;
     private final boolean right;
@@ -39,9 +38,11 @@ public final class BeamRenderer implements Renderer {
                 : (int) (elapsed / Constant.EXPLODE_TIME) % frames.size;
         TextureRegion frame = frames.get(index);
         Transform transform = actor.getTransform();
-        float left = transform.position.x + (transform.size.x - SPRITE_SIZE) / 2f;
-        batch.draw(frame, right ? left : left + SPRITE_SIZE,
-                transform.position.y + (transform.size.y - SPRITE_SIZE) / 2f,
-                right ? SPRITE_SIZE : -SPRITE_SIZE, SPRITE_SIZE);
+        float width = frame.getRegionWidth() / (float) Constant.WORLD_PIXELS_PER_METER;
+        float height = frame.getRegionHeight() / (float) Constant.WORLD_PIXELS_PER_METER;
+        float left = transform.position.x + (transform.size.x - width) / 2f;
+        batch.draw(frame, right ? left : left + width,
+                transform.position.y + (transform.size.y - height) / 2f,
+                right ? width : -width, height);
     }
 }

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Export the layered 16 px theme studies without modifying editable sources."""
+"""Export the layered 32 px theme studies without modifying editable sources."""
 
 import argparse
 import json
@@ -34,7 +34,7 @@ def compile_theme(aseprite, source, temporary):
     for row in (temporary / 'pieces.tsv').read_text(encoding='utf-8').splitlines():
         name, family, x, y = row.split('\t')
         pieces.append({'id': name, 'layer': family, 'x': int(x), 'y': int(y),
-                       'width': 16, 'height': 16})
+                       'width': 32, 'height': 32})
         if family == 'base':
             weight = weights.get(name, 1)
             if type(weight) not in (int, float) or not 0 < weight < float('inf'):
@@ -51,9 +51,9 @@ def compile_theme(aseprite, source, temporary):
     for piece in pieces:
         atlas.extend([piece['id'], '  rotate: false',
                       f"  xy: {piece['x']}, {piece['y']}",
-                      '  size: 16, 16', '  orig: 16, 16',
+                      '  size: 32, 32', '  orig: 32, 32',
                       '  offset: 0, 0', '  index: -1'])
-    metadata = {'version': 1, 'theme': source.stem, 'tilePixels': 16,
+    metadata = {'version': 1, 'theme': source.stem, 'tilePixels': 32,
                 'source': source.relative_to(ROOT).as_posix(), 'pieces': pieces}
     return image, '\n'.join(atlas) + '\n', json.dumps(metadata, indent=2) + '\n'
 

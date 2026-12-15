@@ -24,7 +24,7 @@ El tránsito de [P6.D](GAME_DESIGN.md#p6d--portales-dentro-de-una-sala) dedica 0
 
 ### Tilesets pintados en Tiled
 
-La autoría manual usa tres tile layers de 16×16: `tiles`, `props` y `collision`.
+La autoría manual usa tres tile layers de 32×32: `tiles`, `props` y `collision`.
 Las dos primeras referencian arte compartido de `art_files/stages/tilesets/`; cualquier mundo puede usar cualquier tileset mediante TSX externos
 relativos dentro del proyecto, sin nombres de tema fijados en Java. El compilador
 resuelve cada GID al rectángulo de su imagen PNG y conserva las celdas vacías.
@@ -33,7 +33,7 @@ exige capas visibles y opacas, sin desplazamientos, sin flips/rotaciones y tiles
 sin márgenes ni separación; son límites provisionales del importador.
 
 Exporta `nyam-room` versión 3, con `visual.images`, una paleta de rectángulos de
-16×16 y las cuadrículas `visual.tiles` y `visual.props`. Cero representa vacío;
+32×32 y las cuadrículas `visual.tiles` y `visual.props`. Cero representa vacío;
 los demás valores son índices de paleta empezando en uno. Mantiene `terrain`
 vacío y `collision` con el contrato físico anterior. `cells/materials` sigue siendo
 auxiliar. El empaquetado copia las imágenes necesarias a `assets/data/worlds/tilesets/`
@@ -58,9 +58,9 @@ En `world_01`, la capa opcional `objects` reúne portales, emisores de burbujas 
 
 Una unidad lógica equivale a un metro. Las posiciones y dimensiones se expresan en metros, los tiempos en segundos, las velocidades en m/s y las aceleraciones en m/s². Una tile mide 0,5×0,5 m. Los stats, la locomoción, la visión y la escala de los sprites usan metros independientemente de la cuadrícula.
 
-En `world_01`, cada celda de autoría mide 16 px y usa `room-tools/materials-16.tsx`. La propiedad de mapa `tileMeters=0.5` se exporta al catálogo junto a `tileSize`, que conserva su medida en píxeles. `RoomLoader` convierte los spawns y atractores desde celdas, y puertas, portales y emisores desde píxeles a metros. Los catálogos anteriores sin `tileMeters` conservan la equivalencia histórica de una celda por metro y se subdividen al cargar. El material histórico `UPPER_HALF` se importa como sólidos completos en la fila superior y espacio vacío debajo.
+En `world_01`, cada celda de autoría mide 32 px y representa 0,5 m. La colisión usa `room-tools/collision-32.tsx`; el arte manual usa los tilesets compartidos. La propiedad de mapa `tileMeters=0.5` se exporta junto a `tileSize`, que conserva su medida en píxeles. `RoomLoader` convierte los spawns y atractores desde celdas, y puertas, portales y emisores desde píxeles a metros. La densidad visual global es 64 px/m. La migración duplica las coordenadas y dimensiones en píxeles de los objetos de Tiled, conservando su geometría física. Los catálogos históricos sin `tileMeters` conservan su importador previo.
 
-El margen implícito ocupa una tile de 0,5 m. La migración conserva las dimensiones interiores de las rooms y el encuadre de cámara. La presentación del terreno usa el [kit de paneles neutros](ART_GUIDE.md#paneles-neutros-del-parque). Las reglas físicas de los materiales permanecen independientes del grosor dibujado de sus repisas. La escala de sprites permanece en 32 px por metro. La interfaz usa coordenadas de pantalla.
+El margen implícito ocupa una tile de 0,5 m. La migración conserva las dimensiones interiores de las rooms y el encuadre de cámara. La presentación del terreno usa el [kit de paneles neutros](ART_GUIDE.md#paneles-neutros-del-parque). Las reglas físicas de los materiales permanecen independientes del grosor dibujado de sus repisas. La escala de sprites es de 64 px por metro. La interfaz usa coordenadas de pantalla.
 
 ### Generación reproducible
 
@@ -217,13 +217,13 @@ Las regiones `BUBBLE_COLD`, `BUBBLE_WARM` y `BUBBLE_HOT` siguen las fases de vid
 
 ### Presentación modular del escenario
 
-`RoomRenderer` compone base, borde fino y caras físicas, todas de 16×16. `RoomTileCatalog` valida las regiones y pesos del tema exportado. La selección de base usa un hash estable de seed visual y coordenadas, sin consumir azar de gameplay; una variante se añade editando el Aseprite y su peso en el catálogo, sin lista Java de bases. El contorno fino respeta exactamente `borderMask`, incluidos los bordes internos entre celdas ocupadas. Los remates físicos se eligen por `collisionMask`; los extremos de TOP se conectan consultando continuidad horizontal. Se retira la composición de rectángulos grandes por material.
+`RoomRenderer` compone base, borde fino y caras físicas, todas de 32×32. `RoomTileCatalog` valida las regiones y pesos del tema exportado. La selección de base usa un hash estable de seed visual y coordenadas, sin consumir azar de gameplay; una variante se añade editando el Aseprite y su peso en el catálogo, sin lista Java de bases. El contorno fino respeta exactamente `borderMask`, incluidos los bordes internos entre celdas ocupadas. Los remates físicos se eligen por `collisionMask`; los extremos de TOP se conectan consultando continuidad horizontal. Se retira la composición de rectángulos grandes por material.
 
-`make compile-tiles` exporta los temas a `assets/data/game/themes/<theme>/` y genera el índice `themes/catalog.json`. `MediaManager.GAME` carga sus atlas. Cada room elige su tema mediante `terrainTheme`. Fondo y perímetro conservan sus renderers independientes. Las convenciones de capas pertenecen a la [guía de arte](ART_GUIDE.md#estudio-de-terreno-temático-de-16×16).
+`make compile-tiles` exporta los temas a `assets/data/game/themes/<theme>/` y genera el índice `themes/catalog.json`. `MediaManager.GAME` carga sus atlas. Cada room elige su tema mediante `terrainTheme`. Fondo y perímetro conservan sus renderers independientes. Las convenciones de capas pertenecen a la [guía de arte](ART_GUIDE.md#estudio-de-terreno-temático-de-32×32).
 
 #### Proyección inicial y retícula de fondo
 
-`RoomBackgroundRenderer` dibuja el panorama continuo a 32 px por metro, anclado a la esquina inferior izquierda del interior de la room. Recorta UV y dimensiones visibles cuando la sala es menor, prolonga el cielo uniforme cuando es más alta y superpone la máscara transparente en paneles de 1×1 m. Conserva una región parcial de medio panel para laboratorios antiguos con dimensiones impares, sin imponer nuevas restricciones al cargador de mapas. La retícula queda anclada a la room durante el movimiento de cámara.
+`RoomBackgroundRenderer` dibuja el panorama continuo a 64 px por metro, anclado a la esquina inferior izquierda del interior de la room. Recorta UV y dimensiones visibles cuando la sala es menor, prolonga el cielo uniforme cuando es más alta y superpone la máscara transparente en paneles de 1×1 m. Conserva una región parcial de medio panel para laboratorios antiguos con dimensiones impares, sin imponer nuevas restricciones al cargador de mapas. La retícula queda anclada a la room durante el movimiento de cámara.
 
 Esta integración usa un único paisaje de prueba común y el mismo origen local en cada room. La selección de paisaje por mundo, el encuadre relacionado entre rooms vecinas, el parallax y el contenido animado quedan pendientes. En salas más anchas que los 18 m del panorama, el espacio adicional también muestra el cielo de relleno. No se repite ni se estira la imagen. Las fuentes y dimensiones pertenecen a la [guía de arte](ART_GUIDE.md#pantallas-de-fondo-de-un-metro).
 
@@ -231,7 +231,7 @@ Esta integración usa un único paisaje de prueba común y el mismo origen local
 
 `RoomRenderer` delega el marco en `RoomPerimeterRenderer`, que recibe el atlas, el catálogo compilado `environment-perimeter.json`, los slots enlazados de `PlacedRoom` y una seed visual independiente de la composición de tiles. `RoomPerimeterLayout.compose(RoomInstance)` recorre cada lado del margen implícito, reserva huecos solo para puertas laterales con enlace y cubre los tramos libres con piezas ponderadas que caben. Coloca una esquina por vértice y añade las lámparas al final, sobre la estructura. La distribución actual de luces se limita al borde superior y depende de separación y fase, no de las tiradas de tramos.
 
-`RunRuntime` dibuja `RoomDoorRenderer` después del escenario y antes de los actores. Solo aparecen conectores enlazados. El estado visual depende del combate. Las laterales de 24×64 px se anclan a la línea del conector: 16 px hacia el exterior y 8 hacia el interior, reflejadas para E. Las frontales de 64×64 px coinciden con el rectángulo de Tiled. El dibujo no añade una caja física al marco que sobresale.
+`RunRuntime` dibuja `RoomDoorRenderer` después del escenario y antes de los actores. Solo aparecen conectores enlazados. El estado visual depende del combate. Las laterales de 48×128 px se anclan a la línea del conector: 32 px hacia el exterior y 16 hacia el interior, reflejadas para E. Las frontales de 128×128 px coinciden con el rectángulo de Tiled. El dibujo no añade una caja física al marco que sobresale.
 
 El renderer guarda las colocaciones y regiones reflejadas para su room. Mantiene el grosor de una celda del perímetro y no modifica colisiones ni conectores. El exportador incorpora `environment-perimeter.png` al atlas cargado por `MediaManager.GAME` y genera su catálogo de runtime. Las fuentes y dimensiones pertenecen a la [guía de arte](ART_GUIDE.md#marco-modular-y-luces-independientes).
 
