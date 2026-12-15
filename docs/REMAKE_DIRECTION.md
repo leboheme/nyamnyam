@@ -98,9 +98,9 @@ La cámara sigue al protagonista dentro de los límites de la sala. Limita la ve
 
 `PlayerMotor` aplica la velocidad horizontal en metros por segundo según las fórmulas de [CHARACTERS.md](CHARACTERS.md#movimiento).
 
-Nyam usa una caja de aproximadamente 0,7383×0,7383 m para terreno y daño de contacto. Es la caja anterior de 0,875 m reducida por el factor 27/32 de la escala visual de Nyam redondo. Agachado, conserva el ancho y reduce la altura a aproximadamente 0,3691 m. La búsqueda de posiciones iniciales y llegadas de puertas recibe estas dimensiones desde `PrototypeBalance`.
+Nyam usa una caja de 0,3125×0,78125 m para terreno y daño de contacto, equivalente a 20×50 px a la escala actual de 64 px/m. Agachado, conserva el ancho y reduce la altura a 0,390625 m (25 px). La búsqueda de posiciones iniciales y llegadas de puertas recibe estas dimensiones desde `PrototypeBalance`.
 
-`CreatureType` define los cuerpos de las criaturas. Las tres variantes Walker usan un cuerpo de aproximadamente 0,4746×0,4746 m. La ampliación de su silueta de 14 a 18 px aplica el mismo factor 18/14 a su caja anterior. Hopper usa el mismo cuerpo que Nyam, aproximadamente 0,7383×0,7383 m. Boof usa 1×1 m. `CreatureFactory` aplica esas dimensiones al cuerpo físico y a la zona de daño por contacto. Las proporciones del dibujo se documentan en la [guía de arte](ART_GUIDE.md#criaturas-redondas-en-aseprite).
+`CreatureType` define los cuerpos de las criaturas. Las tres variantes Walker usan un cuerpo de aproximadamente 0,4746×0,4746 m. La ampliación de su silueta de 14 a 18 px aplica el mismo factor 18/14 a su caja anterior. Hopper conserva un cuerpo de aproximadamente 0,7383×0,7383 m, independiente del de Nyam. Boof usa 1×1 m. `CreatureFactory` aplica esas dimensiones al cuerpo físico y a la zona de daño por contacto. Las proporciones del dibujo se documentan en la [guía de arte](ART_GUIDE.md#criaturas-redondas-en-aseprite).
 
 `PlayerMotor` gestiona la disponibilidad del doble salto según las [reglas de movilidad](GAME_DESIGN.md#movimiento-y-terreno--prueba-provisional). La altura del doble salto y del rebote sobre burbujas se ajusta en `PrototypeBalance.NYAM_REBOUND_JUMP_APEX_METERS`.
 
