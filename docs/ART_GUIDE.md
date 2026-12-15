@@ -4,7 +4,7 @@ Fuente de verdad de la **escala visual y las convenciones de producción de arte
 
 ## Base de producción provisional
 
-**Arte del mundo a 64 px por metro; Nyam usa actualmente un canvas de 72×72 px**. Las dimensiones de las texturas determinan su tamaño visual; no hay un canvas fijo en metros que fuerce todas las poses al mismo tamaño. Nyam usa una silueta redonda continua, manos pequeñas y pies cortos. Mantener el encuadre actual como referencia de las pruebas de arte. Esta base procede de las comparativas visuales aportadas por el autor; se revisará si las animaciones o nuevas pruebas de gameplay lo requieren.
+**Arte del mundo a 64 px por metro; Nyam usa actualmente un canvas de 72×72 px**. Las dimensiones de las texturas determinan su tamaño visual; no hay un canvas fijo en metros que fuerce todas las poses al mismo tamaño. Nyam usa una silueta felina bípeda, cabeza grande, torso pequeño, manos pequeñas y pies cortos. Mantener el encuadre actual como referencia de las pruebas de arte. Esta base procede de las comparativas visuales aportadas por el autor; se revisará si las animaciones o nuevas pruebas de gameplay lo requieren.
 
 El canvas incluye transparencia: no implica una silueta de 72 px de ancho ni una hitbox de ese tamaño. Diseñar primero para legibilidad, personalidad y espacio disponible en escena.
 
@@ -31,9 +31,9 @@ Son observaciones visuales, no una medición final de todas las animaciones ni d
 
 ## Lenguaje de los glotones
 
-Criaturas caricaturescas y cómicas. El contexto narrativo y el tono del mundo se definen en [GAME_DESIGN.md](GAME_DESIGN.md#p1--premisa-global). Nyam toma como referencia un glotón redondo, con cabeza y barriga en una masa continua. Los rasgos dominantes son las orejas caídas, el mechón crema, los colmillos y la baba. Las criaturas se revisarán por especie para conservar su personalidad y su lectura en combate.
+Criaturas caricaturescas y cómicas. El contexto narrativo y el tono del mundo se definen en [GAME_DESIGN.md](GAME_DESIGN.md#p1--premisa-global). Nyam toma como referencia el felino naranja de la hoja de personajes aportada por el autor: cabeza grande separada del torso, orejas triangulares, mechones laterales en las mejillas, ojos y barriga crema y pequeños colmillos. Las criaturas se revisarán por especie para conservar su personalidad y su lectura en combate.
 
-- En Nyam, la masa redonda ocupa casi toda la silueta. Manos y pies acompañan las poses y dejan reconocible el contorno.
+- En Nyam, la cabeza domina la silueta; el torso, las manos y los pies deben seguir siendo legibles en movimiento.
 - Cuerpo y barriga simples, brazos y piernas cortos, pies mínimos.
 - Cara, silueta y postura por delante de detalles internos: ojos grandes, boca clara y dientes simplificados.
 - Baba, lengua, babero u otros detalles solo cuando aporten lectura. Uno o dos píxeles bien colocados pueden bastar.
@@ -111,9 +111,9 @@ como ejemplo inicial. Se pueden editar independientemente para dibujar bordes
 internos o paredes. El compilador lee las dos capas nuevas y deja `room` solo como referencia
 cuando ambas están presentes.
 
-## Nyam redondo en Aseprite
+## Nyam felino en Aseprite
 
-La [referencia de diseño](../art_files/actors/nyam/design-reference.png) define la masa redonda, las orejas caídas, el mechón y la barriga crema, los dos colmillos y la baba. La [hoja generada](../art_files/actors/nyam/reference-sheet.png) y su [prompt](../art_files/actors/nyam/reference-sheet.prompt.txt) conservan el origen de las poses. La adaptación usa 72×72 px con apoyo en y=70 y orientación derecha.
+La [referencia de diseño](../art_files/actors/nyam/design-reference.png) define al felino naranja bípedo situado a la derecha: orejas triangulares, mechones de mejilla, cabeza grande, torso pequeño y barriga crema. Los otros dos personajes no forman parte del sprite de Nyam. La [hoja generada](../art_files/actors/nyam/reference-sheet.png) y su [prompt](../art_files/actors/nyam/reference-sheet.prompt.txt) conservan el origen de las poses. La adaptación usa 72×72 px con apoyo en y=70 y orientación derecha.
 
 La [fuente editable](../art_files/actors/nyam/nyam.aseprite) usa 100 ms por frame como referencia y contiene 32 frames con los tags `idle`, `run`, `jump`, `fall`, `fire`, `eat`, `hurt`, `dead`, `crouch`, `crawl`, `side`, `top` y `bottom`. Los tags de agachado y avance bajo tienen dibujos propios. Los cantos laterales, la plataforma superior y el rebote sobre burbuja usan poses diferenciadas.
 
@@ -123,7 +123,7 @@ Para actualizar la hoja de revisión, ejecutar `aseprite -b art_files/actors/nya
 
 El beam conserva su [fuente Aseprite](../art_files/actors/nyam/beam.aseprite) con los tags `flight` e `impact`. Se exporta como hoja horizontal de frames de 64×64 px en `assets/data/game/nyam-beam.png`.
 
-La limpieza retira el cuerpo bípedo anterior, sus comparativas y previews y los assets del mordisco retirado. La fuente de Nyam conserva sus poses y su escala al exportar las criaturas.
+La adaptación felina sustituye el cuerpo redondo anterior y conserva los 32 frames, los 13 tags, los tiempos y la escala de reposo. La hoja generada es referencia de importación; el Aseprite es la fuente editable.
 
 ## Criaturas redondas en Aseprite
 
