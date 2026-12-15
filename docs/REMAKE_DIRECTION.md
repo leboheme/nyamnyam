@@ -84,6 +84,8 @@ Los layouts de contenido declaran enemigos con los nombres de `CreatureType`. El
 
 ### Cámara
 
+La cámara encaja el marco completo de la [room base](GAME_DESIGN.md#p6c--mapa-modular-y-salas-artesanales): 26×14 celdas (13×7 m), mediante `FitViewport` y sin margen vertical adicional. Aprovecha el ancho o el alto de la ventana según su proporción, manteniendo la escala uniforme. Las rooms altas conservan este mismo encuadre y tienen desplazamiento vertical. La compilación normal incluye de nuevo las siete rooms; `ROOM=1x1/intro` sigue disponible como preview opcional.
+
 La cámara sigue al protagonista dentro de los límites de la sala. Limita la velocidad de seguimiento a partir de su velocidad física y recupera distancia de forma proporcional. Usa el tiempo del frame y toma la posición inicial directamente al entrar. Al redimensionar, conserva la posición. En un tránsito por portal, interpola desde el encuadre actual hasta el de salida y mantiene ese encuadre durante la espera.
 
 ### Caras físicas y doble salto

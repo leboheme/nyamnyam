@@ -187,3 +187,9 @@ las seis rooms, sin cambiar terreno físico ni poblar nuevas criaturas.
 30 seeds completas con el catálogo migrado. Build completo y `git diff --check`
 correctos. No se ha abierto el juego; queda pendiente la revisión manual de arte,
 decoración, transiciones y combates en el recorrido completo.
+
+### Rooms compactas de 24×12
+
+Tras la prueba aislada de intro, se adapta el catálogo completo a la base descrita en [P6.C](GAME_DESIGN.md#p6c--mapa-modular-y-salas-artesanales). Se recolocan terreno, caras físicas, decoraciones y objetos sobre la cuadrícula, conservando el tamaño de sprites, props, puertas y actores. La room alta pasa a 24×24.
+
+Verificación: compilación de las siete rooms, build completo, carga real con `RoomLoader`, aparición inicial y llegada por cada conector, y generación de 30 pisos (seeds 0–29). Pendiente: recorrido manual de todas las rooms, accesibilidad de plataformas y ritmo de los encuentros con sus poblaciones actuales. No se ha ejecutado la aplicación.

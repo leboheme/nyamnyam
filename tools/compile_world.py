@@ -30,8 +30,9 @@ def compile_definition(world, room_filter=None):
             raise ValueError(f"{source.relative_to(ROOT)}: {error}") from error
         size = source.relative_to(DESIGN_DIR / world).parts[0]
         expected_height = WORLD_ROOM_HEIGHT * (1 if size == "1x1" else 2)
-        if ((room["width"], room["height"], room["tileSize"]) != (WORLD_ROOM_WIDTH, expected_height, WORLD_TILE_PIXELS)
-                or room["tileMeters"] != 0.5):
+        expected_dimensions = (WORLD_ROOM_WIDTH, expected_height)
+        if ((room["width"], room["height"]) != expected_dimensions
+                or room["tileSize"] != WORLD_TILE_PIXELS or room["tileMeters"] != 0.5):
             raise ValueError(f"Unexpected dimensions for {piece}")
         for layout in room.get("layoutDefinitions", []):
             for enemy in layout["enemies"]:

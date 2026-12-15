@@ -47,6 +47,9 @@ import static com.aramirezochoa.nyamnyam.screen.game.run.PrototypeBalance.NYAM_L
  */
 public class GameScreen extends AbstractScreen {
 
+    // Temporarily disabled while reviewing the room framing on desktop.
+    private static final boolean TOUCH_CONTROLS_ENABLED = false;
+
     private GameUserInterface gameUserInterface;
     private GamePad gamePad;
     private DebugConsole debugConsole;
@@ -97,7 +100,7 @@ public class GameScreen extends AbstractScreen {
 
         InputMultiplexer im = new InputMultiplexer();
         im.addProcessor(debugConsole);
-        im.addProcessor(gamePad);
+        if (TOUCH_CONTROLS_ENABLED) im.addProcessor(gamePad);
         im.addProcessor(gameUserInterface.getStage());
         Gdx.input.setInputProcessor(im);
 
@@ -176,19 +179,19 @@ public class GameScreen extends AbstractScreen {
         }
 
         if (!gameStatus.isPaused()) {
-            gamePad.update(delta);
+            if (TOUCH_CONTROLS_ENABLED) gamePad.update(delta);
             runRuntime.update(delta, !debugConsole.isOpen());
             changeRoomIfRequested();
         }
         gameUserInterface.update(delta);
 
         // Render
-        Gdx.graphics.getGL20().glClearColor(0.26f, 0.31f, 0.37f, 1f);
+        Gdx.graphics.getGL20().glClearColor(0f, 0f, 0f, 1f);
         Gdx.graphics.getGL20().glClear(GL20.GL_COLOR_BUFFER_BIT | GL20.GL_DEPTH_BUFFER_BIT);
 
         runRuntime.render(delta);
         gameUserInterface.render(delta);
-        if (!gameStatus.isPaused()) {
+        if (TOUCH_CONTROLS_ENABLED && !gameStatus.isPaused()) {
             gamePad.render(delta);
         }
         roomMapDebugRenderer.render(runState.getCurrentFloor());

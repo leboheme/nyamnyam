@@ -21,8 +21,8 @@ GID_MASK = 0x1FFFFFFF
 MATERIAL_CODES = {"solid": "s", "platform": "p", "slab": "l", "upper_half": "h"}
 MODULE_WIDTH = 20  # Logical world tiles; the outer tile margin is implicit.
 MODULE_HEIGHT = 25
-WORLD_ROOM_WIDTH = 36
-WORLD_ROOM_HEIGHT = 16
+WORLD_ROOM_WIDTH = 24
+WORLD_ROOM_HEIGHT = 12
 WORLD_TILE_PIXELS = 16
 STANDALONE_ROOM_MODULE_HEIGHTS = {26: 11, 30: 16, 15: 6}
 JAVA_SOURCE = ROOT / "core" / "src" / "com" / "aramirezochoa" / "nyamnyam" / "screen" / "game" / "core" / "entity"
@@ -196,7 +196,7 @@ def read_connectors(map_root, footprint, width, height, tile_size, rows, playabl
     world_room = standalone_room and ((width == WORLD_ROOM_WIDTH and tile_meters == 0.5)
                                       or (width == 15 and tile_size == 32))
     if standalone_room:
-        module_height = WORLD_ROOM_HEIGHT if world_room and tile_meters == 0.5 else STANDALONE_ROOM_MODULE_HEIGHTS[width]
+        module_height = WORLD_ROOM_HEIGHT if width == WORLD_ROOM_WIDTH and tile_meters == 0.5 else STANDALONE_ROOM_MODULE_HEIGHTS[width]
         footprint = [{"x": 0, "y": module} for module in range(height // module_height)]
     slots = connector_slots(footprint)
     lateral_height = round(2 / tile_meters) if world_room else 3
