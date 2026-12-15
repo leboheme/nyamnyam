@@ -48,7 +48,7 @@ Consulta el [ciclo básico de combate](GAME_DESIGN.md#p7a--ciclo-básico-de-comb
 
 La velocidad horizontal solicitada en suelo y aire es `3 + Speed` m/s. Va de **3 a 5,7 m/s** y Nyam empieza con **3,8 m/s**. Agachado, usa la mitad y empieza con **1,9 m/s**.
 
-En la prueba en juego, la velocidad base de **3 m/s** permitió cruzar un hueco de **3 m a la misma altura** con `Speed = 0` mediante un salto normal.
+En una prueba anterior, con el salto normal de 2,1 m, la velocidad base de **3 m/s** permitió cruzar un hueco de **3 m a la misma altura** con `Speed = 0`. Esta observación queda pendiente de revisar con la [altura de salto actual](GAME_DESIGN.md#movimiento-y-terreno--prueba-provisional).
 
 En suelo, Nyam tarda 85 ms en llegar desde reposo a la velocidad solicitada y 40 ms en frenar desde esa velocidad. Al invertir, primero frena hasta cero y luego acelera en el otro sentido. Son valores provisionales para probar el ajuste de distancia en combate. En el aire, la velocidad de movimiento responde directamente al control.
 

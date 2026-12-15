@@ -125,7 +125,7 @@ El generador coloca rooms diseñadas a mano y elige sus poblaciones con una seed
 
 ### Movimiento y terreno — prueba provisional
 
-El salto desde el suelo conserva la agilidad horizontal y el control aéreo. En la prueba de pasillos separados por 3 m, los pies de Nyam suben unos 2 m y la cabeza se acerca al suelo del pasillo superior. Las capacidades de locomoción base se mantienen conocidas por personaje para diseñar recorridos obligatorios accesibles; las ventajas innatas pueden abrir atajos. Las alturas observadas en una prueba no son una plantilla para todas las rooms.
+El salto desde el suelo conserva la agilidad horizontal y el control aéreo. La prueba actual ajusta su altura objetivo a **1 m desde los pies**, para favorecer el uso del doble salto en bordes y evitar alcanzar involuntariamente la plataforma superior. Las capacidades de locomoción base se mantienen conocidas por personaje para diseñar recorridos obligatorios accesibles; las ventajas innatas pueden abrir atajos. Las alturas observadas en una prueba no son una plantilla para todas las rooms.
 
 Nyam puede agacharse con apoyo. La postura reduce su altura a la mitad con los pies fijos y limita su marcha al 50 % de la velocidad normal. Al soltar el control, saltar o perder el apoyo, se incorpora. No hay entrada automática en huecos bajos.
 
@@ -133,7 +133,7 @@ El terreno visual y sus bordes finos no implican bloqueo. Cada celda física com
 
 Cada salto normal, incluido el rebote sobre una burbuja, habilita un doble salto. Una nueva pulsación aérea de salto lo consume al tocar una zona de apoyo. Cada tile con TOP ofrece toda su celda de 0,5×0,5 m (16×16 px). Si la misma tile tiene LEFT, añade una zona exterior de 0,25×0,5 m (8×16 px) pegada al lado izquierdo; RIGHT añade la equivalente a la derecha. Las zonas son acumulativas. Las caras laterales sin TOP y los bordes puramente visuales no generan apoyos.
 
-El doble salto inicia un nuevo ascenso con menor velocidad vertical que el salto normal y conserva el movimiento horizontal. Todos los apoyos comparten la carga. Una pulsación fuera de ellos conserva la carga, y mantener el botón permite seguir rebotando sobre burbujas. Para un canto vertical, el contacto se mide con el 35 % lateral de la caja de Nyam en la dirección del movimiento pedido, o hacia donde mira si no pulsa una dirección.
+El doble salto inicia un nuevo ascenso con altura objetivo de **1,2 m** y conserva el movimiento horizontal. Todos los apoyos comparten la carga. Una pulsación fuera de ellos conserva la carga, y mantener el botón permite seguir rebotando sobre burbujas. Para un canto vertical, el contacto se mide con el 35 % lateral de la caja de Nyam en la dirección del movimiento pedido, o hacia donde mira si no pulsa una dirección.
 
 Nyam también puede rebotar en un canto al caer tras salir caminando de un apoyo. El rebote admite una pulsación hasta 0,06 s antes de tocar la franja o hasta 0,06 s después de dejarla. Se retiran las reglas particulares de SLAB y la entrada asistida por huecos bajos.
 
