@@ -71,13 +71,13 @@ Probar el primer personaje nativo con animaciones dentro del encuadre actual, so
 ## Composición manual en Tiled: estudio R&D y Green Hill
 
 La siguiente dirección visual usa hojas de terreno y props colocados manualmente,
-con capas `tiles`, `props` y `collision`. El estudio de arte está en
+con grupos `bg_props` y `fg_props` y una capa `collision`. El estudio de arte está en
 [tilesets](../art_files/environment/tilesets/README.md): cada tileset tiene un Aseprite
 con dos capas que reúne terreno y decoración en una única hoja PNG y un TSX de
-32×32, dentro de `art_files/stages/tilesets/`. No se asigna colisión
+32×32, dentro de `art_files/stages/tilesets/<tema>/props.*`. No se asigna colisión
 al arte. Los props de 64×64 se colocan como bloques de 2×2 tiles.
-El compilador y renderer conservan las tiles elegidas en Tiled: se dibuja `tiles`
-y después `props`, sin bordes ni dibujo de colisión añadidos. Los mapas antiguos
+El compilador y renderer conservan las tiles elegidas y el orden de las capas de
+cada grupo: `bg_props` detrás de los actores y `fg_props` delante, sin bordes ni dibujo de colisión añadidos. Los mapas antiguos
 siguen usando su formato de terreno durante la migración.
 
 ## Estudio de terreno temático de 32×32

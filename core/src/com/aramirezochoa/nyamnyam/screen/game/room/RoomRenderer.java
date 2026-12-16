@@ -26,6 +26,10 @@ public final class RoomRenderer {
                 Gdx.files.internal("data/game/environment-perimeter.json"),seed^0x5041524bL,linkedSlots);
     }
 
+    public void renderForeground(RoomInstance room, SpriteBatch batch) {
+        if (visual != null) visual.renderForeground(room, batch);
+    }
+
     public void render(RoomInstance room, SpriteBatch batch) {
         background.render(room,batch);
         if (visual != null) {

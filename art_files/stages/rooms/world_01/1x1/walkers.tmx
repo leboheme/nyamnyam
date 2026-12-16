@@ -1,15 +1,16 @@
 <?xml version='1.0' encoding='UTF-8'?>
-<map version="1.10" tiledversion="1.12.0" orientation="orthogonal" renderorder="right-down" width="24" height="12" tilewidth="32" tileheight="32" infinite="0" nextlayerid="27" nextobjectid="24">
+<map version="1.10" tiledversion="1.12.0" orientation="orthogonal" renderorder="right-down" width="24" height="12" tilewidth="32" tileheight="32" infinite="0" nextlayerid="29" nextobjectid="24">
  <properties>
   <property name="designNote" value="Ascending steps: horizontal approach, staggered height and optional bubble support." />
   <property name="sourceStage" value="2" />
   <property name="tileMeters" type="float" value="0.5" />
  </properties>
- <tileset firstgid="1" source="../../../room-tools/enemies.tsx" />
+ <tileset firstgid="1" source="../../../tilesets/green_hill/creatures.tsx" />
  <tileset firstgid="65" source="../../../room-tools/collision-32.tsx" />
- <tileset firstgid="72" source="../../../tilesets/green_hill.tsx" />
- <layer id="25" name="tiles" width="24" height="12">
-  <data encoding="csv">
+ <tileset firstgid="72" source="../../../tilesets/green_hill/props.tsx" />
+ <group id="27" name="bg_props">
+  <layer id="25" name="tiles" width="24" height="12">
+   <data encoding="csv">
 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
@@ -23,9 +24,9 @@
 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
 </data>
- </layer>
- <layer id="24" name="props" width="24" height="12">
-  <data encoding="csv">
+  </layer>
+  <layer id="24" name="props" width="24" height="12">
+   <data encoding="csv">
 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
@@ -39,7 +40,8 @@
 0,0,0,0,0,0,0,0,0,0,0,0,0,0,118,119,0,0,0,0,0,0,0,0,
 0,0,0,0,0,0,0,0,0,0,0,0,0,0,128,129,0,0,0,0,0,0,0,0
 </data>
- </layer>
+  </layer>
+ </group>
  <layer id="26" name="collision" width="24" height="12">
   <data encoding="csv">
 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
@@ -100,4 +102,5 @@
   <object id="13" name="S0" type="door" x="320" y="256" width="128" height="128" />
  </objectgroup>
  <objectgroup id="7" name="objects" />
+ <group id="28" name="fg_props" />
 </map>

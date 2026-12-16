@@ -108,6 +108,9 @@ public class RunRuntime {
         if (actorDebug && roomRuntime.hasNavigation()) navigationDebugRenderer.render(placement, projection);
         navigationDebugRenderer.renderPortals(room, projection);
         roomRuntime.renderEntities(entityBatch);
+        entityBatch.begin();
+        roomRenderer.renderForeground(room, entityBatch);
+        entityBatch.end();
         if (platformProfileIndex >= 0 || actorDebug) renderDebug(room, projection);
     }
 

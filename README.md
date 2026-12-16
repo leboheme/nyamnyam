@@ -71,13 +71,19 @@ Optional `catalog.json` beside the Aseprite defines `baseWeights` by layer ID.
 See the [R&D art study](art_files/environment/themes/rd/README.md).
 
 `compile-tilesets` exports shared art sheets from the Aseprite sources in
-`art_files/stages/tilesets/`, placing its PNG and external TSX beside
+`art_files/stages/tilesets/<theme>/props.aseprite`, placing its PNG and external TSX beside
 it. Each source combines terrain and decoration on a single sheet, with editable
 layers `tiles` and `props`. The room compiler resolves TSX images and packages them for the authored visual
-layers; `collision` remains independent.
+groups `bg_props` and `fg_props`; `collision` remains independent.
+Optional `creatures.aseprite` in the same folder exports editor thumbnails while
+preserving species metadata in `creatures.tsx`.
 See the [manual tileset workflow](art_files/environment/tilesets/README.md).
 
 `make compile-room` compiles all authored worlds again. All seven `world_01`
 rooms use the shared manual art tileset. To isolate one room temporarily, use
 `make compile-room ROOM=1x1/intro`; rerun without `ROOM` to restore the full world.
 `make compile-world WORLD=world_01 FORCE=1` recompiles one complete world.
+
+Start new rooms from `art_files/stages/rooms/template_1x1.tmx` or
+`template_1x2.tmx`; see the [room authoring steps](docs/REMAKE_DIRECTION.md#crear-una-room-desde-plantilla)
+for destination paths, layers, objects and door slots.

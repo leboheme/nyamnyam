@@ -6,6 +6,8 @@ import static com.aramirezochoa.nyamnyam.Constant.WORLD_TILE_PIXELS;
 public class RoomVisualConfig {
     public String[] images;
     public Tile[] palette;
+    public int[][][] bgProps;
+    public int[][][] fgProps;
     public int[][] tiles;
     public int[][] props;
 
@@ -26,8 +28,11 @@ public class RoomVisualConfig {
                     || tile.x < 0 || tile.y < 0 || tile.x % WORLD_TILE_PIXELS != 0 || tile.y % WORLD_TILE_PIXELS != 0)
                 throw new IllegalArgumentException("Invalid room visual tile");
         }
-        validateLayer(tiles, width, height);
-        validateLayer(props, width, height);
+        if (bgProps == null || fgProps == null) {
+            throw new IllegalArgumentException("Missing room prop groups");
+        }
+        for (int[][] layer : bgProps) validateLayer(layer, width, height);
+        for (int[][] layer : fgProps) validateLayer(layer, width, height);
     }
 
     private void validateLayer(int[][] layer, int width, int height) {

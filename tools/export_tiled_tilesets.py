@@ -22,12 +22,12 @@ def main():
     aseprite = shutil.which('aseprite')
     if not aseprite:
         raise SystemExit('Aseprite must be available on PATH')
-    sources = ([SOURCE / (args.tileset + '.aseprite')] if args.tileset else sorted(SOURCE.glob('*.aseprite')))
+    sources = ([SOURCE / args.tileset / 'props.aseprite'] if args.tileset else sorted(SOURCE.glob('*/props.aseprite')))
     if not sources or any(not source.is_file() for source in sources):
         raise SystemExit('No matching shared art tileset sources found')
     compiled = []
     for source in sources:
-        name = source.stem
+        name = source.parent.name + "_props"
         with tempfile.TemporaryDirectory(prefix='nyam-tiled-art-') as temporary:
             output = Path(temporary) / (name + '.png')
             subprocess.run([aseprite, '-b', '--script-param', 'source=' + str(source),
@@ -40,9 +40,26 @@ def main():
             tileset = ET.Element('tileset', version='1.10', tiledversion='1.12.0', name=name,
                                  tilewidth='32', tileheight='32', tilecount=str(width * height // 1024),
                                  columns=str(width // 32))
-            ET.SubElement(tileset, 'image', source=name + '.png', width=str(width), height=str(height))
+            ET.SubElement(tileset, 'image', source='props.png', width=str(width), height=str(height))
             ET.indent(tileset)
             compiled.append((source, image, ET.tostring(tileset, encoding='utf-8', xml_declaration=True)))
+            creatures = source.with_name('creatures.aseprite')
+            if creatures.is_file():
+                creature_output = Path(temporary) / 'creatures.png'
+                subprocess.run([aseprite, '-b', '--script-param', 'source=' + str(creatures),
+                                '--script-param', 'output=' + str(creature_output), '--script',
+                                str(ROOT / 'tools/export_creature_tileset.lua')], check=True)
+                creature_image = creature_output.read_bytes()
+                creature_width, creature_height = struct.unpack('>II', creature_image[16:24])
+                metadata = ET.parse(creatures.with_suffix('.tsx')).getroot()
+                if (int(metadata.get('tilewidth')) != 32 or int(metadata.get('tileheight')) != 32
+                        or int(metadata.get('columns')) != creature_width // 32
+                        or int(metadata.get('tilecount')) != creature_width * creature_height // 1024):
+                    raise SystemExit('Creature sheet dimensions must preserve TSX tile IDs: ' + str(creatures))
+                metadata.find('image').attrib.update(source='creatures.png', width=str(creature_width),
+                                                     height=str(creature_height))
+                compiled.append((creatures, creature_image,
+                                 ET.tostring(metadata, encoding='utf-8', xml_declaration=True)))
     if not compiled:
         raise SystemExit('No shared art tilesets found')
     for source, image, tileset in compiled:

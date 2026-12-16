@@ -199,3 +199,16 @@ Verificación: compilación de las siete rooms, build completo, carga real con `
 Se duplican las fuentes activas, los assets exportados y las coordenadas de objetos de las siete rooms; las tiles pasan de 16 a 32 px manteniendo 0,5 m. Los cambios de canvas de Nyam y el beam se dibujan con sus medidas nativas por eje, sin un canvas fijo en metros. Se conservan las fuentes duplicadas manualmente por el autor.
 
 Verificación: exportación completa, compilación del mundo, build completo, igualdad de cuadrículas físicas y layouts, equivalencia en metros de puertas/portales/emisores, carga de las siete rooms y generación de 30 pisos. Pendiente: revisión visual jugando; no se ha abierto la aplicación.
+
+### Catálogos por tema y grupos de props
+
+Se migran las siete rooms y las dos plantillas a `bg_props`/`fg_props`, con
+catálogo compartido en `tilesets/green_hill/{props,creatures}.*`. La comparación
+con el paquete anterior conserva física, contenido, puertas y celdas visuales;
+el orden de composición pasa a ser el orden real de Tiled en cada grupo.
+
+Verificación: exportación de ambos tilesets, compilación del mundo, grupos vacíos,
+tres capas de primer plano en orden y textura compartida entre capas, carga real
+con `RoomLoader` de versiones 3 y 4, llegadas por todos los conectores y 30 seeds.
+Build completo y `git diff --check` correctos. Pendiente: comprobar visualmente
+superposiciones de primer plano jugando; no se ha abierto la aplicación.

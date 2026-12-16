@@ -24,35 +24,91 @@ El tránsito de [P6.D](GAME_DESIGN.md#p6d--portales-dentro-de-una-sala) dedica 0
 
 ### Tilesets pintados en Tiled
 
-La autoría manual usa tres tile layers de 32×32: `tiles`, `props` y `collision`.
-Las dos primeras referencian arte compartido de `art_files/stages/tilesets/`; cualquier mundo puede usar cualquier tileset mediante TSX externos
-relativos dentro del proyecto, sin nombres de tema fijados en Java. El compilador
-resuelve cada GID al rectángulo de su imagen PNG y conserva las celdas vacías.
-Valida dimensiones, referencias, índices y cuadrícula. Esta primera integración
-exige capas visibles y opacas, sin desplazamientos, sin flips/rotaciones y tilesets
-sin márgenes ni separación; son límites provisionales del importador.
+La autoría manual usa una capa técnica `collision` y dos grupos de tile layers:
+`bg_props` y `fg_props`. Cada grupo contiene de cero a N capas de nombres libres,
+con celdas de 32×32. Dentro de cada grupo se conserva el orden de Tiled: las capas
+inferiores en la lista se dibujan encima de las anteriores. No se admiten subgrupos.
+Ambos grupos son obligatorios aunque estén vacíos; no se mezclan con las antiguas
+capas raíz `tiles` y `props`. Las capas y grupos deben estar visibles, opacos y sin
+desplazamientos; no se admiten flips/rotaciones. Son límites actuales del importador.
 
-Exporta `nyam-room` versión 3, con `visual.images`, una paleta de rectángulos de
-32×32 y las cuadrículas `visual.tiles` y `visual.props`. Cero representa vacío;
-los demás valores son índices de paleta empezando en uno. Mantiene `terrain`
-vacío y `collision` con el contrato físico anterior. `cells/materials` sigue siendo
-auxiliar. El empaquetado copia las imágenes necesarias a `assets/data/worlds/tilesets/`
-con nombres derivados de su contenido, compartiendo imágenes iguales y evitando
-colisiones entre archivos homónimos. No se restringe el origen al mundo de la room.
+Cada catálogo visual está en `art_files/stages/tilesets/<tema>/`:
+`props.aseprite`, `props.png` y `props.tsx` reúnen terreno y decoración.
+`creatures.aseprite`, `creatures.png` y `creatures.tsx` contienen miniaturas del
+editor; el TSX conserva los metadatos `kind` y `enemyType` de cada ID.
+Cualquier mundo puede usar cualquier catálogo mediante referencias TSX relativas.
+La carpeta identifica el catálogo, no restringe qué rooms pueden utilizarlo.
 
-`MediaManager.GAME` lee las imágenes declaradas por los paquetes de mundo y las
-carga como texturas compartidas. `RoomVisualRenderer` dibuja `tiles` y luego `props`
-a la escala existente. Fondo y perímetro permanecen; no se añaden bordes, variantes,
-sombras de terreno ni overlays físicos sobre el arte manual. No cambia ninguna
-consulta de física, percepción o apoyo de salto.
+El compilador exporta `nyam-room` versión 4, con `visual.images`, una paleta común
+de rectángulos de 32×32 y los arrays ordenados de capas `visual.bgProps` y
+`visual.fgProps`. Cero representa una celda vacía; los demás valores son índices de
+paleta empezando en uno. Mantiene `terrain` vacío y `collision` independiente del
+arte. `RoomLoader` conserva la lectura de la versión 3, convirtiendo `tiles` y
+`props` en dos capas de fondo y dejando vacío el primer plano.
+
+Solo se empaquetan imágenes referenciadas por celdas visuales pintadas. Los PNG se
+copian a `assets/data/worlds/tilesets/` con nombres derivados de su contenido,
+deduplicados entre capas, rooms y catálogos. Las miniaturas usadas como objetos de
+criatura no se cargan como texturas de gameplay. `MediaManager.GAME` descubre las
+imágenes declaradas por los paquetes de mundo disponibles y las carga una sola vez
+por ruta mediante AssetManager; no se hace streaming por room ni se limita la
+precarga al mundo actual.
+
+`RoomRenderer.render` dibuja el fondo, `bg_props` y el perímetro. Después se dibujan
+las puertas y los actores. `RoomRenderer.renderForeground`, llamado por
+`RunRuntime.render` tras los actores, dibuja `fg_props`. No cambia ninguna consulta
+de física, percepción o apoyo de salto, ni añade bordes o sombras al arte manual.
 
 ### Catálogos de mundo y compilación
+
+#### Crear una room desde plantilla
+
+Las plantillas actuales están fuera de los catálogos de mundo:
+
+- `art_files/stages/rooms/template_1x1.tmx`: interior de 24×12 tiles (12×6 m).
+- `art_files/stages/rooms/template_1x2.tmx`: interior de 24×24 tiles (12×12 m).
+
+Ambas usan celdas de 32×32 px, `tileMeters=0.5`, el tileset compartido
+`green_hill/props.tsx`, la paleta técnica `collision-32.tsx` y las herramientas de
+criaturas y atractores. `bg_props` incluye dos capas sin pintar (`tiles` y `props`), `fg_props` empieza
+vacío y `collision` también está sin pintar;
+el perímetro se añade en runtime y no hay que pintarlo en el mapa.
+
+Abrir la plantilla en Tiled y usar **Guardar como** dentro de
+`art_files/stages/rooms/world_01/1x1/<nombre>.tmx` o `1x2/<nombre>.tmx`,
+con un nombre nuevo. Conservar las referencias externas relativas al guardar.
+Si se copia el archivo desde terminal, hay que cambiar sus referencias TSX de
+`../room-tools/` y `../tilesets/` a `../../../room-tools/` y
+`../../../tilesets/`, respectivamente, para esa profundidad de destino.
+
+Añadir capas de arte dentro de `bg_props` o `fg_props`, y pintar las caras físicas en `collision`:
+TOP sostiene al caer y permite subir desde abajo; LEFT y RIGHT bloquean cada
+lado indicado. No hay colisión inferior. El arte no añade colisión por sí solo.
+No usar flips ni rotaciones en las capas visuales por el límite actual del importador.
+
+El grupo `content` incluye un layout vacío `0`. Insertar las criaturas como
+objetos tile de `tilesets/<tema>/creatures.tsx`, con el punto de apoyo inferior izquierdo ajustado
+al grid de 32 px. Se pueden duplicar los layouts como capas de objetos hermanas
+dentro de `content` para crear variantes. `objects` queda preparado para objetos
+de clase `portal`, `bubbleEmitter` o `attractor`; no es una capa de decoración.
+
+Las puertas de ejemplo están alineadas al grid: laterales como líneas de 128 px
+y frontales como rectángulos de 128×128 px. Moverlas a los accesos del diseño o
+eliminar las que sobren. En rooms altas, W0/E0 corresponden al módulo inferior y
+W1/E1 al superior. Los slots identifican conexiones; no obligan a situar las puertas
+en una altura concreta dentro de su módulo. Las plantillas son un lienzo vacío,
+no un recorrido validado: dar apoyo y acceso a las puertas frontales al diseñar.
+
+Probar con `make compile-room ROOM=1x1/<nombre>` (o `1x2/<nombre>`) y después
+ejecutar `make compile-room` para restaurar el catálogo completo. Los nuevos TMX
+en esas carpetas se descubren automáticamente. La plantilla de
+`art_files/stages/originals/template.tmx` pertenece al legacy y no se usa aquí.
 
 Los TMX de diseño de `world_01` están en `art_files/stages/rooms/world_01/1x1/` y `1x2/`, según [P6.C](GAME_DESIGN.md#p6c--mapa-modular-y-salas-artesanales). Cada pieza describe una room completa. La capa `connectors` usa segmentos laterales de 0×4 tiles y rectángulos frontales de 4×4 tiles, alineados a la cuadrícula. Incluyen sus marcos visuales: media tile arriba y abajo. El umbral físico empieza al nivel del suelo del conector, sin escalón por el marco inferior; solo se descuenta media tile superior. Las frontales también descuentan media tile a cada lado para la interacción. Pueden solaparse con terreno. Las puertas laterales enlazadas permiten cruzar con el centro del cuerpo hacia W/E tras limpiar el combate. `NavigationCollisionWorld.allowsPlayerDoorCellOverlap` exime las caras de terreno dentro del hueco abierto para Nyam; `PhysicsSystem` aplica la misma excepción al apoyo TOP. Al llegar se conserva una excepción local de salida del hueco de entrada, aunque la nueva sala tenga combate; se retira al abandonar el entorno inmediato de esa puerta y no habilita transiciones con combate pendiente. El terreno y la física de las criaturas permanecen intactos. El slot determina la conexión en el mapa con independencia de la posición física. Las dos alturas de una room `1×2` conservan los slots laterales numerados por orden ascendente.
 
 En `world_01`, la capa opcional `objects` reúne portales, emisores de burbujas y atractores. En Tiled, asigna la clase `portal`, `bubbleEmitter` o `attractor` a cada objeto. Los atractores usan la tile correspondiente de `room-tools/room.tsx`. El compilador indica el ID si la clase falta o es desconocida. Los mapas anteriores pueden seguir usando las capas `portals`, `bubbleEmitters` y `attractors` por separado.
 
-`make compile-room` vuelve a compilar todos los mundos de `world_*`; las siete rooms de `world_01` usan `tiles`, `props` y `collision` con el mismo tileset de arte. La migración de las seis rooms anteriores conserva exactamente las caras expuestas de los materiales antiguos, además de objetos y conexiones. `intro` conserva el pintado del usuario. La opción `make compile-room ROOM=1x1/intro` permite aislar temporalmente una pieza: exporta `previewRoom` y el runtime genera una sola sala sin conexiones, sin validar llegadas a puertas que no estarán enlazadas. Ejecutar el comando sin `ROOM` restaura el catálogo completo. `make compile-world WORLD=world_01 FORCE=1` recompila un solo mundo. El paquete `nyam-world` (versión 2) incluye el tema y el objeto `rooms` con geometría, conectores, portales y layouts completos por ruta de pieza. `tools/compile_stage.py` permite compilar laboratorios independientes.
+`make compile-room` vuelve a compilar todos los mundos de `world_*`; las siete rooms de `world_01` usan `bg_props`, `fg_props` y `collision` con el mismo catálogo de arte. La migración de las seis rooms anteriores conserva exactamente las caras expuestas de los materiales antiguos, además de objetos y conexiones. `intro` conserva el pintado del usuario. La opción `make compile-room ROOM=1x1/intro` permite aislar temporalmente una pieza: exporta `previewRoom` y el runtime genera una sola sala sin conexiones, sin validar llegadas a puertas que no estarán enlazadas. Ejecutar el comando sin `ROOM` restaura el catálogo completo. `make compile-world WORLD=world_01 FORCE=1` recompila un solo mundo. El paquete `nyam-world` (versión 2) incluye el tema y el objeto `rooms` con geometría, conectores, portales y layouts completos por ruta de pieza. `tools/compile_stage.py` permite compilar laboratorios independientes.
 
 ### Unidades de la simulación
 

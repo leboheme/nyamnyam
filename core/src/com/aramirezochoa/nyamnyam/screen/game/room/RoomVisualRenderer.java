@@ -25,8 +25,11 @@ final class RoomVisualRenderer {
     }
 
     void render(RoomInstance room, SpriteBatch batch) {
-        renderLayer(room, batch, visual.tiles);
-        renderLayer(room, batch, visual.props);
+        for (int[][] layer : visual.bgProps) renderLayer(room, batch, layer);
+    }
+
+    void renderForeground(RoomInstance room, SpriteBatch batch) {
+        for (int[][] layer : visual.fgProps) renderLayer(room, batch, layer);
     }
 
     private void renderLayer(RoomInstance room, SpriteBatch batch, int[][] cells) {

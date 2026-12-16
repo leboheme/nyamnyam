@@ -1,30 +1,30 @@
 # Shared manual tilesets
 
-Shared art tilesets live in `art_files/stages/tilesets/`, each with one Aseprite,
-PNG and external TSX. Every world can reference any shared tileset.
-The map still has separate `tiles`, `props` and `collision` layers: terrain and
-props use the same art tileset, while collision uses the shared technical palette.
-Art does not declare physics.
+Each shared catalog lives in `art_files/stages/tilesets/<theme>/`:
+`props.aseprite`, `props.png`, `props.tsx` for terrain and decorations, and optional
+`creatures.aseprite`, `creatures.png`, `creatures.tsx` for editor thumbnails.
+Any world can reference any catalog. The current source is
+[green_hill/props.aseprite](../../stages/tilesets/green_hill/props.aseprite).
 
-World 01 currently uses [green_hill.aseprite](../../stages/tilesets/green_hill.aseprite)
-and [green_hill.tsx](../../stages/tilesets/green_hill.tsx).
-All seven rooms reference that single art tileset. The six other rooms were
-migrated from their old material grids, preserving every physical face, content
-object and connector; intro retains the user's painting. The compiler preserves
-the painted visual cells and referenced images; the renderer draws terrain then
-props. `make compile-room` compiles the complete world again. `ROOM=1x1/intro`
-remains available as an explicit single-room preview.
+Rooms compose arbitrary ordered tile layers inside `bg_props` and `fg_props`,
+behind and in front of actors. Physics stays in the root `collision` layer.
+See the [authoring contract](../../../docs/REMAKE_DIRECTION.md#tilesets-pintados-en-tiled).
 
 ```sh
 make compile-tilesets
 make compile-tilesets TILESET=green_hill
 ```
 
-The exporter discovers shared Aseprite sources; there is no list of worlds or
+The exporter discovers `*/props.aseprite` sources; there is no list of worlds or
 themes in the script. It exports the entire canvas and regenerates the PNG/TSX beside the source.
 Sources require a 32px-aligned canvas, one frame and two layers named `tiles` and
 `props`, without tags, using Normal blending and full opacity. Hidden layers are
 included. Place artwork in separate parts of the canvas so it does not overlap.
+
+If `creatures.aseprite` exists, the same command exports its one-frame, 32px-aligned
+canvas and preserves per-tile species metadata in the existing `creatures.tsx`.
+Keep its columns and tile IDs stable. These thumbnails are editor-only; the current
+Green Hill sheet uses the six supported creatures and retains their previous IDs.
 
 The active sheet is the user's compact Earm-derived artwork, imported unchanged
 at 160×160 pixels, subsequently enlarged exactly 2× for 64 px/m:

@@ -449,11 +449,29 @@ def read_tileset_materials(map_root, source_path):
 
 
 def read_visual_layers(root, source, width, height):
-    layers = {name: root.findall("layer[@name='" + name + "']") for name in ("tiles", "props")}
-    if not any(layers.values()):
-        return None
-    if any(len(value) != 1 for value in layers.values()):
-        raise ValueError("Exactly one tiles and one props layer are required")
+    groups = {name: root.findall("group[@name='" + name + "']") for name in ("bg_props", "fg_props")}
+    grouped = any(groups.values())
+    if grouped:
+        if any(len(value) != 1 for value in groups.values()):
+            raise ValueError("Exactly one bg_props and one fg_props group are required")
+        if any(root.findall("layer[@name='" + name + "']") for name in ("tiles", "props")):
+            raise ValueError("Cannot mix grouped props with legacy tiles/props layers")
+        layers = {}
+        for name, entries in groups.items():
+            group = entries[0]
+            if any(child.tag != "layer" for child in group):
+                raise ValueError("Props groups contain only tile layers")
+            if (any(float(group.get(key, "0")) != 0 for key in ("x", "y", "offsetx", "offsety"))
+                    or float(group.get("opacity", "1")) != 1 or group.get("visible", "1") != "1"):
+                raise ValueError("Props groups must be visible, opaque and aligned to the room grid")
+            layers[name] = list(group)
+    else:
+        legacy = {name: root.findall("layer[@name='" + name + "']") for name in ("tiles", "props")}
+        if not any(legacy.values()):
+            return None
+        if any(len(value) != 1 for value in legacy.values()):
+            raise ValueError("Exactly one tiles and one props layer are required")
+        layers = legacy
     definitions = {}
     for reference in root.findall("tileset"):
         path = (source.parent / reference.get("source")).resolve() if reference.get("source") else source
@@ -469,54 +487,60 @@ def read_visual_layers(root, source, width, height):
             definitions[first + local] = (path, tileset, image, local, columns)
     images, palette, ids = [], [], {}
     result = {}
-    for name in ("tiles", "props"):
-        layer = layers[name][0]
-        if (int(layer.get("width")), int(layer.get("height"))) != (width, height):
-            raise ValueError("Visual layer dimensions differ from room: " + name)
-        if any(float(layer.get(key, "0")) != 0 for key in ("x", "y", "offsetx", "offsety")):
-            raise ValueError("Visual layers must align to the room grid")
-        if float(layer.get("opacity", "1")) != 1 or layer.get("visible", "1") != "1":
-            raise ValueError("Visual layers must be visible and fully opaque")
-        cells = []
-        for row in read_layer(layer, width, height):
-            values = []
-            for gid in row:
-                if gid & ~GID_MASK:
-                    raise ValueError("Flipped or rotated visual tiles are not supported in this prototype")
-                if gid == 0:
-                    values.append(0)
-                    continue
-                if gid not in ids:
-                    if gid not in definitions:
-                        raise ValueError("Unknown visual tile GID: " + str(gid))
-                    path, tileset, image, local, columns = definitions[gid]
-                    if (int(tileset.get("tilewidth")), int(tileset.get("tileheight"))) != (WORLD_TILE_PIXELS, WORLD_TILE_PIXELS) or columns < 1:
-                        raise ValueError("Visual tilesets require 32x32 cells")
-                    if int(tileset.get("spacing", "0")) or int(tileset.get("margin", "0")):
-                        raise ValueError("Visual tilesets require zero margin and spacing")
-                    image_path = (path.parent / image.get("source")).resolve()
-                    if not image_path.is_relative_to(ROOT) or not image_path.is_file():
-                        raise ValueError("Tileset image must exist inside the project: " + str(image_path))
-                    data = image_path.read_bytes()
-                    if data[:8] != b"\x89PNG\r\n\x1a\n" or struct.unpack(">II", data[16:24]) != (int(image.get("width")), int(image.get("height"))):
-                        raise ValueError("Invalid visual PNG dimensions: " + str(image_path))
-                    if (local % columns + 1) * WORLD_TILE_PIXELS > int(image.get("width")) or (local // columns + 1) * WORLD_TILE_PIXELS > int(image.get("height")):
-                        raise ValueError("Visual tile is outside its image")
-                    relative = image_path.relative_to(ROOT).as_posix()
-                    if relative not in images:
-                        images.append(relative)
-                    palette.append({"image": images.index(relative), "x": local % columns * WORLD_TILE_PIXELS, "y": local // columns * WORLD_TILE_PIXELS})
-                    ids[gid] = len(palette)
-                values.append(ids[gid])
-            cells.append(values)
-        result[name] = cells
+    for name, entries in layers.items():
+        result[name] = []
+        for layer in entries:
+            if (int(layer.get("width")), int(layer.get("height"))) != (width, height):
+                raise ValueError("Visual layer dimensions differ from room: " + name)
+            if any(float(layer.get(key, "0")) != 0 for key in ("x", "y", "offsetx", "offsety")):
+                raise ValueError("Visual layers must align to the room grid")
+            if float(layer.get("opacity", "1")) != 1 or layer.get("visible", "1") != "1":
+                raise ValueError("Visual layers must be visible and fully opaque")
+            cells = []
+            for row in read_layer(layer, width, height):
+                values = []
+                for gid in row:
+                    if gid & ~GID_MASK:
+                        raise ValueError("Flipped or rotated visual tiles are not supported in this prototype")
+                    if gid == 0:
+                        values.append(0)
+                        continue
+                    if gid not in ids:
+                        if gid not in definitions:
+                            raise ValueError("Unknown visual tile GID: " + str(gid))
+                        path, tileset, image, local, columns = definitions[gid]
+                        if (int(tileset.get("tilewidth")), int(tileset.get("tileheight"))) != (WORLD_TILE_PIXELS, WORLD_TILE_PIXELS) or columns < 1:
+                            raise ValueError("Visual tilesets require 32x32 cells")
+                        if int(tileset.get("spacing", "0")) or int(tileset.get("margin", "0")):
+                            raise ValueError("Visual tilesets require zero margin and spacing")
+                        image_path = (path.parent / image.get("source")).resolve()
+                        if not image_path.is_relative_to(ROOT) or not image_path.is_file():
+                            raise ValueError("Tileset image must exist inside the project: " + str(image_path))
+                        data = image_path.read_bytes()
+                        if data[:8] != b"\x89PNG\r\n\x1a\n" or struct.unpack(">II", data[16:24]) != (int(image.get("width")), int(image.get("height"))):
+                            raise ValueError("Invalid visual PNG dimensions: " + str(image_path))
+                        if (local % columns + 1) * WORLD_TILE_PIXELS > int(image.get("width")) or (local // columns + 1) * WORLD_TILE_PIXELS > int(image.get("height")):
+                            raise ValueError("Visual tile is outside its image")
+                        relative = image_path.relative_to(ROOT).as_posix()
+                        if relative not in images:
+                            images.append(relative)
+                        palette.append({"image": images.index(relative), "x": local % columns * WORLD_TILE_PIXELS, "y": local // columns * WORLD_TILE_PIXELS})
+                        ids[gid] = len(palette)
+                    values.append(ids[gid])
+                cells.append(values)
+            result[name].append(cells)
+    if grouped:
+        result = {"bgProps": result["bg_props"], "fgProps": result["fg_props"]}
+    else:
+        result = {name: entries[0] for name, entries in result.items()}
     return {"images": images, "palette": palette, **result}
 
 
 def read_face_layers(root, source, width, height):
     layers = {name: [layer for layer in root.findall("layer") if layer.get("name") == name]
               for name in ("terrain", "collision")}
-    manual = root.find("layer[@name='tiles']") is not None
+    manual = (root.find("layer[@name='tiles']") is not None
+              or root.find("group[@name='bg_props']") is not None)
     if manual and not layers["terrain"]:
         layers["terrain"] = [None]
     if not any(layers.values()):
@@ -683,7 +707,7 @@ def read_room(room_id):
                     if playable_cells[y][x] == "0" and (faces["terrain"][y][x] >= 0 or faces["collision"][y][x]):
                         raise ValueError("Terrain/collision outside playable area")
     if visual is not None:
-        result["version"] = 3
+        result["version"] = 4 if "bgProps" in visual else 3
         result["visual"] = visual
     if footprint is None and connectors:
         result["connectors"] = connectors
