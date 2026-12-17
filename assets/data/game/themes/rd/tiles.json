@@ -2,7 +2,7 @@
   "version": 1,
   "theme": "rd",
   "tilePixels": 32,
-  "source": "art_files/legacy/themes/rd/rd.aseprite",
+  "source": "design/art/legacy/themes/rd/rd.aseprite",
   "pieces": [
     {
       "id": "base_bolts",

@@ -27,7 +27,7 @@ def main():
     atlas = ATLAS.read_text(encoding="utf-8")
     exports = []
     for species, animations in SPECIES.items():
-        source = ROOT / "art_files/actors/creatures" / (species + ".aseprite")
+        source = ROOT / "design/art/actors/creatures" / (species + ".aseprite")
         name = "creature-" + species + ".png"
         page, image, count = compile_actor_page(aseprite, source, name,
                                                "CREATURE_" + species.upper() + "_",

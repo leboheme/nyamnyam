@@ -14,17 +14,16 @@ See the [legacy campaign reference](docs/LEGACY_GAME_DESIGN.md) and the [revamp 
 
 ## Build
 
-Runtime assets in `assets/` are versioned; editable sources in `art_files` are
-local and ignored by Git. To edit or export art and rooms, link your source folder
-at the repository root before running the authoring commands:
+Runtime assets in `assets/` and game authoring data in `design/game/` are
+versioned. Editable art originals live outside Git, linked at `design/art/`:
 
 ```bash
-ln -s "/path/to/Art/NyamNyam" art_files
+ln -s "/path/to/Art/NyamNyam" design/art
 ```
 
-Keep the complete source tree together so Tiled's relative references remain valid.
-On iCloud Drive, keep the folder downloaded for offline editing and exports.
-Building the game from existing runtime assets does not require the source folder.
+Keep the iCloud folder downloaded when editing or exporting art. Cloning the
+repository is enough to edit maps, compile areas and build the game from existing
+art exports; these operations do not require the external art folder.
 
 ```bash
 ./gradlew :desktop:run
@@ -73,35 +72,43 @@ make compile-tilesets TILESET=green_hill
 exporters sequentially, then exports the layered tile themes and the manual Tiled sheets. The existing
 exporters update the runtime files in `assets/data/game/`.
 
-`compile-tiles` exports all `art_files/legacy/themes/<theme>/<theme>.aseprite`
+`compile-tiles` exports all `design/art/legacy/themes/<theme>/<theme>.aseprite`
 sources, or just `THEME`. Each source has one 32×32 frame and piece layers grouped
 under `base`, `border` and `collision`. Hidden piece layers are exported too.
 It generates `tiles.png`, a LibGDX `tiles.atlas` and `tiles.json` with piece IDs,
 families and coordinates in `assets/data/game/themes/<theme>/`. The generated theme index is loaded by
 `MediaManager.GAME`; rooms choose their visual theme with `terrainTheme` (default `rd`).
 Optional `catalog.json` beside the Aseprite defines `baseWeights` by layer ID.
-See the [R&D art study](art_files/legacy/themes/rd/README.md).
+See the [R&D art study](design/art/legacy/themes/rd/README.md).
 
 `compile-tilesets` exports shared art sheets from the Aseprite sources in
-`art_files/themes/<theme>/props.aseprite`, placing its PNG and external TSX beside
-it. Each source combines terrain and decoration on a single sheet, with editable
+`design/art/themes/<theme>/props.aseprite`, placing its PNG and external TSX in
+`design/game/themes/<theme>/`. Each source combines terrain and decoration on a single sheet, with editable
 layers `tiles` and `props`. The room compiler resolves TSX images and packages them for the authored visual
 groups `bg_props` and `fg_props`; `collision` remains independent.
-Optional `creatures.aseprite` in the same folder exports editor thumbnails while
-preserving species metadata in `creatures.tsx`.
-See the [manual tileset workflow](art_files/references/tilesets/README.md).
+Optional `creatures.aseprite` in the art theme folder exports editor thumbnails to
+`design/game/themes/<theme>/creatures.png`, preserving species metadata in the
+versioned `creatures.tsx`.
+See the [manual tileset workflow](design/art/references/tilesets/README.md).
 
 `make compile-room` compiles all authored areas again. All seven `the_lobby`
 rooms use the shared manual art tileset. To isolate one room temporarily, use
 `make compile-room ROOM=1x1/intro`; rerun without `ROOM` to restore the full area.
 `make compile-area AREA=the_lobby FORCE=1` recompiles one complete area.
 
-Start new rooms from `art_files/rooms/templates/template_1x1.tmx` or
+Start new rooms from `design/game/rooms/templates/template_1x1.tmx` or
 `template_1x2.tmx`; see the [room authoring steps](docs/REMAKE_DIRECTION.md#crear-una-room-desde-plantilla)
 for destination paths, layers, objects and door slots.
 
-The external art tree uses `actors/`, `themes/`, `rooms/`, `references/` and
-`legacy/`. Room templates are in `art_files/rooms/templates/`; theme art lives in
-`art_files/themes/<theme>/`. Environment themes export to
-`assets/data/game/environments/<theme>/` and are selected per area in
-`AreaDefinition` (default `PARK`).
+The two authoring steps are independent:
+
+1. `make compile-assets`: art in `design/art/` → PNG/TSX in `design/game/` and
+   runtime atlases in `assets/`. It does not import Krita documents automatically.
+2. `make compile-room`: TMX/TSX/PNG in `design/game/` → area packages and referenced
+   textures in `assets/`, without accessing `design/art/`.
+
+Room templates are in `design/game/rooms/templates/`. The versioned game tree
+also preserves historical maps/tools in `design/game/legacy/`. The external art
+folder contains actors, themes, references and compatibility art sources.
+Environment themes export to `assets/data/game/environments/<theme>/` and are
+selected per area in `AreaDefinition` (default `PARK`).

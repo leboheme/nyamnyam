@@ -15,8 +15,8 @@ from pathlib import Path
 
 
 ROOT = Path(__file__).resolve().parents[1]
-ART_ROOT = (ROOT / "art_files").resolve()
-DESIGN_DIR = ROOT / "art_files" / "rooms"
+GAME_ROOT = (ROOT / "design" / "game").resolve()
+DESIGN_DIR = GAME_ROOT / "rooms"
 OUTPUT_DIR = ROOT / "assets" / "data" / "rooms"
 GID_MASK = 0x1FFFFFFF
 MATERIAL_CODES = {"solid": "s", "platform": "p", "slab": "l", "upper_half": "h"}
@@ -450,12 +450,10 @@ def read_tileset_materials(map_root, source_path):
 
 
 def visual_source_path(path):
-    """Keep portable authoring paths when art_files is an external symlink."""
-    if path.is_relative_to(ART_ROOT):
-        return (Path("art_files") / path.relative_to(ART_ROOT)).as_posix()
-    if path.is_relative_to(ROOT):
-        return path.relative_to(ROOT).as_posix()
-    raise ValueError("Visual source must be inside the project or art_files: " + str(path))
+    """Visual dependencies must be available in the versioned game design tree."""
+    if not path.is_relative_to(GAME_ROOT):
+        raise ValueError("Visual source must be inside design/game: " + str(path))
+    return path.relative_to(ROOT).as_posix()
 
 
 def read_visual_layers(root, source, width, height):

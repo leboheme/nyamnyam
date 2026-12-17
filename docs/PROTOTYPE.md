@@ -244,3 +244,10 @@ cambiando únicamente formato y prefijo de las imágenes empaquetadas.
 Verificación: compilación de las siete rooms, build completo, llegadas por todos
 los conectores, 30 seeds, apertura por consola y selección/fallback PARK. Las
 coordenadas de simulación y ActorWorld conservan su nomenclatura técnica.
+
+### Separación de arte externo y diseño versionado
+
+`design/art` enlaza iCloud; `design/game` conserva rooms, PNG/TSX de Tiled y
+herramientas históricas. La exportación de arte escribe en game/assets; la
+compilación de áreas usa solo game. Se valida la exportación completa y la
+compilación sin el symlink de arte, junto al build completo.

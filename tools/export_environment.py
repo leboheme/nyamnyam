@@ -12,7 +12,7 @@ from actor_atlas import compile_actor_page
 from perimeter_atlas import compile_perimeter
 
 ROOT = Path(__file__).resolve().parents[1]
-SOURCE = ROOT / 'art_files/themes'
+SOURCE = ROOT / 'design/art/themes'
 TARGET = ROOT / 'assets/data/game/environments'
 
 

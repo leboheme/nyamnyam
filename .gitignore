@@ -109,7 +109,7 @@ gradle-app.setting
 Thumbs.db
 
 ## Local art sources (external folder or symlink)
-/art_files
+/design/art
 
 ## iOS
 /ios/xcode/*.xcodeproj/*

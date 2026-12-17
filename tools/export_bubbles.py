@@ -15,7 +15,7 @@ def main():
     aseprite = shutil.which("aseprite")
     if aseprite is None:
         raise SystemExit("Aseprite must be available on PATH")
-    page, image, count = compile_actor_page(aseprite, ROOT / "art_files/actors/bubbles/bubbles.aseprite",
+    page, image, count = compile_actor_page(aseprite, ROOT / "design/art/actors/bubbles/bubbles.aseprite",
                                            "bubbles.png", "BUBBLE_", ANIMATIONS, None)
     path = ROOT / "assets/data/game/game.atlas"
     atlas = replace_actor_page(path.read_text(encoding="utf-8"), "bubbles.png", page)

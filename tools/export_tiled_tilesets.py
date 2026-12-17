@@ -10,7 +10,8 @@ import tempfile
 import xml.etree.ElementTree as ET
 
 ROOT = Path(__file__).resolve().parents[1]
-SOURCE = ROOT / 'art_files/themes'
+SOURCE = ROOT / 'design/art/themes'
+TARGET = ROOT / 'design/game/themes'
 
 
 def main():
@@ -42,7 +43,8 @@ def main():
                                  columns=str(width // 32))
             ET.SubElement(tileset, 'image', source='props.png', width=str(width), height=str(height))
             ET.indent(tileset)
-            compiled.append((source, image, ET.tostring(tileset, encoding='utf-8', xml_declaration=True)))
+            compiled.append((TARGET / source.parent.name / 'props', image,
+                             ET.tostring(tileset, encoding='utf-8', xml_declaration=True)))
             creatures = source.with_name('creatures.aseprite')
             if creatures.is_file():
                 creature_output = Path(temporary) / 'creatures.png'
@@ -51,18 +53,22 @@ def main():
                                 str(ROOT / 'tools/export_creature_tileset.lua')], check=True)
                 creature_image = creature_output.read_bytes()
                 creature_width, creature_height = struct.unpack('>II', creature_image[16:24])
-                metadata = ET.parse(creatures.with_suffix('.tsx')).getroot()
+                metadata_path = TARGET / source.parent.name / 'creatures.tsx'
+                if not metadata_path.is_file():
+                    raise SystemExit('Create species metadata in ' + str(metadata_path))
+                metadata = ET.parse(metadata_path).getroot()
                 if (int(metadata.get('tilewidth')) != 32 or int(metadata.get('tileheight')) != 32
                         or int(metadata.get('columns')) != creature_width // 32
                         or int(metadata.get('tilecount')) != creature_width * creature_height // 1024):
                     raise SystemExit('Creature sheet dimensions must preserve TSX tile IDs: ' + str(creatures))
                 metadata.find('image').attrib.update(source='creatures.png', width=str(creature_width),
                                                      height=str(creature_height))
-                compiled.append((creatures, creature_image,
+                compiled.append((TARGET / source.parent.name / 'creatures', creature_image,
                                  ET.tostring(metadata, encoding='utf-8', xml_declaration=True)))
     if not compiled:
         raise SystemExit('No shared art tilesets found')
     for source, image, tileset in compiled:
+        source.parent.mkdir(parents=True, exist_ok=True)
         source.with_suffix('.png').write_bytes(image)
         source.with_suffix('.tsx').write_bytes(tileset + b'\n')
         print('Exported ' + str(source.with_suffix('').relative_to(ROOT)) + '.{png,tsx}')

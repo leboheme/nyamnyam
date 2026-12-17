@@ -24,17 +24,29 @@ El tránsito de [P6.D](GAME_DESIGN.md#p6d--portales-dentro-de-una-sala) dedica 0
 
 ### Organización de fuentes y entorno del área
 
-`art_files` es un enlace local a las fuentes externas, ignorado por Git. Su raíz
-contiene `actors/`, `themes/`, `rooms/`, `references/` y `legacy/`. Los comandos
-conservan sus nombres. `rooms/` reúne mapas actuales, plantillas y herramientas
-Tiled en `tools/`; `legacy/` conserva mapas y herramientas históricos y el tema de
-terreno anterior, aún exportado para compatibilidad. Ningún exportador de arte
-activo descubre fuentes dentro de `references/`.
+`design/` separa dos etapas de autoría. `design/art/` es un enlace local a las
+fuentes externas de iCloud, ignorado por Git: actores, temas, referencias y fuentes
+de arte de compatibilidad. Contiene Krita y Aseprite; los exportadores leen los
+Aseprite nativos, no reducen Krita automáticamente.
 
-Cada carpeta `themes/<tema>/` puede aportar `props.*`, `creatures.*` y/o un entorno
+`design/game/` está versionado y contiene `rooms/` (áreas, plantillas y herramientas
+Tiled en `tools/`), `themes/` (PNG y TSX de props y miniaturas) y `legacy/` (mapas y
+herramientas históricos). Los originales `.aseprite` y `.kra` no se copian aquí.
+La metadata de especies de `creatures.tsx` se edita en este árbol; el exportador
+conserva sus propiedades por ID y valida las dimensiones antes de actualizar la imagen.
+
+`make compile-assets` lee arte de `design/art/`, exporta los PNG/TSX para Tiled a
+`design/game/themes/` y los atlas runtime a `assets/`. `make compile-room` y
+`make compile-area` leen exclusivamente `design/game/` y producen paquetes de área
+y texturas en `assets/`. Compilar áreas no necesita el symlink de arte ni Aseprite.
+Las referencias visuales deben resolver dentro de `design/game/`; el compilador
+rechaza dependencias del arte externo para mantener ese contrato.
+
+Cada carpeta `design/art/themes/<tema>/` puede aportar fuentes `props.aseprite`,
+`creatures.aseprite` y/o un entorno
 con `background/`, `perimeter/` y `doors/`. El entorno se selecciona por área en
 `AreaDefinition`; `THE_LOBBY` usa `EnvironmentTheme.PARK`, también el valor por
-defecto para áreas nuevos. `RunFactory` conserva esa selección en `FloorState`,
+defecto para áreas nuevas. `RunFactory` conserva esa selección en `FloorState`,
 tanto al generar pisos como al abrir una room desde consola. No depende del
 TSX elegido por cada room. Cambiar de área puede cambiar fondo, paneles, marco,
 luces y puertas sin modificar sus tilesets de props.
@@ -56,10 +68,11 @@ Ambos grupos son obligatorios aunque estén vacíos; no se mezclan con las antig
 capas raíz `tiles` y `props`. Las capas y grupos deben estar visibles, opacos y sin
 desplazamientos; no se admiten flips/rotaciones. Son límites actuales del importador.
 
-Cada catálogo visual está en `art_files/themes/<tema>/`:
-`props.aseprite`, `props.png` y `props.tsx` reúnen terreno y decoración.
-`creatures.aseprite`, `creatures.png` y `creatures.tsx` contienen miniaturas del
-editor; el TSX conserva los metadatos `kind` y `enemyType` de cada ID.
+Cada catálogo de Tiled está en `design/game/themes/<tema>/`:
+`props.png` y `props.tsx` reúnen terreno y decoración. `creatures.png` y
+`creatures.tsx` contienen miniaturas del editor; el TSX conserva los metadatos
+`kind` y `enemyType` de cada ID. Los Aseprite fuente viven en el tema equivalente
+de `design/art/themes/`.
 Cualquier área puede usar cualquier catálogo mediante referencias TSX relativas.
 La carpeta identifica el catálogo, no restringe qué rooms pueden utilizarlo.
 
@@ -89,8 +102,8 @@ de física, percepción o apoyo de salto, ni añade bordes o sombras al arte man
 
 Las plantillas actuales están fuera de los catálogos de área:
 
-- `art_files/rooms/templates/template_1x1.tmx`: interior de 24×12 tiles (12×6 m).
-- `art_files/rooms/templates/template_1x2.tmx`: interior de 24×24 tiles (12×12 m).
+- `design/game/rooms/templates/template_1x1.tmx`: interior de 24×12 tiles (12×6 m).
+- `design/game/rooms/templates/template_1x2.tmx`: interior de 24×24 tiles (12×12 m).
 
 Ambas usan celdas de 32×32 px, `tileMeters=0.5`, el tileset compartido
 `themes/green_hill/props.tsx`, la paleta técnica `rooms/tools/collision.tsx` y las herramientas de
@@ -99,7 +112,7 @@ vacío y `collision` también está sin pintar;
 el perímetro se añade en runtime y no hay que pintarlo en el mapa.
 
 Abrir la plantilla en Tiled y usar **Guardar como** dentro de
-`art_files/rooms/the_lobby/1x1/<nombre>.tmx` o `1x2/<nombre>.tmx`,
+`design/game/rooms/the_lobby/1x1/<nombre>.tmx` o `1x2/<nombre>.tmx`,
 con un nombre nuevo. Conservar las referencias externas relativas al guardar.
 Si se copia el archivo desde terminal, hay que recalcular las referencias TSX
 relativas al destino. Desde `rooms/the_lobby/1x1/`, las herramientas están en
@@ -127,9 +140,9 @@ no un recorrido validado: dar apoyo y acceso a las puertas frontales al diseñar
 Probar con `make compile-room ROOM=1x1/<nombre>` (o `1x2/<nombre>`) y después
 ejecutar `make compile-room` para restaurar el catálogo completo. Los nuevos TMX
 en esas carpetas se descubren automáticamente. La plantilla de
-`art_files/legacy/originals/template.tmx` pertenece al legacy y no se usa aquí.
+`design/game/legacy/originals/template.tmx` pertenece al legacy y no se usa aquí.
 
-Los TMX de diseño de `the_lobby` están en `art_files/rooms/the_lobby/1x1/` y `1x2/`, según [P6.C](GAME_DESIGN.md#p6c--mapa-modular-y-salas-artesanales). Cada pieza describe una room completa. La capa `connectors` usa segmentos laterales de 0×4 tiles y rectángulos frontales de 4×4 tiles, alineados a la cuadrícula. Incluyen sus marcos visuales: media tile arriba y abajo. El umbral físico empieza al nivel del suelo del conector, sin escalón por el marco inferior; solo se descuenta media tile superior. Las frontales también descuentan media tile a cada lado para la interacción. Pueden solaparse con terreno. Las puertas laterales enlazadas permiten cruzar con el centro del cuerpo hacia W/E tras limpiar el combate. `NavigationCollisionWorld.allowsPlayerDoorCellOverlap` exime las caras de terreno dentro del hueco abierto para Nyam; `PhysicsSystem` aplica la misma excepción al apoyo TOP. Al llegar se conserva una excepción local de salida del hueco de entrada, aunque la nueva sala tenga combate; se retira al abandonar el entorno inmediato de esa puerta y no habilita transiciones con combate pendiente. El terreno y la física de las criaturas permanecen intactos. El slot determina la conexión en el mapa con independencia de la posición física. Las dos alturas de una room `1×2` conservan los slots laterales numerados por orden ascendente.
+Los TMX de diseño de `the_lobby` están en `design/game/rooms/the_lobby/1x1/` y `1x2/`, según [P6.C](GAME_DESIGN.md#p6c--mapa-modular-y-salas-artesanales). Cada pieza describe una room completa. La capa `connectors` usa segmentos laterales de 0×4 tiles y rectángulos frontales de 4×4 tiles, alineados a la cuadrícula. Incluyen sus marcos visuales: media tile arriba y abajo. El umbral físico empieza al nivel del suelo del conector, sin escalón por el marco inferior; solo se descuenta media tile superior. Las frontales también descuentan media tile a cada lado para la interacción. Pueden solaparse con terreno. Las puertas laterales enlazadas permiten cruzar con el centro del cuerpo hacia W/E tras limpiar el combate. `NavigationCollisionWorld.allowsPlayerDoorCellOverlap` exime las caras de terreno dentro del hueco abierto para Nyam; `PhysicsSystem` aplica la misma excepción al apoyo TOP. Al llegar se conserva una excepción local de salida del hueco de entrada, aunque la nueva sala tenga combate; se retira al abandonar el entorno inmediato de esa puerta y no habilita transiciones con combate pendiente. El terreno y la física de las criaturas permanecen intactos. El slot determina la conexión en el mapa con independencia de la posición física. Las dos alturas de una room `1×2` conservan los slots laterales numerados por orden ascendente.
 
 En `the_lobby`, la capa opcional `objects` reúne portales, emisores de burbujas y atractores. En Tiled, asigna la clase `portal`, `bubbleEmitter` o `attractor` a cada objeto. Los atractores usan la tile correspondiente de `tools/objects.tsx`. El compilador indica el ID si la clase falta o es desconocida. Los mapas anteriores pueden seguir usando las capas `portals`, `bubbleEmitters` y `attractors` por separado.
 

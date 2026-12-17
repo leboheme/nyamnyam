@@ -72,9 +72,10 @@ Probar el primer personaje nativo con animaciones dentro del encuadre actual, so
 
 La siguiente dirección visual usa hojas de terreno y props colocados manualmente,
 con grupos `bg_props` y `fg_props` y una capa `collision`. El estudio de arte está en
-[tilesets](../art_files/references/tilesets/README.md): cada tileset tiene un Aseprite
+[tilesets](../design/art/references/tilesets/README.md): cada tileset tiene un Aseprite
 con dos capas que reúne terreno y decoración en una única hoja PNG y un TSX de
-32×32, dentro de `art_files/themes/<tema>/props.*`. No se asigna colisión
+32×32; las fuentes están en `design/art/themes/<tema>/` y el PNG/TSX generado
+en `design/game/themes/<tema>/`. No se asigna colisión
 al arte. Los props de 64×64 se colocan como bloques de 2×2 tiles.
 El compilador y renderer conservan las tiles elegidas y el orden de las capas de
 cada grupo: `bg_props` detrás de los actores y `fg_props` delante, sin bordes ni dibujo de colisión añadidos. Los mapas antiguos
@@ -82,7 +83,7 @@ siguen usando su formato de terreno durante la migración.
 
 ## Estudio de terreno temático de 32×32
 
-La nueva prueba visual de [R&D](../art_files/legacy/themes/rd/README.md) reúne
+La nueva prueba visual de [R&D](../design/art/legacy/themes/rd/README.md) reúne
 las piezas de un tema en un único `rd.aseprite`, con canvas de 32×32, un frame y
 una capa por pieza dentro de los grupos `base`, `border` y `collision`, sin tags.
 La base busca continuidad sin marcos
@@ -96,8 +97,8 @@ se conserva como muestra visual. Los módulos grandes de la primera pasada queda
 capas y muestras nativas/ampliadas pertenecen al README del estudio.
 
 La prueba histórica de autoría añadió las paletas técnicas
-[`terrain-16.tsx`](../art_files/legacy/room-tools/terrain-16.tsx) y
-[`collision-16.tsx`](../art_files/legacy/room-tools/collision-16.tsx).
+[`terrain-16.tsx`](../design/game/legacy/room-tools/terrain-16.tsx) y
+[`collision-16.tsx`](../design/game/legacy/room-tools/collision-16.tsx).
 `terrain` usa relleno gris y 16 combinaciones de borde fino negro, incluidos
 ninguno y los cuatro lados; `collision` contiene siete combinaciones rojas de
 superior, izquierda y derecha sobre transparencia. Borrar una celda de colisión
@@ -113,23 +114,23 @@ cuando ambas están presentes.
 
 ## Nyam felino en Aseprite
 
-La [referencia de diseño](../art_files/references/actors/nyam/design-reference.png) define al felino naranja bípedo situado a la derecha: orejas triangulares, mechones de mejilla, cabeza grande, torso pequeño y barriga crema. Los otros dos personajes no forman parte del sprite de Nyam. La [hoja generada](../art_files/references/actors/nyam/reference-sheet.png) y su [prompt](../art_files/references/actors/nyam/reference-sheet.prompt.txt) conservan el origen de las poses. La adaptación usa 72×72 px con apoyo en y=70 y orientación derecha.
+La [referencia de diseño](../design/art/references/actors/nyam/design-reference.png) define al felino naranja bípedo situado a la derecha: orejas triangulares, mechones de mejilla, cabeza grande, torso pequeño y barriga crema. Los otros dos personajes no forman parte del sprite de Nyam. La [hoja generada](../design/art/references/actors/nyam/reference-sheet.png) y su [prompt](../design/art/references/actors/nyam/reference-sheet.prompt.txt) conservan el origen de las poses. La adaptación usa 72×72 px con apoyo en y=70 y orientación derecha.
 
-La [fuente editable](../art_files/actors/nyam/nyam.aseprite) usa 100 ms por frame como referencia y contiene 32 frames con los tags `idle`, `run`, `jump`, `fall`, `fire`, `eat`, `hurt`, `dead`, `crouch`, `crawl`, `side`, `top` y `bottom`. Los tags de agachado y avance bajo tienen dibujos propios. Los cantos laterales, la plataforma superior y el rebote sobre burbuja usan poses diferenciadas.
+La [fuente editable](../design/art/actors/nyam/nyam.aseprite) usa 100 ms por frame como referencia y contiene 32 frames con los tags `idle`, `run`, `jump`, `fall`, `fire`, `eat`, `hurt`, `dead`, `crouch`, `crawl`, `side`, `top` y `bottom`. Los tags de agachado y avance bajo tienen dibujos propios. Los cantos laterales, la plataforma superior y el rebote sobre burbuja usan poses diferenciadas.
 
 Editar las poses dentro de esos tags manteniendo el apoyo. El exportador usa las dimensiones reales de los frames, también rectangulares; cambiar el canvas modifica su extensión en el área a 64 px/m, sin alterar la caja física. No se fuerza un tamaño de 72×72. Desde la raíz, ejecutar `python3 tools/export_nyam.py` con Aseprite disponible en PATH. El exportador genera `assets/data/game/nyam.png` y actualiza sus regiones `PLAYER_NYAM_*` en `game.atlas` desde los tags y posiciones exportados. Se puede modificar el número de frames de cada tag. El renderer reproduce el gesto completo de disparo y comida dentro de sus respectivas ventanas de presentación. El ancho y el alto se convierten por separado desde píxeles a metros, con apoyo inferior y centrado horizontal; las poses de agachado se dibujan a escala nativa, sin aplastarlas por código.
 
-Para actualizar la hoja de revisión, ejecutar `aseprite -b art_files/actors/nyam/nyam.aseprite --sheet art_files/actors/nyam/poses.png --sheet-type rows --sheet-columns 8`. La fuente de verdad editable es el archivo Aseprite. La hoja de revisión es una salida temporal; no se conserva en el repositorio.
+Para actualizar la hoja de revisión, ejecutar `aseprite -b design/art/actors/nyam/nyam.aseprite --sheet design/art/actors/nyam/poses.png --sheet-type rows --sheet-columns 8`. La fuente de verdad editable es el archivo Aseprite. La hoja de revisión es una salida temporal; no se conserva en el repositorio.
 
-El beam conserva su [fuente Aseprite](../art_files/actors/nyam/beam.aseprite) con los tags `flight` e `impact`. Se exporta como hoja horizontal de frames de 64×64 px en `assets/data/game/nyam-beam.png`.
+El beam conserva su [fuente Aseprite](../design/art/actors/nyam/beam.aseprite) con los tags `flight` e `impact`. Se exporta como hoja horizontal de frames de 64×64 px en `assets/data/game/nyam-beam.png`.
 
 La adaptación felina sustituye el cuerpo redondo anterior y conserva los 32 frames, los 13 tags, los tiempos y la escala de reposo. La hoja generada es referencia de importación; el Aseprite es la fuente editable.
 
 ## Criaturas redondas en Aseprite
 
-La [guía visual](../art_files/references/actors/creatures/reference/design-reference.png) define las cinco especies actuales de esta pasada. Walker es un ratoncito crema y lavanda, Walker B usa coral y expresión enfadada, Walker X es una bolita amarilla moteada con mecha, Hopper es un glotón redondo con orejas largas y Boof una masa crema con manchas moradas y una lengua grande.
+La [guía visual](../design/art/references/actors/creatures/reference/design-reference.png) define las cinco especies actuales de esta pasada. Walker es un ratoncito crema y lavanda, Walker B usa coral y expresión enfadada, Walker X es una bolita amarilla moteada con mecha, Hopper es un glotón redondo con orejas largas y Boof una masa crema con manchas moradas y una lengua grande.
 
-La carpeta [reference](../art_files/actors/creatures/reference) conserva las hojas generadas con ImageGen y los prompts usados.
+La carpeta [reference](../design/art/actors/creatures/reference) conserva las hojas generadas con ImageGen y los prompts usados.
 
 | Especie | Canvas Aseprite | Altura visible de reposo | Frames |
 | --- | --- | --- | --- |
@@ -141,48 +142,48 @@ La carpeta [reference](../art_files/actors/creatures/reference) conserva las hoj
 
 Los canvas incluyen margen para las orejas, la lengua y los avisos. El tamaño visible lo determina la silueta. Todos los frames usan 64 px por metro y apoyo en el borde inferior del canvas. Las [dimensiones físicas](REMAKE_DIRECTION.md#materiales-y-doble-salto) pertenecen a la simulación.
 
-Las [fuentes editables](../art_files/actors/creatures) conservan los tags de comportamiento existentes. Todas incluyen `idle`, `walk`, `hurt`, `dead` y dos poses `trapped`. Walker añade `rush`. Sus variantes añaden `warn`, `charge` y `recover`. Hopper y Boof tienen poses de ascenso y caída. Boof conserva ocho poses de reposo con respiración y movimiento de lengua. La pose `dead` es el cuerpo ya derrotado que usa el efecto de remate al aterrizar. La cadencia visual es de 100 ms por frame.
+Las [fuentes editables](../design/art/actors/creatures) conservan los tags de comportamiento existentes. Todas incluyen `idle`, `walk`, `hurt`, `dead` y dos poses `trapped`. Walker añade `rush`. Sus variantes añaden `warn`, `charge` y `recover`. Hopper y Boof tienen poses de ascenso y caída. Boof conserva ocho poses de reposo con respiración y movimiento de lengua. La pose `dead` es el cuerpo ya derrotado que usa el efecto de remate al aterrizar. La cadencia visual es de 100 ms por frame.
 
 Después de editar las fuentes, ejecutar `python3 tools/export_creatures.py` con Aseprite en PATH. El exportador valida las cinco especies y el Dummy antes de escribir los PNG y las regiones `CREATURE_*` del atlas. Las regiones `trapped` se recortan a su contenido visible para que el renderer de burbujas las centre sin depender de los márgenes del canvas. Comparte el compilador de atlas con `tools/export_nyam.py`. El Dummy usa un canvas de 44×96 px y sus nueve poses normales, y añade dos poses compactas de captura.
 
 ## Burbujas y poses de captura
 
-La [referencia](../art_files/references/actors/bubbles/reference/design-reference.png) define el cristal lavanda, los brillos blancos y las poses compactas de los cautivos. La [fuente Aseprite](../art_files/actors/bubbles/bubbles.aseprite) tiene 24 frames de 96×96 px con un círculo de reposo de 64 px de diámetro. El margen restante permite dibujar gotas y destellos del estallido. Los tags `cold`, `warm`, `hot` y `pressed` tienen tres poses cada uno. `burst` y `expire` tienen seis poses cada uno.
+La [referencia](../design/art/references/actors/bubbles/reference/design-reference.png) define el cristal lavanda, los brillos blancos y las poses compactas de los cautivos. La [fuente Aseprite](../design/art/actors/bubbles/bubbles.aseprite) tiene 24 frames de 96×96 px con un círculo de reposo de 64 px de diámetro. El margen restante permite dibujar gotas y destellos del estallido. Los tags `cold`, `warm`, `hot` y `pressed` tienen tres poses cada uno. `burst` y `expire` tienen seis poses cada uno.
 
 El interior queda transparente con un lavado de cristal tenue para leer el cautivo dibujado por debajo. El render centra el círculo sobre la caja de la burbuja y adapta toda la composición cuando la captura ocupa un cuerpo más pequeño. La selección y duración de las fases en juego siguen el [contrato de presentación](REMAKE_DIRECTION.md#presentación-de-burbujas-y-cautivos).
 
-Las [poses de captura generadas](../art_files/references/actors/creatures/reference/trapped.png) se importaron al tag `trapped` de cada fuente de criatura. Cada tag contiene una pose encogida y otra de forcejeo. El renderer las reproduce a 200 ms por frame y ajusta las poses al interior del aro.
+Las [poses de captura generadas](../design/art/references/actors/creatures/reference/trapped.png) se importaron al tag `trapped` de cada fuente de criatura. Cada tag contiene una pose encogida y otra de forcejeo. El renderer las reproduce a 200 ms por frame y ajusta las poses al interior del aro.
 
-Después de editar el cristal, ejecutar `python3 tools/export_bubbles.py`. Después de editar cautivos, ejecutar `python3 tools/export_creatures.py`. Ambos actualizan las regiones del atlas desde las fuentes Aseprite. La hoja inicial y los prompts de ImageGen se conservan en [reference](../art_files/actors/bubbles/reference) y en el [prompt de captura](../art_files/references/actors/creatures/reference/trapped.prompt.txt).
+Después de editar el cristal, ejecutar `python3 tools/export_bubbles.py`. Después de editar cautivos, ejecutar `python3 tools/export_creatures.py`. Ambos actualizan las regiones del atlas desde las fuentes Aseprite. La hoja inicial y los prompts de ImageGen se conservan en [reference](../design/art/actors/bubbles/reference) y en el [prompt de captura](../design/art/references/actors/creatures/reference/trapped.prompt.txt).
 
 ## Paneles neutros del parque
 
 ### Puertas peatonales
 
-La [fuente generada de puertas](../art_files/references/environment/doors/reference/park-doors-source.png) toma la puerta lateral aprobada como un paso en el canto del perímetro: placa asimétrica, marquesina corta con franjas ámbar, luz de acceso y abertura oscura hacia el lado de salida. La frontal conserva la misma familia de materiales y muestra la entrada completa dentro de la sala. Son puertas ordinarias del parque que se cierran con una persiana vertical. La fuente única [doors.aseprite](../art_files/themes/park/doors/doors.aseprite) tiene un lienzo de 128×128 px, un frame y cuatro capas: `side_open`, `side_closed`, `front_open` y `front_closed`. Las laterales ocupan los primeros 48×128 px y las frontales 128×128 px. Se exportan también las capas ocultas con `tools/export_door_layers.lua`, invocado por el exportador de entorno. Los marcos nominales son de 16 px, conservando el marco profundo lateral. La lateral ocupa 32 px sobre el marco de room y sobresale 16 px hacia dentro sin añadir colisión. La guía de importación en `reference/` documenta el recorte original anterior a esta unificación.
+La [fuente generada de puertas](../design/art/references/environment/doors/reference/park-doors-source.png) toma la puerta lateral aprobada como un paso en el canto del perímetro: placa asimétrica, marquesina corta con franjas ámbar, luz de acceso y abertura oscura hacia el lado de salida. La frontal conserva la misma familia de materiales y muestra la entrada completa dentro de la sala. Son puertas ordinarias del parque que se cierran con una persiana vertical. La fuente única [doors.aseprite](../design/art/themes/park/doors/doors.aseprite) tiene un lienzo de 128×128 px, un frame y cuatro capas: `side_open`, `side_closed`, `front_open` y `front_closed`. Las laterales ocupan los primeros 48×128 px y las frontales 128×128 px. Se exportan también las capas ocultas con `tools/export_door_layers.lua`, invocado por el exportador de entorno. Los marcos nominales son de 16 px, conservando el marco profundo lateral. La lateral ocupa 32 px sobre el marco de room y sobresale 16 px hacia dentro sin añadir colisión. La guía de importación en `reference/` documenta el recorte original anterior a esta unificación.
 
 `tools/export_environment.py` valida los cuatro canvas y los incorpora a `environment-doors.png` y `environment.atlas`. La lateral E refleja horizontalmente la fuente W. La frontal es una primera propuesta que debe revisarse jugando.
 
 El terreno actual usa los temas de tiles por capas descritos arriba. El catálogo
 industrial anterior y sus paneles iniciales se han retirado de las fuentes y del
 atlas. Las referencias generadas originales de los módulos se conservan en
-[legacy-modules](../art_files/legacy/themes/rd/reference/legacy-modules/).
+[legacy-modules](../design/art/legacy/themes/rd/reference/legacy-modules/).
 El exportador de entorno mantiene únicamente fondo, perímetro, halo y puertas;
 los temas de terreno se exportan con `make compile-tiles`.
 
 ### Pantallas de fondo de un metro
 
-La [fuente de las pantallas](../art_files/themes/park/background/displays.aseprite) tiene canvas de 64×64 px y dos tags estáticos, `off` y `glass`. `off` es el cristal apagado opaco. `glass` es una máscara transparente con lavado tenue, junta de un píxel y una pequeña unión en la esquina. La máscara se repite cada dos celdas de terreno; no contiene fragmentos del paisaje. El render actual usa la versión encendida sobre el panorama continuo.
+La [fuente de las pantallas](../design/art/themes/park/background/displays.aseprite) tiene canvas de 64×64 px y dos tags estáticos, `off` y `glass`. `off` es el cristal apagado opaco. `glass` es una máscara transparente con lavado tenue, junta de un píxel y una pequeña unión en la esquina. La máscara se repite cada dos celdas de terreno; no contiene fragmentos del paisaje. El render actual usa la versión encendida sobre el panorama continuo.
 
-El [paisaje de prueba](../art_files/themes/park/background/forest.aseprite) es un frame editable de 1152×512 px. Su [referencia generada](../art_files/references/environment/background/reference/forest-panorama.png) y el [prompt](../art_files/references/environment/background/reference/forest-panorama.prompt.txt) conservan la procedencia de ImageGen. Se adaptó en Aseprite a la escala nativa. El bosque y el parque lejano son material de prueba visual, sin fijar una temática definitiva de área. El borde superior contiene cielo uniforme para poder prolongarlo en rooms altas.
+El [paisaje de prueba](../design/art/themes/park/background/forest.aseprite) es un frame editable de 1152×512 px. Su [referencia generada](../design/art/references/environment/background/reference/forest-panorama.png) y el [prompt](../design/art/references/environment/background/reference/forest-panorama.prompt.txt) conservan la procedencia de ImageGen. Se adaptó en Aseprite a la escala nativa. El bosque y el parque lejano son material de prueba visual, sin fijar una temática definitiva de área. El borde superior contiene cielo uniforme para poder prolongarlo en rooms altas.
 
 El exportador de entorno también genera `environment-displays.png` y `environment-landscape.png`, con regiones `ENV_DISPLAY_OFF`, `ENV_DISPLAY_GLASS` y `ENV_LANDSCAPE`. Editar sus fuentes y ejecutar `python3 tools/export_environment.py`.
 
 ### Marco modular y luces independientes
 
-La [referencia generada](../art_files/references/environment/perimeter/reference/frame-source.png), su [prompt](../art_files/references/environment/perimeter/reference/frame-source.prompt.txt) y los [recortes](../art_files/references/environment/perimeter/reference/frame-source.import.json) documentan la producción con ImageGen y la reducción en Aseprite. La familia conserva tres bandas, placa exterior, canal de servicio oscuro y labio interior. Los seis tramos tienen longitudes de 1, 2 y 3 celdas, con orientación horizontal y vertical. La esquina ocupa una celda.
+La [referencia generada](../design/art/references/environment/perimeter/reference/frame-source.png), su [prompt](../design/art/references/environment/perimeter/reference/frame-source.prompt.txt) y los [recortes](../design/art/references/environment/perimeter/reference/frame-source.import.json) documentan la producción con ImageGen y la reducción en Aseprite. La familia conserva tres bandas, placa exterior, canal de servicio oscuro y labio interior. Los seis tramos tienen longitudes de 1, 2 y 3 celdas, con orientación horizontal y vertical. La esquina ocupa una celda.
 
-La fuente única [perimeter.aseprite](../art_files/themes/park/perimeter/perimeter.aseprite)
+La fuente única [perimeter.aseprite](../design/art/themes/park/perimeter/perimeter.aseprite)
 usa canvas de 128×128, un frame y ningún tag. Los grupos raíz son `horizontal`,
 `vertical`, `corner`, `lights` y `glow`. Cada uno contiene grupos `MxN`, donde cada
 unidad son 32 px, y cada capa hija es una pieza o variante con nombre único en
@@ -205,4 +206,4 @@ Los tramos no contienen luces. Las lámparas horizontal y vertical se dibujan so
 
 La presentación añade una sombra negra suave a partir del alpha de los módulos del terreno, desplazada solo hacia abajo. Se dibuja sobre las pantallas y detrás de todas las tiles, sin desplazamiento horizontal ni modificación de sus fuentes. La primera prueba usa cuatro pasos de 4 px con opacidades decrecientes. Las siluetas transparentes de las repisas conservan sus huecos.
 
-Las lámparas del borde superior usan una [máscara editable de halo](../art_files/themes/park/perimeter/perimeter.aseprite), en `glow/4x2`, de 128×64 px. El renderer aplica color ámbar y mezcla aditiva, conservando el tubo luminoso por encima. El halo queda recortado al límite exterior superior del marco. El exportador añade `environment-lighting.png` a `environment.atlas`. La intensidad final se valida jugando. La dirección variable de sombras según focos queda como posibilidad por explorar.
+Las lámparas del borde superior usan una [máscara editable de halo](../design/art/themes/park/perimeter/perimeter.aseprite), en `glow/4x2`, de 128×64 px. El renderer aplica color ámbar y mezcla aditiva, conservando el tubo luminoso por encima. El halo queda recortado al límite exterior superior del marco. El exportador añade `environment-lighting.png` a `environment.atlas`. La intensidad final se valida jugando. La dirección variable de sombras según focos queda como posibilidad por explorar.
