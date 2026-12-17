@@ -15,6 +15,7 @@ from pathlib import Path
 
 
 ROOT = Path(__file__).resolve().parents[1]
+ART_ROOT = (ROOT / "art_files").resolve()
 DESIGN_DIR = ROOT / "art_files" / "stages" / "rooms"
 OUTPUT_DIR = ROOT / "assets" / "data" / "rooms"
 GID_MASK = 0x1FFFFFFF
@@ -448,6 +449,15 @@ def read_tileset_materials(map_root, source_path):
     return materials
 
 
+def visual_source_path(path):
+    """Keep portable authoring paths when art_files is an external symlink."""
+    if path.is_relative_to(ART_ROOT):
+        return (Path("art_files") / path.relative_to(ART_ROOT)).as_posix()
+    if path.is_relative_to(ROOT):
+        return path.relative_to(ROOT).as_posix()
+    raise ValueError("Visual source must be inside the project or art_files: " + str(path))
+
+
 def read_visual_layers(root, source, width, height):
     groups = {name: root.findall("group[@name='" + name + "']") for name in ("bg_props", "fg_props")}
     grouped = any(groups.values())
@@ -475,8 +485,7 @@ def read_visual_layers(root, source, width, height):
     definitions = {}
     for reference in root.findall("tileset"):
         path = (source.parent / reference.get("source")).resolve() if reference.get("source") else source
-        if not path.is_relative_to(ROOT):
-            raise ValueError("Tileset must be inside the project")
+        visual_source_path(path)
         tileset = ET.parse(path).getroot() if reference.get("source") else reference
         image = tileset.find("image")
         if image is None:
@@ -514,14 +523,14 @@ def read_visual_layers(root, source, width, height):
                         if int(tileset.get("spacing", "0")) or int(tileset.get("margin", "0")):
                             raise ValueError("Visual tilesets require zero margin and spacing")
                         image_path = (path.parent / image.get("source")).resolve()
-                        if not image_path.is_relative_to(ROOT) or not image_path.is_file():
-                            raise ValueError("Tileset image must exist inside the project: " + str(image_path))
+                        relative = visual_source_path(image_path)
+                        if not image_path.is_file():
+                            raise ValueError("Tileset image must exist: " + str(image_path))
                         data = image_path.read_bytes()
                         if data[:8] != b"\x89PNG\r\n\x1a\n" or struct.unpack(">II", data[16:24]) != (int(image.get("width")), int(image.get("height"))):
                             raise ValueError("Invalid visual PNG dimensions: " + str(image_path))
                         if (local % columns + 1) * WORLD_TILE_PIXELS > int(image.get("width")) or (local // columns + 1) * WORLD_TILE_PIXELS > int(image.get("height")):
                             raise ValueError("Visual tile is outside its image")
-                        relative = image_path.relative_to(ROOT).as_posix()
                         if relative not in images:
                             images.append(relative)
                         palette.append({"image": images.index(relative), "x": local % columns * WORLD_TILE_PIXELS, "y": local // columns * WORLD_TILE_PIXELS})

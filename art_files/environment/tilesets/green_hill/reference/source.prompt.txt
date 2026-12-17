@@ -1,6 +1,0 @@
-Generated 4x4 sheet inspired by Green Hill: scalloped green grass, orange/brown
-checker earth, tropical decorations. Simplified hand-drawn side view, broad colors.
-Top two rows: upper corners, repeating top, earth fill, side walls, decorated fill,
-shallow isolated platform. Bottom rows: sunflower, fern, bush, rock, palm,
-arrow sign, red flower, grass. No Sonic characters or logos.
-Adapted in Aseprite into eight 16px terrain tiles and eight 32px props.

@@ -1,5 +1,0 @@
-Generated 4x4 sheet for a simplified hand-drawn abandoned R&D theme park.
-Top two rows: purple metal terrain, cream platform tops, occasional amber markings.
-Bottom rows: vent, copper pipe, rabbit park sign, lamp, moss, vine, crate, terminal.
-Orthographic side view, broad flat colors, few details, transparent outside sprites.
-Adapted in Aseprite into eight 16px terrain tiles and eight 32px props.

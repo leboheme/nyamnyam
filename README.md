@@ -14,6 +14,18 @@ See the [legacy campaign reference](docs/LEGACY_GAME_DESIGN.md) and the [revamp 
 
 ## Build
 
+Runtime assets in `assets/` are versioned; editable sources in `art_files` are
+local and ignored by Git. To edit or export art and rooms, link your source folder
+at the repository root before running the authoring commands:
+
+```bash
+ln -s "/path/to/Art/NyamNyam" art_files
+```
+
+Keep the complete source tree together so Tiled's relative references remain valid.
+On iCloud Drive, keep the folder downloaded for offline editing and exports.
+Building the game from existing runtime assets does not require the source folder.
+
 ```bash
 ./gradlew :desktop:run
 make compile
