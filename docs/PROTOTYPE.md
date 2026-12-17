@@ -48,7 +48,7 @@ restart
 
 ## Sala de prácticas
 
-Cada run de `area_01` empieza en `intro`, una sala despejada con un muñeco que patrulla de lado a lado. La salida se puede usar desde el inicio. F10 muestra la caja corporal, las zonas vulnerables y la resistencia sobre cada criatura en dientes enteros, redondeados hacia arriba. El muñeco muestra `INF`.
+Cada run de `the_lobby` empieza en `intro`, una sala despejada con un muñeco que patrulla de lado a lado. La salida se puede usar desde el inicio. F10 muestra la caja corporal, las zonas vulnerables y la resistencia sobre cada criatura en dientes enteros, redondeados hacia arriba. El muñeco muestra `INF`.
 
 En Intro, usar el [contrato de controles](REMAKE_DIRECTION.md#controles-y-consola) para comprobar que se puede correr hacia un lado y disparar al contrario, también en el aire. Probar el disparo táctil en la dirección de la mirada y que la interacción de teclado no dispara ni salta.
 
@@ -107,7 +107,7 @@ La primera integración sustituye el fondo legacy y las figuras del terreno por 
 
 La pasada incorpora 20 módulos nativos en Aseprite, un catálogo de autoría y un exportador que valida IDs, dimensiones, peso y piezas de relleno antes de reemplazar assets. La composición estática de intro se obtiene de las colocaciones del compositor de Java y se revisa con Nyam a escala nativa.
 
-Una inspección temporal fuera del repositorio verificó 700 composiciones, las siete rooms de area_01 con 100 seeds cada una: cobertura completa, ausencia de solapes, material compatible, repetibilidad y recuperación de la composición tras cambiar y restaurar una celda. Build Gradle completo correcto. Pendiente prueba manual del aspecto en movimiento, contraste, repisas, cantos asistidos y reentrada. El fondo y el perímetro se conservan para iteraciones separadas.
+Una inspección temporal fuera del repositorio verificó 700 composiciones, las siete rooms de the_lobby con 100 seeds cada una: cobertura completa, ausencia de solapes, material compatible, repetibilidad y recuperación de la composición tras cambiar y restaurar una celda. Build Gradle completo correcto. Pendiente prueba manual del aspecto en movimiento, contraste, repisas, cantos asistidos y reentrada. El fondo y el perímetro se conservan para iteraciones separadas.
 
 ### Pantallas de fondo de 1×1 m
 
@@ -125,7 +125,7 @@ Ajustadas las fuentes Aseprite de paisaje y máscara, sin cambios de código o g
 
 Integrada una familia Aseprite de tramos horizontales y verticales de 1, 2 y 3 tiles, esquina y lámparas separadas. La adaptación procede de arte generado y reducido en Aseprite. El reparto de estructura usa seed, mientras las luces mantienen separación y fase regulares desde el catálogo.
 
-Inspección temporal fuera del repositorio de 700 composiciones, las siete rooms de area_01 con 100 seeds: cobertura exacta del perímetro anterior sin solapes, huecos de puertas conservados, repetibilidad y posiciones de lámpara independientes de las tiradas de tramos. Revisada la composición nativa de intro. Build completo y `git diff --check` correctos. Pendiente comprobar jugando esquinas, remates junto a puertas, escala de las luces y continuidad en gallery. No se lanzó la aplicación.
+Inspección temporal fuera del repositorio de 700 composiciones, las siete rooms de the_lobby con 100 seeds: cobertura exacta del perímetro anterior sin solapes, huecos de puertas conservados, repetibilidad y posiciones de lámpara independientes de las tiradas de tramos. Revisada la composición nativa de intro. Build completo y `git diff --check` correctos. Pendiente comprobar jugando esquinas, remates junto a puertas, escala de las luces y continuidad en gallery. No se lanzó la aplicación.
 
 ### Sombras y lámparas superiores
 
@@ -165,7 +165,7 @@ pasa también `:core:compileJava`.
 
 ### Prueba de intro con tileset manual
 
-`make compile-room` compila solo `area_01/1x1/intro` como `previewRoom`.
+`make compile-room` compila solo `the_lobby/1x1/intro` como `previewRoom`.
 Se verifican por inspección la conservación de las celdas pintadas y de todas las
 máscaras físicas, así como la copia de las imágenes referenciadas. JShell carga
 la room versión 3, encuentra el spawn inicial y genera una sola sala con seed 42.
@@ -176,7 +176,7 @@ saltos, props, captura/burbujas y perímetro dentro de intro.
 
 ### Migración completa al tileset manual de Earm
 
-Las seis rooms restantes de `area_01` pasan a `tiles`, `props` y `collision`.
+Las seis rooms restantes de `the_lobby` pasan a `tiles`, `props` y `collision`.
 La igualdad de cada cara física antes/después se comprueba cargando ambos
 catálogos con `RoomLoader`, además de los spawns iniciales y todas las llegadas.
 Enemigos, conectores, portales, emisores y atractores conservan su autoría.
@@ -238,8 +238,8 @@ seleccionan PARK; sus rutas runtime existen. Pendiente: revisión visual jugando
 ### Terminología de áreas
 
 El catálogo pasa de world a area: clases AreaConfig/AreaLoader/AreaDefinition,
-`rooms/area_01`, paquetes `data/areas/` con formato `nyam-area` versión 2 y comando
-`make compile-area AREA=area_01`. Se conserva el contenido exacto del catálogo,
+`rooms/the_lobby`, paquetes `data/areas/` con formato `nyam-area` versión 2 y comando
+`make compile-area AREA=the_lobby`. Se conserva el contenido exacto del catálogo,
 cambiando únicamente formato y prefijo de las imágenes empaquetadas.
 Verificación: compilación de las siete rooms, build completo, llegadas por todos
 los conectores, 30 seeds, apertura por consola y selección/fallback PARK. Las

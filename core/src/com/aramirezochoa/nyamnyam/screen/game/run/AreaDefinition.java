@@ -2,7 +2,7 @@ package com.aramirezochoa.nyamnyam.screen.game.run;
 
 /** Provisional code-side area presentation; unknown areas use the park. */
 public enum AreaDefinition {
-    AREA_01("area_01", EnvironmentTheme.PARK);
+    THE_LOBBY("the_lobby", EnvironmentTheme.PARK);
 
     private final String id;
     private final EnvironmentTheme environment;

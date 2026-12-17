@@ -36,10 +36,10 @@ promote-stages:
 	python3 tools/promote_stages.py $(STAGES)
 
 compile-room:
-	python3 tools/compile_area.py $(if $(ROOM),area_01 --room "$(ROOM)",--all) --force
+	python3 tools/compile_area.py $(if $(ROOM),the_lobby --room "$(ROOM)",--all) --force
 
 compile-area:
-	@if [ -z "$(AREA)" ]; then echo 'Usage: make compile-area AREA=area_01'; exit 2; fi
+	@if [ -z "$(AREA)" ]; then echo 'Usage: make compile-area AREA=the_lobby'; exit 2; fi
 	python3 tools/compile_area.py $(AREA) $(if $(FORCE),--force,)
 
 compile-tiles:

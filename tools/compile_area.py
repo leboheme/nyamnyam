@@ -45,8 +45,8 @@ def compile_definition(area, room_filter=None):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("area", nargs="?", help="Area folder name, for example area_01")
-    parser.add_argument("--all", action="store_true", help="Compile every area_* authoring folder")
+    parser.add_argument("area", nargs="?", help="Area folder name, for example the_lobby")
+    parser.add_argument("--all", action="store_true", help="Compile every area folder containing 1x1 or 1x2 rooms")
     parser.add_argument("--force", action="store_true", help="Replace the compiled area JSON")
     parser.add_argument("--room", help="Compile only this room path and run it as a single-room preview")
     args = parser.parse_args()
@@ -54,9 +54,10 @@ def main():
         parser.error("--room requires one explicit area")
     if args.all == bool(args.area):
         parser.error("Specify a area folder or --all")
-    areas = sorted(path.name for path in DESIGN_DIR.glob("area_*") if path.is_dir()) if args.all else [args.area]
+    areas = sorted(path.name for path in DESIGN_DIR.iterdir()
+                   if path.is_dir() and any((path / size).is_dir() for size in ("1x1", "1x2"))) if args.all else [args.area]
     if not areas:
-        parser.error("No area_* authoring folders found")
+        parser.error("No area authoring folders found")
     compiled = []
     for area in areas:
         if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_-]*", area):

@@ -24,7 +24,7 @@ public final class SeedCommand implements DebugCommand {
         try {
             long seed = Long.parseLong(arguments[0]);
             loader.accept(seed);
-            return "Started area_01 with seed " + seed;
+            return "Started the_lobby with seed " + seed;
         } catch (NumberFormatException exception) {
             return "Invalid seed: " + arguments[0];
         } catch (RuntimeException exception) {
