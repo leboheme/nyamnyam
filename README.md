@@ -73,29 +73,35 @@ make compile-tilesets TILESET=green_hill
 exporters sequentially, then exports the layered tile themes and the manual Tiled sheets. The existing
 exporters update the runtime files in `assets/data/game/`.
 
-`compile-tiles` exports all `art_files/environment/themes/<theme>/<theme>.aseprite`
+`compile-tiles` exports all `art_files/legacy/themes/<theme>/<theme>.aseprite`
 sources, or just `THEME`. Each source has one 32×32 frame and piece layers grouped
 under `base`, `border` and `collision`. Hidden piece layers are exported too.
 It generates `tiles.png`, a LibGDX `tiles.atlas` and `tiles.json` with piece IDs,
 families and coordinates in `assets/data/game/themes/<theme>/`. The generated theme index is loaded by
 `MediaManager.GAME`; rooms choose their visual theme with `terrainTheme` (default `rd`).
 Optional `catalog.json` beside the Aseprite defines `baseWeights` by layer ID.
-See the [R&D art study](art_files/environment/themes/rd/README.md).
+See the [R&D art study](art_files/legacy/themes/rd/README.md).
 
 `compile-tilesets` exports shared art sheets from the Aseprite sources in
-`art_files/stages/tilesets/<theme>/props.aseprite`, placing its PNG and external TSX beside
+`art_files/themes/<theme>/props.aseprite`, placing its PNG and external TSX beside
 it. Each source combines terrain and decoration on a single sheet, with editable
 layers `tiles` and `props`. The room compiler resolves TSX images and packages them for the authored visual
 groups `bg_props` and `fg_props`; `collision` remains independent.
 Optional `creatures.aseprite` in the same folder exports editor thumbnails while
 preserving species metadata in `creatures.tsx`.
-See the [manual tileset workflow](art_files/environment/tilesets/README.md).
+See the [manual tileset workflow](art_files/references/tilesets/README.md).
 
 `make compile-room` compiles all authored worlds again. All seven `world_01`
 rooms use the shared manual art tileset. To isolate one room temporarily, use
 `make compile-room ROOM=1x1/intro`; rerun without `ROOM` to restore the full world.
 `make compile-world WORLD=world_01 FORCE=1` recompiles one complete world.
 
-Start new rooms from `art_files/stages/rooms/template_1x1.tmx` or
+Start new rooms from `art_files/rooms/templates/template_1x1.tmx` or
 `template_1x2.tmx`; see the [room authoring steps](docs/REMAKE_DIRECTION.md#crear-una-room-desde-plantilla)
 for destination paths, layers, objects and door slots.
+
+The external art tree uses `actors/`, `themes/`, `rooms/`, `references/` and
+`legacy/`. Room templates are in `art_files/rooms/templates/`; theme art lives in
+`art_files/themes/<theme>/`. Environment themes export to
+`assets/data/game/environments/<theme>/` and are selected per world in
+`WorldDefinition` (default `PARK`).

@@ -1,6 +1,6 @@
 package com.aramirezochoa.nyamnyam.screen.game.room;
 
-import com.badlogic.gdx.Gdx;
+import com.badlogic.gdx.files.FileHandle;
 import com.aramirezochoa.nyamnyam.media.MediaManager;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.graphics.g2d.TextureAtlas;
@@ -18,12 +18,12 @@ public final class RoomRenderer {
     private final RoomVisualRenderer visual;
 
     public RoomRenderer(TextureAtlas environment, RoomTileCatalog catalog, long seed, Set<String> linkedSlots,
-                        RoomVisualConfig visual, MediaManager media) {
+                        RoomVisualConfig visual, MediaManager media, FileHandle perimeterCatalog) {
         this.visual = visual == null ? null : new RoomVisualRenderer(visual, media);
         this.catalog=catalog; this.seed=seed;
         background=new RoomBackgroundRenderer(environment);
         perimeter=new RoomPerimeterRenderer(environment,
-                Gdx.files.internal("data/game/environment-perimeter.json"),seed^0x5041524bL,linkedSlots);
+                perimeterCatalog,seed^0x5041524bL,linkedSlots);
     }
 
     public void renderForeground(RoomInstance room, SpriteBatch batch) {

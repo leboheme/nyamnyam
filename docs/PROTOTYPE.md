@@ -221,3 +221,16 @@ píxeles de las diez piezas antes de retirar las fuentes separadas, y un caso de
 píxel fuera del recorte produce error con la ruta de grupo/capa. El exportador
 genera atlas y catálogo; los pesos de variantes pasan a ser uniformes (1).
 Las regiones, medidas, halo y separación de luces se conservan.
+
+### Fuentes por tema y entorno del mundo
+
+Las fuentes externas se reorganizan en actors/themes/rooms/references/legacy.
+Se verifican 125 referencias XML existentes y la igualdad de todos los PNG antes
+y después del movimiento. Las siete rooms conservan el paquete runtime; las
+plantillas compilan desde `rooms/templates/`. El entorno Park se exporta bajo
+`data/game/environments/park/`, conservando exactamente los siete archivos runtime.
+
+Verificación: exportación completa, compilación del mundo, build completo, carga
+de rooms y versiones anteriores, llegadas por conectores y 30 seeds. La creación
+de piso, la apertura de intro desde consola y el fallback para mundos nuevos
+seleccionan PARK; sus rutas runtime existen. Pendiente: revisión visual jugando.

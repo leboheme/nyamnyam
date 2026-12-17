@@ -7,7 +7,7 @@ import xml.etree.ElementTree as ET
 import zlib
 
 ROOT = Path(__file__).resolve().parents[1]
-TARGET = ROOT / 'art_files/stages/room-tools'
+TARGET = ROOT / 'art_files/legacy/room-tools'
 
 
 def write_png(path, width, height, pixels):

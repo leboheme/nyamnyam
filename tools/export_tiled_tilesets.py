@@ -10,7 +10,7 @@ import tempfile
 import xml.etree.ElementTree as ET
 
 ROOT = Path(__file__).resolve().parents[1]
-SOURCE = ROOT / 'art_files/stages/tilesets'
+SOURCE = ROOT / 'art_files/themes'
 
 
 def main():

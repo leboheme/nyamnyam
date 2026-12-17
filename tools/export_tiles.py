@@ -11,7 +11,7 @@ import subprocess
 import tempfile
 
 ROOT = Path(__file__).resolve().parents[1]
-SOURCE = ROOT / 'art_files/environment/themes'
+SOURCE = ROOT / 'art_files/legacy/themes'
 TARGET = ROOT / 'assets/data/game/themes'
 
 

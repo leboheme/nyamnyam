@@ -16,7 +16,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 ART_ROOT = (ROOT / "art_files").resolve()
-DESIGN_DIR = ROOT / "art_files" / "stages" / "rooms"
+DESIGN_DIR = ROOT / "art_files" / "rooms"
 OUTPUT_DIR = ROOT / "assets" / "data" / "rooms"
 GID_MASK = 0x1FFFFFFF
 MATERIAL_CODES = {"solid": "s", "platform": "p", "slab": "l", "upper_half": "h"}

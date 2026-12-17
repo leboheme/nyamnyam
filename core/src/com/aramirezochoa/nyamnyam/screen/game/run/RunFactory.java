@@ -21,7 +21,9 @@ public class RunFactory {
 
     public FloorState createGeneratedFloor(long seed, String worldName) {
         WorldConfig world = new WorldLoader().load(worldName);
-        return new RoomGenerator(roomLoader, world).generate(seed);
+        FloorState floor = new RoomGenerator(roomLoader, world).generate(seed);
+        floor.setEnvironment(WorldDefinition.environmentFor(worldName));
+        return floor;
     }
 
     public FloorState createGeneratedFloor(long seed) {
@@ -38,7 +40,8 @@ public class RunFactory {
                 String name = path.substring(path.lastIndexOf('/') + 1);
                 String qualifiedPath = worldName + "/" + path;
                 if (query.equals(name) || query.equals(path) || query.equals(qualifiedPath)) {
-                    matches.put(qualifiedPath, new DebugRoom(entry.getValue(), world.theme));
+                    matches.put(qualifiedPath, new DebugRoom(entry.getValue(), world.theme,
+                            WorldDefinition.environmentFor(worldName)));
                 }
             }
         }
@@ -55,9 +58,10 @@ public class RunFactory {
         RoomInstance room = roomLoader.create(definition.config(), path, null);
         room.setAppearance(RoomMaterial.SOLID, definition.theme());
         FloorState floor = new FloorState();
+        floor.setEnvironment(definition.environment());
         floor.addRoom(path, room, 0, 0);
         return floor;
     }
 
-    private record DebugRoom(RoomConfig config, RoomAppearance theme) { }
+    private record DebugRoom(RoomConfig config, RoomAppearance theme, EnvironmentTheme environment) { }
 }

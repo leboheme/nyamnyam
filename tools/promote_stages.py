@@ -8,7 +8,7 @@ from pathlib import Path
 
 
 ROOT = Path(__file__).resolve().parents[1]
-DESIGN_DIR = ROOT / "art_files" / "stages" / "tmx"
+DESIGN_DIR = ROOT / "art_files" / "legacy" / "tmx"
 RUNTIME_DIR = ROOT / "assets" / "data" / "stages"
 IMAGE_SOURCE = re.compile(r'(<image\b[^>]*\bsource=")([^"]+)(")')
 

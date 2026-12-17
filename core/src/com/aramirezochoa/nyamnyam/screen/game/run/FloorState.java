@@ -8,6 +8,7 @@ public class FloorState {
 
     private final Array<PlacedRoom> rooms = new Array<PlacedRoom>();
     private final long seed;
+    private EnvironmentTheme environment = EnvironmentTheme.PARK;
     private int currentRoomIndex;
 
     public FloorState() { this(0); }
@@ -15,6 +16,10 @@ public class FloorState {
     public FloorState(long seed) { this.seed = seed; }
 
     public long getSeed() { return seed; }
+
+    public EnvironmentTheme getEnvironment() { return environment; }
+
+    void setEnvironment(EnvironmentTheme environment) { this.environment = environment; }
 
     public Array<PlacedRoom> getRooms() {
         return rooms;

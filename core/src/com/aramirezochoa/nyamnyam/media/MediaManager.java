@@ -1,6 +1,7 @@
 package com.aramirezochoa.nyamnyam.media;
 
 import com.aramirezochoa.nyamnyam.DataManager;
+import com.aramirezochoa.nyamnyam.screen.game.run.EnvironmentTheme;
 import com.aramirezochoa.nyamnyam.input.InputManager;
 import com.aramirezochoa.nyamnyam.screen.menu.MenuAction;
 import com.badlogic.gdx.Gdx;
@@ -61,7 +62,9 @@ public enum MediaManager {
         @Override
         public void loadAssets(AssetManager manager) {
             manager.load("data/game/game.atlas", TextureAtlas.class);
-            manager.load("data/game/environment.atlas", TextureAtlas.class);
+            for (EnvironmentTheme environment : EnvironmentTheme.values()) {
+                manager.load(environment.getAtlasPath(), TextureAtlas.class);
+            }
             for (com.badlogic.gdx.utils.JsonValue theme : new com.badlogic.gdx.utils.JsonReader()
                     .parse(Gdx.files.internal("data/game/themes/catalog.json")).require("themes")) {
                 manager.load("data/game/themes/" + theme.asString() + "/tiles.atlas", TextureAtlas.class);
