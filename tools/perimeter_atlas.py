@@ -1,4 +1,4 @@
-"""Compile frame strips and independent lamp overlays from the park perimeter catalog."""
+"""Compile perimeter layers and derive runtime metadata from their size groups."""
 
 import json
 from pathlib import Path
@@ -7,58 +7,66 @@ import tempfile
 
 
 def compile_perimeter(aseprite, source):
-    catalog = json.loads((source / 'catalog.json').read_text(encoding='utf-8'))
-    if catalog['version'] != 1 or catalog['tilePixels'] != 32:
-        raise SystemExit('Expected perimeter catalog version 1 with 32 px cells')
-    entries = []
-    for axis in ('horizontal', 'vertical'):
-        fallback = False
-        for piece in catalog[axis]:
-            length = piece['length']
-            if type(length) is not int or length < 1 or not 0 < piece['weight'] < float('inf'):
-                raise SystemExit(f'Invalid perimeter segment: {piece}')
-            width, height = (length * 32, 32) if axis == 'horizontal' else (32, length * 32)
-            entries.append((piece, width, height))
-            fallback |= length == 1
-        if not fallback:
-            raise SystemExit(f'Perimeter {axis} requires a one-cell fallback')
-    entries.append((catalog['corner'], 32, 32))
-    for axis in ('horizontal', 'vertical'):
-        entries.append((catalog['lights'][axis], 32, 32))
-    spacing, offset = catalog['lights']['spacingTiles'], catalog['lights']['offsetTiles']
-    if type(spacing) is not int or spacing < 1 or type(offset) is not int or not 0 <= offset < spacing:
-        raise SystemExit('Perimeter lights need a positive integer spacing and an offset within that spacing')
-    ids = set()
-    sources = []
-    for piece, _, _ in entries:
-        name = piece['id']
-        if not isinstance(name, str) or not name or any(c not in 'abcdefghijklmnopqrstuvwxyz0123456789_' for c in name) or name in ids:
-            raise SystemExit(f'Invalid or repeated perimeter ID: {name}')
-        if piece['source'] != name + '.aseprite' or not (source / piece['source']).is_file():
-            raise SystemExit(f'Missing or inconsistent perimeter source: {name}')
-        ids.add(name)
-        sources.append(str(source / piece['source']))
     with tempfile.TemporaryDirectory(prefix='perimeter-export-') as temporary:
-        image = Path(temporary) / 'environment-perimeter.png'
-        metadata = Path(temporary) / 'frames.json'
-        subprocess.run([aseprite, '-b', *sources, '--sheet', str(image), '--sheet-type', 'packed',
-                        '--data', str(metadata), '--format', 'json-array', '--filename-format', '{title}'], check=True)
+        folder = Path(temporary)
+        subprocess.run([aseprite, '-b', '--script-param', 'source=' + str(source / 'perimeter.aseprite'),
+                        '--script-param', 'output=' + temporary, '--script',
+                        str(Path(__file__).with_name('export_perimeter_layers.lua'))], check=True)
+        entries = json.loads((folder / 'pieces.json').read_text(encoding='utf-8'))
+        catalog = {'version': 1, 'tilePixels': 32, 'horizontal': [], 'vertical': [],
+                   'lights': {'spacingTiles': 8, 'offsetTiles': 4}}
+        pieces = []
+        glow = None
+        for entry in entries:
+            name, kind, width, height = (entry[key] for key in ('id', 'kind', 'width', 'height'))
+            if kind == 'glow':
+                if glow is not None or (width, height) != (128, 64):
+                    raise SystemExit('Expected one 4x2 glow layer')
+                glow = entry
+                continue
+            piece = {'id': name, 'region': 'ENV_PERIMETER_' + name.upper()}
+            if kind in ('horizontal', 'vertical'):
+                if (height if kind == 'horizontal' else width) != 32:
+                    raise SystemExit('Perimeter strips must be one cell thick: ' + name)
+                piece.update(length=(width if kind == 'horizontal' else height) // 32, weight=1)
+                catalog[kind].append(piece)
+            elif kind == 'corner':
+                if 'corner' in catalog or (width, height) != (32, 32):
+                    raise SystemExit('Expected one 1x1 corner layer')
+                catalog['corner'] = piece
+            elif kind == 'lights':
+                if name not in ('light_horizontal', 'light_vertical') or (width, height) != (32, 32):
+                    raise SystemExit('Expected 1x1 light_horizontal and light_vertical layers')
+                catalog['lights'][name.removeprefix('light_')] = piece
+            pieces.append(entry)
+        for axis in ('horizontal', 'vertical'):
+            if not any(piece['length'] == 1 for piece in catalog[axis]):
+                raise SystemExit('Perimeter requires a one-cell fallback for ' + axis)
+            if axis not in catalog['lights']:
+                raise SystemExit('Missing perimeter light: ' + axis)
+        if 'corner' not in catalog or glow is None:
+            raise SystemExit('Missing perimeter corner or glow')
+
+        image, metadata = folder / 'environment-perimeter.png', folder / 'frames.json'
+        subprocess.run([aseprite, '-b', *[str(folder / (entry['id'] + '.aseprite')) for entry in pieces],
+                        '--sheet', str(image), '--sheet-type', 'packed', '--data', str(metadata),
+                        '--format', 'json-array', '--filename-format', '{title}'], check=True)
         data = json.loads(metadata.read_text(encoding='utf-8'))
         frames = {frame['filename']: frame for frame in data['frames']}
-        if len(data['frames']) != len(entries) or set(frames) != ids:
-            raise SystemExit('Perimeter sources must each have exactly one frame')
+        if len(frames) != len(pieces):
+            raise SystemExit('Incorrect perimeter export frame count')
         size = data['meta']['size']
         page = ['environment-perimeter.png', f"size: {size['w']},{size['h']}",
                 'format: RGBA8888', 'filter: Nearest,Nearest', 'repeat: none']
-        for piece, width, height in entries:
-            frame = frames[piece['id']]
-            if frame['sourceSize'] != {'w': width, 'h': height} or frame['trimmed'] or frame['rotated']:
-                raise SystemExit(f"Incorrect perimeter canvas: {piece['id']}, expected {width}x{height}")
-            rect = frame['frame']
-            region = 'ENV_PERIMETER_' + piece['id'].upper()
-            page.extend([region, '  rotate: false', f"  xy: {rect['x']}, {rect['y']}",
-                         f'  size: {width}, {height}', f'  orig: {width}, {height}',
-                         '  offset: 0, 0', '  index: -1'])
-            piece.pop('source')
-            piece['region'] = region
-        return '\n'.join(page), image.read_bytes(), catalog
+        for entry in pieces:
+            rect = frames[entry['id']]['frame']
+            width, height = entry['width'], entry['height']
+            page.extend(['ENV_PERIMETER_' + entry['id'].upper(), '  rotate: false',
+                         f"  xy: {rect['x']}, {rect['y']}", f'  size: {width}, {height}',
+                         f'  orig: {width}, {height}', '  offset: 0, 0', '  index: -1'])
+        lighting = '\n'.join(['environment-lighting.png', 'size: 128,64', 'format: RGBA8888',
+                              'filter: Nearest,Nearest', 'repeat: none', 'ENV_LIGHT_GLOW',
+                              '  rotate: false', '  xy: 0, 0', '  size: 128, 64',
+                              '  orig: 128, 64', '  offset: 0, 0', '  index: 0'])
+        return ('\n'.join(page), image.read_bytes(), catalog, lighting,
+                (folder / (glow['id'] + '.png')).read_bytes())

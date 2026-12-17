@@ -180,14 +180,29 @@ El exportador de entorno también genera `environment-displays.png` y `environme
 
 ### Marco modular y luces independientes
 
-La [referencia generada](../art_files/environment/perimeter/reference/frame-source.png), su [prompt](../art_files/environment/perimeter/reference/frame-source.prompt.txt) y los [recortes](../art_files/environment/perimeter/reference/frame-source.import.json) documentan la producción con ImageGen y la reducción en Aseprite. La familia conserva tres bandas, placa exterior, canal de servicio oscuro y labio interior. Las seis fuentes de tramos tienen longitudes de 1, 2 y 3 celdas, con orientación horizontal y vertical. La fuente de esquina ocupa una celda.
+La [referencia generada](../art_files/environment/perimeter/reference/frame-source.png), su [prompt](../art_files/environment/perimeter/reference/frame-source.prompt.txt) y los [recortes](../art_files/environment/perimeter/reference/frame-source.import.json) documentan la producción con ImageGen y la reducción en Aseprite. La familia conserva tres bandas, placa exterior, canal de servicio oscuro y labio interior. Los seis tramos tienen longitudes de 1, 2 y 3 celdas, con orientación horizontal y vertical. La esquina ocupa una celda.
 
-El [catálogo de autoría](../art_files/environment/perimeter/catalog.json) declara los diseños, longitudes y pesos de cada eje, la esquina y los overlays de lámpara. Cada fuente contiene un frame sin recorte. Un tramo horizontal de N celdas mide N×32 por 32 px y uno vertical 32 por N×32 px. Una pieza de una celda por eje garantiza que se pueden cerrar todos los tramos. Añadir otra variante o longitud requiere arte y catálogo, seguido de `python3 tools/export_environment.py`, sin registrar IDs en Java.
+La fuente única [perimeter.aseprite](../art_files/environment/perimeter/perimeter.aseprite)
+usa canvas de 128×128, un frame y ningún tag. Los grupos raíz son `horizontal`,
+`vertical`, `corner`, `lights` y `glow`. Cada uno contiene grupos `MxN`, donde cada
+unidad son 32 px, y cada capa hija es una pieza o variante con nombre único en
+`snake_case`. El exportador corta siempre desde `(0,0)` hasta `M×32,N×32`, conserva
+la transparencia y rechaza cualquier píxel visible fuera de ese rectángulo, indicando
+grupo y capa. Incluye las capas ocultas sin mezclarlas entre sí. Las capas usan
+Normal y opacidad completa. No se centra ni recoloca el dibujo.
 
-Los tramos no contienen luces. Las lámparas horizontal y vertical se dibujan sobre canvas transparentes de 32×32 px. La horizontal se ancla en (4,6), dentro de la banda de huecos de la placa, y la vertical en (16,4), dentro del canal lateral. El catálogo define `spacingTiles` y `offsetTiles`, actualmente 8 y 4. La distribución es regular y no depende de la longitud ni del diseño de los tramos. La versión actual coloca lámparas solo en el borde superior, omitiendo posiciones junto a las esquinas. Las fuentes verticales se conservan en el catálogo, pero no se colocan. Esquinas y tramos se reflejan para orientar el labio hacia el interior. El grosor del perímetro y las transiciones conservan sus medidas actuales.
+Los tramos horizontales son `Nx1` y los verticales `1xN`; hace falta una variante
+`1x1` por eje como fallback. Todas las variantes tienen peso 1. `corner/1x1` contiene
+una única esquina; `lights/1x1` conserva las capas `light_horizontal` y
+`light_vertical`; `glow/4x2` contiene una única máscara de halo. Añadir una variante
+consiste en crear una capa en el grupo de tamaño correspondiente, seguido de
+`python3 tools/export_environment.py`, sin registrar IDs en Java ni mantener un
+catálogo de autoría. El catálogo del runtime se genera automáticamente.
+
+Los tramos no contienen luces. Las lámparas horizontal y vertical se dibujan sobre canvas transparentes de 32×32 px. La horizontal se ancla en (4,6), dentro de la banda de huecos de la placa, y la vertical en (16,4), dentro del canal lateral. El exportador fija `spacingTiles=8` y `offsetTiles=4` en el catálogo generado. La distribución es regular y no depende de la longitud ni del diseño de los tramos. La versión actual coloca lámparas solo en el borde superior, omitiendo posiciones junto a las esquinas. Las fuentes verticales se conservan en el catálogo, pero no se colocan. Esquinas y tramos se reflejan para orientar el labio hacia el interior. El grosor del perímetro y las transiciones conservan sus medidas actuales.
 
 ### Sombras verticales y halo de las luces
 
 La presentación añade una sombra negra suave a partir del alpha de los módulos del terreno, desplazada solo hacia abajo. Se dibuja sobre las pantallas y detrás de todas las tiles, sin desplazamiento horizontal ni modificación de sus fuentes. La primera prueba usa cuatro pasos de 4 px con opacidades decrecientes. Las siluetas transparentes de las repisas conservan sus huecos.
 
-Las lámparas del borde superior usan una [máscara editable de halo](../art_files/environment/perimeter/glow.aseprite), de 128×64 px. El renderer aplica color ámbar y mezcla aditiva, conservando el tubo luminoso por encima. El halo queda recortado al límite exterior superior del marco. El exportador añade `environment-lighting.png` a `environment.atlas`. La intensidad final se valida jugando. La dirección variable de sombras según focos queda como posibilidad por explorar.
+Las lámparas del borde superior usan una [máscara editable de halo](../art_files/environment/perimeter/perimeter.aseprite), en `glow/4x2`, de 128×64 px. El renderer aplica color ámbar y mezcla aditiva, conservando el tubo luminoso por encima. El halo queda recortado al límite exterior superior del marco. El exportador añade `environment-lighting.png` a `environment.atlas`. La intensidad final se valida jugando. La dirección variable de sombras según focos queda como posibilidad por explorar.

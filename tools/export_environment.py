@@ -42,11 +42,8 @@ def main():
     landscape, landscape_image, _ = compile_actor_page(
         aseprite, ROOT / 'art_files/environment/background/forest.aseprite',
         'environment-landscape.png', 'ENV_', {'landscape'}, (1152, 512))
-    perimeter, perimeter_image, perimeter_catalog = compile_perimeter(
+    perimeter, perimeter_image, perimeter_catalog, lighting, lighting_image = compile_perimeter(
         aseprite, ROOT / 'art_files/environment/perimeter')
-    lighting, lighting_image, _ = compile_actor_page(
-        aseprite, ROOT / 'art_files/environment/perimeter/glow.aseprite',
-        'environment-lighting.png', 'ENV_LIGHT_', {'glow'}, (128, 64))
     doors, door_image = compile_doors(aseprite)
     # Validate all sources before replacing runtime assets.
     for name, image in [('environment-displays.png', display_image),

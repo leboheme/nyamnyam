@@ -4,47 +4,43 @@
   "horizontal": [
     {
       "id": "horizontal_1",
+      "region": "ENV_PERIMETER_HORIZONTAL_1",
       "length": 1,
-      "weight": 1,
-      "region": "ENV_PERIMETER_HORIZONTAL_1"
+      "weight": 1
     },
     {
       "id": "horizontal_2",
+      "region": "ENV_PERIMETER_HORIZONTAL_2",
       "length": 2,
-      "weight": 2,
-      "region": "ENV_PERIMETER_HORIZONTAL_2"
+      "weight": 1
     },
     {
       "id": "horizontal_3",
+      "region": "ENV_PERIMETER_HORIZONTAL_3",
       "length": 3,
-      "weight": 3,
-      "region": "ENV_PERIMETER_HORIZONTAL_3"
+      "weight": 1
     }
   ],
   "vertical": [
     {
       "id": "vertical_1",
+      "region": "ENV_PERIMETER_VERTICAL_1",
       "length": 1,
-      "weight": 1,
-      "region": "ENV_PERIMETER_VERTICAL_1"
+      "weight": 1
     },
     {
       "id": "vertical_2",
+      "region": "ENV_PERIMETER_VERTICAL_2",
       "length": 2,
-      "weight": 2,
-      "region": "ENV_PERIMETER_VERTICAL_2"
+      "weight": 1
     },
     {
       "id": "vertical_3",
+      "region": "ENV_PERIMETER_VERTICAL_3",
       "length": 3,
-      "weight": 3,
-      "region": "ENV_PERIMETER_VERTICAL_3"
+      "weight": 1
     }
   ],
-  "corner": {
-    "id": "corner",
-    "region": "ENV_PERIMETER_CORNER"
-  },
   "lights": {
     "spacingTiles": 8,
     "offsetTiles": 4,
@@ -56,5 +52,9 @@
       "id": "light_vertical",
       "region": "ENV_PERIMETER_LIGHT_VERTICAL"
     }
+  },
+  "corner": {
+    "id": "corner",
+    "region": "ENV_PERIMETER_CORNER"
   }
 }

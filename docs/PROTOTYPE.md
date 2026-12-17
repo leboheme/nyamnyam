@@ -212,3 +212,12 @@ tres capas de primer plano en orden y textura compartida entre capas, carga real
 con `RoomLoader` de versiones 3 y 4, llegadas por todos los conectores y 30 seeds.
 Build completo y `git diff --check` correctos. Pendiente: comprobar visualmente
 superposiciones de primer plano jugando; no se ha abierto la aplicación.
+
+### Fuente única del perímetro
+
+Se reúnen diez fuentes en `perimeter.aseprite`, con grupos por función y tamaño
+MxN y recorte desde la esquina superior izquierda. Se verifica igualdad exacta de
+píxeles de las diez piezas antes de retirar las fuentes separadas, y un caso de
+píxel fuera del recorte produce error con la ruta de grupo/capa. El exportador
+genera atlas y catálogo; los pesos de variantes pasan a ser uniformes (1).
+Las regiones, medidas, halo y separación de luces se conservan.
