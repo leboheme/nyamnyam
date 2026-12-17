@@ -19,29 +19,29 @@ public class RunFactory {
         this.roomLoader = roomLoader;
     }
 
-    public FloorState createGeneratedFloor(long seed, String worldName) {
-        WorldConfig world = new WorldLoader().load(worldName);
-        FloorState floor = new RoomGenerator(roomLoader, world).generate(seed);
-        floor.setEnvironment(WorldDefinition.environmentFor(worldName));
+    public FloorState createGeneratedFloor(long seed, String areaName) {
+        AreaConfig area = new AreaLoader().load(areaName);
+        FloorState floor = new RoomGenerator(roomLoader, area).generate(seed);
+        floor.setEnvironment(AreaDefinition.environmentFor(areaName));
         return floor;
     }
 
     public FloorState createGeneratedFloor(long seed) {
-        return createGeneratedFloor(seed, "world_01");
+        return createGeneratedFloor(seed, "area_01");
     }
 
     public FloorState createDebugFloor(String query) {
-        WorldLoader loader = new WorldLoader();
+        AreaLoader loader = new AreaLoader();
         Map<String, DebugRoom> matches = new TreeMap<>();
-        for (String worldName : loader.listNames()) {
-            WorldConfig world = loader.load(worldName);
-            for (Map.Entry<String, RoomConfig> entry : world.rooms.entrySet()) {
+        for (String areaName : loader.listNames()) {
+            AreaConfig area = loader.load(areaName);
+            for (Map.Entry<String, RoomConfig> entry : area.rooms.entrySet()) {
                 String path = entry.getKey();
                 String name = path.substring(path.lastIndexOf('/') + 1);
-                String qualifiedPath = worldName + "/" + path;
+                String qualifiedPath = areaName + "/" + path;
                 if (query.equals(name) || query.equals(path) || query.equals(qualifiedPath)) {
-                    matches.put(qualifiedPath, new DebugRoom(entry.getValue(), world.theme,
-                            WorldDefinition.environmentFor(worldName)));
+                    matches.put(qualifiedPath, new DebugRoom(entry.getValue(), area.theme,
+                            AreaDefinition.environmentFor(areaName)));
                 }
             }
         }

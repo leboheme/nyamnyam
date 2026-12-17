@@ -25,11 +25,11 @@ public class Constant {
     public static final float GAME_CAMERA_METERS_WIDTH = 7.5f;
     public static final float GAME_CAMERA_WIDTH = GAME_CAMERA_METERS_WIDTH;
     public static final float GAME_CAMERA_HEIGHT = GAME_CAMERA_WIDTH * SCREEN_HEIGHT / SCREEN_WIDTH;
-    public static final int WORLD_ROOM_TILES_WIDTH = 24;
-    public static final int WORLD_ROOM_TILES_HEIGHT = 12;
+    public static final int AREA_ROOM_TILES_WIDTH = 24;
+    public static final int AREA_ROOM_TILES_HEIGHT = 12;
     public static final float GAMEPLAY_VERTICAL_MARGIN = 0f;
-    public static final float GAMEPLAY_VIEWPORT_WIDTH = (WORLD_ROOM_TILES_WIDTH + 2) * TILE_SIZE;
-    public static final float GAMEPLAY_VIEWPORT_HEIGHT = (WORLD_ROOM_TILES_HEIGHT + 2) * TILE_SIZE;
+    public static final float GAMEPLAY_VIEWPORT_WIDTH = (AREA_ROOM_TILES_WIDTH + 2) * TILE_SIZE;
+    public static final float GAMEPLAY_VIEWPORT_HEIGHT = (AREA_ROOM_TILES_HEIGHT + 2) * TILE_SIZE;
 
     // Game
     public static final Vector2 GRAVITY = new Vector2(0, -16.0f);

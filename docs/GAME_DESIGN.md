@@ -20,33 +20,33 @@ El remake no tiene score: ningún combate, recogida ni otro evento concede punto
 
 ## P1 · Premisa global
 
-Todo sucede en un gigantesco parque temático subterráneo, abandonado hace mucho tiempo. Las criaturas supervivientes de sus diferentes mundos han formado barrios, sociedades y ecosistemas entre las antiguas instalaciones. El parque ya no funciona como tal: sus habitantes han hecho de él su mundo.
+Todo sucede en un gigantesco parque temático subterráneo, abandonado hace mucho tiempo. Las criaturas supervivientes de sus diferentes áreas han formado barrios, sociedades y ecosistemas entre las antiguas instalaciones. El parque ya no funciona como tal: sus habitantes han hecho de él su área.
 
-Nyam es un chiquitín adorable y glotón que habita este lugar. No pretende salvar el mundo, descubrir su origen ni resolver el misterio del parque: simplemente tiene que buscarse la vida. El hambre le empuja a salir; la glotonería es un rasgo de personalidad, no la explicación de todo el universo.
+Nyam es un chiquitín adorable y glotón que habita este lugar. No pretende salvar el área, descubrir su origen ni resolver el misterio del parque: simplemente tiene que buscarse la vida. El hambre le empuja a salir; la glotonería es un rasgo de personalidad, no la explicación de todo el universo.
 
-Se elige un único personaje por run. Nyam, Gluty y Tfly son variantes del protagonista: comparten su lugar en la premisa y el arranque narrativo, con apariencia, personalidad y habilidades propias. No implica que sean compañeros que coexisten ni transformaciones literales de Nyam; no es necesario explicar su relación dentro del mundo.
+Se elige un único personaje por run. Nyam, Gluty y Tfly son variantes del protagonista: comparten su lugar en la premisa y el arranque narrativo, con apariencia, personalidad y habilidades propias. No implica que sean compañeros que coexisten ni transformaciones literales de Nyam; no es necesario explicar su relación dentro del área.
 
 ### Comienzo, tono y narrativa
 
 La primera room de cada run representa el hogar del protagonista. Contiene al personaje, el cadáver de quien había sido su dueño, mentor o cuidador, y algunos drops junto al cuerpo. Su identidad, relación exacta y circunstancias de la muerte quedan abiertas. El tratamiento de esta escena y la intro se resolverán al final del desarrollo; esta premisa no amplía el alcance inmediato del prototipo.
 
-El tono combina criaturas adorables y un mundo hostil, humor absurdo, negro y grotesco, decadencia y caricatura. La narrativa será visual: cinemáticas breves al inicio y al final, escenarios, personajes y detalles ambientales. No habrá conversaciones ni exposición narrativa mediante textos; se conservan los textos funcionales de objetos y gameplay. Mostrar hechos sin explicar necesariamente su significado, confiando en la interpretación del jugador.
+El tono combina criaturas adorables y un área hostil, humor absurdo, negro y grotesco, decadencia y caricatura. La narrativa será visual: cinemáticas breves al inicio y al final, escenarios, personajes y detalles ambientales. No habrá conversaciones ni exposición narrativa mediante textos; se conservan los textos funcionales de objetos y gameplay. Mostrar hechos sin explicar necesariamente su significado, confiando en la interpretación del jugador.
 
 Quién construyó el parque, por qué era subterráneo, qué provocó su abandono, qué existe fuera, el origen del protagonista y su destino final son incógnitas deliberadamente abiertas. No es necesario resolverlas para desarrollar el juego.
 
 Esta premisa sustituye al parque gastronómico operativo y su tour turístico. El folleto, el guía recurrente y la progresión de empleados disfrazados a fauna real dejan de formar parte de la dirección vigente.
 
-## P2 · Mundos y transiciones
+## P2 · Áreas y transiciones
 
-Los mundos representan diferentes barrios y ecosistemas subterráneos del antiguo parque, con libertad temática: calles arcade, cavernas, bosques, zonas tecnológicas, etc. Algunos son salvajes; otros tienen sociedades más civilizadas. Unos conservan las instalaciones originales y otros han sido transformados por sus habitantes. En todos puede haber enfrentamientos. Comparten pasado y geografía sin exigir una apariencia uniforme.
+Las áreas representan diferentes barrios y ecosistemas subterráneos del antiguo parque, con libertad temática: calles arcade, cavernas, bosques, zonas tecnológicas, etc. Algunos son salvajes; otros tienen sociedades más civilizadas. Unos conservan las instalaciones originales y otros han sido transformados por sus habitantes. En todos puede haber enfrentamientos. Comparten pasado y geografía sin exigir una apariencia uniforme.
 
-Las rooms corresponden a antiguos recintos e instalaciones. Los enemigos son habitantes salvajes o civilizados; los bosses, grandes criaturas o habitantes singulares. Comerciantes locales, espacios olvidados y recorridos alternativos encajan en este mundo. La expresión visual del antiguo parque se concretará en el diseño artístico.
+Las rooms corresponden a antiguos recintos e instalaciones. Los enemigos son habitantes salvajes o civilizados; los bosses, grandes criaturas o habitantes singulares. Comerciantes locales, espacios olvidados y recorridos alternativos encajan en este área. La expresión visual del antiguo parque se concretará en el diseño artístico.
 
-La organización del mundo temático y sus rooms se define en P6. Las transiciones pueden usar puertas, persianas, ascensores u otros pasos, sin fijar una presentación única. Los portales podrían ser tecnología heredada del parque, pero esa justificación sigue siendo candidata.
+La organización del área temático y sus rooms se define en P6. Las transiciones pueden usar puertas, persianas, ascensores u otros pasos, sin fijar una presentación única. Los portales podrían ser tecnología heredada del parque, pero esa justificación sigue siendo candidata.
 
-**Posibilidad narrativa:** rutas entre mundos que determinen historias y desenlaces distintos, independientemente de la build. Cada recorrido podría revelar fragmentos del pasado, incluso interpretaciones aparentemente contradictorias. No se fija todavía árbol de rutas, revelaciones ni finales.
+**Posibilidad narrativa:** rutas entre áreas que determinen historias y desenlaces distintos, independientemente de la build. Cada recorrido podría revelar fragmentos del pasado, incluso interpretaciones aparentemente contradictorias. No se fija todavía árbol de rutas, revelaciones ni finales.
 
-Mecánicas de navegación específicas por mundo son posibles; el wrap-around vertical de Bubble Bobble queda como opción temática, no regla universal.
+Mecánicas de navegación específicas por área son posibles; el wrap-around vertical de Bubble Bobble queda como opción temática, no regla universal.
 
 ## P3 · Bosses y manjares
 
@@ -56,7 +56,7 @@ El boss entrega una recompensa gastronómica que afecta a la build. No hay craft
 
 Los chefs funcionan mejor como locales/encuentros especiales, no como requisito para todos los bosses.
 
-Los nombres, criaturas y manjares absurdos se decidirán por mundo.
+Los nombres, criaturas y manjares absurdos se decidirán por área.
 
 | Pool | Identidad |
 | --- | --- |
@@ -81,7 +81,7 @@ Primero, salas independientes que ofrecen objetos. Las situaciones cómicas perm
 
 | Escenario | Función inicial / posibilidades |
 | --- | --- |
-| Tienda | Comida rápida, vending o food truck acorde al mundo; opción común |
+| Tienda | Comida rápida, vending o food truck acorde al área; opción común |
 | Restaurante — chef | Platos especiales de la pool Chef; detalles de acceso y descuentos pendientes. |
 | Restaurante — contenedores | Sobras peligrosas: posible coste de vida y objetos potentes; excluye entrar al chef |
 | Vendedor clandestino | Gabardina, ítems de diversas pools; coste en salud o mucho dinero |
@@ -93,9 +93,9 @@ Posibilidades futuras relacionadas: [IDEAS.md](IDEAS.md).
 
 ### P6.A · Estructura y ritmo
 
-Hipótesis NO comprometida: 3 mundos
+Hipótesis NO comprometida: 3 áreas
 
-Una run es el recorrido del protagonista por un mundo. Una room es un recinto continuo de simulación y combate. Solo se simula la room visitada y las puertas exteriores se habilitan cuando se resuelve su combate.
+Una run es el recorrido del protagonista por un área. Una room es un recinto continuo de simulación y combate. Solo se simula la room visitada y las puertas exteriores se habilitan cuando se resuelve su combate.
 
 Al salir y volver a entrar, un encuentro pendiente se reinicia. Una room resuelta conserva su estado. Los drops pendientes, incluidos los que siguen en vuelo, se conservan. Se registra la evaluación de recompensa de cada enemigo aunque no produzca un drop, y reiniciar el encuentro no permite repetir el sorteo.
 
@@ -107,7 +107,7 @@ Builds OP pueden ser rapidísimas; una build mediocre puede ser difícil, pero n
 
 Recompensas y exploración no deben depender exclusivamente de matar bosses.
 
-Antes de fijar la extensión del recorrido, medir el tiempo real de una room y de un primer recorrido conectado. Aún faltan mundos, enemigos rediseñados, bosses, tiendas y generación; el ritmo no se puede estimar de forma fiable solo con la estructura teórica.
+Antes de fijar la extensión del recorrido, medir el tiempo real de una room y de un primer recorrido conectado. Aún faltan áreas, enemigos rediseñados, bosses, tiendas y generación; el ritmo no se puede estimar de forma fiable solo con la estructura teórica.
 
 ### P6.B · Progresión
 
@@ -121,7 +121,7 @@ Final principal y desenlaces alternativos se trabajarán al desarrollar historia
 
 La base actual `1×1` mide **12×6 m de interior** (24×12 tiles de 0,5 m) y ocupa una casilla del minimapa. La variante vertical `1×2` mide **12×12 m** (24×24 tiles) y ocupa dos casillas contiguas. Ambas conservan la escala física de actores, sus velocidades y el tamaño de las tiles. Las rooms anteriores de 36×16 se compactan para reducir los tiempos de recorrido. La cámara encuadra la room base con su marco completo y sigue a Nyam en las salas que superan ese encuadre.
 
-El generador coloca rooms diseñadas a mano y elige sus poblaciones con una seed. Una room alta puede tener accesos laterales a distintas alturas. Se enlazan las puertas exteriores compatibles de las casillas vecinas. Solo aparecen puertas para los enlaces que existen en esa distribución; los demás accesos potenciales se presentan como pared continua. Cada encuentro debe poder resolverse desde sus accesos habilitados con las capacidades básicas del protagonista. La geometría, los enemigos disponibles y los atajos pertenecen a cada pieza. El [contrato de autoría y generación](REMAKE_DIRECTION.md#catálogos-de-mundo-y-compilación) describe la implementación.
+El generador coloca rooms diseñadas a mano y elige sus poblaciones con una seed. Una room alta puede tener accesos laterales a distintas alturas. Se enlazan las puertas exteriores compatibles de las casillas vecinas. Solo aparecen puertas para los enlaces que existen en esa distribución; los demás accesos potenciales se presentan como pared continua. Cada encuentro debe poder resolverse desde sus accesos habilitados con las capacidades básicas del protagonista. La geometría, los enemigos disponibles y los atajos pertenecen a cada pieza. El [contrato de autoría y generación](REMAKE_DIRECTION.md#catálogos-de-área-y-compilación) describe la implementación.
 
 ### Movimiento y terreno — prueba provisional
 
@@ -151,7 +151,7 @@ Las puertas frontales comparten el gesto y el umbral de solape, y comunican room
 
 La gravedad contrarresta primero la inercia vertical ascendente; una vez consumida, acelera la caída propia.
 
-La caída propia mantiene una velocidad terminal común del mundo, independiente de la inercia externa. Los límites normales no deben borrar el componente de inercia. Las futuras fuerzas ambientales podrán usar el mismo componente, sin definir todavía corrientes ni sus reglas.
+La caída propia mantiene una velocidad terminal común del área, independiente de la inercia externa. Los límites normales no deben borrar el componente de inercia. Las futuras fuerzas ambientales podrán usar el mismo componente, sin definir todavía corrientes ni sus reglas.
 
 ## P7 · Combate, recursos y supervivencia
 
@@ -189,7 +189,7 @@ Para normales y caries se acuerdan medias piezas: salud y pickups pueden represe
 | Normal | Vida recuperable. Al perderlo queda el contenedor/base vacío, que puede rellenarse. |
 | Caries | Protección temporal, divisible en mitades. La parte consumida desaparece; no deja contenedor. |
 | Colmillo | Protege de un golpe; si el daño fue melee, responde con un mordisco automático. Luego desaparece. Potencia pendiente. |
-| Implante | Diente en formación: al cambiar de mundo o al conseguir otro implante pasa a diente normal. |
+| Implante | Diente en formación: al cambiar de área o al conseguir otro implante pasa a diente normal. |
 
 La grasa protectora y el aumento de tamaño corporal como mecánica quedan descartados.
 

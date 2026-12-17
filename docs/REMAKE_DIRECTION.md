@@ -10,11 +10,11 @@ Los mapas anteriores a la prueba manual usan dos tile layers de 16×16: `terrain
 
 El compilador da prioridad a ambas capas cuando existen y exige la pareja completa. Exporta `nyam-room` versión 2 con `terrain` (máscaras -1…15), `collision` (0…7) y `terrainTheme`. Conserva `cells/materials` como representación auxiliar para validadores existentes; la física y el render de versión 2 leen las cuadrículas independientes. Los mapas que aún usan `room` siguen compilando como versión 1 y el loader convierte sus materiales a caras expuestas: SOLID aporta TOP/LEFT/RIGHT exteriores, PLATFORM y SLAB pasan a TOP. No cambia la escala de 0,5 m.
 
-El grupo `content` conserva un object layer por alternativa de layout; sus objetos se convierten a spawns tipados. `everything.tmx` sigue siendo la paleta independiente de contenido y queda fuera del catálogo del mundo.
+El grupo `content` conserva un object layer por alternativa de layout; sus objetos se convierten a spawns tipados. `everything.tmx` sigue siendo la paleta independiente de contenido y queda fuera del catálogo del área.
 
 ### Portales internos — autoría y runtime
 
-Los portales usan cuadrados de **1 m en `world_01`** (dos tiles de 0,5 m) de tipo `portal`, alineados a la cuadrícula. El nombre conserva el prefijo `N/S/E/W` seguido del número de pareja. En el overlay, el prefijo orienta la flecha de la boca. Debe haber exactamente dos bocas de cada pareja. El compilador exporta `pair`, `x`, `y`, `length`, `direction` y `square: true`, con coordenadas en píxeles desde la esquina inferior izquierda del interior.
+Los portales usan cuadrados de **1 m en `area_01`** (dos tiles de 0,5 m) de tipo `portal`, alineados a la cuadrícula. El nombre conserva el prefijo `N/S/E/W` seguido del número de pareja. En el overlay, el prefijo orienta la flecha de la boca. Debe haber exactamente dos bocas de cada pareja. El compilador exporta `pair`, `x`, `y`, `length`, `direction` y `square: true`, con coordenadas en píxeles desde la esquina inferior izquierda del interior.
 
 El tránsito de [P6.D](GAME_DESIGN.md#p6d--portales-dentro-de-una-sala) dedica 0,18 s al desplazamiento de la cámara y espera 0,5 s en destino antes de que Nyam reaparezca. Al salir se reinicia el barrido del cuerpo para que un salto de posición no genere contactos en el recorrido. La salida cancela la velocidad previa. El sistema comprueba el espacio de salida antes de empezar y al terminar. Si la salida se bloquea, Nyam reaparece donde entró. El overlay coloreado de las bocas es provisional.
 
@@ -22,7 +22,7 @@ El tránsito de [P6.D](GAME_DESIGN.md#p6d--portales-dentro-de-una-sala) dedica 0
 
 `Motion` guarda velocidad efectiva e inercia en cada actor. `setMovementX` combina el movimiento que pide el motor con la inercia horizontal. La gravedad actúa sobre la velocidad efectiva y reduce la inercia vertical de sentido opuesto. La física cancela la inercia normal al bloquear un eje contra terreno y aplica roce a la tangencial. Los snapshots de drops guardan ambas componentes.
 
-### Organización de fuentes y entorno del mundo
+### Organización de fuentes y entorno del área
 
 `art_files` es un enlace local a las fuentes externas, ignorado por Git. Su raíz
 contiene `actors/`, `themes/`, `rooms/`, `references/` y `legacy/`. Los comandos
@@ -32,11 +32,11 @@ terreno anterior, aún exportado para compatibilidad. Ningún exportador de arte
 activo descubre fuentes dentro de `references/`.
 
 Cada carpeta `themes/<tema>/` puede aportar `props.*`, `creatures.*` y/o un entorno
-con `background/`, `perimeter/` y `doors/`. El entorno se selecciona por mundo en
-`WorldDefinition`; `WORLD_01` usa `EnvironmentTheme.PARK`, también el valor por
-defecto para mundos nuevos. `RunFactory` conserva esa selección en `FloorState`,
+con `background/`, `perimeter/` y `doors/`. El entorno se selecciona por área en
+`AreaDefinition`; `AREA_01` usa `EnvironmentTheme.PARK`, también el valor por
+defecto para áreas nuevos. `RunFactory` conserva esa selección en `FloorState`,
 tanto al generar pisos como al abrir una room desde consola. No depende del
-TSX elegido por cada room. Cambiar de mundo puede cambiar fondo, paneles, marco,
+TSX elegido por cada room. Cambiar de área puede cambiar fondo, paneles, marco,
 luces y puertas sin modificar sus tilesets de props.
 
 `tools/export_environment.py` descubre los temas con fuentes de entorno y exporta
@@ -44,7 +44,7 @@ a `assets/data/game/environments/<tema>/`. `EnvironmentTheme` declara las rutas
 runtime; `MediaManager.GAME` carga esos atlas compartidos. `RunRuntime` entrega el
 atlas seleccionado a los renderers y el catálogo de perímetro a `RoomRenderer`.
 Añadir otro entorno requiere sus fuentes y su entrada en el enum; asignarlo a un
-mundo se hace en `WorldDefinition`. No se añade una propiedad de autoría al TMX.
+área se hace en `AreaDefinition`. No se añade una propiedad de autoría al TMX.
 
 ### Tilesets pintados en Tiled
 
@@ -60,7 +60,7 @@ Cada catálogo visual está en `art_files/themes/<tema>/`:
 `props.aseprite`, `props.png` y `props.tsx` reúnen terreno y decoración.
 `creatures.aseprite`, `creatures.png` y `creatures.tsx` contienen miniaturas del
 editor; el TSX conserva los metadatos `kind` y `enemyType` de cada ID.
-Cualquier mundo puede usar cualquier catálogo mediante referencias TSX relativas.
+Cualquier área puede usar cualquier catálogo mediante referencias TSX relativas.
 La carpeta identifica el catálogo, no restringe qué rooms pueden utilizarlo.
 
 El compilador exporta `nyam-room` versión 4, con `visual.images`, una paleta común
@@ -71,23 +71,23 @@ arte. `RoomLoader` conserva la lectura de la versión 3, convirtiendo `tiles` y
 `props` en dos capas de fondo y dejando vacío el primer plano.
 
 Solo se empaquetan imágenes referenciadas por celdas visuales pintadas. Los PNG se
-copian a `assets/data/worlds/tilesets/` con nombres derivados de su contenido,
+copian a `assets/data/areas/tilesets/` con nombres derivados de su contenido,
 deduplicados entre capas, rooms y catálogos. Las miniaturas usadas como objetos de
 criatura no se cargan como texturas de gameplay. `MediaManager.GAME` descubre las
-imágenes declaradas por los paquetes de mundo disponibles y las carga una sola vez
+imágenes declaradas por los paquetes de área disponibles y las carga una sola vez
 por ruta mediante AssetManager; no se hace streaming por room ni se limita la
-precarga al mundo actual.
+precarga al área actual.
 
 `RoomRenderer.render` dibuja el fondo, `bg_props` y el perímetro. Después se dibujan
 las puertas y los actores. `RoomRenderer.renderForeground`, llamado por
 `RunRuntime.render` tras los actores, dibuja `fg_props`. No cambia ninguna consulta
 de física, percepción o apoyo de salto, ni añade bordes o sombras al arte manual.
 
-### Catálogos de mundo y compilación
+### Catálogos de área y compilación
 
 #### Crear una room desde plantilla
 
-Las plantillas actuales están fuera de los catálogos de mundo:
+Las plantillas actuales están fuera de los catálogos de área:
 
 - `art_files/rooms/templates/template_1x1.tmx`: interior de 24×12 tiles (12×6 m).
 - `art_files/rooms/templates/template_1x2.tmx`: interior de 24×24 tiles (12×12 m).
@@ -99,10 +99,10 @@ vacío y `collision` también está sin pintar;
 el perímetro se añade en runtime y no hay que pintarlo en el mapa.
 
 Abrir la plantilla en Tiled y usar **Guardar como** dentro de
-`art_files/rooms/world_01/1x1/<nombre>.tmx` o `1x2/<nombre>.tmx`,
+`art_files/rooms/area_01/1x1/<nombre>.tmx` o `1x2/<nombre>.tmx`,
 con un nombre nuevo. Conservar las referencias externas relativas al guardar.
 Si se copia el archivo desde terminal, hay que recalcular las referencias TSX
-relativas al destino. Desde `rooms/world_01/1x1/`, las herramientas están en
+relativas al destino. Desde `rooms/area_01/1x1/`, las herramientas están en
 `../../tools/` y las paletas de tema en `../../../themes/`; desde `rooms/templates/`,
 se usan `../tools/` y `../../themes/`, respectivamente.
 
@@ -129,17 +129,17 @@ ejecutar `make compile-room` para restaurar el catálogo completo. Los nuevos TM
 en esas carpetas se descubren automáticamente. La plantilla de
 `art_files/legacy/originals/template.tmx` pertenece al legacy y no se usa aquí.
 
-Los TMX de diseño de `world_01` están en `art_files/rooms/world_01/1x1/` y `1x2/`, según [P6.C](GAME_DESIGN.md#p6c--mapa-modular-y-salas-artesanales). Cada pieza describe una room completa. La capa `connectors` usa segmentos laterales de 0×4 tiles y rectángulos frontales de 4×4 tiles, alineados a la cuadrícula. Incluyen sus marcos visuales: media tile arriba y abajo. El umbral físico empieza al nivel del suelo del conector, sin escalón por el marco inferior; solo se descuenta media tile superior. Las frontales también descuentan media tile a cada lado para la interacción. Pueden solaparse con terreno. Las puertas laterales enlazadas permiten cruzar con el centro del cuerpo hacia W/E tras limpiar el combate. `NavigationCollisionWorld.allowsPlayerDoorCellOverlap` exime las caras de terreno dentro del hueco abierto para Nyam; `PhysicsSystem` aplica la misma excepción al apoyo TOP. Al llegar se conserva una excepción local de salida del hueco de entrada, aunque la nueva sala tenga combate; se retira al abandonar el entorno inmediato de esa puerta y no habilita transiciones con combate pendiente. El terreno y la física de las criaturas permanecen intactos. El slot determina la conexión en el mapa con independencia de la posición física. Las dos alturas de una room `1×2` conservan los slots laterales numerados por orden ascendente.
+Los TMX de diseño de `area_01` están en `art_files/rooms/area_01/1x1/` y `1x2/`, según [P6.C](GAME_DESIGN.md#p6c--mapa-modular-y-salas-artesanales). Cada pieza describe una room completa. La capa `connectors` usa segmentos laterales de 0×4 tiles y rectángulos frontales de 4×4 tiles, alineados a la cuadrícula. Incluyen sus marcos visuales: media tile arriba y abajo. El umbral físico empieza al nivel del suelo del conector, sin escalón por el marco inferior; solo se descuenta media tile superior. Las frontales también descuentan media tile a cada lado para la interacción. Pueden solaparse con terreno. Las puertas laterales enlazadas permiten cruzar con el centro del cuerpo hacia W/E tras limpiar el combate. `NavigationCollisionWorld.allowsPlayerDoorCellOverlap` exime las caras de terreno dentro del hueco abierto para Nyam; `PhysicsSystem` aplica la misma excepción al apoyo TOP. Al llegar se conserva una excepción local de salida del hueco de entrada, aunque la nueva sala tenga combate; se retira al abandonar el entorno inmediato de esa puerta y no habilita transiciones con combate pendiente. El terreno y la física de las criaturas permanecen intactos. El slot determina la conexión en el mapa con independencia de la posición física. Las dos alturas de una room `1×2` conservan los slots laterales numerados por orden ascendente.
 
-En `world_01`, la capa opcional `objects` reúne portales, emisores de burbujas y atractores. En Tiled, asigna la clase `portal`, `bubbleEmitter` o `attractor` a cada objeto. Los atractores usan la tile correspondiente de `tools/objects.tsx`. El compilador indica el ID si la clase falta o es desconocida. Los mapas anteriores pueden seguir usando las capas `portals`, `bubbleEmitters` y `attractors` por separado.
+En `area_01`, la capa opcional `objects` reúne portales, emisores de burbujas y atractores. En Tiled, asigna la clase `portal`, `bubbleEmitter` o `attractor` a cada objeto. Los atractores usan la tile correspondiente de `tools/objects.tsx`. El compilador indica el ID si la clase falta o es desconocida. Los mapas anteriores pueden seguir usando las capas `portals`, `bubbleEmitters` y `attractors` por separado.
 
-`make compile-room` vuelve a compilar todos los mundos de `world_*`; las siete rooms de `world_01` usan `bg_props`, `fg_props` y `collision` con el mismo catálogo de arte. La migración de las seis rooms anteriores conserva exactamente las caras expuestas de los materiales antiguos, además de objetos y conexiones. `intro` conserva el pintado del usuario. La opción `make compile-room ROOM=1x1/intro` permite aislar temporalmente una pieza: exporta `previewRoom` y el runtime genera una sola sala sin conexiones, sin validar llegadas a puertas que no estarán enlazadas. Ejecutar el comando sin `ROOM` restaura el catálogo completo. `make compile-world WORLD=world_01 FORCE=1` recompila un solo mundo. El paquete `nyam-world` (versión 2) incluye el tema y el objeto `rooms` con geometría, conectores, portales y layouts completos por ruta de pieza. `tools/compile_stage.py` permite compilar laboratorios independientes.
+`make compile-room` vuelve a compilar todos las áreas de `area_*`; las siete rooms de `area_01` usan `bg_props`, `fg_props` y `collision` con el mismo catálogo de arte. La migración de las seis rooms anteriores conserva exactamente las caras expuestas de los materiales antiguos, además de objetos y conexiones. `intro` conserva el pintado del usuario. La opción `make compile-room ROOM=1x1/intro` permite aislar temporalmente una pieza: exporta `previewRoom` y el runtime genera una sola sala sin conexiones, sin validar llegadas a puertas que no estarán enlazadas. Ejecutar el comando sin `ROOM` restaura el catálogo completo. `make compile-area AREA=area_01 FORCE=1` recompila un solo área. El paquete `nyam-area` (versión 2) incluye el tema y el objeto `rooms` con geometría, conectores, portales y layouts completos por ruta de pieza. `tools/compile_stage.py` permite compilar laboratorios independientes.
 
 ### Unidades de la simulación
 
 Una unidad lógica equivale a un metro. Las posiciones y dimensiones se expresan en metros, los tiempos en segundos, las velocidades en m/s y las aceleraciones en m/s². Una tile mide 0,5×0,5 m. Los stats, la locomoción, la visión y la escala de los sprites usan metros independientemente de la cuadrícula.
 
-En `world_01`, cada celda de autoría mide 32 px y representa 0,5 m. La colisión usa `tools/collision.tsx`; el arte manual usa los tilesets compartidos. La propiedad de mapa `tileMeters=0.5` se exporta junto a `tileSize`, que conserva su medida en píxeles. `RoomLoader` convierte los spawns y atractores desde celdas, y puertas, portales y emisores desde píxeles a metros. La densidad visual global es 64 px/m. La migración duplica las coordenadas y dimensiones en píxeles de los objetos de Tiled, conservando su geometría física. Los catálogos históricos sin `tileMeters` conservan su importador previo.
+En `area_01`, cada celda de autoría mide 32 px y representa 0,5 m. La colisión usa `tools/collision.tsx`; el arte manual usa los tilesets compartidos. La propiedad de mapa `tileMeters=0.5` se exporta junto a `tileSize`, que conserva su medida en píxeles. `RoomLoader` convierte los spawns y atractores desde celdas, y puertas, portales y emisores desde píxeles a metros. La densidad visual global es 64 px/m. La migración duplica las coordenadas y dimensiones en píxeles de los objetos de Tiled, conservando su geometría física. Los catálogos históricos sin `tileMeters` conservan su importador previo.
 
 El margen implícito ocupa una tile de 0,5 m. La migración conserva las dimensiones interiores de las rooms y el encuadre de cámara. La presentación del terreno usa el [kit de paneles neutros](ART_GUIDE.md#paneles-neutros-del-parque). Las reglas físicas de los materiales permanecen independientes del grosor dibujado de sus repisas. La escala de sprites es de 64 px por metro. La interfaz usa coordenadas de pantalla.
 
@@ -151,7 +151,7 @@ Se valida la conectividad del recorrido completo. La misma seed, catálogo y ver
 
 ### Navegación y persistencia del recorrido
 
-Empezar o continuar desde el menú abre una partida generada en `world_01`. `seed <n>` carga una seed explícita y `seed` muestra mundo, room, pieza y layout. `restart` reconstruye el recorrido con el estado inicial.
+Empezar o continuar desde el menú abre una partida generada en `area_01`. `seed <n>` carga una seed explícita y `seed` muestra área, room, pieza y layout. `restart` reconstruye el recorrido con el estado inicial.
 
 Solo la room visitada tiene simulación activa. Al cruzar una puerta se guarda su estado y se reconstruye la room de destino por el slot enlazado. La salud pertenece a la run. La reentrada aplica las [reglas de P6.A](GAME_DESIGN.md#p6a--estructura-y-ritmo).
 
@@ -161,7 +161,7 @@ En el overlay de navegación, las puertas enlazadas aparecen rojas mientras el c
 
 `RoomNavigation` detecta el cruce lateral por el centro del cuerpo dentro del hueco libre. `RoomEntryResolver.atConnector` sitúa a Nyam al lado interior de la línea y dentro de su altura útil, sin exigir que el terreno sea vacío. Las frontales conservan la preferencia por una llegada lateral despejada y admiten como alternativa el centro del hueco.
 
-Los layouts de contenido declaran enemigos con los nombres de `CreatureType`. El compilador de mundos y la lectura del JSON rechazan nombres desconocidos. La factoría de actores define la composición de cada especie.
+Los layouts de contenido declaran enemigos con los nombres de `CreatureType`. El compilador de áreas y la lectura del JSON rechazan nombres desconocidos. La factoría de actores define la composición de cada especie.
 
 ### Cámara
 
@@ -191,7 +191,7 @@ La implementación de combate de Nyam usa los valores de `CharacterStats` de la 
 
 ### Combate y ciclo de vida
 
-El [ciclo básico de combate](GAME_DESIGN.md#p7a--ciclo-básico-de-combate) fija las reglas jugables. `AttackComponent` conserva la activación, su `CombatShape` y los contactos ya registrados. `Hurtboxes` define las formas vulnerables. `CombatSystem` coloca ambas formas en el mundo y delega el solape a `CombatOverlap`. Las formas de combate y las cajas físicas se resuelven por separado. Nyam, Walker y Hopper empiezan con una zona del tamaño de su caja corporal. La protección temporal de Nyam deshabilita su zona durante la invulnerabilidad. `CombatSystem` aplica a Nyam el daño en medios dientes. Para las criaturas, su componente de combate registra solicitudes de derrota y el componente de resistencia lleva el desgaste. El sistema confirma la derrota y solicita la retirada en `ActorWorld`. El Beam consulta al sistema de combate en cada tramo del vuelo y aplica desgaste al acertar. Al agotar la resistencia, intenta capturar antes de resolver la derrota. El desgaste, la resistencia de las criaturas y el daño que propagan las burbujas admiten valores decimales. Los impactos que aplican desgaste pasan por `WearReceiver`, que entrega la reacción a la criatura y solicita su derrota al agotar la resistencia. Las burbujas tienen una zona vulnerable. Las explosiones les entregan la fuente y el daño del estallido, que se conserva al encadenar burbujas. La recompensa se evalúa antes de retirar al actor.
+El [ciclo básico de combate](GAME_DESIGN.md#p7a--ciclo-básico-de-combate) fija las reglas jugables. `AttackComponent` conserva la activación, su `CombatShape` y los contactos ya registrados. `Hurtboxes` define las formas vulnerables. `CombatSystem` coloca ambas formas en el área y delega el solape a `CombatOverlap`. Las formas de combate y las cajas físicas se resuelven por separado. Nyam, Walker y Hopper empiezan con una zona del tamaño de su caja corporal. La protección temporal de Nyam deshabilita su zona durante la invulnerabilidad. `CombatSystem` aplica a Nyam el daño en medios dientes. Para las criaturas, su componente de combate registra solicitudes de derrota y el componente de resistencia lleva el desgaste. El sistema confirma la derrota y solicita la retirada en `ActorWorld`. El Beam consulta al sistema de combate en cada tramo del vuelo y aplica desgaste al acertar. Al agotar la resistencia, intenta capturar antes de resolver la derrota. El desgaste, la resistencia de las criaturas y el daño que propagan las burbujas admiten valores decimales. Los impactos que aplican desgaste pasan por `WearReceiver`, que entrega la reacción a la criatura y solicita su derrota al agotar la resistencia. Las burbujas tienen una zona vulnerable. Las explosiones les entregan la fuente y el daño del estallido, que se conserva al encadenar burbujas. La recompensa se evalúa antes de retirar al actor.
 
 ### Física de sala y vuelos de drops
 
@@ -222,7 +222,7 @@ El [ciclo básico de combate](GAME_DESIGN.md#p7a--ciclo-básico-de-combate) fija
 
 Las flechas apuntan y disparan. Si se mantienen ambas, Nyam dispara en la última dirección. A/D mueven a Nyam y pueden volver a orientarlo 1 s después de soltar ambas flechas. El botón táctil de ataque dispara hacia donde mira Nyam. Las acciones de juego mantenidas se procesan por separado de las acciones puntuales del menú. `GamePad` envía las cuatro acciones táctiles de movimiento, ataque y salto a `RunRuntime`. En Desktop, `DebugConsole` ofrece `seed`, `restart`, `killall`, `spawn` y `stats`. `killall` pide la derrota de las criaturas activas y el estallido normal de las burbujas de la sala. `spawn list` muestra los IDs disponibles y `stats` muestra los stats activos de Nyam. `stats <damage|range|cadence|power|speed> <valor>` modifica el stat durante la run y conserva el cambio al cambiar de sala. Las pruebas están en [PROTOTYPE.md](PROTOTYPE.md).
 
-`room <nombre>` busca una pieza en todos los mundos compilados y abre una run de una sola sala con el primer layout del catálogo. Por ejemplo, `room hoppers`. Si el nombre coincide con varias piezas, usa la ruta completa, como `room world_01/1x1/hoppers`. `restart` recarga la misma pieza y `seed <número>` vuelve al recorrido generado.
+`room <nombre>` busca una pieza en todos las áreas compilados y abre una run de una sola sala con el primer layout del catálogo. Por ejemplo, `room hoppers`. Si el nombre coincide con varias piezas, usa la ruta completa, como `room area_01/1x1/hoppers`. `restart` recarga la misma pieza y `seed <número>` vuelve al recorrido generado.
 
 ### Emisores de burbujas
 
@@ -230,7 +230,7 @@ Los emisores usan segmentos polyline de dos puntos, ortogonales, sin rotación
 y alineados a la rejilla. El nombre es `Bubble_<Type>_<Direction>`:
 `Empty|Spikes|Tornado` y `North|South|East|West`, respetando mayúsculas.
 North/South requieren segmento horizontal; East/West, vertical. La longitud mínima
-es 1 m en `world_01`, equivalente a dos tiles de 0,5 m, para alojar la burbuja. No hay parejas ni rutas `path`.
+es 1 m en `area_01`, equivalente a dos tiles de 0,5 m, para alojar la burbuja. No hay parejas ni rutas `path`.
 
 El compilador exporta `bubbleEmitters` con tipo y dirección enum, posición y longitud
 en píxeles interiores. RoomLoader crea bocas inmutables con el margen implícito.
@@ -306,7 +306,7 @@ Las regiones `BUBBLE_COLD`, `BUBBLE_WARM` y `BUBBLE_HOT` siguen las fases de vid
 
 `RoomBackgroundRenderer` dibuja el panorama continuo a 64 px por metro, anclado a la esquina inferior izquierda del interior de la room. Recorta UV y dimensiones visibles cuando la sala es menor, prolonga el cielo uniforme cuando es más alta y superpone la máscara transparente en paneles de 1×1 m. Conserva una región parcial de medio panel para laboratorios antiguos con dimensiones impares, sin imponer nuevas restricciones al cargador de mapas. La retícula queda anclada a la room durante el movimiento de cámara.
 
-Esta integración usa un único paisaje de prueba común y el mismo origen local en cada room. La selección de paisaje por mundo, el encuadre relacionado entre rooms vecinas, el parallax y el contenido animado quedan pendientes. En salas más anchas que los 18 m del panorama, el espacio adicional también muestra el cielo de relleno. No se repite ni se estira la imagen. Las fuentes y dimensiones pertenecen a la [guía de arte](ART_GUIDE.md#pantallas-de-fondo-de-un-metro).
+Esta integración usa un único paisaje de prueba común y el mismo origen local en cada room. La selección de paisaje por área, el encuadre relacionado entre rooms vecinas, el parallax y el contenido animado quedan pendientes. En salas más anchas que los 18 m del panorama, el espacio adicional también muestra el cielo de relleno. No se repite ni se estira la imagen. Las fuentes y dimensiones pertenecen a la [guía de arte](ART_GUIDE.md#pantallas-de-fondo-de-un-metro).
 
 #### Composición del perímetro
 

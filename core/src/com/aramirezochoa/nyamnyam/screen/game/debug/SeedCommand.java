@@ -3,7 +3,7 @@ package com.aramirezochoa.nyamnyam.screen.game.debug;
 import java.util.function.LongConsumer;
 import java.util.function.Supplier;
 
-/** Starts a seeded one-cell composition world from its authored catalog. */
+/** Starts a seeded one-cell composition area from its authored catalog. */
 public final class SeedCommand implements DebugCommand {
     private final LongConsumer loader;
     private final Supplier<String> status;
@@ -24,7 +24,7 @@ public final class SeedCommand implements DebugCommand {
         try {
             long seed = Long.parseLong(arguments[0]);
             loader.accept(seed);
-            return "Started world_01 with seed " + seed;
+            return "Started area_01 with seed " + seed;
         } catch (NumberFormatException exception) {
             return "Invalid seed: " + arguments[0];
         } catch (RuntimeException exception) {

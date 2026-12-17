@@ -4,7 +4,7 @@ Fuente de verdad de la **escala visual y las convenciones de producción de arte
 
 ## Base de producción provisional
 
-**Arte del mundo a 64 px por metro; Nyam usa actualmente un canvas de 72×72 px**. Las dimensiones de las texturas determinan su tamaño visual; no hay un canvas fijo en metros que fuerce todas las poses al mismo tamaño. Nyam usa una silueta felina bípeda, cabeza grande, torso pequeño, manos pequeñas y pies cortos. Mantener el encuadre actual como referencia de las pruebas de arte. Esta base procede de las comparativas visuales aportadas por el autor; se revisará si las animaciones o nuevas pruebas de gameplay lo requieren.
+**Arte del área a 64 px por metro; Nyam usa actualmente un canvas de 72×72 px**. Las dimensiones de las texturas determinan su tamaño visual; no hay un canvas fijo en metros que fuerce todas las poses al mismo tamaño. Nyam usa una silueta felina bípeda, cabeza grande, torso pequeño, manos pequeñas y pies cortos. Mantener el encuadre actual como referencia de las pruebas de arte. Esta base procede de las comparativas visuales aportadas por el autor; se revisará si las animaciones o nuevas pruebas de gameplay lo requieren.
 
 El canvas incluye transparencia: no implica una silueta de 72 px de ancho ni una hitbox de ese tamaño. Diseñar primero para legibilidad, personalidad y espacio disponible en escena.
 
@@ -31,7 +31,7 @@ Son observaciones visuales, no una medición final de todas las animaciones ni d
 
 ## Lenguaje de los glotones
 
-Criaturas caricaturescas y cómicas. El contexto narrativo y el tono del mundo se definen en [GAME_DESIGN.md](GAME_DESIGN.md#p1--premisa-global). Nyam toma como referencia el felino naranja de la hoja de personajes aportada por el autor: cabeza grande separada del torso, orejas triangulares, mechones laterales en las mejillas, ojos y barriga crema y pequeños colmillos. Las criaturas se revisarán por especie para conservar su personalidad y su lectura en combate.
+Criaturas caricaturescas y cómicas. El contexto narrativo y el tono del área se definen en [GAME_DESIGN.md](GAME_DESIGN.md#p1--premisa-global). Nyam toma como referencia el felino naranja de la hoja de personajes aportada por el autor: cabeza grande separada del torso, orejas triangulares, mechones laterales en las mejillas, ojos y barriga crema y pequeños colmillos. Las criaturas se revisarán por especie para conservar su personalidad y su lectura en combate.
 
 - En Nyam, la cabeza domina la silueta; el torso, las manos y los pies deben seguir siendo legibles en movimiento.
 - Cuerpo y barriga simples, brazos y piernas cortos, pies mínimos.
@@ -117,7 +117,7 @@ La [referencia de diseño](../art_files/references/actors/nyam/design-reference.
 
 La [fuente editable](../art_files/actors/nyam/nyam.aseprite) usa 100 ms por frame como referencia y contiene 32 frames con los tags `idle`, `run`, `jump`, `fall`, `fire`, `eat`, `hurt`, `dead`, `crouch`, `crawl`, `side`, `top` y `bottom`. Los tags de agachado y avance bajo tienen dibujos propios. Los cantos laterales, la plataforma superior y el rebote sobre burbuja usan poses diferenciadas.
 
-Editar las poses dentro de esos tags manteniendo el apoyo. El exportador usa las dimensiones reales de los frames, también rectangulares; cambiar el canvas modifica su extensión en el mundo a 64 px/m, sin alterar la caja física. No se fuerza un tamaño de 72×72. Desde la raíz, ejecutar `python3 tools/export_nyam.py` con Aseprite disponible en PATH. El exportador genera `assets/data/game/nyam.png` y actualiza sus regiones `PLAYER_NYAM_*` en `game.atlas` desde los tags y posiciones exportados. Se puede modificar el número de frames de cada tag. El renderer reproduce el gesto completo de disparo y comida dentro de sus respectivas ventanas de presentación. El ancho y el alto se convierten por separado desde píxeles a metros, con apoyo inferior y centrado horizontal; las poses de agachado se dibujan a escala nativa, sin aplastarlas por código.
+Editar las poses dentro de esos tags manteniendo el apoyo. El exportador usa las dimensiones reales de los frames, también rectangulares; cambiar el canvas modifica su extensión en el área a 64 px/m, sin alterar la caja física. No se fuerza un tamaño de 72×72. Desde la raíz, ejecutar `python3 tools/export_nyam.py` con Aseprite disponible en PATH. El exportador genera `assets/data/game/nyam.png` y actualiza sus regiones `PLAYER_NYAM_*` en `game.atlas` desde los tags y posiciones exportados. Se puede modificar el número de frames de cada tag. El renderer reproduce el gesto completo de disparo y comida dentro de sus respectivas ventanas de presentación. El ancho y el alto se convierten por separado desde píxeles a metros, con apoyo inferior y centrado horizontal; las poses de agachado se dibujan a escala nativa, sin aplastarlas por código.
 
 Para actualizar la hoja de revisión, ejecutar `aseprite -b art_files/actors/nyam/nyam.aseprite --sheet art_files/actors/nyam/poses.png --sheet-type rows --sheet-columns 8`. La fuente de verdad editable es el archivo Aseprite. La hoja de revisión es una salida temporal; no se conserva en el repositorio.
 
@@ -174,7 +174,7 @@ los temas de terreno se exportan con `make compile-tiles`.
 
 La [fuente de las pantallas](../art_files/themes/park/background/displays.aseprite) tiene canvas de 64×64 px y dos tags estáticos, `off` y `glass`. `off` es el cristal apagado opaco. `glass` es una máscara transparente con lavado tenue, junta de un píxel y una pequeña unión en la esquina. La máscara se repite cada dos celdas de terreno; no contiene fragmentos del paisaje. El render actual usa la versión encendida sobre el panorama continuo.
 
-El [paisaje de prueba](../art_files/themes/park/background/forest.aseprite) es un frame editable de 1152×512 px. Su [referencia generada](../art_files/references/environment/background/reference/forest-panorama.png) y el [prompt](../art_files/references/environment/background/reference/forest-panorama.prompt.txt) conservan la procedencia de ImageGen. Se adaptó en Aseprite a la escala nativa. El bosque y el parque lejano son material de prueba visual, sin fijar una temática definitiva de mundo. El borde superior contiene cielo uniforme para poder prolongarlo en rooms altas.
+El [paisaje de prueba](../art_files/themes/park/background/forest.aseprite) es un frame editable de 1152×512 px. Su [referencia generada](../art_files/references/environment/background/reference/forest-panorama.png) y el [prompt](../art_files/references/environment/background/reference/forest-panorama.prompt.txt) conservan la procedencia de ImageGen. Se adaptó en Aseprite a la escala nativa. El bosque y el parque lejano son material de prueba visual, sin fijar una temática definitiva de área. El borde superior contiene cielo uniforme para poder prolongarlo en rooms altas.
 
 El exportador de entorno también genera `environment-displays.png` y `environment-landscape.png`, con regiones `ENV_DISPLAY_OFF`, `ENV_DISPLAY_GLASS` y `ENV_LANDSCAPE`. Editar sus fuentes y ejecutar `python3 tools/export_environment.py`.
 

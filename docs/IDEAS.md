@@ -18,11 +18,11 @@ Fuente de verdad de posibilidades futuras **sin compromiso de implementación**.
 
 - Posible optimización para las comprobaciones de salto vertical. Usar el centro horizontal del cuerpo y redondear su ancho hacia arriba en tiles. Con un ancho redondeado impar, considerar lanzar la consulta al pasar por el centro de una tile. Con uno par, al pasar por la junta entre dos tiles. El anclaje solo indicaría cuándo consultar. La validación seguiría usando la posición y el tamaño reales del cuerpo.
 
-## Mundo y eventos
+## Área y eventos
 
 - Personajes que ofrecen guiar al protagonista y posibles impostores para eventos o rutas alternativas; no presuponen un tour turístico operativo.
 - Repartidor vengativo: cobra si gana; si pierde, puede inducir una ruta trampa con guía impostor.
-- Comida clandestina que conduce a un mundo de mafia de órganos.
+- Comida clandestina que conduce a un área de mafia de órganos.
 - Conectores verticales tematizados como tubos neumáticos gastronómicos, montacargas, trampillas o cintas transportadoras. La navegación base por huecos no depende de ellos.
 - Zonas de mantenimiento o backstage, antiguas salas de acceso restringido y rutas ocultas. Una secreta también puede reutilizar la ambientación normal del área.
 - Áreas opcionales de tejados, calles o cloacas y salas visualmente abiertas dentro del parque; no exigen tres conjuntos de arte para la primera área.

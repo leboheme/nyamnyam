@@ -22,8 +22,8 @@ GID_MASK = 0x1FFFFFFF
 MATERIAL_CODES = {"solid": "s", "platform": "p", "slab": "l", "upper_half": "h"}
 MODULE_WIDTH = 20  # Logical world tiles; the outer tile margin is implicit.
 MODULE_HEIGHT = 25
-WORLD_ROOM_WIDTH = 24
-WORLD_ROOM_HEIGHT = 12
+AREA_ROOM_WIDTH = 24
+AREA_ROOM_HEIGHT = 12
 WORLD_TILE_PIXELS = 32
 STANDALONE_ROOM_MODULE_HEIGHTS = {26: 11, 30: 16, 15: 6}
 JAVA_SOURCE = ROOT / "core" / "src" / "com" / "aramirezochoa" / "nyamnyam" / "screen" / "game" / "core" / "entity"
@@ -104,7 +104,7 @@ def read_footprint(map_root, source_path):
         area_piece = (int(map_root.get("width", "0")), int(map_root.get("height", "0"))) in ((18, 11), (18, 23))
         if ((map_root.find("objectgroup[@name='connectors']") is not None and not area_piece
              and int(map_root.get("width", "0")) not in STANDALONE_ROOM_MODULE_HEIGHTS
-             and not (int(map_root.get("width", "0")) == WORLD_ROOM_WIDTH
+             and not (int(map_root.get("width", "0")) == AREA_ROOM_WIDTH
                       and float(read_properties(map_root).get("tileMeters", "1")) == 0.5))
                 or map_root.find("objectgroup[@name='exclusions']") is not None):
             raise ValueError("Connectors and exclusions require a footprint in " + str(source_path))
@@ -194,15 +194,15 @@ def read_connectors(map_root, footprint, width, height, tile_size, rows, playabl
         return []
     standalone_room = footprint is None
     tile_meters = float(read_properties(map_root).get("tileMeters", "1"))
-    world_room = standalone_room and ((width == WORLD_ROOM_WIDTH and tile_meters == 0.5)
+    area_room = standalone_room and ((width == AREA_ROOM_WIDTH and tile_meters == 0.5)
                                       or (width == 15 and tile_size == 32))
     if standalone_room:
-        module_height = WORLD_ROOM_HEIGHT if width == WORLD_ROOM_WIDTH and tile_meters == 0.5 else STANDALONE_ROOM_MODULE_HEIGHTS[width]
+        module_height = AREA_ROOM_HEIGHT if width == AREA_ROOM_WIDTH and tile_meters == 0.5 else STANDALONE_ROOM_MODULE_HEIGHTS[width]
         footprint = [{"x": 0, "y": module} for module in range(height // module_height)]
     slots = connector_slots(footprint)
-    lateral_height = round(2 / tile_meters) if world_room else 3
-    front_width = round(2 / tile_meters) if world_room else 2
-    front_height = round(2 / tile_meters) if world_room else 2 if standalone_room else 3
+    lateral_height = round(2 / tile_meters) if area_room else 3
+    front_width = round(2 / tile_meters) if area_room else 2
+    front_height = round(2 / tile_meters) if area_room else 2 if standalone_room else 3
     def door_module(col, row):
         if standalone_room:
             return 0, (height - 1 - row) // module_height
@@ -276,7 +276,7 @@ def read_connectors(map_root, footprint, width, height, tile_size, rows, playabl
                                  and (standalone_room or playable_cells[cy][cx] == "1")
                                  for cx, cy in inside):
             raise ValueError("Door passage is outside its playable area or blocked: " + name)
-        if lateral and not world_room and not all(outside_module(cx, cy) for cx, cy in outside):
+        if lateral and not area_room and not all(outside_module(cx, cy) for cx, cy in outside):
             raise ValueError(
                 f"Door {name} at TMX coordinates (x={x:g}, y={y:g}) "
                 "does not face the physical room boundary"
@@ -681,7 +681,7 @@ def read_room(room_id):
     connectors = read_connectors(root, footprint, width, height, tile_width, rows, playable_cells) if footprint is not None else None
 
     if footprint is None and (width in STANDALONE_ROOM_MODULE_HEIGHTS
-                              or (width == WORLD_ROOM_WIDTH and tile_meters == 0.5)):
+                              or (width == AREA_ROOM_WIDTH and tile_meters == 0.5)):
         connectors = read_connectors(root, None, width, height, tile_width, rows, None)
     if footprint is None and (width, height) in ((18, 11), (18, 23)):
         connectors = read_connectors(root, [{"x": 0, "y": 0}], width, height, tile_width,
@@ -737,7 +737,7 @@ def package_visual_images(rooms):
             continue
         for index, source in enumerate(visual["images"]):
             data = (ROOT / source).read_bytes()
-            path = "data/worlds/tilesets/" + hashlib.sha256(data).hexdigest() + ".png"
+            path = "data/areas/tilesets/" + hashlib.sha256(data).hexdigest() + ".png"
             images[path] = data
             visual["images"][index] = path
     return images
@@ -745,7 +745,7 @@ def package_visual_images(rooms):
 
 def compile_room(room_id, force=False):
     if len(room_id.split("/")) >= 3 and room_id.split("/")[1] in ("1x1", "1x2"):
-        raise ValueError("World areas are bundled; use make compile-world WORLD=" + room_id.split("/")[0] + " FORCE=1")
+        raise ValueError("Areas are bundled; use make compile-area AREA=" + room_id.split("/")[0] + " FORCE=1")
     result = read_room(room_id)
     OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
     target = OUTPUT_DIR / (room_id + ".json")
@@ -763,7 +763,7 @@ def compile_room(room_id, force=False):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("room", help="Piece path, for example world_01/1x1/shelves or prototype_v1/room_01")
+    parser.add_argument("room", help="Piece path, for example area_01/1x1/shelves or prototype_v1/room_01")
     parser.add_argument("--force", action="store_true", help="Replace an existing room JSON")
     args = parser.parse_args()
     if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_-]*(?:/[A-Za-z0-9][A-Za-z0-9_-]*)*", args.room):

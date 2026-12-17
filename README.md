@@ -91,10 +91,10 @@ Optional `creatures.aseprite` in the same folder exports editor thumbnails while
 preserving species metadata in `creatures.tsx`.
 See the [manual tileset workflow](art_files/references/tilesets/README.md).
 
-`make compile-room` compiles all authored worlds again. All seven `world_01`
+`make compile-room` compiles all authored areas again. All seven `area_01`
 rooms use the shared manual art tileset. To isolate one room temporarily, use
-`make compile-room ROOM=1x1/intro`; rerun without `ROOM` to restore the full world.
-`make compile-world WORLD=world_01 FORCE=1` recompiles one complete world.
+`make compile-room ROOM=1x1/intro`; rerun without `ROOM` to restore the full area.
+`make compile-area AREA=area_01 FORCE=1` recompiles one complete area.
 
 Start new rooms from `art_files/rooms/templates/template_1x1.tmx` or
 `template_1x2.tmx`; see the [room authoring steps](docs/REMAKE_DIRECTION.md#crear-una-room-desde-plantilla)
@@ -103,5 +103,5 @@ for destination paths, layers, objects and door slots.
 The external art tree uses `actors/`, `themes/`, `rooms/`, `references/` and
 `legacy/`. Room templates are in `art_files/rooms/templates/`; theme art lives in
 `art_files/themes/<theme>/`. Environment themes export to
-`assets/data/game/environments/<theme>/` and are selected per world in
-`WorldDefinition` (default `PARK`).
+`assets/data/game/environments/<theme>/` and are selected per area in
+`AreaDefinition` (default `PARK`).

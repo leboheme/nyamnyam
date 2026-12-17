@@ -70,8 +70,8 @@ public enum MediaManager {
                 manager.load("data/game/themes/" + theme.asString() + "/tiles.atlas", TextureAtlas.class);
             }
             java.util.Set<String> roomImages = new java.util.HashSet<>();
-            for (com.badlogic.gdx.files.FileHandle world : Gdx.files.internal("data/worlds").list(".json")) {
-                com.badlogic.gdx.utils.JsonValue rooms = new com.badlogic.gdx.utils.JsonReader().parse(world).require("rooms");
+            for (com.badlogic.gdx.files.FileHandle area : Gdx.files.internal("data/areas").list(".json")) {
+                com.badlogic.gdx.utils.JsonValue rooms = new com.badlogic.gdx.utils.JsonReader().parse(area).require("rooms");
                 for (com.badlogic.gdx.utils.JsonValue room : rooms) {
                     com.badlogic.gdx.utils.JsonValue visual = room.get("visual");
                     if (visual == null) continue;

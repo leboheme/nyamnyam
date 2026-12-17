@@ -20,7 +20,7 @@ public class RoomVisualConfig {
     void validate(int width, int height) {
         if (images == null || palette == null) throw new IllegalArgumentException("Missing room visual palette");
         for (String image : images) {
-            if (image == null || !image.matches("data/worlds/tilesets/[a-f0-9]{64}\\.png"))
+            if (image == null || !image.matches("data/areas/tilesets/[a-f0-9]{64}\\.png"))
                 throw new IllegalArgumentException("Invalid room visual image path");
         }
         for (Tile tile : palette) {

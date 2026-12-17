@@ -271,12 +271,12 @@ public class RoomLoader {
         Array<RoomModule> result = new Array<RoomModule>();
         if (config.footprint == null) {
             if ((config.connectors != null && !((config.width == 18 && (config.height == 11 || config.height == 23))
-                    || config.width == 26 || config.width == 30 || config.width * config.tileMeters == Constant.WORLD_ROOM_TILES_WIDTH * Constant.TILE_SIZE)) || config.playableCells != null) {
+                    || config.width == 26 || config.width == 30 || config.width * config.tileMeters == Constant.AREA_ROOM_TILES_WIDTH * Constant.TILE_SIZE)) || config.playableCells != null) {
                 throw new IllegalArgumentException("Connectors and playable area require a footprint: " + path);
             }
             int modules = 1;
-            if (config.width * config.tileMeters == Constant.WORLD_ROOM_TILES_WIDTH * Constant.TILE_SIZE) {
-                modules = Math.round(config.height * config.tileMeters / (Constant.WORLD_ROOM_TILES_HEIGHT * Constant.TILE_SIZE));
+            if (config.width * config.tileMeters == Constant.AREA_ROOM_TILES_WIDTH * Constant.TILE_SIZE) {
+                modules = Math.round(config.height * config.tileMeters / (Constant.AREA_ROOM_TILES_HEIGHT * Constant.TILE_SIZE));
             } else if (config.width == 26) {
                 modules = config.height / 11;
             } else if (config.width == 30) {
@@ -367,11 +367,11 @@ public class RoomLoader {
             float limitX = config.width * config.tileSize;
             float limitY = config.height * config.tileSize;
             boolean lateral = side == 'W' || side == 'E';
-            boolean worldRoom = config.width * config.tileMeters == Constant.WORLD_ROOM_TILES_WIDTH * Constant.TILE_SIZE
+            boolean areaRoom = config.width * config.tileMeters == Constant.AREA_ROOM_TILES_WIDTH * Constant.TILE_SIZE
                     && config.tileSize / config.tileMeters == Constant.WORLD_PIXELS_PER_METER;
             boolean compactFrontDoor = config.width == 26 || config.width == 30;
             float expectedWidth = (lateral ? 0 : 2) * config.tileSize / config.tileMeters;
-            float expectedHeight = (worldRoom ? 2
+            float expectedHeight = (areaRoom ? 2
                     : !lateral && compactFrontDoor ? 2 : 3) * config.tileSize / config.tileMeters;
             if (!Float.isFinite(connector.x) || !Float.isFinite(connector.y)
                     || !Float.isFinite(connector.width) || !Float.isFinite(connector.height)

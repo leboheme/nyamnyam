@@ -1,6 +1,6 @@
 # Nyam Nyam — Arquitectura del revamp
 
-El revamp organiza el juego en actores compuestos. Un actor representa algo que existe en la escena, como Nyam o una burbuja. Sus componentes reúnen el estado y la lógica de sus capacidades. El mundo de la room gestiona el ciclo de vida de sus actores y la simulación compartida.
+El revamp organiza el juego en actores compuestos. Un actor representa algo que existe en la escena, como Nyam o una burbuja. Sus componentes reúnen el estado y la lógica de sus capacidades. El área de la room gestiona el ciclo de vida de sus actores y la simulación compartida.
 
 Las reglas jugables viven en [GAME_DESIGN.md](GAME_DESIGN.md). La autoría, el contenido y la integración de las mecánicas se describen en [REMAKE_DIRECTION.md](REMAKE_DIRECTION.md).
 
@@ -15,9 +15,9 @@ La fábrica de criaturas compone el dibujo propio de cada especie con `CreatureP
 
 ## Contexto de ejecución
 
-`RoomRuntime` abre `RoomSimulationContext` durante la simulación de su sala y restaura el contexto anterior en `finally`. Los accesos tipados a la sala activa, su geometría de colisión, su mundo de actores y su servicio de combate fallan fuera de ese tramo.
+`RoomRuntime` abre `RoomSimulationContext` durante la simulación de su sala y restaura el contexto anterior en `finally`. Los accesos tipados a la sala activa, su geometría de colisión, su área de actores y su servicio de combate fallan fuera de ese tramo.
 
-Cuando una capacidad necesita uno de esos servicios durante la simulación, lo consulta en el punto de uso. Por ejemplo, un ataque consulta el mundo para buscar objetivos y el servicio de combate para entregar los impactos. `RoomSimulationContext.currentPlayer()` da acceso directo al actor del protagonista de la sala, incluso durante una suspensión temporal de su colisión. La room conserva la propiedad de las instancias y los constructores reciben los datos de configuración propios de cada capacidad.
+Cuando una capacidad necesita uno de esos servicios durante la simulación, lo consulta en el punto de uso. Por ejemplo, un ataque consulta el área para buscar objetivos y el servicio de combate para entregar los impactos. `RoomSimulationContext.currentPlayer()` da acceso directo al actor del protagonista de la sala, incluso durante una suspensión temporal de su colisión. La room conserva la propiedad de las instancias y los constructores reciben los datos de configuración propios de cada capacidad.
 
 La construcción y el render ocurren fuera del contexto. Por ejemplo, el overlay de depuración lee la caja activa del componente de ataque. Para incorporar otro servicio al contexto, comprueba que pertenezca a la sala activa y se necesite durante la simulación.
 
@@ -29,7 +29,7 @@ El paquete `run/runtime` contiene las piezas compartidas de los actores y los si
 
 ## Cuándo crear un sistema
 
-Empieza por montar el actor con sus componentes y registrarlo en el mundo. Si la decisión pertenece al actor, el componente puede tomarla incluso cuando necesita consultar a otros actores. Una burbuja puede detectar solapes, decidir cuándo estalla y avisar a sus vecinas. Cada vecina procesa el impacto según su propio estado.
+Empieza por montar el actor con sus componentes y registrarlo en el área. Si la decisión pertenece al actor, el componente puede tomarla incluso cuando necesita consultar a otros actores. Una burbuja puede detectar solapes, decidir cuándo estalla y avisar a sus vecinas. Cada vecina procesa el impacto según su propio estado.
 
 Un sistema tiene sentido cuando varios actores necesitan una resolución común y un orden compartido. La física es el ejemplo central. Integra el movimiento, decide qué superficie se cruzó primero y comunica el resultado del contacto. El componente del actor interpreta ese resultado según su comportamiento.
 

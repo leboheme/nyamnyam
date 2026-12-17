@@ -4,7 +4,7 @@ El diseño jugable vive en [GAME_DESIGN.md](GAME_DESIGN.md) y el contrato técni
 
 ## Alcance del revamp
 
-La validación cubre [movilidad](GAME_DESIGN.md#movimiento-y-terreno--prueba-provisional), [combate](GAME_DESIGN.md#p7a--ciclo-básico-de-combate) y [recorridos con seed](REMAKE_DIRECTION.md#generación-reproducible). Para preparar una sala, seguir el [contrato de compilación](REMAKE_DIRECTION.md#catálogos-de-mundo-y-compilación).
+La validación cubre [movilidad](GAME_DESIGN.md#movimiento-y-terreno--prueba-provisional), [combate](GAME_DESIGN.md#p7a--ciclo-básico-de-combate) y [recorridos con seed](REMAKE_DIRECTION.md#generación-reproducible). Para preparar una sala, seguir el [contrato de compilación](REMAKE_DIRECTION.md#catálogos-de-área-y-compilación).
 
 ## Objetivo actual — movilidad y terreno
 
@@ -48,7 +48,7 @@ restart
 
 ## Sala de prácticas
 
-Cada run de `world_01` empieza en `intro`, una sala despejada con un muñeco que patrulla de lado a lado. La salida se puede usar desde el inicio. F10 muestra la caja corporal, las zonas vulnerables y la resistencia sobre cada criatura en dientes enteros, redondeados hacia arriba. El muñeco muestra `INF`.
+Cada run de `area_01` empieza en `intro`, una sala despejada con un muñeco que patrulla de lado a lado. La salida se puede usar desde el inicio. F10 muestra la caja corporal, las zonas vulnerables y la resistencia sobre cada criatura en dientes enteros, redondeados hacia arriba. El muñeco muestra `INF`.
 
 En Intro, usar el [contrato de controles](REMAKE_DIRECTION.md#controles-y-consola) para comprobar que se puede correr hacia un lado y disparar al contrario, también en el aire. Probar el disparo táctil en la dirección de la mirada y que la interacción de teclado no dispara ni salta.
 
@@ -75,7 +75,7 @@ Queda validar en juego la entrada y salida de los portales cuadrados con una see
 
 ## Migración de escala a metros
 
-El mundo compilado conserva interiores de 15×6 m y 15×12 m con celdas de 0,5 m. Verificación estática de las siete rooms, sus llegadas de puertas y la importación de los dos catálogos independientes. Intro conserva tres cantos de entrada asistida y el terreno cargado usa sólidos completos. Comprobar en juego la entrada por ambos lados de los pasos bajos, el doble salto, Speed inicial de 3,8 m/s y el encuadre. La comprobación de sensación de juego queda pendiente de prueba manual.
+El área compilado conserva interiores de 15×6 m y 15×12 m con celdas de 0,5 m. Verificación estática de las siete rooms, sus llegadas de puertas y la importación de los dos catálogos independientes. Intro conserva tres cantos de entrada asistida y el terreno cargado usa sólidos completos. Comprobar en juego la entrada por ambos lados de los pasos bajos, el doble salto, Speed inicial de 3,8 m/s y el encuadre. La comprobación de sensación de juego queda pendiente de prueba manual.
 
 ## Prueba de room base ampliada
 
@@ -107,7 +107,7 @@ La primera integración sustituye el fondo legacy y las figuras del terreno por 
 
 La pasada incorpora 20 módulos nativos en Aseprite, un catálogo de autoría y un exportador que valida IDs, dimensiones, peso y piezas de relleno antes de reemplazar assets. La composición estática de intro se obtiene de las colocaciones del compositor de Java y se revisa con Nyam a escala nativa.
 
-Una inspección temporal fuera del repositorio verificó 700 composiciones, las siete rooms de world_01 con 100 seeds cada una: cobertura completa, ausencia de solapes, material compatible, repetibilidad y recuperación de la composición tras cambiar y restaurar una celda. Build Gradle completo correcto. Pendiente prueba manual del aspecto en movimiento, contraste, repisas, cantos asistidos y reentrada. El fondo y el perímetro se conservan para iteraciones separadas.
+Una inspección temporal fuera del repositorio verificó 700 composiciones, las siete rooms de area_01 con 100 seeds cada una: cobertura completa, ausencia de solapes, material compatible, repetibilidad y recuperación de la composición tras cambiar y restaurar una celda. Build Gradle completo correcto. Pendiente prueba manual del aspecto en movimiento, contraste, repisas, cantos asistidos y reentrada. El fondo y el perímetro se conservan para iteraciones separadas.
 
 ### Pantallas de fondo de 1×1 m
 
@@ -125,7 +125,7 @@ Ajustadas las fuentes Aseprite de paisaje y máscara, sin cambios de código o g
 
 Integrada una familia Aseprite de tramos horizontales y verticales de 1, 2 y 3 tiles, esquina y lámparas separadas. La adaptación procede de arte generado y reducido en Aseprite. El reparto de estructura usa seed, mientras las luces mantienen separación y fase regulares desde el catálogo.
 
-Inspección temporal fuera del repositorio de 700 composiciones, las siete rooms de world_01 con 100 seeds: cobertura exacta del perímetro anterior sin solapes, huecos de puertas conservados, repetibilidad y posiciones de lámpara independientes de las tiradas de tramos. Revisada la composición nativa de intro. Build completo y `git diff --check` correctos. Pendiente comprobar jugando esquinas, remates junto a puertas, escala de las luces y continuidad en gallery. No se lanzó la aplicación.
+Inspección temporal fuera del repositorio de 700 composiciones, las siete rooms de area_01 con 100 seeds: cobertura exacta del perímetro anterior sin solapes, huecos de puertas conservados, repetibilidad y posiciones de lámpara independientes de las tiradas de tramos. Revisada la composición nativa de intro. Build completo y `git diff --check` correctos. Pendiente comprobar jugando esquinas, remates junto a puertas, escala de las luces y continuidad en gallery. No se lanzó la aplicación.
 
 ### Sombras y lámparas superiores
 
@@ -153,7 +153,7 @@ el salto de canto, el agachado, las burbujas, las criaturas y el nuevo arte.
 ### Puertas superpuestas, 4 tiles de altura
 
 Fuentes unificadas en `doors.aseprite`; exportación de las cuatro capas verificada.
-Los siete mapas del mundo compilan con frontales 4×4, manteniendo su centro y base.
+Los siete mapas del área compilan con frontales 4×4, manteniendo su centro y base.
 Verificación manual pendiente: paso lateral por el hueco, interacción frontal,
 solapamiento con caras TOP/laterales, llegada y reentrada, cierre durante combate
 y ajuste visual de los 16 px exteriores / 8 interiores.
@@ -165,7 +165,7 @@ pasa también `:core:compileJava`.
 
 ### Prueba de intro con tileset manual
 
-`make compile-room` compila solo `world_01/1x1/intro` como `previewRoom`.
+`make compile-room` compila solo `area_01/1x1/intro` como `previewRoom`.
 Se verifican por inspección la conservación de las celdas pintadas y de todas las
 máscaras físicas, así como la copia de las imágenes referenciadas. JShell carga
 la room versión 3, encuentra el spawn inicial y genera una sola sala con seed 42.
@@ -176,7 +176,7 @@ saltos, props, captura/burbujas y perímetro dentro de intro.
 
 ### Migración completa al tileset manual de Earm
 
-Las seis rooms restantes de `world_01` pasan a `tiles`, `props` y `collision`.
+Las seis rooms restantes de `area_01` pasan a `tiles`, `props` y `collision`.
 La igualdad de cada cara física antes/después se comprueba cargando ambos
 catálogos con `RoomLoader`, además de los spawns iniciales y todas las llegadas.
 Enemigos, conectores, portales, emisores y atractores conservan su autoría.
@@ -198,7 +198,7 @@ Verificación: compilación de las siete rooms, build completo, carga real con `
 
 Se duplican las fuentes activas, los assets exportados y las coordenadas de objetos de las siete rooms; las tiles pasan de 16 a 32 px manteniendo 0,5 m. Los cambios de canvas de Nyam y el beam se dibujan con sus medidas nativas por eje, sin un canvas fijo en metros. Se conservan las fuentes duplicadas manualmente por el autor.
 
-Verificación: exportación completa, compilación del mundo, build completo, igualdad de cuadrículas físicas y layouts, equivalencia en metros de puertas/portales/emisores, carga de las siete rooms y generación de 30 pisos. Pendiente: revisión visual jugando; no se ha abierto la aplicación.
+Verificación: exportación completa, compilación del área, build completo, igualdad de cuadrículas físicas y layouts, equivalencia en metros de puertas/portales/emisores, carga de las siete rooms y generación de 30 pisos. Pendiente: revisión visual jugando; no se ha abierto la aplicación.
 
 ### Catálogos por tema y grupos de props
 
@@ -207,7 +207,7 @@ catálogo compartido en `tilesets/green_hill/{props,creatures}.*`. La comparaci�
 con el paquete anterior conserva física, contenido, puertas y celdas visuales;
 el orden de composición pasa a ser el orden real de Tiled en cada grupo.
 
-Verificación: exportación de ambos tilesets, compilación del mundo, grupos vacíos,
+Verificación: exportación de ambos tilesets, compilación del área, grupos vacíos,
 tres capas de primer plano en orden y textura compartida entre capas, carga real
 con `RoomLoader` de versiones 3 y 4, llegadas por todos los conectores y 30 seeds.
 Build completo y `git diff --check` correctos. Pendiente: comprobar visualmente
@@ -222,7 +222,7 @@ píxel fuera del recorte produce error con la ruta de grupo/capa. El exportador
 genera atlas y catálogo; los pesos de variantes pasan a ser uniformes (1).
 Las regiones, medidas, halo y separación de luces se conservan.
 
-### Fuentes por tema y entorno del mundo
+### Fuentes por tema y entorno del área
 
 Las fuentes externas se reorganizan en actors/themes/rooms/references/legacy.
 Se verifican 125 referencias XML existentes y la igualdad de todos los PNG antes
@@ -230,7 +230,17 @@ y después del movimiento. Las siete rooms conservan el paquete runtime; las
 plantillas compilan desde `rooms/templates/`. El entorno Park se exporta bajo
 `data/game/environments/park/`, conservando exactamente los siete archivos runtime.
 
-Verificación: exportación completa, compilación del mundo, build completo, carga
+Verificación: exportación completa, compilación del área, build completo, carga
 de rooms y versiones anteriores, llegadas por conectores y 30 seeds. La creación
-de piso, la apertura de intro desde consola y el fallback para mundos nuevos
+de piso, la apertura de intro desde consola y el fallback para áreas nuevos
 seleccionan PARK; sus rutas runtime existen. Pendiente: revisión visual jugando.
+
+### Terminología de áreas
+
+El catálogo pasa de world a area: clases AreaConfig/AreaLoader/AreaDefinition,
+`rooms/area_01`, paquetes `data/areas/` con formato `nyam-area` versión 2 y comando
+`make compile-area AREA=area_01`. Se conserva el contenido exacto del catálogo,
+cambiando únicamente formato y prefijo de las imágenes empaquetadas.
+Verificación: compilación de las siete rooms, build completo, llegadas por todos
+los conectores, 30 seeds, apertura por consola y selección/fallback PARK. Las
+coordenadas de simulación y ActorWorld conservan su nomenclatura técnica.

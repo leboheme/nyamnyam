@@ -142,7 +142,7 @@ public class GameScreen extends AbstractScreen {
             return LanguageManager.INSTANCE.getString("debugRoomLoaded", debugRoomPath);
         }
         FloorState floor = runState.getCurrentFloor();
-        return "World world_01, seed " + floor.getSeed() + ", room "
+        return "Area area_01, seed " + floor.getSeed() + ", room "
                 + (floor.getCurrentRoomIndex() + 1) + "/" + floor.getRooms().size
                 + " (" + floor.getCurrentPlacement().getTemplatePath()
                 + ", layout " + runRuntime.getCurrentLayoutName() + ")";

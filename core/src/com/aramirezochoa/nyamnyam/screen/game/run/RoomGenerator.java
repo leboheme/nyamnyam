@@ -25,27 +25,27 @@ final class RoomGenerator {
     private static final int MAX_ATTEMPTS = 64;
 
     private final RoomLoader loader;
-    private final WorldConfig world;
+    private final AreaConfig area;
     private final List<PlacedRoom> catalog = new ArrayList<PlacedRoom>();
     private final List<PlacedRoom> roots = new ArrayList<PlacedRoom>();
     private final boolean hasIntro;
 
-    RoomGenerator(RoomLoader loader, WorldConfig world) {
+    RoomGenerator(RoomLoader loader, AreaConfig area) {
         this.loader = loader;
-        this.world = world;
-        hasIntro = world.rooms.containsKey(INTRO_PATH);
-        List<String> paths = new ArrayList<String>(world.rooms.keySet());
+        this.area = area;
+        hasIntro = area.rooms.containsKey(INTRO_PATH);
+        List<String> paths = new ArrayList<String>(area.rooms.keySet());
         Collections.sort(paths);
         for (String path : paths) {
-            RoomInstance preview = loader.create(world.rooms.get(path), path, null);
-            int baseHeight = Constant.WORLD_ROOM_TILES_HEIGHT;
-            if (preview.getWidth() != Constant.WORLD_ROOM_TILES_WIDTH
+            RoomInstance preview = loader.create(area.rooms.get(path), path, null);
+            int baseHeight = Constant.AREA_ROOM_TILES_HEIGHT;
+            if (preview.getWidth() != Constant.AREA_ROOM_TILES_WIDTH
                     || (preview.getHeight() != baseHeight && preview.getHeight() != 2 * baseHeight)
                     || preview.getTileSize() != Constant.TILE_SIZE) {
-                throw new IllegalArgumentException("Unexpected world room dimensions: " + path);
+                throw new IllegalArgumentException("Unexpected area room dimensions: " + path);
             }
             for (RoomConnector door : preview.getConnectors()) {
-                if (world.previewRoom != null) continue;
+                if (area.previewRoom != null) continue;
                 try {
                     RoomEntryResolver.atConnector(preview, door, NYAM_LOGICAL_WIDTH, NYAM_LOGICAL_HEIGHT);
                 } catch (IllegalStateException exception) {
@@ -60,14 +60,14 @@ final class RoomGenerator {
             catalog.add(template);
             if (!hasIntro && preview.getHeight() == baseHeight) roots.add(template);
         }
-        if (world.previewRoom == null && !hasIntro && roots.isEmpty()) throw new IllegalArgumentException("World needs a 1x1 starting room");
+        if (area.previewRoom == null && !hasIntro && roots.isEmpty()) throw new IllegalArgumentException("Area needs a 1x1 starting room");
     }
 
     FloorState generate(long seed) {
         Random random = new Random(seed);
-        if (world.previewRoom != null) {
+        if (area.previewRoom != null) {
             FloorState floor = new FloorState(seed);
-            floor.addPlacement(createRoom(world.previewRoom, 0, 0, random));
+            floor.addPlacement(createRoom(area.previewRoom, 0, 0, random));
             return floor;
         }
         int roomCount = MIN_ROOMS + random.nextInt(MAX_ROOMS - MIN_ROOMS + 1);
@@ -117,8 +117,8 @@ final class RoomGenerator {
     }
 
     private PlacedRoom createRoom(String path, int x, int y, Random random) {
-        RoomInstance room = loader.createRandom(world.rooms.get(path), path, random);
-        room.setAppearance(RoomMaterial.SOLID, world.theme);
+        RoomInstance room = loader.createRandom(area.rooms.get(path), path, random);
+        room.setAppearance(RoomMaterial.SOLID, area.theme);
         return new PlacedRoom(path, room, x, y);
     }
 
