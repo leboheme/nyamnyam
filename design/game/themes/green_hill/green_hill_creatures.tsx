@@ -1,6 +1,6 @@
 <?xml version='1.0' encoding='utf-8'?>
 <tileset version="1.10" tiledversion="1.12.0" name="green_hill_creatures" tilewidth="32" tileheight="32" tilecount="64" columns="8">
-  <image source="creatures.png" width="256" height="256" />
+  <image source="green_hill_creatures.png" width="256" height="256" />
   <tile id="0">
     <properties>
       <property name="kind" value="enemy" />

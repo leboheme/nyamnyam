@@ -81,15 +81,19 @@ families and coordinates in `assets/data/game/themes/<theme>/`. The generated th
 Optional `catalog.json` beside the Aseprite defines `baseWeights` by layer ID.
 See the [R&D art study](design/art/legacy/themes/rd/README.md).
 
-`compile-tilesets` exports shared art sheets from the Aseprite sources in
-`design/art/themes/<theme>/props.aseprite`, placing its PNG and external TSX in
-`design/game/themes/<theme>/`. Each source combines terrain and decoration on a single sheet, with editable
-layers `tiles` and `props`. The room compiler resolves TSX images and packages them for the authored visual
-groups `bg_props` and `fg_props`; `collision` remains independent.
-Optional `creatures.aseprite` in the art theme folder exports editor thumbnails to
-`design/game/themes/<theme>/creatures.png`, preserving species metadata in the
-versioned `creatures.tsx`.
-See the [manual tileset workflow](design/art/references/tilesets/README.md).
+`compile-tilesets` discovers every `*.aseprite` directly inside each
+`design/art/themes/<theme>/` folder, or only `TILESET` when specified. Each file
+exports to `design/game/themes/<theme>/<theme>_<filename>.png` and `.tsx`.
+For example, `park/tiles.aseprite` produces `park/park_tiles.{png,tsx}`.
+Environment subfolders keep their specialized export pipeline.
+
+Sheets have one frame and a canvas aligned to 32px cells. Layer names, groups,
+opacity and blending are unrestricted: Aseprite composes the visible document,
+excluding hidden guides/references. Export preserves the full canvas. Existing
+TSX properties and per-tile metadata are retained, including species associations
+in `green_hill_creatures.tsx`; dimensions that invalidate those IDs are rejected.
+The room compiler resolves the versioned TSX images and packages them for
+`bg_props` and `fg_props`; `collision` remains independent.
 
 `make compile-room` compiles all authored areas again. All seven `the_lobby`
 rooms use the shared manual art tileset. To isolate one room temporarily, use

@@ -251,3 +251,13 @@ coordenadas de simulación y ActorWorld conservan su nomenclatura técnica.
 herramientas históricas. La exportación de arte escribe en game/assets; la
 compilación de áreas usa solo game. Se valida la exportación completa y la
 compilación sin el symlink de arte, junto al build completo.
+
+### Tilesets descubiertos por archivo
+
+La exportación descubre todos los Aseprite del primer nivel de cada tema y genera
+nombres `<tema>_<archivo>`. Se verifica la exportación de park_tiles, park_props,
+green_hill_props y green_hill_creatures; las referencias de las rooms se migran
+conservando los cambios previos del autor en intro. La metadata de criaturas
+permanece idéntica. Una comprobación temporal valida capas de nombres libres,
+grupo anidado, opacidad parcial y exclusión de una guía oculta. Exportación
+completa, compilación de rooms, build y diff --check correctos.

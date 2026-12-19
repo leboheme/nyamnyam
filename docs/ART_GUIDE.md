@@ -73,9 +73,11 @@ Probar el primer personaje nativo con animaciones dentro del encuadre actual, so
 La siguiente dirección visual usa hojas de terreno y props colocados manualmente,
 con grupos `bg_props` y `fg_props` y una capa `collision`. El estudio de arte está en
 [tilesets](../design/art/references/tilesets/README.md): cada tileset tiene un Aseprite
-con dos capas que reúne terreno y decoración en una única hoja PNG y un TSX de
+con capas y grupos libres que se componen en una única hoja PNG y un TSX de
 32×32; las fuentes están en `design/art/themes/<tema>/` y el PNG/TSX generado
-en `design/game/themes/<tema>/`. No se asigna colisión
+en `design/game/themes/<tema>/<tema>_<archivo>.{png,tsx}`. Solo se componen las
+capas visibles, respetando opacidad y mezcla; las ocultas sirven para guías.
+No se asigna colisión
 al arte. Los props de 64×64 se colocan como bloques de 2×2 tiles.
 El compilador y renderer conservan las tiles elegidas y el orden de las capas de
 cada grupo: `bg_props` detrás de los actores y `fg_props` delante, sin bordes ni dibujo de colisión añadidos. Los mapas antiguos

@@ -32,7 +32,7 @@ Aseprite nativos, no reducen Krita automáticamente.
 `design/game/` está versionado y contiene `rooms/` (áreas, plantillas y herramientas
 Tiled en `tools/`), `themes/` (PNG y TSX de props y miniaturas) y `legacy/` (mapas y
 herramientas históricos). Los originales `.aseprite` y `.kra` no se copian aquí.
-La metadata de especies de `creatures.tsx` se edita en este árbol; el exportador
+La metadata de especies de `<tema>_creatures.tsx` se edita en este árbol; el exportador
 conserva sus propiedades por ID y valida las dimensiones antes de actualizar la imagen.
 
 `make compile-assets` lee arte de `design/art/`, exporta los PNG/TSX para Tiled a
@@ -68,13 +68,22 @@ Ambos grupos son obligatorios aunque estén vacíos; no se mezclan con las antig
 capas raíz `tiles` y `props`. Las capas y grupos deben estar visibles, opacos y sin
 desplazamientos; no se admiten flips/rotaciones. Son límites actuales del importador.
 
-Cada catálogo de Tiled está en `design/game/themes/<tema>/`:
-`props.png` y `props.tsx` reúnen terreno y decoración. `creatures.png` y
-`creatures.tsx` contienen miniaturas del editor; el TSX conserva los metadatos
-`kind` y `enemyType` de cada ID. Los Aseprite fuente viven en el tema equivalente
-de `design/art/themes/`.
-Cualquier área puede usar cualquier catálogo mediante referencias TSX relativas.
-La carpeta identifica el catálogo, no restringe qué rooms pueden utilizarlo.
+Cada catálogo de Tiled está en `design/game/themes/<tema>/`. El exportador
+encuentra cualquier `.aseprite` directamente dentro de `design/art/themes/<tema>/`
+y genera `<tema>_<archivo>.png` y `<tema>_<archivo>.tsx` en el catálogo versionado.
+Por ejemplo, `park/tiles.aseprite` produce `park_tiles.png` y `park_tiles.tsx`.
+El descubrimiento no es recursivo: background/perimeter/doors conservan su pipeline.
+
+Cada hoja estática requiere un frame y canvas múltiplo de 32 px. La composición
+usa todas las capas y grupos visibles, en orden, con su opacidad y modo de mezcla;
+no exige nombres de capas ni incluye capas ocultas. Los tags no cambian el frame
+exportado. El recorte es el canvas completo, sin trim ni desplazamiento del dibujo.
+
+Los TSX existentes conservan propiedades y metadata por tile, incluyendo `kind` y
+`enemyType` de las miniaturas. El exportador actualiza nombre, imagen y dimensiones;
+rechaza cambios de columnas con metadata por tile o un recorte que elimine sus IDs.
+Cualquier área puede usar cualquier catálogo mediante referencias relativas dentro
+de `design/game/`; la carpeta no restringe qué rooms pueden utilizarlo.
 
 El compilador exporta `nyam-room` versión 4, con `visual.images`, una paleta común
 de rectángulos de 32×32 y los arrays ordenados de capas `visual.bgProps` y
@@ -106,7 +115,7 @@ Las plantillas actuales están fuera de los catálogos de área:
 - `design/game/rooms/templates/template_1x2.tmx`: interior de 24×24 tiles (12×12 m).
 
 Ambas usan celdas de 32×32 px, `tileMeters=0.5`, el tileset compartido
-`themes/green_hill/props.tsx`, la paleta técnica `rooms/tools/collision.tsx` y las herramientas de
+`themes/green_hill/green_hill_props.tsx`, la paleta técnica `rooms/tools/collision.tsx` y las herramientas de
 criaturas y atractores. `bg_props` incluye dos capas sin pintar (`tiles` y `props`), `fg_props` empieza
 vacío y `collision` también está sin pintar;
 el perímetro se añade en runtime y no hay que pintarlo en el mapa.
@@ -125,7 +134,7 @@ lado indicado. No hay colisión inferior. El arte no añade colisión por sí so
 No usar flips ni rotaciones en las capas visuales por el límite actual del importador.
 
 El grupo `content` incluye un layout vacío `0`. Insertar las criaturas como
-objetos tile de `themes/<tema>/creatures.tsx`, con el punto de apoyo inferior izquierdo ajustado
+objetos tile de `themes/<tema>/<tema>_creatures.tsx`, con el punto de apoyo inferior izquierdo ajustado
 al grid de 32 px. Se pueden duplicar los layouts como capas de objetos hermanas
 dentro de `content` para crear variantes. `objects` queda preparado para objetos
 de clase `portal`, `bubbleEmitter` o `attractor`; no es una capa de decoración.
