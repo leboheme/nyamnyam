@@ -55,8 +55,9 @@ luces y puertas sin modificar sus tilesets de props.
 a `assets/data/game/environments/<tema>/`. `EnvironmentTheme` declara las rutas
 runtime; `MediaManager.GAME` carga esos atlas compartidos. `RunRuntime` entrega el
 atlas seleccionado a los renderers y el catálogo de perímetro a `RoomRenderer`.
-`RoomBackgroundRenderer` dibuja únicamente el panorama de área. La pared de
-room es opcional y la selecciona Tiled; no hay cuadrícula de cristal automática.
+`RoomBackgroundRenderer` dibuja el panorama de área y superpone los paneles de
+cristal por defecto cuando no hay un `visual.background` seleccionado. La pared
+de room es opcional y la selecciona Tiled; cuando existe sustituye esos paneles.
 La producción se describe en la [guía de arte](ART_GUIDE.md#fondo-de-área-y-pared-de-room).
 Añadir otro entorno requiere sus fuentes y su entrada en el enum; asignarlo a un
 área se hace en `AreaDefinition`. No se añade una propiedad de autoría al TMX.
@@ -76,7 +77,8 @@ aparecer antes de `bg_props`. Su PNG debe resolver dentro de `design/game/`, med
 exactamente lo mismo que la room en píxeles y usar alpha nativo. Se dibuja sin
 escalar, después del panorama de área y antes de `bg_props`. No se admiten
 repetición, desplazamiento, parallax ni opacidad de capa distinta de 1. Una capa
-oculta se omite; si no existe, no se dibuja pared ni se elige un sustituto.
+oculta se omite; si no existe o está oculta, se usan los paneles por defecto
+sobre la proyección del área, sin seleccionar una ilustración de pared.
 El compilador rechaza múltiples capas de imagen raíz o nombres distintos.
 
 Cada catálogo de Tiled está en `design/game/themes/<tema>/`. El exportador

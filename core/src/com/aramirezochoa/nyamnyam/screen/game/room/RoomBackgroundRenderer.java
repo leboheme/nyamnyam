@@ -6,14 +6,29 @@ import com.badlogic.gdx.graphics.g2d.TextureRegion;
 
 import static com.aramirezochoa.nyamnyam.Constant.WORLD_PIXELS_PER_METER;
 
-/** Projects the continuous area landscape behind independently authored room art. */
+/** Projects the area landscape, with default display panels unless a room wall is authored. */
 public final class RoomBackgroundRenderer {
+    private static final int PANEL_PIXELS = 64;
     private final TextureRegion landscape;
     private final TextureRegion sky;
+    private final TextureRegion[][] glass = new TextureRegion[2][2];
 
     public RoomBackgroundRenderer(TextureAtlas atlas) {
         landscape = required(atlas, "ENV_LANDSCAPE");
         sky = new TextureRegion(landscape, 0, 0, 1, 1);
+        TextureRegion mask = required(atlas, "ENV_DISPLAY_GLASS");
+        if (mask.getRegionWidth() != PANEL_PIXELS || mask.getRegionHeight() != PANEL_PIXELS) {
+            throw new IllegalArgumentException("Display mask must be 64x64 pixels");
+        }
+        // Partial regions also cover rooms with an odd number of half-meter cells.
+        for (int height = 0; height < 2; height++) {
+            for (int width = 0; width < 2; width++) {
+                int pixelsWide = (width + 1) * PANEL_PIXELS / 2;
+                int pixelsHigh = (height + 1) * PANEL_PIXELS / 2;
+                glass[height][width] = new TextureRegion(mask, 0, PANEL_PIXELS - pixelsHigh,
+                        pixelsWide, pixelsHigh);
+            }
+        }
     }
 
     private static TextureRegion required(TextureAtlas atlas, String name) {
@@ -36,5 +51,15 @@ public final class RoomBackgroundRenderer {
                 / landscape.getTexture().getHeight();
         batch.draw(landscape.getTexture(), tile, tile, visibleWidth, visibleHeight,
                 landscape.getU(), landscape.getV2(), u2, v);
+        RoomVisualConfig visual = room.getVisual();
+        if (visual != null && visual.background >= 0) return;
+        for (int row = 0; row < room.getHeight(); row += 2) {
+            for (int col = 0; col < room.getWidth(); col += 2) {
+                int rows = Math.min(2, room.getHeight() - row);
+                int cols = Math.min(2, room.getWidth() - col);
+                batch.draw(glass[rows - 1][cols - 1], tile + col * tile, tile + row * tile,
+                        cols * tile, rows * tile);
+            }
+        }
     }
 }

@@ -189,17 +189,20 @@ exporta cada PNG a `design/game/themes/<tema>/background/<nombre>.png`, sin TSX.
 La carpeta pertenece al tema; la room elige cualquier imagen válida de
 `design/game/` mediante la [capa de imagen de Tiled](REMAKE_DIRECTION.md#tilesets-pintados-en-tiled).
 Estos fondos no se incluyen en el atlas de entorno ni se seleccionan por tamaño
-automáticamente. Sin capa no se añade pared: queda la proyección de área.
+automáticamente. Sin capa visible se usa la proyección de área con los paneles
+de cristal por defecto. Los fondos custom se reservan para interiores especiales,
+como tiendas o salas secretas.
 
 El prototipo Park aporta `room_1x1.aseprite`. Su referencia está en
 `design/art/references/environment/background/reference/park-room-1x1-concept.png`;
 la versión con huecos procede de ImageGen y se redujo una vez en Aseprite.
 
-### Proyección de área y cristales históricos
+### Proyección de área y paneles por defecto
 
-La [fuente histórica de las pantallas](../design/art/themes/park/background/displays.aseprite)
-conserva los tags `off` y `glass` de 64×64 px. Ya no se repite sobre las rooms:
-los huecos de pantalla pertenecen a la ilustración elegida en Tiled.
+La [fuente de las pantallas](../design/art/themes/park/background/displays.aseprite)
+conserva los tags `off` y `glass` de 64×64 px. Sin fondo custom, `glass` se repite
+cada dos tiles (un metro) sobre el panorama continuo. Con fondo custom no se
+superponen estos paneles: los huecos pertenecen a la ilustración elegida en Tiled.
 
 El [paisaje de prueba](../design/art/themes/park/background/forest.aseprite) es un frame editable de 1152×512 px. Su [referencia generada](../design/art/references/environment/background/reference/forest-panorama.png) y el [prompt](../design/art/references/environment/background/reference/forest-panorama.prompt.txt) conservan la procedencia de ImageGen. Se adaptó en Aseprite a la escala nativa. El bosque y el parque lejano son material de prueba visual, sin fijar una temática definitiva de área. El borde superior contiene cielo uniforme para poder prolongarlo en rooms altas.
 
