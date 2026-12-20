@@ -94,7 +94,11 @@ arte. `RoomLoader` conserva la lectura de la versión 3, convirtiendo `tiles` y
 
 Solo se empaquetan imágenes referenciadas por celdas visuales pintadas. Los PNG se
 copian a `assets/data/areas/tilesets/` con nombres derivados de su contenido,
-deduplicados entre capas, rooms y catálogos. Las miniaturas usadas como objetos de
+deduplicados entre capas, rooms y catálogos. Tras compilar rooms o áreas, se eliminan
+los PNG con nombre hash que ya no estén referenciados por ningún JSON de
+`assets/data/`, conservando también las dependencias de áreas no recompiladas.
+Si algún JSON no puede leerse, la limpieza se interrumpe antes de borrar archivos.
+Las miniaturas usadas como objetos de
 criatura no se cargan como texturas de gameplay. `MediaManager.GAME` descubre las
 imágenes declaradas por los paquetes de área disponibles y las carga una sola vez
 por ruta mediante AssetManager; no se hace streaming por room ni se limita la

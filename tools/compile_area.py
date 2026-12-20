@@ -7,7 +7,8 @@ import re
 import xml.etree.ElementTree as ET
 
 from compile_stage import (DESIGN_DIR, JAVA_SOURCE, ROOT, AREA_ROOM_HEIGHT,
-                           AREA_ROOM_WIDTH, WORLD_TILE_PIXELS, enum_values, read_room, package_visual_images)
+                           AREA_ROOM_WIDTH, WORLD_TILE_PIXELS, enum_values, read_room, package_visual_images,
+                           prune_visual_images)
 
 
 CREATURE_TYPES = JAVA_SOURCE.parent.parent / "run" / "creatures" / "CreatureType.java"
@@ -81,6 +82,7 @@ def main():
         target.parent.mkdir(parents=True, exist_ok=True)
         target.write_text(json.dumps(result, separators=(",", ":")) + "\n", encoding="utf-8")
         print("Compiled area " + area + " (" + str(len(result["rooms"])) + " rooms) to " + str(target.relative_to(ROOT)))
+    prune_visual_images()
 
 
 if __name__ == "__main__":

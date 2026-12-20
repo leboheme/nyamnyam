@@ -741,6 +741,35 @@ def package_visual_images(rooms):
     return images
 
 
+def prune_visual_images():
+    """Remove generated PNGs only after checking every runtime data package."""
+    data_dir = ROOT / "assets" / "data"
+    image_dir = data_dir / "areas" / "tilesets"
+    referenced = set()
+
+    def collect(value):
+        if isinstance(value, str):
+            referenced.add(value)
+        elif isinstance(value, dict):
+            for child in value.values():
+                collect(child)
+        elif isinstance(value, list):
+            for child in value:
+                collect(child)
+
+    # Parse everything before deleting anything; malformed packages abort cleanup.
+    for source in sorted(data_dir.rglob("*.json")):
+        collect(json.loads(source.read_text(encoding="utf-8")))
+    removed = 0
+    for image in sorted(image_dir.glob("*.png")):
+        if (re.fullmatch(r"[0-9a-f]{64}\.png", image.name)
+                and image.relative_to(ROOT / "assets").as_posix() not in referenced):
+            image.unlink()
+            removed += 1
+    if removed:
+        print(f"Removed {removed} unused tileset PNGs")
+
+
 def compile_room(room_id, force=False):
     if len(room_id.split("/")) >= 3 and room_id.split("/")[1] in ("1x1", "1x2"):
         raise ValueError("Areas are bundled; use make compile-area AREA=" + room_id.split("/")[0] + " FORCE=1")
@@ -756,6 +785,7 @@ def compile_room(room_id, force=False):
         image_target.write_bytes(data)
     target.parent.mkdir(parents=True, exist_ok=True)
     target.write_text(json.dumps(result, separators=(",", ":")) + "\n", encoding="utf-8")
+    prune_visual_images()
     print("Compiled room " + room_id + " to " + str(target.relative_to(ROOT)))
 
 
