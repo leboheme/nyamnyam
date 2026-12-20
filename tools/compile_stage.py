@@ -457,6 +457,12 @@ def visual_source_path(path):
 
 
 def read_visual_layers(root, source, width, height):
+    backgrounds = root.findall('imagelayer')
+    if len(backgrounds) > 1 or any(layer.get('name') != 'background' for layer in backgrounds):
+        raise ValueError('Only one root image layer named background is supported')
+    background_group = root.find("group[@name='bg_props']")
+    if backgrounds and background_group is not None and list(root).index(backgrounds[0]) > list(root).index(background_group):
+        raise ValueError('Background image layer must precede bg_props')
     groups = {name: root.findall("group[@name='" + name + "']") for name in ("bg_props", "fg_props")}
     grouped = any(groups.values())
     if grouped:
@@ -476,6 +482,8 @@ def read_visual_layers(root, source, width, height):
     else:
         legacy = {name: root.findall("layer[@name='" + name + "']") for name in ("tiles", "props")}
         if not any(legacy.values()):
+            if backgrounds:
+                raise ValueError('Background image requires authored prop groups')
             return None
         if any(len(value) != 1 for value in legacy.values()):
             raise ValueError("Exactly one tiles and one props layer are required")
@@ -493,6 +501,23 @@ def read_visual_layers(root, source, width, height):
         for local in range(count):
             definitions[first + local] = (path, tileset, image, local, columns)
     images, palette, ids = [], [], {}
+    background = None
+    if backgrounds:
+        layer = backgrounds[0]
+        if (any(float(layer.get(key, '0')) != 0 for key in ('x', 'y', 'offsetx', 'offsety', 'repeatx', 'repeaty'))
+                or any(float(layer.get(key, '1')) != 1 for key in ('opacity', 'parallaxx', 'parallaxy'))):
+            raise ValueError('Background must be opaque, non-repeating and aligned to the room origin')
+        if layer.get('visible', '1') != '0':
+            image = layer.find('image')
+            if image is None or not image.get('source') or image.get('trans'):
+                raise ValueError('Background requires a PNG with native alpha transparency')
+            image_path = (source.parent / image.get('source')).resolve()
+            relative = visual_source_path(image_path)
+            data = image_path.read_bytes()
+            if data[:8] != b'\x89PNG\r\n\x1a\n' or struct.unpack('>II', data[16:24]) != (width * WORLD_TILE_PIXELS, height * WORLD_TILE_PIXELS):
+                raise ValueError('Background PNG must match room dimensions in pixels: ' + str(image_path))
+            images.append(relative)
+            background = 0
     result = {}
     for name, entries in layers.items():
         result[name] = []
@@ -540,7 +565,8 @@ def read_visual_layers(root, source, width, height):
         result = {"bgProps": result["bg_props"], "fgProps": result["fg_props"]}
     else:
         result = {name: entries[0] for name, entries in result.items()}
-    return {"images": images, "palette": palette, **result}
+    return {"images": images, "palette": palette, **result,
+            **({"background": background} if background is not None else {})}
 
 
 def read_face_layers(root, source, width, height):
@@ -715,6 +741,8 @@ def read_room(room_id):
                         raise ValueError("Terrain/collision outside playable area")
     if visual is not None:
         result["version"] = 4 if "bgProps" in visual else 3
+        if "background" in visual:
+            result["version"] = 5
         result["visual"] = visual
     if footprint is None and connectors:
         result["connectors"] = connectors

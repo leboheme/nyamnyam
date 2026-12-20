@@ -5,6 +5,7 @@ import static com.aramirezochoa.nyamnyam.Constant.WORLD_TILE_PIXELS;
 /** Authored visual cells, independent of terrain and collision queries. Zero cells are empty. */
 public class RoomVisualConfig {
     public String[] images;
+    public int background = -1;
     public Tile[] palette;
     public int[][][] bgProps;
     public int[][][] fgProps;
@@ -19,6 +20,8 @@ public class RoomVisualConfig {
 
     void validate(int width, int height) {
         if (images == null || palette == null) throw new IllegalArgumentException("Missing room visual palette");
+        if (background < -1 || background >= images.length)
+            throw new IllegalArgumentException("Invalid room background image index");
         for (String image : images) {
             if (image == null || !image.matches("data/areas/tilesets/[a-f0-9]{64}\\.png"))
                 throw new IllegalArgumentException("Invalid room visual image path");

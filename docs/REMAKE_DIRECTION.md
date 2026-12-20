@@ -55,6 +55,9 @@ luces y puertas sin modificar sus tilesets de props.
 a `assets/data/game/environments/<tema>/`. `EnvironmentTheme` declara las rutas
 runtime; `MediaManager.GAME` carga esos atlas compartidos. `RunRuntime` entrega el
 atlas seleccionado a los renderers y el catálogo de perímetro a `RoomRenderer`.
+`RoomBackgroundRenderer` dibuja únicamente el panorama de área. La pared de
+room es opcional y la selecciona Tiled; no hay cuadrícula de cristal automática.
+La producción se describe en la [guía de arte](ART_GUIDE.md#fondo-de-área-y-pared-de-room).
 Añadir otro entorno requiere sus fuentes y su entrada en el enum; asignarlo a un
 área se hace en `AreaDefinition`. No se añade una propiedad de autoría al TMX.
 
@@ -67,6 +70,14 @@ inferiores en la lista se dibujan encima de las anteriores. No se admiten subgru
 Ambos grupos son obligatorios aunque estén vacíos; no se mezclan con las antiguas
 capas raíz `tiles` y `props`. Las capas y grupos deben estar visibles, opacos y sin
 desplazamientos; no se admiten flips/rotaciones. Son límites actuales del importador.
+
+La capa raíz de imagen opcional `background` selecciona la pared de room y debe
+aparecer antes de `bg_props`. Su PNG debe resolver dentro de `design/game/`, medir
+exactamente lo mismo que la room en píxeles y usar alpha nativo. Se dibuja sin
+escalar, después del panorama de área y antes de `bg_props`. No se admiten
+repetición, desplazamiento, parallax ni opacidad de capa distinta de 1. Una capa
+oculta se omite; si no existe, no se dibuja pared ni se elige un sustituto.
+El compilador rechaza múltiples capas de imagen raíz o nombres distintos.
 
 Cada catálogo de Tiled está en `design/game/themes/<tema>/`. El exportador
 encuentra cualquier `.aseprite` directamente dentro de `design/art/themes/<tema>/`
@@ -85,14 +96,17 @@ rechaza cambios de columnas con metadata por tile o un recorte que elimine sus I
 Cualquier área puede usar cualquier catálogo mediante referencias relativas dentro
 de `design/game/`; la carpeta no restringe qué rooms pueden utilizarlo.
 
-El compilador exporta `nyam-room` versión 4, con `visual.images`, una paleta común
+El compilador exporta `nyam-room` versión 5 cuando hay fondo de room y versión 4
+en los demás mapas con grupos, con `visual.images`, una paleta común
 de rectángulos de 32×32 y los arrays ordenados de capas `visual.bgProps` y
-`visual.fgProps`. Cero representa una celda vacía; los demás valores son índices de
+`visual.fgProps`. El campo opcional `visual.background` es un índice en
+`visual.images`; se empaqueta y deduplica como las imágenes de tiles. Cero representa una celda vacía; los demás valores son índices de
 paleta empezando en uno. Mantiene `terrain` vacío y `collision` independiente del
 arte. `RoomLoader` conserva la lectura de la versión 3, convirtiendo `tiles` y
 `props` en dos capas de fondo y dejando vacío el primer plano.
 
-Solo se empaquetan imágenes referenciadas por celdas visuales pintadas. Los PNG se
+Solo se empaquetan imágenes referenciadas por celdas visuales pintadas o por el
+fondo visible de la room. Los PNG se
 copian a `assets/data/areas/tilesets/` con nombres derivados de su contenido,
 deduplicados entre capas, rooms y catálogos. Tras compilar rooms o áreas, se eliminan
 los PNG con nombre hash que ya no estén referenciados por ningún JSON de

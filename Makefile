@@ -54,5 +54,6 @@ compile-assets:
 	python3 tools/export_creatures.py
 	python3 tools/export_bubbles.py
 	python3 tools/export_environment.py
+	python3 tools/export_room_backgrounds.py
 	$(MAKE) compile-tiles
 	$(MAKE) compile-tilesets

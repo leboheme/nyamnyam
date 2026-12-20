@@ -48,7 +48,7 @@ public class RoomLoader {
     }
 
     public RoomInstance create(RoomConfig config, String internalPath, String layoutName) {
-        if (!"nyam-room".equals(config.format) || (config.version < 1 || config.version > 4)) {
+        if (!"nyam-room".equals(config.format) || (config.version < 1 || config.version > 5)) {
             throw new IllegalArgumentException("Unsupported room format in " + internalPath);
         }
         if (config.width <= 0 || config.height <= 0 || config.tileSize <= 0
@@ -116,7 +116,7 @@ public class RoomLoader {
             }
             config.visual.validate(config.width, config.height);
         } else if (config.visual != null) {
-            throw new IllegalArgumentException("Authored visuals require room version 3 or 4");
+            throw new IllegalArgumentException("Authored visuals require room version 3 to 5");
         }
 
         RoomLayout layout = loadLayout(config, internalPath, layoutName);

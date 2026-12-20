@@ -1,6 +1,7 @@
 package com.aramirezochoa.nyamnyam.screen.game.room;
 
 import static com.aramirezochoa.nyamnyam.Constant.WORLD_TILE_PIXELS;
+import static com.aramirezochoa.nyamnyam.Constant.WORLD_PIXELS_PER_METER;
 
 import com.aramirezochoa.nyamnyam.media.MediaManager;
 import com.badlogic.gdx.graphics.Texture;
@@ -11,9 +12,11 @@ import com.badlogic.gdx.graphics.g2d.TextureRegion;
 final class RoomVisualRenderer {
     private final RoomVisualConfig visual;
     private final TextureRegion[] palette;
+    private final Texture background;
 
     RoomVisualRenderer(RoomVisualConfig visual, MediaManager media) {
         this.visual = visual;
+        background = visual.background < 0 ? null : media.get(visual.images[visual.background]);
         palette = new TextureRegion[visual.palette.length];
         for (int i = 0; i < palette.length; i++) {
             RoomVisualConfig.Tile tile = visual.palette[i];
@@ -25,6 +28,14 @@ final class RoomVisualRenderer {
     }
 
     void render(RoomInstance room, SpriteBatch batch) {
+        if (background != null) {
+            float tile = room.getTileSize();
+            if (background.getWidth() != room.getWidth() * WORLD_TILE_PIXELS
+                    || background.getHeight() != room.getHeight() * WORLD_TILE_PIXELS)
+                throw new IllegalArgumentException("Background texture must match room dimensions");
+            batch.draw(background, tile, tile, background.getWidth() / (float) WORLD_PIXELS_PER_METER,
+                    background.getHeight() / (float) WORLD_PIXELS_PER_METER);
+        }
         for (int[][] layer : visual.bgProps) renderLayer(room, batch, layer);
     }
 
