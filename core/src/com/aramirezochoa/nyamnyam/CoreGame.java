@@ -2,6 +2,7 @@ package com.aramirezochoa.nyamnyam;
 
 import com.aramirezochoa.nyamnyam.activity.ActivityManager;
 import com.aramirezochoa.nyamnyam.screen.ScreenManager;
+import com.aramirezochoa.nyamnyam.screen.game.GameScreen;
 import com.badlogic.gdx.Game;
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Graphics;
@@ -40,7 +41,7 @@ public class CoreGame extends Game {
     }
 
     public void render(float delta) {
-        if (Gdx.input.isKeyPressed(Input.Keys.TAB)){
+        if (!(screen instanceof GameScreen) && Gdx.input.isKeyJustPressed(Input.Keys.TAB)){
             Boolean fullScreen = Gdx.graphics.isFullscreen();
             Graphics.DisplayMode currentMode = Gdx.graphics.getDisplayMode();
             if (fullScreen == true)

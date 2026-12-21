@@ -11,7 +11,7 @@ import com.aramirezochoa.nyamnyam.screen.ScreenManager;
 import com.aramirezochoa.nyamnyam.screen.ScreenType;
 import com.aramirezochoa.nyamnyam.screen.game.debug.DebugConsole;
 import com.aramirezochoa.nyamnyam.screen.game.debug.RoomCommand;
-import com.aramirezochoa.nyamnyam.screen.game.debug.RoomMapDebugRenderer;
+import com.aramirezochoa.nyamnyam.screen.game.gui.RoomMapRenderer;
 import com.aramirezochoa.nyamnyam.screen.game.debug.SeedCommand;
 import com.aramirezochoa.nyamnyam.screen.game.debug.KillAllCommand;
 import com.aramirezochoa.nyamnyam.screen.game.debug.SpawnCommand;
@@ -34,6 +34,7 @@ import com.aramirezochoa.nyamnyam.screen.menu.MenuAction;
 import com.aramirezochoa.nyamnyam.store.StoreManager;
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.InputMultiplexer;
+import com.badlogic.gdx.Input;
 import com.badlogic.gdx.graphics.GL20;
 import com.badlogic.gdx.math.Vector2;
 import com.badlogic.gdx.math.MathUtils;
@@ -53,7 +54,7 @@ public class GameScreen extends AbstractScreen {
     private GameUserInterface gameUserInterface;
     private GamePad gamePad;
     private DebugConsole debugConsole;
-    private RoomMapDebugRenderer roomMapDebugRenderer;
+    private RoomMapRenderer roomMapRenderer;
     private ExtendViewport hudViewport;
     private RunState runState;
     private GameStatus gameStatus;
@@ -90,7 +91,7 @@ public class GameScreen extends AbstractScreen {
         }, hudViewport);
         gamePad.layoutControls();
         debugConsole = new DebugConsole(getMediaManager(), hudViewport);
-        roomMapDebugRenderer = new RoomMapDebugRenderer(getMediaManager(), hudViewport);
+        roomMapRenderer = new RoomMapRenderer(hudViewport);
         debugConsole.registerCommand(new SeedCommand(this::startGeneratedRun, this::roomStatus));
         debugConsole.registerCommand(new RoomCommand(this::startDebugRoom));
         debugConsole.registerCommand(new RestartCommand(this::restartRun));
@@ -194,7 +195,8 @@ public class GameScreen extends AbstractScreen {
         if (TOUCH_CONTROLS_ENABLED && !gameStatus.isPaused()) {
             gamePad.render(delta);
         }
-        roomMapDebugRenderer.render(runState.getCurrentFloor());
+        roomMapRenderer.render(runState.getCurrentFloor(),
+                !debugConsole.isOpen() && Gdx.input.isKeyPressed(Input.Keys.TAB));
         debugConsole.render();
 
         if (!debugConsole.consumeMenuInput()) {
@@ -254,7 +256,7 @@ public class GameScreen extends AbstractScreen {
         gameUserInterface.dispose();
         gamePad.dispose();
         debugConsole.dispose();
-        roomMapDebugRenderer.dispose();
+        roomMapRenderer.dispose();
         super.dispose();
     }
 

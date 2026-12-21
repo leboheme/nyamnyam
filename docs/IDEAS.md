@@ -20,6 +20,7 @@ Fuente de verdad de posibilidades futuras **sin compromiso de implementación**.
 
 ## Área y eventos
 
+- Para una fase más avanzada del prototipo: ocultar las rooms no descubiertas en ambas vistas del minimapa y añadir un comando de debug para revelar el mapa completo. Las reglas concretas de descubrimiento y el nombre del comando quedan por definir. Por ahora se mantiene todo el recorrido visible para agilizar el montaje del prototipo; ver la [regla vigente](GAME_DESIGN.md#p6a--estructura-y-ritmo).
 - Personajes que ofrecen guiar al protagonista y posibles impostores para eventos o rutas alternativas; no presuponen un tour turístico operativo.
 - Repartidor vengativo: cobra si gana; si pierde, puede inducir una ruta trampa con guía impostor.
 - Comida clandestina que conduce a un área de mafia de órganos.

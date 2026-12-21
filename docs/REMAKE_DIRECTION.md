@@ -197,7 +197,7 @@ Empezar o continuar desde el menú abre una partida generada en `the_lobby`. `se
 
 Solo la room visitada tiene simulación activa. Al cruzar una puerta se guarda su estado y se reconstruye la room de destino por el slot enlazado. La salud pertenece a la run. La reentrada aplica las [reglas de P6.A](GAME_DESIGN.md#p6a--estructura-y-ritmo).
 
-En el overlay de navegación, las puertas enlazadas aparecen rojas mientras el combate está pendiente y verdes al resolverse. El minimapa dibuja la huella completa de cada room como una sola pieza. La numeración y los marcadores de acceso son de debug.
+En el overlay de navegación, las puertas enlazadas aparecen rojas mientras el combate está pendiente y verdes al resolverse. `GameScreen` dibuja el minimapa del HUD mediante `RoomMapRenderer`, sin números, seed ni marcadores de accesos potenciales. La vista compacta ocupa una ventana de 5×5 casillas de 16 unidades HUD, centrada en la huella de la room actual arriba a la derecha; las figuras se recortan en los límites de esa ventana. La vista ampliada centra todo el recorrido, con casillas de hasta 36 unidades HUD y un límite del 70 % del ancho y alto disponibles. Ambas conservan la silueta continua de rooms altas y muestran los enlaces reales con pequeños pasos entre rooms. El renderer no consulta ni modifica la simulación.
 
 ### Llegada fuera de las puertas y reentrada inmediata
 
@@ -259,8 +259,11 @@ El [ciclo básico de combate](GAME_DESIGN.md#p7a--ciclo-básico-de-combate) fija
 | Bajar por una plataforma fina | S (mantener) + ↑ (pulsar) |
 | Disparar a la izquierda | ← (mantener para repetir) |
 | Disparar a la derecha | → (mantener para repetir) |
+| Ampliar el minimapa al centro de la pantalla | TAB (mantener) |
 | Overlay de terreno, percepción y cajas de actores | F10 |
 | Tramos caminables y proyecciones de subida por perfil de 0,5, 1, 2 y 3 m, y apagado | F11 (cíclico) |
+
+Durante la partida, TAB se reserva al mapa y no alterna pantalla completa; con la consola abierta no amplía el mapa. Fuera de `GameScreen`, TAB sigue alternando pantalla completa con una pulsación nueva.
 
 Las flechas apuntan y disparan. Si se mantienen ambas, Nyam dispara en la última dirección. A/D mueven a Nyam y pueden volver a orientarlo 1 s después de soltar ambas flechas. El botón táctil de ataque dispara hacia donde mira Nyam. Las acciones de juego mantenidas se procesan por separado de las acciones puntuales del menú. `GamePad` envía las cuatro acciones táctiles de movimiento, ataque y salto a `RunRuntime`. En Desktop, `DebugConsole` ofrece `seed`, `restart`, `killall`, `spawn` y `stats`. `killall` pide la derrota de las criaturas activas y el estallido normal de las burbujas de la sala. `spawn list` muestra los IDs disponibles y `stats` muestra los stats activos de Nyam. `stats <damage|range|cadence|power|speed> <valor>` modifica el stat durante la run y conserva el cambio al cambiar de sala. Las pruebas están en [PROTOTYPE.md](PROTOTYPE.md).
 

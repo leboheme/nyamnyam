@@ -101,7 +101,7 @@ Una run es el recorrido del protagonista por un área. Una room es un recinto co
 
 Al salir y volver a entrar, un encuentro pendiente se reinicia. Una room resuelta conserva su estado. Los drops pendientes, incluidos los que siguen en vuelo, se conservan. Se registra la evaluación de recompensa de cada enemigo aunque no produzca un drop, y reiniciar el encuentro no permite repetir el sorteo.
 
-Se busca una geografía legible en el minimapa, con callejones sin salida y regresos comprensibles.
+Se busca una geografía legible en el minimapa, con callejones sin salida y regresos comprensibles. El minimapa compacto se centra en la room actual y recorta el recorrido a su alrededor. Las rooms normales comparten una apariencia neutra, las altas conservan una silueta continua y la actual se resalta. Mantener el control de ampliación muestra el recorrido completo en el centro de la pantalla; al soltarlo vuelve la vista compacta. Por ahora ambas vistas revelan todo el recorrido; las reglas de descubrimiento quedan para otra iteración.
 
 Objetivo aspiracional de run estándar: 15–20 min, aún no contrastado con contenido ni ritmo real.
 

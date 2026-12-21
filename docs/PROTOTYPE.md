@@ -271,3 +271,20 @@ parejas adyacentes tienen enlace. Aparecen las siete piezas del catálogo.
 Compilación de `:core:compileJava` con Java 17 y `git diff --check` correctos.
 Pendiente revisión visual del recorrido y sus conexiones jugando; no se ha
 abierto la aplicación.
+
+### Minimapa compacto y ampliado
+
+El mapa del HUD sustituye los colores por room, números, seed y marcadores de
+debug por siluetas neutras, resaltado de la room actual y pasos entre rooms
+enlazadas. La vista compacta recorta alrededor de la actual y mantener TAB
+muestra el recorrido completo centrado. Se conserva la visibilidad de todas las
+rooms. Compilación de `:core:compileJava` con Java 17 y `git diff --check` correctos.
+
+Pendiente comprobar jugando el tamaño y contraste de ambas vistas, el recorte
+parcial al cambiar de room, la silueta de gallery, el ajuste del mapa completo al
+redimensionar y la vuelta inmediata al soltar TAB. Comprobar también que TAB no
+cambia pantalla completa durante la partida ni amplía con la consola abierta.
+No se ha abierto la aplicación.
+
+El usuario ha probado el minimapa y confirma que funciona sin observar anomalías.
+Esta prueba no detalla los casos anteriores individualmente.
