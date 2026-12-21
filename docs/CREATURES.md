@@ -2,22 +2,38 @@
 
 La referencia de *The Binding of Isaac* (TBOI) es cómo se reconocen familias como las arañas, los Gapers o los Mulligans. En Nyam Nyam, cada familia comparte una anatomía reconocible, una forma de moverse y ciertas capacidades. Sus subespecies pueden variar el ritmo, el ataque o la reacción a Nyam. La silueta y el movimiento ayudan a anticipar por dónde puede llegar una criatura. Sus gestos y rasgos particulares indican cómo amenaza.
 
-Los enemigos del [legacy](LEGACY_GAME_DESIGN.md#enemies) sirven como punto de partida para reinventar familias. La columna de referencia resume su conducta histórica en `master`. Las familias pueden tomar otras direcciones en el revamp.
+Los enemigos del [legacy](LEGACY_GAME_DESIGN.md#enemies) sirven como punto de partida para reinventar familias. El comportamiento histórico se conserva en ese documento y en la rama `master`.
+
+## Criterios de diseño
+
+Las criaturas comunes usan patrones breves, repetitivos y fáciles de reconocer. La dificultad se construye combinando poblaciones y geometría. Cada familia tiene una locomoción y una amenaza características; las variantes pueden cambiar el ritmo, el ataque o una reacción. Para definir una especie, basta con concretar su apariencia, movimiento, condiciones de ataque, reacciones especiales y valores de resistencia, velocidad y daño.
+
+Un salto cíclico o una embestida con salto son patrones de movimiento. La decisión de cruzar un hueco, buscar otra altura o planificar una ruta terrestre queda reservada principalmente a Tenants y bosses, que pueden tener movilidad y comportamiento más elaborados. Las moscas perseguidoras tendrán una navegación aérea básica compartida para rodear obstáculos.
 
 ## Familias
 
-| Familia | Identidad en el revamp | Referencia legacy |
+La tabla recoge el diseño acordado para las versiones base y las variantes propuestas. La sección de implementación indica cuáles están disponibles en juego y las diferencias pendientes.
+
+| Familia | Comportamiento base | Variantes y notas |
 | --- | --- | --- |
-| **Moscas y mosquitos** | Voladores de movimiento libre. | Familia nueva en este esquema. |
-| **Walkers** | Caminantes que funcionan en cantidad. Reaccionan al sentirse amenazados. Ya existen el base, el respondón y el explosivo. | Familia del revamp. La marcha con pausas tiene un precedente en Boof. |
-| **Hoppers** | Caminan y saltan distancias cortas. Preparan una embestida. Ya existe la variante base y queda por explorar que salte durante la carga. | Familia del revamp. Los saltos al borde de Boof son un precedente parcial. |
-| **Boofs** | Caminan con pausas y dañan por contacto. Saltan huecos. Suben a plataformas atravesables. | Boof alternaba marcha y pausas, y podía saltar ante un borde o hacia una altura superior. |
-| **Phants** | Voladores de movimiento diagonal y ataque cuerpo a cuerpo. | Phant se movía en diagonal, rebotaba entre suelo y techo e invertía el rumbo al chocar con paredes. |
-| **Rinos** | Caminan y embisten con el cuerno. Ideas de variantes con dos o tres cuernos, cuerno lanzable o cuerno bumerán. | Rinos caminaba y soltaba un cuerno que caía en vertical. |
-| **Litos** | Caminan y expulsan proyectiles por el «culo-cabeza». | Lito lanzaba dos rocas en arco, una hacia cada lado, mientras caminaba. |
-| **Folls** | Tiradores, homólogos a distancia de los Boofs. | Foll compartía el ciclo de marcha y pausa de Boof y disparaba energía horizontal después de la pausa. |
-| **Mbers** | Trepadores que caminan por cualquier superficie y pueden dejarse caer. | Mber usaba gravedad invertida, seguía la X de Nyam desde el techo y dejaba caer ácido. |
-| **Banquis** | Saltimbanquis. Su locomoción se basa en encadenar saltos. | Banqui alternaba una pausa breve con un salto hacia delante. |
+| **Boofs** | Caminan con pausas, giran ante paredes y bordes, persiguen horizontalmente mientras ven a Nyam y dañan por contacto. Retoman la patrulla al perderlo de vista. | Boof con gafas con más alcance visual y Boof cabezón con memoria de la última posición. |
+| **Walkers** | Pequeños caminantes con patrulla y daño por contacto. El base huye al recibir daño y puede caer por los bordes durante el pánico. | Respondón que avisa y carga hacia el atacante; explosivo que avisa, carga y detona al contacto o al morir. |
+| **Hoppers** | Patrullan y giran ante paredes y bordes. Al detectar a Nyam cerca, avisan, embisten con un salto hacia delante y se recuperan al aterrizar. | Pendiente adaptar la versión existente, retirando la persecución continua y el salto de huecos durante la patrulla. |
+| **Banquis** | Saltan hacia delante repetidamente, con una pausa breve tras aterrizar. Giran ante paredes, pueden caer a plataformas inferiores y dañan por contacto. | Altura, distancia y frecuencia de salto. |
+| **Folls** | Alternan marcha y pausa, avisan y disparan horizontalmente hacia donde miran antes de reanudar la marcha. Disparo periódico y detenido por el terreno. | Puede existir una variante que se oriente hacia Nyam antes de disparar. |
+| **Litos** | Estacionarios, avisan y lanzan periódicamente un proyectil en parábola fija hacia donde miran. El terreno detiene el proyectil. | Variantes móviles, disparos múltiples o hacia ambos lados. |
+| **Mbers** | Hongos que recorren el marco superior de la sala boca abajo, giran ante paredes o fin de apoyo, se detienen periódicamente y dejan caer una gota tóxica vertical. | Una variante podría seguir horizontalmente a Nyam. |
+| **Rinos** | Planta espinosa adherida a un lateral de la sala. Dispara pequeñas púas horizontalmente hacia su interior a un ritmo fijo; los proyectiles chocan con el terreno. | Variantes móviles y de techo que disparen hacia abajo. |
+| **Phants** | Fantasmas que vuelan en diagonal a velocidad constante, rebotan en el perímetro de la sala, atraviesan obstáculos interiores y dañan por contacto. | Se pueden variar velocidad, dirección inicial y tamaño. |
+| **Moscas y mosquitos** | Mosca negra suspendida, quieta e inofensiva, que cuenta para resolver la sala. Mosca roja que vuela continuamente hacia Nyam, respetando obstáculos, y daña por contacto. | Mosquito que alterna pausas y ráfagas hacia la posición objetivo al iniciar cada ráfaga. |
+
+### Navegación aérea
+
+Las moscas rojas y los futuros voladores que necesiten rodear obstáculos podrán usar un grafo básico precalculado a partir de los espacios transitables de la cuadrícula. Se buscará una ruta cuando el camino directo esté bloqueado, teniendo en cuenta el tamaño de la criatura. El grafo deberá reflejar los cambios de colisión de los paneles destruibles. Empezaremos con las moscas negras y rojas; los mosquitos llegarán después. Queda por definir y validar el contrato técnico de la navegación cuando se implemente la familia.
+
+### Captura de criaturas adheridas
+
+Mbers y Rinos comparten una excepción prevista al ciclo de captura. Al agotarse su resistencia, la parte viva queda en la burbuja y el micelio o las raíces permanecen inactivos en su anclaje original. Rematar la captura mata definitivamente a la criatura original. Si caduca, desaparece el contenido de la burbuja y la criatura rebrota en su anclaje con la recuperación de resistencia y el enfado del ciclo general. La raíz y el contenido de la burbuja representan una sola criatura a efectos del encuentro y de la recompensa. La regeneración puede mostrarse con una animación de rebrote. Esta mecánica queda pendiente de implementación.
 
 ## Criaturas implementadas
 
@@ -31,7 +47,7 @@ La marcha en suelo de las criaturas actuales usa 180 ms para alcanzar su velocid
 | **Walker respondón** | Comparte el merodeo. Al recibir un impacto, se orienta hacia el atacante y avisa durante 0,15 s. Luego carga mordiendo durante un máximo de 0,65 s y se recupera durante 0,4 s. |
 | **Walker explosivo** | Comparte el merodeo. Al recibir un impacto, avisa durante 0,15 s en la dirección del atacante. Luego carga durante un máximo de 0,75 s. Si toca a Nyam durante la carga, explota al instante. Si sobrevive, se recupera durante 0,4 s. |
 | **Hopper** | Merodea de lado a lado y se acerca si ve a Nyam dentro de 5 m. En ambos casos puede cruzar un hueco de un metro con un salto bajo. Si puede aterrizar, hace un sorteo al llegar al borde: parte del 30 %, suma 20 puntos si ve a Nyam y suma la probabilidad direccional de su mood y del Luck de Nyam (con Luck 1: 15 puntos neutral, 30 enfadado, 0 asustado) si Nyam está hacia ese lado. Si descarta el salto, se gira. Si ve a Nyam en el mismo tramo de plataforma y hay menos de 1,5 m entre sus cuerpos en horizontal, avisa durante 0,4 s y embiste durante un máximo de 0,45 s. Conserva el rumbo de la embestida aunque pierda el suelo. Después se recupera durante 0,6 s. |
-| **Boof** | Alterna entre caminar y hacer pausas. Salta huecos de hasta un metro si puede aterrizar a la misma altura con al menos medio cuerpo sobre el apoyo, con el doble de su velocidad horizontal de marcha. Puede saltar en vertical hacia una plataforma atravesable hasta tres metros por encima, con un ápice 0,25 m por encima del destino, si cabe durante la subida y puede aterrizar con medio cuerpo apoyado. Sus sorteos de salto al merodear parten de 60 % para huecos, 40 % para subir y 30 % para bajar; conservan los pequeños bonos de altura existentes y suman el instinto direccional si Nyam está hacia el destino (con Luck 1: 15 puntos neutral, 30 enfadado, 0 asustado). Durante una persecución cruza un hueco viable sin sorteo. Se gira al pausar o si encuentra un obstáculo que no puede cruzar. Tiene 9 de resistencia y quita medio diente por contacto. |
+| **Boof** | Alterna marcha y pausa, gira ante paredes y bordes y persigue horizontalmente mientras ve a Nyam. Pierde la persecución al dejar de verlo y retoma la patrulla. Tiene 9 de resistencia y quita medio diente por contacto. |
 
 Boof, Hopper y todos los Walkers infligen medio diente por contacto corporal. Las cargas del respondón y del Hopper usan el cuerpo de la criatura. El Walker explosivo detona al contactar durante su carga. El Dummy es seguro al tacto.
 
@@ -44,11 +60,11 @@ El Dummy de práctica recibe desgaste y muestra el mismo destello y vibración q
 
 ### Boof — estado del prototipo
 
-El merodeo, el daño de contacto y ambos saltos están implementados. Las poses de Boof distinguen marcha, pausa, persecución, ascenso y caída. La sala `boofs` sirve para observar el comportamiento en la [prueba de movilidad y terreno](PROTOTYPE.md#objetivo-actual--movilidad-y-terreno).
+Boof alterna marchas de 1,5 a 3,5 s con pausas de 0,5 a 1 s. Gira al iniciar una pausa, bien porque termina su marcha o porque encuentra una pared o un borde. Busca a Nyam en un campo frontal de 10 m de profundidad y 8° a cada lado de la horizontal. Si lo ve, pasa de 1,72 m/s en marcha a 2,15 m/s en persecución. Desde la velocidad de marcha tarda 180 ms en alcanzar la de persecución. Si pierde de vista a Nyam, vuelve inmediatamente a la patrulla. Si encuentra un límite de su plataforma, gira y pausa.
 
-BOOF alterna la marcha con un estado de pausa de 0,5 a 1 segundo. Al entrar en la pausa, elige la dirección y tira para intentar subir o bajar. Mantiene la orientación anterior durante la pausa y aplica la nueva al salir. Las probabilidades base son 40 % para subir y 30 % para bajar. La posición de Nyam favorece su lado en 5 puntos y da prioridad a la maniobra hacia su altura con otros 5 puntos en esa tirada. En esta versión comprueba la maniobra desde el lugar de la pausa. El salto de hueco durante el merodeo conserva su tirada del 60 %.
+Los impactos de desgaste conservan el comportamiento activo. Su locomoción se limita a marchar sobre apoyos; las caídas físicas involuntarias siguen siendo posibles. Las maniobras deliberadas de salto de huecos, subida y bajada de plataformas que se probaron en la versión anterior quedan disponibles como capacidades compartidas para Tenants y otras criaturas avanzadas. La memoria de persecución queda como posible rasgo del Boof cabezón.
 
-BOOF busca a Nyam en un campo frontal estrecho de 10 m de profundidad y 8° a cada lado de la horizontal. Cuando lo ve, lo persigue en su lane. Pasa de 1,72 m/s en marcha a 2,15 m/s en persecución. Desde la velocidad de marcha tarda 180 ms en alcanzar la de persecución. Si lo pierde de vista, sigue a esa velocidad hacia la última posición horizontal donde lo vio. Cuando Nyam queda fuera de vista y detrás de BOOF, este evalúa una vez si abandonar: 15 % neutral, 0 % enfadado y 30 % asustado. Vuelve a la pausa al llegar o si encuentra un obstáculo que no puede cruzar. Durante la persecución puede saltar un hueco si su arco actual permite aterrizar. La subida y la bajada voluntarias pertenecen a la patrulla. Queda por validar el comportamiento en juego.
+La sala `boofs` sirve para comprobar el nuevo comportamiento según la [guía de validación](PROTOTYPE.md#combate-burbujas-y-derrota). El rediseño visual de Boof queda por concretar.
 
 ### Muñeco de prácticas
 

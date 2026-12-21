@@ -53,15 +53,6 @@ public final class PrototypeBalance {
     public static final float BOOF_CHASE_SPEED = 2.15f;
     public static final float BOOF_WALK_MIN_SECONDS = 1.5f;
     public static final float BOOF_WALK_MAX_SECONDS = 3.5f;
-    public static final float BOOF_GAP_JUMP_SPEED = 7.1875f;
-    public static final float BOOF_GAP_JUMP_X_FACTOR = 2f;
-    public static final int BOOF_MAX_GAP_METERS = 1;
-    public static final int BOOF_MAX_RISE_METERS = 3;
-    public static final float BOOF_RISE_APEX_MARGIN_METERS = 0.25f;
-    public static final float BOOF_GAP_JUMP_CHANCE = 0.60f;
-    public static final float BOOF_RISE_CHANCE = 0.40f;
-    public static final float BOOF_DROP_CHANCE = 0.30f;
-    public static final float BOOF_ABANDON_CHASE_CHANCE = 0.15f;
     public static final float CREATURE_INSTINCT_CHANCE_ADJUSTMENT = 0.15f;
     public static final float LUCK_SENSE_CHANCE_ADJUSTMENT = 0.10f;
     public static final float BOOF_VISION_RANGE_METERS = 10f;

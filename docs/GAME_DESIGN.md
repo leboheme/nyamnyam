@@ -276,7 +276,7 @@ El ataque a distancia es la habilidad activa de cada protagonista. Los futuros o
 
 ## P10 · Percepción y criaturas
 
-El primer bestiario se construye a partir de comportamientos sencillos. La variedad de encuentros debe surgir de combinar enemigos y geometría; cada especie no necesita una mecánica exclusiva. Los nombres son provisionales y no fijan su identidad temática ni apariencia final.
+El primer bestiario se construye a partir de comportamientos sencillos. La variedad de encuentros debe surgir de combinar enemigos y geometría; cada especie no necesita una mecánica exclusiva. Los nombres son provisionales y no fijan su identidad temática ni apariencia final. Los Tenants pueden tener comportamientos adaptativos y locomoción avanzada. Los bosses pueden disponer de patrones propios, fases y mecánicas específicas.
 
 Las familias y los comportamientos específicos de cada criatura se documentan en [CREATURES.md](CREATURES.md).
 
@@ -292,7 +292,7 @@ La visión usa un campo triangular orientado y comprueba la oclusión por terren
 
 ### Límites de esta iteración
 
-El prototipo utiliza decisiones locales sin navegación global ni simulación de acciones futuras.
+El prototipo utiliza decisiones locales sin navegación global ni simulación de acciones futuras. La navegación aérea de las moscas se contempla como una capacidad futura en el diseño de familias.
 
 Los comportamientos implementados y la autoría se describen en [REMAKE_DIRECTION.md](REMAKE_DIRECTION.md#ia-de-enemigos--primeros-caminantes). El alcance de las pruebas y qué se ha validado viven en [PROTOTYPE.md](PROTOTYPE.md#alcance-del-revamp).
 
