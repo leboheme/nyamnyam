@@ -129,7 +129,7 @@ La adaptación felina sustituye el cuerpo redondo anterior y conserva los 32 fra
 
 ## Criaturas redondas en Aseprite
 
-La [guía visual](../design/art/references/actors/creatures/reference/design-reference.png) define las cinco especies actuales de esta pasada. Walker es un ratoncito crema y lavanda, Walker B usa coral y expresión enfadada, Walker X es una bolita amarilla moteada con mecha, Hopper es un glotón redondo con orejas largas y Boof una masa crema con manchas moradas y una lengua grande.
+La [guía visual](../design/art/references/actors/creatures/reference/design-reference.png) recoge la primera pasada de las cinco especies. Walker es un ratoncito crema y lavanda, Walker B usa coral y expresión enfadada, Walker X es una bolita amarilla moteada con mecha, Hopper es un glotón redondo con orejas largas y el Boof anterior era una masa crema con manchas moradas y una lengua grande. El nuevo Boof recupera el azul del original y sigue el boceto del autor: cabeza redonda grande, boca ancha con dos dientes, expresión preocupada, cuerpo bípedo pequeño y piernas cortas.
 
 La carpeta [reference](../design/art/actors/creatures/reference) conserva las hojas generadas con ImageGen y los prompts usados.
 
@@ -139,11 +139,11 @@ La carpeta [reference](../design/art/actors/creatures/reference) conserva las ho
 | Walker B | 64×64 px | 36 px | 22 |
 | Walker X | 64×64 px | 36 px, incluyendo la mecha | 22 |
 | Hopper | 80×80 px | 54 px, la altura de Nyam | 32 |
-| Boof | 104×104 px | 64 px, equivalentes a 1 m | 25 |
+| Boof | 72×72 px | 54 px, la altura de Nyam | 16 |
 
 Los canvas incluyen margen para las orejas, la lengua y los avisos. El tamaño visible lo determina la silueta. Todos los frames usan 64 px por metro y apoyo en el borde inferior del canvas. Las [dimensiones físicas](REMAKE_DIRECTION.md#materiales-y-doble-salto) pertenecen a la simulación.
 
-Las [fuentes editables](../design/art/actors/creatures) conservan los tags de comportamiento existentes. Todas incluyen `idle`, `walk`, `hurt`, `dead` y dos poses `trapped`. Walker añade `rush`. Sus variantes añaden `warn`, `charge` y `recover`. Hopper y Boof tienen poses de ascenso y caída. Boof conserva ocho poses de reposo con respiración y movimiento de lengua. La pose `dead` es el cuerpo ya derrotado que usa el efecto de remate al aterrizar. La cadencia visual es de 100 ms por frame.
+Las [fuentes editables](../design/art/actors/creatures) conservan los tags de comportamiento existentes. Todas incluyen `idle`, `walk`, `hurt`, `dead` y dos poses `trapped`. Walker añade `rush`. Sus variantes añaden `warn`, `charge` y `recover`. Hopper tiene poses de ascenso y caída. Boof usa cuatro poses de reposo, cuatro de marcha, cuatro de persecución y una de impacto y de derrota, además de las dos poses de captura. Su paleta azul y lavanda y el tamaño de su cabeza siguen el [prototipo aprobado](../design/art/references/actors/creatures/reference/boof-biped-concept.png); la [hoja de referencia](../design/art/references/actors/creatures/reference/boof-biped-sheet.png) conserva el origen de las poses. La pose `dead` es el cuerpo ya derrotado que usa el efecto de remate al aterrizar. La cadencia visual es de 100 ms por frame.
 
 Después de editar las fuentes, ejecutar `python3 tools/export_creatures.py` con Aseprite en PATH. El exportador valida las cinco especies y el Dummy antes de escribir los PNG y las regiones `CREATURE_*` del atlas. Las regiones `trapped` se recortan a su contenido visible para que el renderer de burbujas las centre sin depender de los márgenes del canvas. Comparte el compilador de atlas con `tools/export_nyam.py`. El Dummy usa un canvas de 44×96 px y sus nueve poses normales, y añade dos poses compactas de captura.
 

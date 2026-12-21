@@ -64,7 +64,7 @@ Boof alterna marchas de 1,5 a 3,5 s con pausas de 0,5 a 1 s. Gira al iniciar una
 
 Los impactos de desgaste conservan el comportamiento activo. Su locomoción se limita a marchar sobre apoyos; las caídas físicas involuntarias siguen siendo posibles. Las maniobras deliberadas de salto de huecos, subida y bajada de plataformas que se probaron en la versión anterior quedan disponibles como capacidades compartidas para Tenants y otras criaturas avanzadas. La memoria de persecución queda como posible rasgo del Boof cabezón.
 
-La sala `boofs` sirve para comprobar el nuevo comportamiento según la [guía de validación](PROTOTYPE.md#combate-burbujas-y-derrota). El rediseño visual de Boof queda por concretar.
+La sala `boofs` sirve para comprobar el nuevo comportamiento según la [guía de validación](PROTOTYPE.md#combate-burbujas-y-derrota). La apariencia bípeda azul de Boof recupera los rasgos del original y se adapta a la escala de Nyam según la [guía de arte](ART_GUIDE.md#criaturas-redondas-en-aseprite).
 
 ### Muñeco de prácticas
 

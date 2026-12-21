@@ -14,7 +14,7 @@ public enum CreatureType {
     WALKER_B(0.474609375f, 0.474609375f, CreatureSize.SMALL, RoomRole.ENEMY, Constant.ENEMY_WALK_VELOCITY, 12),
     WALKER_X(0.474609375f, 0.474609375f, CreatureSize.SMALL, RoomRole.ENEMY, Constant.ENEMY_WALK_VELOCITY, 12),
     HOPPER(0.73828125f, 0.73828125f, CreatureSize.SMALL, RoomRole.ENEMY, Constant.ENEMY_WALK_VELOCITY, 6),
-    BOOF(1f, 1f, CreatureSize.SMALL, RoomRole.ENEMY, BOOF_WALK_SPEED, 9),
+    BOOF(0.40625f, 0.78125f, CreatureSize.SMALL, RoomRole.ENEMY, BOOF_WALK_SPEED, 9),
     DUMMY(0.5f, 1.5f, CreatureSize.MEDIUM, RoomRole.PREY, DUMMY_PATROL_SPEED, 12);
 
     private final float width, height;
