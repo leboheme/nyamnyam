@@ -108,12 +108,47 @@ final class RoomGenerator {
                             if (roomAt(floor, x + module.getX(), y + module.getY()) >= 0) available = false;
                         }
                         String path = template.getTemplatePath();
-                        if (available && seen.add(path + ":" + x + ":" + y)) result.add(new Placement(path, x, y));
+                        if (available && seen.add(path + ":" + x + ":" + y)
+                                && canConnectNeighbors(floor, template, x, y)) {
+                            result.add(new Placement(path, x, y));
+                        }
                     }
                 }
             }
         }
         return result;
+    }
+
+    private boolean canConnectNeighbors(FloorState floor, PlacedRoom template, int x, int y) {
+        Set<Integer> neighbors = new HashSet<Integer>();
+        for (RoomModule module : template.getRoom().getFootprint()) {
+            for (RoomConnector.Side side : RoomConnector.Side.values()) {
+                int neighbor = roomAt(floor, x + module.getX() + side.x, y + module.getY() + side.y);
+                if (neighbor >= 0) neighbors.add(neighbor);
+            }
+        }
+        for (Integer neighbor : neighbors) {
+            PlacedRoom target = floor.getRooms().get(neighbor);
+            boolean compatible = false;
+            for (int d = 0; d < template.getRoom().getConnectors().size; d++) {
+                RoomConnector door = template.getRoom().getConnectors().get(d);
+                int nextX = x + door.getModuleX() + door.getSide().x;
+                int nextY = y + door.getModuleY() + door.getSide().y;
+                for (int e = 0; e < target.getRoom().getConnectors().size; e++) {
+                    RoomConnector entrance = target.getRoom().getConnectors().get(e);
+                    if (entrance.getSide() == door.getSide().opposite()
+                            && target.getLink(entrance.getSlot()) == null
+                            && target.getModuleX() + entrance.getModuleX() == nextX
+                            && target.getModuleY() + entrance.getModuleY() == nextY) {
+                        compatible = true;
+                        break;
+                    }
+                }
+                if (compatible) break;
+            }
+            if (!compatible) return false;
+        }
+        return true;
     }
 
     private PlacedRoom createRoom(String path, int x, int y, Random random) {

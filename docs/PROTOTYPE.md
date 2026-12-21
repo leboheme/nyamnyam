@@ -261,3 +261,13 @@ conservando los cambios previos del autor en intro. La metadata de criaturas
 permanece idéntica. Una comprobación temporal valida capas de nombres libres,
 grupo anidado, opacidad parcial y exclusión de una guía oculta. Exportación
 completa, compilación de rooms, build y diff --check correctos.
+
+### Adyacencias conectadas del recorrido
+
+`RoomGenerator` filtra las posiciones que dejarían una room junto a otra sin
+puertas compatibles. Una inspección temporal fuera del repositorio genera las
+seeds 0–999 con el catálogo actual: las 1.000 completan la generación y sus 5.192
+parejas adyacentes tienen enlace. Aparecen las siete piezas del catálogo.
+Compilación de `:core:compileJava` con Java 17 y `git diff --check` correctos.
+Pendiente revisión visual del recorrido y sus conexiones jugando; no se ha
+abierto la aplicación.
