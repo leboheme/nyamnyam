@@ -6,7 +6,7 @@
  <tileset firstgid="1" source="../../../themes/green_hill/green_hill_creatures.tsx"/>
  <tileset firstgid="65" source="../../../themes/park/park_props.tsx"/>
  <tileset firstgid="257" source="../../../themes/park/park_tiles.tsx"/>
- <tileset firstgid="449" source="../../tools/room-tools.tsx"/>
+ <tileset firstgid="449" source="../../tools/room-objects.tsx"/>
  <group id="11" name="bg_props">
   <layer id="18" name="tiles" width="24" height="12">
    <data encoding="csv">
@@ -51,37 +51,32 @@
 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
-449,449,449,0,0,0,451,449,449,449,449,449,449,449,449,449,449,453,0,0,0,449,449,449,
-0,0,0,0,0,0,450,0,0,0,0,0,0,0,0,0,0,452,0,0,0,0,0,0,
-0,0,0,0,449,449,450,0,0,0,0,0,0,0,0,0,0,452,449,449,0,0,0,0,
-0,0,0,0,0,0,450,0,0,0,0,0,0,0,0,0,0,452,0,0,0,0,0,0
+449,449,449,0,0,0,456,456,456,456,456,456,456,456,456,456,456,456,0,0,0,449,449,449,
+0,0,0,0,0,0,456,0,0,0,0,0,0,0,0,0,0,456,0,0,0,0,0,0,
+0,0,0,0,449,449,456,0,0,0,0,0,0,0,0,0,0,456,449,449,0,0,0,0,
+0,0,0,0,0,0,456,0,0,0,0,0,0,0,0,0,0,456,0,0,0,0,0,0
 </data>
  </layer>
  <objectgroup id="6" name="objects">
-  <object id="4" type="attractor" gid="456" x="64" y="128" width="128" height="128"/>
-  <object id="3" name="Bubble_Empty_North" type="bubbleEmitter" x="64" y="384">
+  <object id="4" type="attractor" gid="465" x="64" y="128" width="128" height="128"/>
+  <object id="3" name="Bubble_Empty_North" type="bubbleEmitter" gid="466" x="64" y="384" width="64" height="32">
    <properties>
     <property name="intervalSeconds" type="float" value="2"/>
    </properties>
-   <polyline points="0,0 64,0"/>
   </object>
-  <object id="5" gid="457" x="320" y="256" width="32" height="32"/>
-  <object id="6" gid="457" x="320" y="224" width="32" height="32"/>
-  <object id="7" gid="457" x="320" y="192" width="32" height="32"/>
-  <object id="8" gid="457" x="416" y="256" width="32" height="32"/>
-  <object id="9" gid="457" x="416" y="224" width="32" height="32"/>
-  <object id="10" gid="457" x="416" y="192" width="32" height="32"/>
+  <object id="5" gid="473" x="320" y="256" width="32" height="32"/>
+  <object id="6" gid="473" x="320" y="224" width="32" height="32"/>
+  <object id="7" gid="473" x="320" y="192" width="32" height="32"/>
+  <object id="8" gid="473" x="416" y="256" width="32" height="32"/>
+  <object id="9" gid="473" x="416" y="224" width="32" height="32"/>
+  <object id="10" gid="473" x="416" y="192" width="32" height="32"/>
+  <object id="2" name="E0" type="door" gid="463" x="736" y="384" width="32" height="128"/>
  </objectgroup>
  <group id="2" name="content">
   <objectgroup id="3" name="0">
    <object id="1" gid="59" x="320" y="384" width="32" height="32"/>
   </objectgroup>
  </group>
- <objectgroup id="4" name="connectors">
-  <object id="2" name="E0" type="door" x="768" y="256">
-   <polyline points="0,0 0,128"/>
-  </object>
- </objectgroup>
  <group id="12" name="fg_props">
   <layer id="13" name="00" width="24" height="12">
    <data encoding="csv">

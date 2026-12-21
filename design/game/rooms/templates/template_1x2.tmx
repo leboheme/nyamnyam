@@ -5,7 +5,7 @@
  </properties>
  <tileset firstgid="1" source="../../themes/green_hill/green_hill_creatures.tsx" />
  <tileset firstgid="72" source="../../themes/green_hill/green_hill_props.tsx" />
- <tileset firstgid="172" source="../tools/room-tools.tsx" />
+ <tileset firstgid="172" source="../tools/room-objects.tsx" />
  <group id="9" name="bg_props">
   <layer id="1" name="tiles" width="24" height="24">
    <data encoding="csv">
@@ -95,22 +95,13 @@
  <group id="4" name="content">
   <objectgroup id="5" name="0" />
  </group>
- <objectgroup id="6" name="objects" />
- <objectgroup id="7" name="connectors" color="#33ff55">
-  <object id="1" name="W0" type="door" x="0" y="640">
-   <polyline points="0,0 0,128" />
-  </object>
-  <object id="2" name="E0" type="door" x="768" y="640">
-   <polyline points="0,0 0,128" />
-  </object>
-  <object id="3" name="W1" type="door" x="0" y="256">
-   <polyline points="0,0 0,128" />
-  </object>
-  <object id="4" name="E1" type="door" x="768" y="256">
-   <polyline points="0,0 0,128" />
-  </object>
-  <object id="5" name="N0" type="door" x="320" y="0" width="128" height="128" />
-  <object id="6" name="S0" type="door" x="320" y="640" width="128" height="128" />
+ <objectgroup id="6" name="objects">
+  <object id="1" name="W0" type="door" x="0" y="768" gid="184" width="32" height="128" />
+  <object id="2" name="E0" type="door" x="736" y="768" gid="186" width="32" height="128" />
+  <object id="3" name="W1" type="door" x="0" y="384" gid="185" width="32" height="128" />
+  <object id="4" name="E1" type="door" x="736" y="384" gid="187" width="32" height="128" />
+  <object id="5" name="N0" type="door" x="320" y="128" width="128" height="128" gid="180" />
+  <object id="6" name="S0" type="door" x="320" y="768" width="128" height="128" gid="182" />
  </objectgroup>
  <group id="10" name="fg_props" />
 </map>

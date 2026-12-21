@@ -186,11 +186,28 @@ def read_playable_cells(map_root, footprint, width, height, tile_size, rows):
     return ["".join("1" if cell else "0" for cell in row) for row in mask]
 
 
-def read_connectors(map_root, footprint, width, height, tile_size, rows, playable_cells, area_piece=False):
+def tile_object_rect(obj, tool, kind, expected_width, expected_height, tile_size):
+    """Return the top-left rectangle of a bottom-left aligned technical tile object."""
+    gid = int(obj.get("gid", "0"))
+    x, bottom, w, h = (float(obj.get(key, "0")) for key in ("x", "y", "width", "height"))
+    y = bottom - h
+    if (tool.get("kind") != kind or gid & ~GID_MASK or float(obj.get("rotation", "0")) != 0
+            or (w, h) != (expected_width, expected_height)
+            or any(not math.isfinite(v) or abs(v / tile_size - round(v / tile_size)) > 0.001 for v in (x, y))
+            or any(obj.find(shape) is not None for shape in ("polyline", "polygon", "point", "ellipse"))):
+        raise ValueError(f"Invalid {kind} tile object {obj.get('id')}: expected unrotated "
+                         f"{expected_width}x{expected_height} aligned to the grid")
+    return round(x / tile_size) * tile_size, round(y / tile_size) * tile_size, w, h
+
+
+def read_connectors(map_root, footprint, width, height, tile_size, rows, playable_cells,
+                    door_objects, tools, area_piece=False):
     groups = map_root.findall("objectgroup[@name='connectors']")
     if len(groups) > 1:
         raise ValueError("Room TMX may contain only one connectors layer")
-    if not groups:
+    if groups and door_objects:
+        raise ValueError("Room TMX cannot mix connectors with door objects in objects")
+    if not groups and not door_objects:
         return []
     standalone_room = footprint is None
     tile_meters = float(read_properties(map_root).get("tileMeters", "1"))
@@ -210,7 +227,22 @@ def read_connectors(map_root, footprint, width, height, tile_size, rows, playabl
     if area_piece and height == 23:
         slots.update({"W1": (0, 0), "E1": (0, 0)})
     doors = {}
-    for obj in groups[0].findall("object"):
+    for obj in (groups[0].findall("object") if groups else door_objects):
+        if obj.get("gid") is not None:
+            if tile_size != WORLD_TILE_PIXELS or tile_meters != 0.5:
+                raise ValueError("Door tiles require 32px cells at 0.5m")
+            tool = tools.get(int(obj.get("gid")) & GID_MASK, {})
+            name = tool.get("slot", "")
+            if name in doors:
+                raise ValueError("Duplicate connector " + name)
+            lateral = name.startswith(("W", "E"))
+            x, y, w, h = tile_object_rect(obj, tool, "door", tile_size if lateral else 4 * tile_size,
+                                           4 * tile_size, tile_size)
+            if lateral:
+                doors[name] = (x + (w if name.startswith("E") else 0), y, 0, h)
+            else:
+                doors[name] = (x, y, w, h)
+            continue
         name = obj.get("name", "")
         if name in doors:
             raise ValueError("Duplicate connector " + name)
@@ -304,6 +336,7 @@ def read_room_objects(map_root, source_path):
     layers = {"portal": "portals", "bubbleEmitter": "bubbleEmitters", "attractor": "attractors"}
     objects = {kind: [] for kind in layers}
     objects["breakable_block"] = []
+    objects["door"] = []
     groups = map_root.findall("objectgroup[@name='objects']")
     if len(groups) > 1:
         raise ValueError("Room TMX may contain only one objects layer")
@@ -323,8 +356,8 @@ def read_room_objects(map_root, source_path):
             kind = obj.get("type", obj.get("class", ""))
             if obj.get("gid") is not None:
                 tool = tool_tiles.get(int(obj.get("gid")) & GID_MASK, {})
-                if tool.get("kind") == "breakable_block":
-                    kind = "breakable_block"
+                if tool.get("kind") in ("breakable_block", "door", "bubbleEmitter"):
+                    kind = tool["kind"]
             if kind not in objects:
                 raise ValueError(f"Unknown class {kind!r} in objects for object ID {obj.get('id')}")
             objects[kind].append(obj)
@@ -393,10 +426,38 @@ def read_portals(objects, width, height, tile_size, tile_meters=1):
     return result
 
 
-def read_bubble_emitters(objects, width, height, tile_size, tile_meters=1):
+def read_bubble_emitters(objects, width, height, tile_size, tile_meters, tools):
     result = []
     minimum_length = max(32, round(tile_size / tile_meters))
     for obj in objects:
+        if obj.get("gid") is not None:
+            if tile_size != WORLD_TILE_PIXELS or tile_meters != 0.5:
+                raise ValueError("Bubble emitter tiles require 32px cells at 0.5m")
+            tool = tools.get(int(obj.get("gid")) & GID_MASK, {})
+            direction = tool.get("direction", "")
+            if direction not in ("NORTH", "SOUTH", "EAST", "WEST"):
+                raise ValueError("Invalid bubble emitter direction")
+            vertical = direction in ("EAST", "WEST")
+            x, y, w, h = tile_object_rect(obj, tool, "bubbleEmitter", tile_size if vertical else 2 * tile_size,
+                                           2 * tile_size if vertical else tile_size, tile_size)
+            if x < 0 or y < 0 or x + w > width * tile_size or y + h > height * tile_size:
+                raise ValueError("Bubble emitter tile outside room: " + str(obj.get("id")))
+            properties = read_properties(obj)
+            kind = properties.get("bubbleType", tool.get("bubbleType", "EMPTY")).upper()
+            if kind != "EMPTY":
+                raise ValueError("Unsupported bubbleType: " + kind + " (currently EMPTY)")
+            # The edge opposite the direction of emission remains the old runtime mouth.
+            mouth_x = x + (w if direction == "WEST" else 0)
+            mouth_y = height * tile_size - (y if direction == "SOUTH" else y + h)
+            emitter = {"type": kind, "direction": direction, "x": mouth_x, "y": mouth_y,
+                       "length": 2 * tile_size}
+            if "intervalSeconds" in properties:
+                interval = float(properties["intervalSeconds"])
+                if not math.isfinite(interval) or interval <= 0:
+                    raise ValueError("Bubble emitter intervalSeconds must be positive and finite")
+                emitter["intervalSeconds"] = interval
+            result.append(emitter)
+            continue
         name = obj.get("name", "")
         label = re.fullmatch(r"Bubble_(Empty|Spikes|Tornado)_(North|South|East|West)", name)
         line = obj.find("polyline")
@@ -648,7 +709,8 @@ def read_face_layers(root, source, width, height):
                     cells.append(empty)
                     continue
                 value = definitions.get(gid, {}).get(prop)
-                if value is None or not re.fullmatch(r"\d+", value) or not 0 <= int(value) <= maximum:
+                if (value is None or not re.fullmatch(r"\d+", value)
+                        or not (0 <= int(value) <= maximum or (name == "collision" and int(value) == 15))):
                     raise ValueError("Invalid {} at {},{}".format(prop,x,y))
                 cells.append(int(value))
             rows.append(cells)
@@ -691,6 +753,57 @@ def read_layer(layer, width, height):
         raise ValueError("Room layer data has an unexpected byte length")
     values = struct.unpack("<" + "I" * (width * height), raw)
     return [list(values[y * width:(y + 1) * width]) for y in range(height)]
+
+
+def validate_room_object_clearance(objects, tools, connectors, blocks, faces, playable,
+                                   width, height, tile_size):
+    """Validate the reserved interior cells described by the new authoring previews."""
+    if not any(obj.get("gid") is not None for kind in ("door", "bubbleEmitter") for obj in objects[kind]):
+        return
+    if faces is None:
+        raise ValueError("Door and bubble emitter tiles require a collision layer")
+    occupied = {(block["x"], height - 1 - block["y"]) for block in blocks}
+
+    def check(col, row, allowed, label):
+        if not (0 <= col < width and 0 <= row < height) or (playable is not None and playable[row][col] != "1"):
+            raise ValueError(f"{label} reserved cell ({col}, {row}) is outside the playable room")
+        mask = faces["collision"][row][col]
+        if (col, row) in occupied or mask & ~allowed:
+            raise ValueError(f"{label} reserved cell ({col}, {row}) is obstructed")
+
+    typed_slots = {tools[int(obj.get("gid")) & GID_MASK]["slot"] for obj in objects["door"] if obj.get("gid") is not None}
+    for door in connectors or []:
+        slot = door["slot"]
+        if slot not in typed_slots:
+            continue
+        col, bottom, w, h = (round(door[key] / tile_size) for key in ("x", "y", "width", "height"))
+        row = height - bottom - h
+        # The upper row belongs to the door frame and may overlap terrain.
+        access_rows = range(row + 1, row + h)
+        if slot[0] in "EW":
+            west = slot[0] == "W"
+            preview = col if west else col - 1
+            access = preview + (1 if west else -1)
+            for cy in access_rows:
+                floor = 1 if cy == row + h - 1 else 0
+                check(preview, cy, (2 if west else 4) | floor, "Door " + slot)
+                check(access, cy, floor, "Door " + slot + " access")
+        else:
+            for cy in access_rows:
+                for cx in range(col, col + w):
+                    check(cx, cy, 0, "Door " + slot)
+
+    for obj in objects["bubbleEmitter"]:
+        if obj.get("gid") is None:
+            continue
+        # Already validated size, alignment and direction in read_bubble_emitters.
+        col = round(float(obj.get("x")) / tile_size)
+        w = round(float(obj.get("width")) / tile_size)
+        h = round(float(obj.get("height")) / tile_size)
+        row = round(float(obj.get("y")) / tile_size) - h
+        for cy in range(row, row + h):
+            for cx in range(col, col + w):
+                check(cx, cy, 0, "Bubble emitter " + str(obj.get("id")))
 
 
 def read_room(room_id):
@@ -744,18 +857,22 @@ def read_room(room_id):
                 encoded_row.append(code)
             rows.append("".join(encoded_row))
     playable_cells = read_playable_cells(root, footprint, width, height, tile_width, rows) if footprint is not None else None
-    connectors = read_connectors(root, footprint, width, height, tile_width, rows, playable_cells) if footprint is not None else None
+    objects = read_room_objects(root, source)
+    tools = read_tool_tiles(root, source)
+    connectors = read_connectors(root, footprint, width, height, tile_width, rows, playable_cells,
+                                 objects["door"], tools) if footprint is not None else None
 
     if footprint is None and (width in STANDALONE_ROOM_MODULE_HEIGHTS
                               or (width == AREA_ROOM_WIDTH and tile_meters == 0.5)):
-        connectors = read_connectors(root, None, width, height, tile_width, rows, None)
+        connectors = read_connectors(root, None, width, height, tile_width, rows, None, objects["door"], tools)
     if footprint is None and (width, height) in ((18, 11), (18, 23)):
         connectors = read_connectors(root, [{"x": 0, "y": 0}], width, height, tile_width,
-                                     rows, ["1" * width] * height, area_piece=True)
+                                     rows, ["1" * width] * height, objects["door"], tools, area_piece=True)
         if height == 11 and any(item["slot"] not in ("W0", "E0") for item in connectors):
             raise ValueError("Small area currently supports lateral connectors only")
 
-    objects = read_room_objects(root, source)
+    if objects["door"] and connectors is None:
+        raise ValueError("Door objects require a room footprint or supported area dimensions")
     result = {
         "format": "nyam-room",
         "version": 1,
@@ -768,10 +885,12 @@ def read_room(room_id):
         "layoutDefinitions": read_content_layouts(root, width, height, tile_width, tile_height, source),
         "attractors": read_attractors(objects["attractor"], root, width, height, tile_width, tile_height, source),
         "portals": read_portals(objects["portal"], width, height, tile_width, tile_meters),
-        "bubbleEmitters": read_bubble_emitters(objects["bubbleEmitter"], width, height, tile_width, tile_meters),
+        "bubbleEmitters": read_bubble_emitters(objects["bubbleEmitter"], width, height, tile_width, tile_meters, tools),
     }
     blocks = read_breakable_blocks(objects["breakable_block"], root, width, height, tile_width,
                                    tile_meters, source, faces, playable_cells)
+    validate_room_object_clearance(objects, tools, connectors, blocks, faces,
+                                   playable_cells, width, height, tile_width)
     if blocks:
         result["breakableBlocks"] = blocks
     if faces is not None:

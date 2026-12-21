@@ -7,7 +7,7 @@
  </properties>
  <tileset firstgid="1" source="../../../themes/green_hill/green_hill_creatures.tsx" />
  <tileset firstgid="72" source="../../../themes/green_hill/green_hill_props.tsx" />
- <tileset firstgid="172" source="../../tools/room-tools.tsx" />
+ <tileset firstgid="172" source="../../tools/room-objects.tsx" />
  <group id="17" name="bg_props">
   <layer id="15" name="tiles" width="24" height="12">
    <data encoding="csv">
@@ -59,14 +59,10 @@
 </data>
  </layer>
  <group id="2" name="content" />
- <objectgroup color="#33ff55" id="6" name="connectors">
-  <object id="11" name="W0" type="door" x="0" y="256">
-   <polyline points="0,0 0,128" />
-  </object>
-  <object id="12" name="E0" type="door" x="768" y="256">
-   <polyline points="0,0 0,128" />
-  </object>
-  <object id="13" name="S0" type="door" x="192" y="256" width="128" height="128" />
+ <objectgroup id="6" name="objects">
+  <object id="11" name="W0" type="door" x="0" y="384" gid="184" width="32" height="128" />
+  <object id="12" name="E0" type="door" x="736" y="384" gid="186" width="32" height="128" />
+  <object id="13" name="S0" type="door" x="192" y="384" width="128" height="128" gid="182" />
  </objectgroup>
  <group id="18" name="fg_props" />
 </map>
