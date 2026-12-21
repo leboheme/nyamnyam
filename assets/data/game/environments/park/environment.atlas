@@ -85,33 +85,6 @@ ENV_PERIMETER_CORNER
   orig: 32, 32
   offset: 0, 0
   index: -1
-ENV_PERIMETER_LIGHT_HORIZONTAL
-  rotate: false
-  xy: 160, 32
-  size: 32, 32
-  orig: 32, 32
-  offset: 0, 0
-  index: -1
-ENV_PERIMETER_LIGHT_VERTICAL
-  rotate: false
-  xy: 32, 64
-  size: 32, 32
-  orig: 32, 32
-  offset: 0, 0
-  index: -1
-
-environment-lighting.png
-size: 128,64
-format: RGBA8888
-filter: Nearest,Nearest
-repeat: none
-ENV_LIGHT_GLOW
-  rotate: false
-  xy: 0, 0
-  size: 128, 64
-  orig: 128, 64
-  offset: 0, 0
-  index: 0
 
 environment-doors.png
 size: 512,128

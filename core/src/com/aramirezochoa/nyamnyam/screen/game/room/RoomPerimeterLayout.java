@@ -12,17 +12,16 @@ import java.util.List;
 import java.util.Random;
 import java.util.Set;
 
-/** Arranges seeded frame strips and regularly spaced independent lights around existing room exits. */
+/** Arranges seeded frame strips around existing room exits. */
 public final class RoomPerimeterLayout {
     /** Cell coordinates include the implicit perimeter; flips orient a source toward the room interior. */
     public record Placement(String region, int x, int y, int width, int height,
-                            boolean flipX, boolean flipY, boolean light) { }
+                            boolean flipX, boolean flipY) { }
     private record Segment(String region, int length, float weight) { }
 
     private final List<Segment> horizontal;
     private final List<Segment> vertical;
-    private final String corner, horizontalLight;
-    private final int lightSpacing, lightOffset;
+    private final String corner;
     private final long seed;
     private final Set<String> linkedSlots;
 
@@ -34,13 +33,6 @@ public final class RoomPerimeterLayout {
         horizontal = segments(root.require("horizontal"));
         vertical = segments(root.require("vertical"));
         corner = root.require("corner").getString("region");
-        JsonValue lights = root.require("lights");
-        horizontalLight = lights.require("horizontal").getString("region");
-        lightSpacing = lights.getInt("spacingTiles");
-        lightOffset = lights.getInt("offsetTiles");
-        if (lightSpacing < 1 || lightOffset < 0 || lightOffset >= lightSpacing) {
-            throw new IllegalArgumentException("Invalid perimeter light spacing or offset");
-        }
         this.seed = seed;
         this.linkedSlots = Set.copyOf(linkedSlots);
     }
@@ -63,20 +55,15 @@ public final class RoomPerimeterLayout {
     public List<Placement> compose(RoomInstance room) {
         List<Placement> result = new ArrayList<>();
         int right = room.getWidth() + 1, top = room.getHeight() + 1;
-        result.add(new Placement(corner, 0, top, 1, 1, false, false, false));
-        result.add(new Placement(corner, right, top, 1, 1, true, false, false));
-        result.add(new Placement(corner, 0, 0, 1, 1, false, true, false));
-        result.add(new Placement(corner, right, 0, 1, 1, true, true, false));
+        result.add(new Placement(corner, 0, top, 1, 1, false, false));
+        result.add(new Placement(corner, right, top, 1, 1, true, false));
+        result.add(new Placement(corner, 0, 0, 1, 1, false, true));
+        result.add(new Placement(corner, right, 0, 1, 1, true, true));
         Random random = new Random(seed);
         strips(room, result, random, true, top, false);
         strips(room, result, random, true, 0, true);
         strips(room, result, random, false, 0, false);
         strips(room, result, random, false, right, true);
-        // Only the upper edge is illuminated; its phase is independent of strip boundaries.
-        for (int x = lightOffset; x < room.getWidth(); x += lightSpacing) {
-            if (x < 2) continue;
-            result.add(new Placement(horizontalLight, x, top, 1, 1, false, false, true));
-        }
         return Collections.unmodifiableList(result);
     }
 
@@ -103,7 +90,7 @@ public final class RoomPerimeterLayout {
                 if (selected == null) throw new IllegalStateException("No perimeter segment fits the remaining span");
                 result.add(new Placement(selected.region(), alongX ? position : fixed, alongX ? fixed : position,
                         alongX ? selected.length() : 1, alongX ? 1 : selected.length(),
-                        !alongX && opposite, alongX && opposite, false));
+                        !alongX && opposite, alongX && opposite));
                 position += selected.length();
             }
         }

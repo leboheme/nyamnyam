@@ -352,14 +352,14 @@ Esta integración usa un único paisaje de prueba común y el mismo origen local
 
 #### Composición del perímetro
 
-`RoomRenderer` delega el marco en `RoomPerimeterRenderer`, que recibe el atlas, el catálogo compilado `environment-perimeter.json`, los slots enlazados de `PlacedRoom` y una seed visual independiente de la composición de tiles. `RoomPerimeterLayout.compose(RoomInstance)` recorre cada lado del margen implícito, reserva huecos solo para puertas laterales con enlace y cubre los tramos libres con piezas ponderadas que caben. Coloca una esquina por vértice y añade las lámparas al final, sobre la estructura. La distribución actual de luces se limita al borde superior y depende de separación y fase, no de las tiradas de tramos.
+`RoomRenderer` delega el marco en `RoomPerimeterRenderer`, que recibe el atlas, el catálogo compilado `environment-perimeter.json`, los slots enlazados de `PlacedRoom` y una seed visual independiente de la composición de tiles. `RoomPerimeterLayout.compose(RoomInstance)` recorre cada lado del margen implícito, reserva huecos solo para puertas laterales con enlace y cubre los tramos libres con piezas ponderadas que caben. Coloca una esquina por vértice. No se generan lámparas ni halos; la composición mantiene la franja crema del marco simplificado.
 
 `RunRuntime` dibuja `RoomDoorRenderer` después del escenario y antes de los actores. Solo aparecen conectores enlazados. El estado visual depende del combate. Las laterales de 48×128 px se anclan a la línea del conector: 32 px hacia el exterior y 16 hacia el interior, reflejadas para E. Las frontales de 128×128 px coinciden con el rectángulo de Tiled. El dibujo no añade una caja física al marco que sobresale.
 
-El renderer guarda las colocaciones y regiones reflejadas para su room. Mantiene el grosor de una celda del perímetro y no modifica colisiones ni conectores. El exportador incorpora `environment-perimeter.png` al atlas cargado por `MediaManager.GAME` y genera su catálogo de runtime. Las fuentes y dimensiones pertenecen a la [guía de arte](ART_GUIDE.md#marco-modular-y-luces-independientes).
+El renderer guarda las colocaciones y regiones reflejadas para su room. Mantiene el grosor de una celda del perímetro y no modifica colisiones ni conectores. El exportador incorpora `environment-perimeter.png` al atlas cargado por `MediaManager.GAME` y genera su catálogo de runtime. Las fuentes y dimensiones pertenecen a la [guía de arte](ART_GUIDE.md#marco-modular-y-puertas-del-park).
 
 #### Sombras del terreno y halos
 
 `RoomRenderer` dibuja el fondo, cuatro siluetas negras del relleno y los remates físicos desplazadas verticalmente 2, 4, 6 y 8 px, las tres capas de terreno a color, y finalmente el perímetro. Las opacidades provisionales son 0,10, 0,07, 0,04 y 0,02. La sombra procede del alpha de los sprites, sin consultar iluminación ni modificar geometría de simulación. El estado de color del batch se restaura antes del terreno.
 
-`RoomPerimeterRenderer` dibuja la estructura, los halos y los tubos de las lámparas. Los halos usan la máscara del atlas y mezcla `SRC_ALPHA, ONE`, restaurando después color y factores de mezcla, incluidos los factores de alpha. No crea texturas propias. Los halos son presentación local y no alteran luces, visión o percepción de actores. Las sombras no cambian de dirección en función de cada foco en esta pasada.
+`RoomPerimeterRenderer` dibuja únicamente la estructura con las texturas del atlas de entorno; no crea texturas propias ni aplica luces o mezcla aditiva.

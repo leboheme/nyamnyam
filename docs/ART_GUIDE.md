@@ -162,7 +162,9 @@ Después de editar el cristal, ejecutar `python3 tools/export_bubbles.py`. Despu
 
 ### Puertas peatonales
 
-La [fuente generada de puertas](../design/art/references/environment/doors/reference/park-doors-source.png) toma la puerta lateral aprobada como un paso en el canto del perímetro: placa asimétrica, marquesina corta con franjas ámbar, luz de acceso y abertura oscura hacia el lado de salida. La frontal conserva la misma familia de materiales y muestra la entrada completa dentro de la sala. Son puertas ordinarias del parque que se cierran con una persiana vertical. La fuente única [doors.aseprite](../design/art/themes/park/doors/doors.aseprite) tiene un lienzo de 128×128 px, un frame y cuatro capas: `side_open`, `side_closed`, `front_open` y `front_closed`. Las laterales ocupan los primeros 48×128 px y las frontales 128×128 px. Se exportan también las capas ocultas con `tools/export_door_layers.lua`, invocado por el exportador de entorno. Los marcos nominales son de 16 px, conservando el marco profundo lateral. La lateral ocupa 32 px sobre el marco de room y sobresale 16 px hacia dentro sin añadir colisión. La guía de importación en `reference/` documenta el recorte original anterior a esta unificación.
+El diseño y las fuentes actuales están en [marco y puertas del Park](#marco-modular-y-puertas-del-park).
+Las referencias anteriores se conservan como histórico. El exportador incluye
+las capas ocultas sin mezclarlas mediante `tools/export_door_layers.lua`.
 
 `tools/export_environment.py` valida los cuatro canvas y los incorpora a `environment-doors.png` y `environment.atlas`. La lateral E refleja horizontalmente la fuente W. La frontal es una primera propuesta que debe revisarse jugando.
 
@@ -170,7 +172,7 @@ El terreno actual usa los temas de tiles por capas descritos arriba. El catálog
 industrial anterior y sus paneles iniciales se han retirado de las fuentes y del
 atlas. Las referencias generadas originales de los módulos se conservan en
 [legacy-modules](../design/art/legacy/themes/rd/reference/legacy-modules/).
-El exportador de entorno mantiene únicamente fondo, perímetro, halo y puertas;
+El exportador de entorno mantiene únicamente fondo, perímetro y puertas;
 los temas de terreno se exportan con `make compile-tiles`.
 
 ### Fondo de área y pared de room
@@ -208,31 +210,73 @@ El [paisaje de prueba](../design/art/themes/park/background/forest.aseprite) es 
 
 El exportador de entorno también genera `environment-displays.png` y `environment-landscape.png`, con regiones `ENV_DISPLAY_OFF`, `ENV_DISPLAY_GLASS` y `ENV_LANDSCAPE`. Editar sus fuentes y ejecutar `python3 tools/export_environment.py`.
 
-### Marco modular y luces independientes
+### Marco modular y puertas del Park
 
-La [referencia generada](../design/art/references/environment/perimeter/reference/frame-source.png), su [prompt](../design/art/references/environment/perimeter/reference/frame-source.prompt.txt) y los [recortes](../design/art/references/environment/perimeter/reference/frame-source.import.json) documentan la producción con ImageGen y la reducción en Aseprite. La familia conserva tres bandas, placa exterior, canal de servicio oscuro y labio interior. Los seis tramos tienen longitudes de 1, 2 y 3 celdas, con orientación horizontal y vertical. La esquina ocupa una celda.
+El marco visible queda reducido a una franja crema interior de unos 8 px, con
+esquinas achaflanadas y el resto de la celda transparente. El soporte oscuro
+del prototipo se ha retirado del dibujo; se conserva el margen lógico de 32 px.
+Comparte los materiales del suelo, con bisel y desgaste suave, y usa tramos
+largos para reducir las juntas. No contiene lámparas ni halos. Las referencias
+son `design/art/references/environment/perimeter/reference/frame-b-approved.png`,
+`frame-b-source.png` y `frame-b-source.import.json`; este último documenta los
+recortes y la adaptación a escala nativa. Las referencias del prototipo anterior
+se conservan como histórico. La revisión de proporciones y tramos está en
+`frame-b-refined-source.png` y `frame-b-refined-source.import.json`; la fuente
+Aseprite actual incorpora el recorte manual posterior de la banda oscura.
 
 La fuente única [perimeter.aseprite](../design/art/themes/park/perimeter/perimeter.aseprite)
 usa canvas de 128×128, un frame y ningún tag. Los grupos raíz son `horizontal`,
-`vertical`, `corner`, `lights` y `glow`. Cada uno contiene grupos `MxN`, donde cada
-unidad son 32 px, y cada capa hija es una pieza o variante con nombre único en
-`snake_case`. El exportador corta siempre desde `(0,0)` hasta `M×32,N×32`, conserva
-la transparencia y rechaza cualquier píxel visible fuera de ese rectángulo, indicando
-grupo y capa. Incluye las capas ocultas sin mezclarlas entre sí. Las capas usan
-Normal y opacidad completa. No se centra ni recoloca el dibujo.
+`vertical` y `corner`. Cada uno contiene grupos `MxN`, donde cada unidad son
+32 px, y cada capa hija es una pieza o variante con nombre único en `snake_case`.
+El exportador corta desde `(0,0)` hasta `M×32,N×32`, conserva la transparencia y
+rechaza píxeles visibles fuera del rectángulo. Incluye las capas ocultas sin
+mezclarlas entre sí. Las capas usan Normal y opacidad completa; no se centra ni
+recoloca el dibujo.
 
-Los tramos horizontales son `Nx1` y los verticales `1xN`; hace falta una variante
-`1x1` por eje como fallback. Todas las variantes tienen peso 1. `corner/1x1` contiene
-una única esquina; `lights/1x1` conserva las capas `light_horizontal` y
-`light_vertical`; `glow/4x2` contiene una única máscara de halo. Añadir una variante
-consiste en crear una capa en el grupo de tamaño correspondiente, seguido de
-`python3 tools/export_environment.py`, sin registrar IDs en Java ni mantener un
-catálogo de autoría. El catálogo del runtime se genera automáticamente.
+El Park aporta horizontales `Nx1` y verticales `1xN` de 1, 2 y 3 celdas, además
+de la esquina `1x1`, para reducir la frecuencia de juntas. Las variantes tienen peso 1;
+cada eje requiere una pieza `1x1` de fallback. `corner/1x1` contiene una única
+esquina. Esquinas y tramos se reflejan para orientar la banda crema al interior.
+Para añadir variantes basta con crear capas en el grupo de tamaño correspondiente
+y ejecutar `make compile-assets`, sin registrar IDs en Java.
 
-Los tramos no contienen luces. Las lámparas horizontal y vertical se dibujan sobre canvas transparentes de 32×32 px. La horizontal se ancla en (4,6), dentro de la banda de huecos de la placa, y la vertical en (16,4), dentro del canal lateral. El exportador fija `spacingTiles=8` y `offsetTiles=4` en el catálogo generado. La distribución es regular y no depende de la longitud ni del diseño de los tramos. La versión actual coloca lámparas solo en el borde superior, omitiendo posiciones junto a las esquinas. Las fuentes verticales se conservan en el catálogo, pero no se colocan. Esquinas y tramos se reflejan para orientar el labio hacia el interior. El grosor del perímetro y las transiciones conservan sus medidas actuales.
+La puerta lateral usa la familia A de entrada de parque: carcasa azul grisácea más
+estrecha y redondeada, indicador ámbar horizontal, doble flecha naranja y una
+banda naranja inferior, sin estrellas. Abierta muestra un hueco oscuro y ambos
+indicadores encendidos; cerrada muestra persiana azul grisácea y lentes apagadas.
+Los indicadores están pintados dentro del sprite y no añaden halos al renderer.
+El cuerpo se encastra en los 32 px de la franja del perímetro y solo el cabezal,
+de 40 px, sobresale 8 px hacia la room. La región sigue siendo de 48×128 px y
+conserva el anclaje y los reflejos de la [presentación de puertas](REMAKE_DIRECTION.md#composición-del-perímetro).
+La copia anterior al encastre está en
+`design/art/themes/park/doors/backups/doors-before-inset.aseprite`.
+La variante crema encastrada se conserva en `backups/doors-before-blue-grey.aseprite`,
+junto a la fuente actual. La prueba azul grisácea toma el material de los soportes
+y el zócalo del tileset; conserva silueta, naranja, lámparas, hueco y persiana.
+La frontal comparte la familia A y el azul grisáceo: dintel redondeado con
+piloto ámbar grande integrado en su cara frontal, dobles flechas ascendentes y
+bandas naranjas en las jambas. Una única guía luminosa está centrada abajo dentro
+de la abertura, sin pilotos inferiores en las jambas ni en las esquinas. Abierta
+enciende piloto superior y guía inferior; cerrada muestra el piloto apagado y
+oculta la guía tras la persiana. No lleva luz bajo el dintel, estrellas ni halo
+exterior. La fuente previa a la familia A está en `backups/doors-before-front-a.aseprite`.
 
-### Sombras verticales y halo de las luces
+La fuente [doors.aseprite](../design/art/themes/park/doors/doors.aseprite) conserva
+cuatro capas: `side_open`, `side_closed` (48×128 px) y `front_open`, `front_closed`
+(128×128 px), en canvas de 128×128 y un frame sin tags. El dintel lateral se
+adapta a 16 px y el paso llega hasta abajo, sin escalón. Las jambas y el dintel
+frontales conservan bandas de 16 px. La referencia lateral actual y sus recortes
+están en `design/art/references/environment/doors/reference/park-doors-a-source.png`
+y `park-doors-a-source.import.json`; el ajuste de posición y ancho se documenta
+en `park-doors-a-inset.import.json`. La variante de color está en
+`park-doors-a-blue-grey-source.png` y `park-doors-a-blue-grey-source.import.json`.
+La referencia base de la frontal A es `park-doors-front-a-source.png`, con
+recortes en `park-doors-front-a-source.import.json`. La guía inferior procede de
+`park-doors-front-centered-guide-source.png`. La composición final restaura el
+dintel original desde `backups/doors-before-front-guide-light.aseprite`, según
+`park-doors-front-final.import.json`, y se muestra a escala nativa en
+`park-doors-front-final-native.png`. Las otras pruebas quedan como histórico.
+
+### Sombras verticales
 
 La presentación añade una sombra negra suave a partir del alpha de los módulos del terreno, desplazada solo hacia abajo. Se dibuja sobre las pantallas y detrás de todas las tiles, sin desplazamiento horizontal ni modificación de sus fuentes. La primera prueba usa cuatro pasos de 4 px con opacidades decrecientes. Las siluetas transparentes de las repisas conservan sus huecos.
-
-Las lámparas del borde superior usan una [máscara editable de halo](../design/art/themes/park/perimeter/perimeter.aseprite), en `glow/4x2`, de 128×64 px. El renderer aplica color ámbar y mezcla aditiva, conservando el tubo luminoso por encima. El halo queda recortado al límite exterior superior del marco. El exportador añade `environment-lighting.png` a `environment.atlas`. La intensidad final se valida jugando. La dirección variable de sombras según focos queda como posibilidad por explorar.

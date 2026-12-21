@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Export current park background, perimeter, lighting and door sources."""
+"""Export current park background, perimeter and door sources."""
 
 import json
 import re
@@ -40,16 +40,15 @@ def compile_environment(aseprite, theme):
     landscape, landscape_image, _ = compile_actor_page(
         aseprite, theme / 'background/forest.aseprite',
         'environment-landscape.png', 'ENV_', {'landscape'}, (1152, 512))
-    perimeter, perimeter_image, perimeter_catalog, lighting, lighting_image = compile_perimeter(
+    perimeter, perimeter_image, perimeter_catalog = compile_perimeter(
         aseprite, theme / 'perimeter')
     doors, door_image = compile_doors(aseprite, theme / "doors")
     return {
         'environment-displays.png': display_image,
         'environment-landscape.png': landscape_image,
         'environment-perimeter.png': perimeter_image,
-        'environment-lighting.png': lighting_image,
         'environment-doors.png': door_image,
-        'environment.atlas': ('\n\n'.join((displays, landscape, perimeter, lighting, doors)) + '\n').encode(),
+        'environment.atlas': ('\n\n'.join((displays, landscape, perimeter, doors)) + '\n').encode(),
         'environment-perimeter.json': (json.dumps(perimeter_catalog, indent=2) + '\n').encode(),
     }
 

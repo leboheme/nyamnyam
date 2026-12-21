@@ -2,7 +2,7 @@ local source=assert(app.open(app.params.source))
 assert(#source.frames==1 and #source.tags==0,'Perimeter requires one frame and no tags')
 local entries={}
 local ids={}
-local kinds={horizontal=true,vertical=true,corner=true,lights=true,glow=true}
+local kinds={horizontal=true,vertical=true,corner=true}
 local seen={}
 local function normal(layer,path)
  assert((layer.opacity==nil or layer.opacity==255) and (layer.isGroup or layer.blendMode==BlendMode.NORMAL),
@@ -10,7 +10,7 @@ local function normal(layer,path)
 end
 for _,kind in ipairs(source.layers) do
  assert(kind.isGroup and kinds[kind.name] and not seen[kind.name],
-  'Expected unique horizontal, vertical, corner, lights or glow group: '..kind.name)
+  'Expected unique horizontal, vertical or corner group: '..kind.name)
  seen[kind.name]=true
  normal(kind,kind.name)
  local sizes={}
