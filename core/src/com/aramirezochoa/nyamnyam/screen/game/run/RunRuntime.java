@@ -73,6 +73,7 @@ public class RunRuntime {
         input.shotAimHeld = shotLeft || shotRight;
         input.shotDirection = shotLeft == shotRight ? null : shotLeft ? DirectionType.LEFT : DirectionType.RIGHT;
         if (keyboardEnabled && Gdx.input.isKeyJustPressed(Input.Keys.W)) roomRuntime.interact();
+        input.placeSoda = keyboardEnabled && Gdx.input.isKeyJustPressed(Input.Keys.E);
         if (!roomRuntime.getPlayer().getCollision().active) input.clear();
         roomRuntime.update(deltaTime);
         touchInput.clear();

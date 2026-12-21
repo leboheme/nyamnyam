@@ -6,8 +6,10 @@ import com.aramirezochoa.nyamnyam.screen.game.room.RoomBubbleEmitter;
 import com.aramirezochoa.nyamnyam.screen.game.room.RoomCollisionWorld;
 import com.aramirezochoa.nyamnyam.screen.game.room.RoomEnemySpawn;
 import com.aramirezochoa.nyamnyam.screen.game.room.RoomInstance;
+import com.aramirezochoa.nyamnyam.screen.game.room.TerrainQueries;
 import com.aramirezochoa.nyamnyam.screen.game.room.terrain.RoomPlatformMap;
 import com.aramirezochoa.nyamnyam.screen.game.run.actor.PlayerInput;
+import com.aramirezochoa.nyamnyam.screen.game.run.actor.DirectionType;
 import com.aramirezochoa.nyamnyam.screen.game.run.creatures.CreatureComponent;
 import com.aramirezochoa.nyamnyam.screen.game.run.creatures.CreatureFactory;
 import com.aramirezochoa.nyamnyam.screen.game.run.creatures.CreatureType;
@@ -28,14 +30,18 @@ import com.aramirezochoa.nyamnyam.screen.game.run.runtime.player.PlayerFactory;
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.player.PlayerRenderer;
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.prop.BreakableComponent;
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.prop.PropFactory;
+import com.aramirezochoa.nyamnyam.screen.game.run.runtime.prop.SodaFactory;
 import com.aramirezochoa.nyamnyam.screen.game.status.GameStatus;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.graphics.g2d.TextureAtlas;
+
+import static com.aramirezochoa.nyamnyam.screen.game.run.PrototypeBalance.*;
 
 /** Owns the actor simulation for one area of the visible room. */
 final class RoomRuntime {
 
     private final ToothHealth health;
+    private final RunState runState;
     private final RoomInstance room;
     private final PlacedRoom placement;
     private final GameStatus gameStatus;
@@ -62,6 +68,7 @@ final class RoomRuntime {
                 PlacedRoom placement,
                 float spawnX, float spawnY, PlayerInput playerInput) {
         this.health = runState.getToothHealth();
+        this.runState = runState;
         this.room = placement.getRoom();
         this.placement = placement;
         this.gameStatus = gameStatus;
@@ -92,7 +99,7 @@ final class RoomRuntime {
         bubbleTerrain = new BubbleTerrain(collisionWorld);
         roomCompletionService = new RoomCompletionService(room, world);
         survivalService = new RunSurvivalService(this, health);
-        dropRewards = new DropRewards(placement, world, collisionWorld, bubbleTerrain, health,
+        dropRewards = new DropRewards(placement, world, collisionWorld, bubbleTerrain, runState,
                 mediaManager, textureAtlas);
         player = PlayerFactory.nyam(spawnX, spawnY, textureAtlas, mediaManager, runState);
         combatSystem = new CombatSystem(survivalService, defeated -> {
@@ -144,6 +151,7 @@ final class RoomRuntime {
             return;
         }
         world.update(deltaTime);
+        if (RoomSimulationContext.currentPlayerInput().placeSoda) placeSoda();
         intentSystem.apply(world, deltaTime);
         lastIntendedX = player.getIntentComponent().getIntent().horizontal;
         var playerBounds = player.getCollision().bounds;
@@ -168,6 +176,35 @@ final class RoomRuntime {
     Actor getPlayer() { return player; }
 
     int spawnPickup(int id) { return dropRewards.spawnPickup(id, player); }
+
+    private void placeSoda() {
+        if (health.isDefeated() || !player.getCollision().active || runState.getSodaCount() == 0
+                || physicsSystem.getPortals().isInTransit(player)) return;
+        var bounds = player.getCollision().bounds;
+        float centerX = bounds.x + (bounds.width - SODA_BODY_WIDTH) / 2;
+        float y = bounds.y;
+        if (!TerrainQueries.isAreaClear(collisionWorld, centerX, y, SODA_BODY_WIDTH, SODA_BODY_HEIGHT)) return;
+
+        boolean facingLeft = player.getIntentComponent().getIntent().facing == DirectionType.LEFT;
+        float direction = facingLeft ? -1 : 1;
+        float offset = (bounds.width + SODA_BODY_WIDTH) / 2;
+        float x = centerX + direction * offset;
+        if (!TerrainQueries.isAreaClear(collisionWorld, Math.min(centerX, x), y,
+                SODA_BODY_WIDTH + offset, SODA_BODY_HEIGHT)) {
+            // Near a wall, place as far forward as clearance permits, without crossing it.
+            float clear = 0, blocked = offset;
+            for (int i = 0; i < 8; i++) {
+                float distance = (clear + blocked) / 2;
+                float left = Math.min(centerX, centerX + direction * distance);
+                if (TerrainQueries.isAreaClear(collisionWorld, left, y,
+                        SODA_BODY_WIDTH + distance, SODA_BODY_HEIGHT)) clear = distance;
+                else blocked = distance;
+            }
+            x = centerX + direction * clear;
+        }
+        world.add(SodaFactory.create(x, y, textureAtlas, mediaManager));
+        runState.spendSoda();
+    }
 
     int destroyBlocks() {
         int[] destroyed = {0};

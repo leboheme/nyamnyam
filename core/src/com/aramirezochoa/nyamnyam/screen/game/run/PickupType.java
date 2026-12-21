@@ -5,7 +5,8 @@ public enum PickupType {
     TOOTH_NORMAL(1, false, 2),
     TOOTH_NORMAL_HALF(2, false, 1),
     TOOTH_CARIES(3, true, 2),
-    TOOTH_CARIES_HALF(4, true, 1);
+    TOOTH_CARIES_HALF(4, true, 1),
+    SODA(10, false, 0);
 
     public final int id, halves;
     public final boolean caries;

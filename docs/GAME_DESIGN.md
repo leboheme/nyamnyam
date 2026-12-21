@@ -238,9 +238,9 @@ Los drops sorteados salen simultáneamente, cada uno con su propia parábola y g
 
 La recompensa de un actor con rol de enemigo se evalúa al confirmar su muerte, cualquiera que sea la causa. Los perfiles de drops pueden variar por tipo de enemigo, con un perfil común de respaldo. El efecto de la familia recogida es independiente del enemigo de procedencia. Dificultad, Luck y otros criterios futuros no tienen reglas implementadas para los drops todavía; disponer de perfiles no autoriza a inventarlas.
 
-Refrescos: propuesta de explosión circular de 1,5 tiles, bloqueada por obstáculos; rompe tiles destructibles y accesos/cofres específicos. Una explosión no atraviesa los tiles que acaba de destruir.
+Los refrescos recogidos aumentan el inventario de la run, visible debajo de los dientes, hasta un máximo de 99. Al alcanzar el límite, los pickups permanecen en la sala. Al usar uno, se coloca a los pies de Nyam hacia donde mira, cae por gravedad y puede empujarse. La lata se agita y expulsa espuma hasta explotar. Los valores provisionales son 3 refrescos iniciales, 1,5 s de mecha, radio de 1,5 tiles (0,75 m), medio diente de daño a Nyam y 12 puntos de desgaste a las criaturas, que mueren al agotar su resistencia. Los obstáculos bloquean el alcance. Una explosión rompe los paneles alcanzados y estos protegen lo que tengan detrás durante ese mismo estallido. Cada lata conserva su mecha independiente. Los accesos secretos, cofres y la distribución de refrescos en las pools quedan pendientes.
 
-Los primeros destruibles resistentes son paneles de atrezo deteriorados de una tile (0,5 m), sólidos por los cuatro lados y transitables por encima. Se rompen con una explosión, no con disparos normales, y conservan la destrucción al volver a la sala. El panel tiene variantes claras y oscuras según el área y una animación breve de fragmentos. Las paredes secretas aparentemente normales se incorporarán después. No se contemplan reacciones en cadena por defecto. Los refrescos siguen pendientes.
+Los primeros destruibles resistentes son paneles de atrezo deteriorados de una tile (0,5 m), sólidos por los cuatro lados y transitables por encima. Se rompen con una explosión, no con disparos normales, y conservan la destrucción al volver a la sala. El panel tiene variantes claras y oscuras según el área y una animación breve de fragmentos. Las paredes secretas aparentemente normales se incorporarán después.
 
 Se retiran los boosts de oruga/huevo como mascotas asociadas a Tfly/Gluty; sus sprites podrán reutilizarse.
 
@@ -250,7 +250,7 @@ Tipos: pasivas permanentes, pasivas temporales y activas recargables, preparadas
 
 Los objetos sueltos (`FREE`) caen y chocan entre sí. Los pickups con efecto condicionado permanecen si no pueden aplicarse. El protagonista atraviesa los objetos no recogibles desplazándolos gradualmente, sin usarlos como plataformas ni quedar bloqueado. Los enemigos ignoran los objetos sueltos.
 
-Los objetos anclados (`ANCHORED`) conservan su posición relativa a un soporte, como un pedestal o un cofre. No se empujan por separado: si el soporte se mueve, se mueven con él. Un objeto anclado que no se pueda recoger bloquea al protagonista. Esta categoría tiene soporte de colisión, pero todavía no hay contenido de pedestales o cofres. Los futuros refrescos/bombas interactuarán con protagonista, enemigos y objetos `FREE`; su comportamiento jugable sigue pendiente.
+Los objetos anclados (`ANCHORED`) conservan su posición relativa a un soporte, como un pedestal o un cofre. No se empujan por separado: si el soporte se mueve, se mueven con él. Un objeto anclado que no se pueda recoger bloquea al protagonista. Esta categoría tiene soporte de colisión, pero todavía no hay contenido de pedestales o cofres. Los refrescos colocados (`BOMB`) caen, se desplazan al empujarlos con Nyam y se separan de otros objetos desplazables.
 
 Calidad/tier numérico ascendente, inicialmente 0–2 (el kit básico usa sobre todo 0–1); escalable sin nombres de categoría rígidos.
 

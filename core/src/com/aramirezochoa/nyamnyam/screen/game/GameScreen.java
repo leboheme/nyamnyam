@@ -18,6 +18,7 @@ import com.aramirezochoa.nyamnyam.screen.game.debug.DestroyBlocksCommand;
 import com.aramirezochoa.nyamnyam.screen.game.debug.SpawnCommand;
 import com.aramirezochoa.nyamnyam.screen.game.debug.RestartCommand;
 import com.aramirezochoa.nyamnyam.screen.game.debug.StatsCommand;
+import com.aramirezochoa.nyamnyam.screen.game.debug.SodaCommand;
 import com.aramirezochoa.nyamnyam.screen.game.gui.GameUserInterface;
 import com.aramirezochoa.nyamnyam.screen.game.input.GamePad;
 import com.aramirezochoa.nyamnyam.screen.game.room.RoomLoader;
@@ -100,6 +101,7 @@ public class GameScreen extends AbstractScreen {
         debugConsole.registerCommand(new DestroyBlocksCommand(() -> runRuntime == null ? -1 : runRuntime.destroyBlocks()));
         debugConsole.registerCommand(new KillAllCommand(() -> runRuntime == null ? -1 : runRuntime.killAll()));
         debugConsole.registerCommand(new StatsCommand(() -> runState));
+        debugConsole.registerCommand(new SodaCommand(() -> runState));
 
         InputMultiplexer im = new InputMultiplexer();
         im.addProcessor(debugConsole);
@@ -135,7 +137,7 @@ public class GameScreen extends AbstractScreen {
         disposeRunRuntime();
         runState = new RunState();
         runState.addFloor(floor);
-        gameUserInterface.setToothHealth(runState.getToothHealth());
+        gameUserInterface.setRunState(runState);
         runRuntime = new RunRuntime(getMediaManager(), runState, gameStatus, spawn.x, spawn.y);
         gameStatus.setGameState(GameState.IN_GAME);
     }

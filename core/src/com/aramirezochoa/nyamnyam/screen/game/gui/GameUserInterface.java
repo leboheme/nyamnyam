@@ -1,10 +1,12 @@
 package com.aramirezochoa.nyamnyam.screen.game.gui;
 
 import com.badlogic.gdx.graphics.Color;
+import com.aramirezochoa.nyamnyam.screen.game.run.RunState;
 import com.aramirezochoa.nyamnyam.screen.game.run.ToothHealth;
 import com.badlogic.gdx.graphics.g2d.Batch;
 import com.badlogic.gdx.graphics.g2d.BitmapFont;
 import com.badlogic.gdx.graphics.g2d.TextureAtlas;
+import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.math.Interpolation;
 import com.badlogic.gdx.scenes.scene2d.Actor;
 import com.badlogic.gdx.scenes.scene2d.Stage;
@@ -33,17 +35,20 @@ public class GameUserInterface implements GameScreen.GameScreenComponent, GameSt
     private Window confirmWindow;
 
     private BitmapFont messageFont, bigMessageFont;
-    private ToothHealth toothHealth;
+    private RunState runState;
     private final ToothSprites toothSprites;
+    private final TextureRegion sodaIcon;
     public GameUserInterface(MediaManager mediaManager, ExtendViewport viewport) {
         this.stage = new Stage(viewport);
-        toothSprites = new ToothSprites(mediaManager.get("data/game/game.atlas"));
+        TextureAtlas atlas = mediaManager.get("data/game/game.atlas");
+        toothSprites = new ToothSprites(atlas);
+        sodaIcon = atlas.findRegion("SODA_HUD", 0);
         loadFonts(mediaManager);
         loadButtons((TextureAtlas) mediaManager.get("data/game/gui.atlas"));
     }
 
-    public void setToothHealth(ToothHealth toothHealth) {
-        this.toothHealth = toothHealth;
+    public void setRunState(RunState runState) {
+        this.runState = runState;
     }
 
     private void loadFonts(MediaManager mediaManager) {
@@ -152,12 +157,13 @@ public class GameUserInterface implements GameScreen.GameScreenComponent, GameSt
     public void render(float deltaTime) {
         stage.getViewport().apply();
         float worldHeight = stage.getViewport().getWorldHeight();
-        renderToothHealth(worldHeight);
+        renderRunHud(worldHeight);
         stage.draw();
     }
 
-    private void renderToothHealth(float worldHeight) {
-        if (toothHealth == null) return;
+    private void renderRunHud(float worldHeight) {
+        if (runState == null) return;
+        ToothHealth toothHealth = runState.getToothHealth();
         Batch batch = stage.getBatch();
         batch.setProjectionMatrix(stage.getViewport().getCamera().combined);
         batch.setColor(Color.WHITE);
@@ -175,6 +181,13 @@ public class GameUserInterface implements GameScreen.GameScreenComponent, GameSt
             batch.draw(toothSprites.get(halves, true),
                     x + (toothHealth.getContainers() + i) * (size + gap), y, size, size);
         }
+        float sodaY = y - gap - size;
+        batch.draw(sodaIcon, x, sodaY, size, size);
+        Color previousColor = new Color(messageFont.getColor());
+        messageFont.setColor(Color.WHITE);
+        messageFont.draw(batch, Integer.toString(runState.getSodaCount()), x + size,
+                sodaY + (size + messageFont.getCapHeight()) / 2f);
+        messageFont.setColor(previousColor);
         batch.end();
     }
 

@@ -4,7 +4,7 @@ import com.aramirezochoa.nyamnyam.media.MediaManager;
 import com.aramirezochoa.nyamnyam.screen.game.room.CollisionWorld;
 import com.aramirezochoa.nyamnyam.screen.game.run.PickupType;
 import com.aramirezochoa.nyamnyam.screen.game.run.RoomContainment;
-import com.aramirezochoa.nyamnyam.screen.game.run.ToothHealth;
+import com.aramirezochoa.nyamnyam.screen.game.run.RunState;
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.Actor;
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.ContactHandler;
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.Transform;
@@ -19,24 +19,24 @@ public final class DropComponent implements ContactHandler {
     private static final float EPSILON = 0.00003125f;
 
     private final String foodId;
-    private final PickupType tooth;
+    private final PickupType pickup;
     private final CollisionWorld terrain;
-    private final ToothHealth health;
+    private final RunState runState;
     private final MediaManager media;
     private boolean landed;
 
-    DropComponent(String foodId, PickupType tooth, boolean landed, CollisionWorld terrain,
-                         ToothHealth health, MediaManager media) {
+    DropComponent(String foodId, PickupType pickup, boolean landed, CollisionWorld terrain,
+                         RunState runState, MediaManager media) {
         this.foodId = foodId;
-        this.tooth = tooth;
+        this.pickup = pickup;
         this.landed = landed;
         this.terrain = terrain;
-        this.health = health;
+        this.runState = runState;
         this.media = media;
     }
 
     public String getFoodId() { return foodId; }
-    public PickupType getTooth() { return tooth; }
+    public PickupType getPickup() { return pickup; }
     public boolean isLanded() { return landed; }
 
     @Override public void update(float deltaTime, Actor actor) {
@@ -101,15 +101,17 @@ public final class DropComponent implements ContactHandler {
     @Override public void onContact(Actor actor, Actor other, boolean otherRebounded) {
         PlayerComponent player = other.getComponent(PlayerComponent.class);
         if (!landed || !actor.getLifecycle().isActive() || player == null
-                || player.isDefeated() || health.isDefeated()) return;
-        if (tooth != null && !applyTooth()) return;
+                || player.isDefeated() || runState.getToothHealth().isDefeated()) return;
+        if (pickup != null && !applyPickup()) return;
         actor.getLifecycle().requestRemoval();
         PlayerRenderer renderer = other.getComponent(PlayerRenderer.class);
-        if (tooth == null && renderer != null) renderer.showEating();
+        if (pickup == null && renderer != null) renderer.showEating();
         media.playSound(MediaManager.SOUND_NYAM_MEAL);
     }
 
-    private boolean applyTooth() {
-        return tooth.caries ? health.addCaries(tooth.halves) : health.restoreNormal(tooth.halves);
+    private boolean applyPickup() {
+        if (pickup == PickupType.SODA) return runState.collectSoda();
+        return pickup.caries ? runState.getToothHealth().addCaries(pickup.halves)
+                : runState.getToothHealth().restoreNormal(pickup.halves);
     }
 }

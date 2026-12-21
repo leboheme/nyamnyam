@@ -7,11 +7,12 @@ public final class PlayerInput {
     public boolean jump;
     public boolean crouch;
     public boolean action;
+    public boolean placeSoda;
     public boolean shotAimHeld;
     public DirectionType shotDirection;
 
     public void clear() {
-        left = right = jump = crouch = action = false;
+        left = right = jump = crouch = action = placeSoda = false;
         shotAimHeld = false;
         shotDirection = null;
     }

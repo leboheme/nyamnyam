@@ -53,6 +53,7 @@ compile-assets:
 	python3 tools/export_nyam.py
 	python3 tools/export_creatures.py
 	python3 tools/export_bubbles.py
+	python3 tools/export_soda.py
 	python3 tools/export_sprites.py
 	python3 tools/export_environment.py
 	python3 tools/export_room_backgrounds.py

@@ -26,7 +26,7 @@ final class DropRewards {
     private final ActorWorld world;
     private final CollisionWorld terrain;
     private final BubbleTerrain clearance;
-    private final ToothHealth health;
+    private final RunState runState;
     private final MediaManager media;
     private final TextureAtlas atlas;
     private final Random random = new Random();
@@ -36,12 +36,12 @@ final class DropRewards {
     private final Vector2 spawn = new Vector2();
 
     DropRewards(PlacedRoom placement, ActorWorld world, CollisionWorld terrain,
-                       BubbleTerrain clearance, ToothHealth health, MediaManager media, TextureAtlas atlas) {
+                       BubbleTerrain clearance, RunState runState, MediaManager media, TextureAtlas atlas) {
         this.placement = placement;
         this.world = world;
         this.terrain = terrain;
         this.clearance = clearance;
-        this.health = health;
+        this.runState = runState;
         this.media = media;
         this.atlas = atlas;
         toothSprites = new ToothSprites(atlas);
@@ -65,7 +65,7 @@ final class DropRewards {
             PickupType tooth = caries ? (half ? PickupType.TOOTH_CARIES_HALF : PickupType.TOOTH_CARIES)
                     : (half ? PickupType.TOOTH_NORMAL_HALF : PickupType.TOOTH_NORMAL);
             launch(body, TOOTH_PICKUP_SIZE, direction * DROP_HORIZONTAL_SPEED, DROP_UPWARD_SPEED,
-                    null, tooth, toothRegion(tooth));
+                    null, tooth, pickupRegion(tooth));
         }
 
         float roll = random.nextFloat();
@@ -92,21 +92,22 @@ final class DropRewards {
     }
 
     int spawnPickup(int id, Actor player) {
-        PickupType tooth = PickupType.fromId(id);
-        if (tooth == null || player == null || health.isDefeated()) return -1;
+        PickupType pickup = PickupType.fromId(id);
+        if (pickup == null || player == null || runState.getToothHealth().isDefeated()) return -1;
         float direction = player.getIntentComponent().getIntent().facing == DirectionType.LEFT ? -1 : 1;
-        launch(player.getTransform(), TOOTH_PICKUP_SIZE, direction * DROP_HORIZONTAL_SPEED,
-                DROP_UPWARD_SPEED, null, tooth, toothRegion(tooth));
+        float size = pickup == PickupType.SODA ? SODA_PICKUP_SIZE : TOOTH_PICKUP_SIZE;
+        launch(player.getTransform(), size, direction * DROP_HORIZONTAL_SPEED,
+                DROP_UPWARD_SPEED, null, pickup, pickupRegion(pickup));
         return id;
     }
 
     void restore(RoomState state) {
         if (state == null) return;
         for (RoomState.Drop drop : state.drops) {
-            PickupType tooth = PickupType.fromId(drop.toothId);
-            TextureRegion image = tooth != null ? toothRegion(tooth) : atlas.findRegion(drop.foodId);
+            PickupType pickup = PickupType.fromId(drop.pickupId);
+            TextureRegion image = pickup != null ? pickupRegion(pickup) : atlas.findRegion(drop.foodId);
             Actor actor = DropFactory.create(drop.x, drop.y, drop.size, drop.vx, drop.vy,
-                    drop.foodId, tooth, image, drop.landed, terrain, health, media);
+                    drop.foodId, pickup, image, drop.landed, terrain, runState, media);
             actor.getTransform().rotation = drop.rotation;
             actor.getMotion().inertia.set(drop.inertiaX, drop.inertiaY);
             world.add(actor);
@@ -114,11 +115,11 @@ final class DropRewards {
     }
 
     private void launch(Transform source, float size, float vx, float vy,
-                        String foodId, PickupType tooth, TextureRegion image) {
+                        String foodId, PickupType pickup, TextureRegion image) {
         float tile = terrain.getTileSize();
         float x = MathUtils.clamp(source.position.x + (source.size.x - size) / 2,
                 tile, terrain.getWidth() - tile - size);
-        float y = MathUtils.clamp(source.position.y + (tooth == null ? (source.size.y - size) / 2 : 0),
+        float y = MathUtils.clamp(source.position.y + (pickup == null ? (source.size.y - size) / 2 : 0),
                 tile, terrain.getHeight() - tile - size);
         if (!terrain.containsBounds(x, y, size, size)) {
             if (clearance.findFreePosition(x, y, size, size, tile, tile, spawn)) {
@@ -131,11 +132,12 @@ final class DropRewards {
                 y = source.position.y + (source.size.y - size) / 2;
             }
         }
-        world.add(DropFactory.create(x, y, size, vx, vy, foodId, tooth, image,
-                false, terrain, health, media));
+        world.add(DropFactory.create(x, y, size, vx, vy, foodId, pickup, image,
+                false, terrain, runState, media));
     }
 
-    private TextureRegion toothRegion(PickupType tooth) {
-        return toothSprites.get(tooth.halves, tooth.caries);
+    private TextureRegion pickupRegion(PickupType pickup) {
+        if (pickup == PickupType.SODA) return atlas.findRegion("SODA_PICKUP", 0);
+        return toothSprites.get(pickup.halves, pickup.caries);
     }
 }

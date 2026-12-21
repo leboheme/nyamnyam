@@ -314,3 +314,26 @@ Verificación: `make compile-assets`, compilación completa de `the_lobby`, buil
 La paleta técnica se unificó en `room-tools.tsx` y se migraron las siete rooms de The Lobby y las dos plantillas. La comparación de sus definiciones compiladas antes y después resultó idéntica (incluidas las capas visuales, máscaras, atractores y contenido). La exportación CLI de Tiled verificó las nueve piezas con las referencias correctas de colisión y atractores.
 
 La paleta pasó posteriormente a `room-objects.tsx`, con SOLID, puertas y emisores orientados. Se fusionaron las capas `connectors` y `objects` en las siete rooms y las dos plantillas. La migración conserva exactamente las posiciones y slots de los conectores, los segmentos de emisión, los objetos y las capas visuales; se retiraron las caras de colisión conflictivas de las huellas reservadas (17 celdas). La exportación CLI de Tiled abrió las nueve piezas y el build completo pasó. Se cargaron las siete rooms y se comprobaron posiciones de llegada válidas en sus 22 puertas, la carga de SOLID, las cuatro orientaciones de emisión y el rechazo de celdas SOLID en las tres filas inferiores de puertas y accesos laterales, así como en las huellas de emisores. Se comprobó que la fila superior de las puertas y sus accesos admite SOLID. Pendiente revisar jugando las plataformas afectadas después del nuevo pintado de las rooms.
+
+## Refrescos
+
+Validación sin abrir la aplicación: compilación de assets, build de Gradle y
+comprobaciones en memoria del inventario, `soda`, `spawn 10`, vuelo y recogida del
+pickup una sola vez, mechas independientes, desgaste de criaturas, alcance con
+un panel SOLID y una plataforma TOP, protección durante la misma explosión y
+comportamiento previo de Walker X. Los valores y la integración se describen en
+[GAME_DESIGN.md](GAME_DESIGN.md#p9a--comida-bebidas-y-economía) y
+[REMAKE_DIRECTION.md](REMAKE_DIRECTION.md#refrescos).
+
+Pendiente verificar jugando el contador bajo los dientes y el pickup de `spawn 10`,
+colocar con E en suelo y aire, empujar una lata desde una plataforma, observar
+la agitación y espuma, recibir daño con Nyam y romper los paneles de Intro.
+Probar dos latas colocadas en momentos distintos y volver a una sala con un
+pickup sin recoger.
+
+El usuario confirma que la primera integración se ve bien. Se ha adelantado la
+colocación según la orientación de Nyam y se ha limitado el inventario a 99.
+Compilación de core correcta y comprobación en memoria de que `soda 100` queda en
+99, el pickup permanece con el inventario lleno y permite volver a 99 después
+de gastar una unidad. Pendiente comprobar la colocación hacia ambos lados y
+junto a una pared.

@@ -151,7 +151,7 @@ Después de editar las fuentes, ejecutar `python3 tools/export_creatures.py` con
 
 `make compile-assets` ejecuta `tools/export_sprites.py`, que descubre fuentes
 `design/art/actors/<familia>/*.aseprite`. Las familias `nyam`, `creatures` y
-`bubbles` conservan sus exportadores específicos de animación.
+`bubbles` y `soda` conservan sus exportadores específicos de animación.
 
 Cada fuente estática tiene un frame, sin tags ni grupos, y una capa por sprite.
 Familia, archivo y capas usan `snake_case` en minúsculas; las capas tienen nombres
@@ -174,6 +174,19 @@ La fuente inicial `teeth/teeth.aseprite` usa canvas de 32×32 y las capas `empty
 drops. El HUD usa piezas de 24×24 unidades; los drops conservan su canvas de
 0,5×0,5 m y el giro de su transformada. La mitad normal se superpone al contenedor
 vacío solo en el HUD. Las texturas pertenecen al atlas de `MediaManager.GAME`.
+
+## Refrescos del Nyam Park
+
+La [fuente editable](../design/art/actors/soda/soda.aseprite) usa un canvas de
+32×32 px y siete frames. La lata es naranja, con bandas crema y el emblema de
+la cara de Nyam, mascota original del parque. Este emblema sustituirá la estrella
+en las futuras revisiones del atrezo del parque.
+
+Los tags `hud` y `pickup` contienen una pose cada uno. `shake` contiene dos
+poses inclinadas y `pressure` tres poses con presión creciente y espuma.
+`tools/export_soda.py`, incluido en `make compile-assets`, genera `soda.png`
+y las regiones indexadas `SODA_*` de `game.atlas`. La reproducción de las poses
+se describe en [REMAKE_DIRECTION.md](REMAKE_DIRECTION.md#refrescos).
 
 ## Burbujas y poses de captura
 

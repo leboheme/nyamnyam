@@ -12,7 +12,7 @@ final class RoomState {
 
     static final class Drop {
         final String foodId;
-        final int toothId;
+        final int pickupId;
         final float x, y, size, vx, vy, rotation, inertiaX, inertiaY;
         final boolean landed;
 
@@ -20,7 +20,7 @@ final class RoomState {
             Transform transform = actor.getTransform();
             Motion motion = actor.getMotion();
             foodId = drop.getFoodId();
-            toothId = drop.getTooth() == null ? 0 : drop.getTooth().id;
+            pickupId = drop.getPickup() == null ? 0 : drop.getPickup().id;
             x = transform.position.x;
             y = transform.position.y;
             size = transform.size.x;

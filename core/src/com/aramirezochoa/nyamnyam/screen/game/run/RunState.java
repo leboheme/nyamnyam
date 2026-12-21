@@ -9,12 +9,32 @@ public class RunState {
     private int currentFloorIndex;
     private final ToothHealth toothHealth = new ToothHealth();
     private final CharacterStats characterStats = CharacterStats.nyam();
+    private int sodaCount = Math.max(0, Math.min(PrototypeBalance.STARTING_SODA_COUNT, PrototypeBalance.MAX_SODA_COUNT));
 
 
 
     public ToothHealth getToothHealth() { return toothHealth; }
 
     public CharacterStats getCharacterStats() { return characterStats; }
+
+    public int getSodaCount() { return sodaCount; }
+
+    public void setSodaCount(int count) {
+        if (count < 0) throw new IllegalArgumentException("Negative soda count");
+        sodaCount = Math.min(count, PrototypeBalance.MAX_SODA_COUNT);
+    }
+
+    public boolean collectSoda() {
+        if (sodaCount >= PrototypeBalance.MAX_SODA_COUNT) return false;
+        sodaCount++;
+        return true;
+    }
+
+    public boolean spendSoda() {
+        if (sodaCount == 0) return false;
+        sodaCount--;
+        return true;
+    }
 
     public Array<FloorState> getFloors() {
         return floors;

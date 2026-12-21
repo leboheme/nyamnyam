@@ -31,6 +31,18 @@ public final class PrototypeBalance {
     public static final float WALKER_BURST_RADIUS_METERS = 0.75f;
     public static final float WALKER_BURST_VISUAL_SECONDS = 0.25f;
 
+    public static final int STARTING_SODA_COUNT = 3;
+    public static final int MAX_SODA_COUNT = 99;
+    public static final float SODA_FUSE_SECONDS = 1.5f;
+    public static final float SODA_BLAST_RADIUS_METERS = 0.75f;
+    public static final float SODA_BLAST_VISUAL_SECONDS = 0.25f;
+    public static final int SODA_DAMAGE_HALVES = 1;
+    public static final float SODA_CREATURE_WEAR = 12f;
+    public static final float SODA_PICKUP_SIZE = 0.5f;
+    public static final float SODA_BODY_WIDTH = 0.25f;
+    public static final float SODA_BODY_HEIGHT = 0.40625f;
+    public static final float SODA_SPRITE_SIZE = 0.5f;
+
     public static final float DUMMY_PATROL_SPEED = 1.0f;
     public static final float CREATURE_GROUND_ACCELERATION_SECONDS = 0.18f;
     public static final float CREATURE_GROUND_BRAKING_SECONDS = 0.04f;

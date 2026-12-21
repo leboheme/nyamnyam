@@ -18,7 +18,7 @@ Usar el tile de bloque de `design/game/rooms/tools/room-objects.tsx` (32×32 px)
 
 `PropFactory.breakableBlock()` compone `TerrainOccupancy`, `Hurtboxes` y `BreakableComponent`; `CombatSystem.resolveExplosion()` entrega los impactos radiales a `ExplosionReceiver.onExplosionHit(owner, source, damageHalves)` si está presente. Devuelve si acepta el impacto; los bloques lo aceptan mientras estén activos y solicitan su retirada, registrando su ID destruido en `PlacedRoom`. La animación es un actor visual independiente. Al cargar la sala se omiten los IDs destruidos. La resolución de entrada tiene en cuenta los bloques intactos antes de crear sus actores.
 
-`RoomInstance.occupyCell(x,y,type)` registra una ocupación exclusiva por celda y devuelve `TerrainRegistration`, cuyo `release()` es idempotente. La consulta devuelve la ocupación sobre la colisión base, y al liberar recupera la base. `TileType.SOLID` (máscara 15) ocupa la celda entera, bloquea desde abajo y no permite bajar a través del apoyo. La paleta `room-objects.tsx` permite pintar SOLID además de las siete combinaciones de caras. Cada cambio efectivo incrementa `collisionRevision`; `RoomPlatformMap` comprueba esa revisión en `spanAt()`, `spans()` y `verticalLinks()` y recalcula solo cuando queda obsoleto. La retirada libera la celda en el cleanup de simulación. Los Walkers conservan sus reglas de alcance; el bloqueo de la explosión de refrescos queda pendiente.
+`RoomInstance.occupyCell(x,y,type)` registra una ocupación exclusiva por celda y devuelve `TerrainRegistration`, cuyo `release()` es idempotente. La consulta devuelve la ocupación sobre la colisión base, y al liberar recupera la base. `TileType.SOLID` (máscara 15) ocupa la celda entera, bloquea desde abajo y no permite bajar a través del apoyo. La paleta `room-objects.tsx` permite pintar SOLID además de las siete combinaciones de caras. Cada cambio efectivo incrementa `collisionRevision`; `RoomPlatformMap` comprueba esa revisión en `spanAt()`, `spans()` y `verticalLinks()` y recalcula solo cuando queda obsoleto. La retirada libera la celda en el cleanup de simulación. Las reglas de alcance de cada explosión se describen en [refrescos](#refrescos).
 
 ### Portales internos — autoría y runtime
 
@@ -256,11 +256,19 @@ usan el `SpriteRenderer` existente, también al restaurar una room. No se crean
 texturas propias por room. La fuente y las regiones se describen en la
 [guía de arte](ART_GUIDE.md#sprites-estáticos-por-capas).
 
+### Refrescos
+
+El HUD muestra el sprite `SODA_HUD` y la cantidad de refrescos debajo de los dientes. `RunState` conserva el inventario y `DropRewards` usa el mismo lanzamiento y snapshot de pickups para `SODA` (ID 10). `DropComponent` aumenta el contador al recogerlo. El prototipo permite obtenerlos por consola; la economía de drops queda pendiente.
+
+`RoomRuntime.placeSoda()` usa la orientación de Nyam después de actualizar su intención y coloca la lata junto al lado correspondiente de su caja. Si hay un obstáculo, la acerca a los pies hasta encontrar espacio libre, sin cruzar el terreno. Consume una unidad al registrar el actor. `SodaFactory` compone un cuerpo `BOMB` desplazable con gravedad y `SodaComponent`, que controla la mecha y reproduce los tags `shake` y `pressure` del [arte de refrescos](ART_GUIDE.md#refrescos-del-nyam-park). Las latas colocadas pertenecen al actor world de la sala y se retiran al salir de ella. Los pickups pendientes se conservan en el snapshot.
+
+`EffectFactory.detonate()` y `CombatSystem.resolveExplosion()` admiten desgaste de criatura y bloqueo por terreno. La variante de Walker conserva su impacto letal y atraviesa el terreno. La variante de refresco obtiene primero los actores alcanzables por radio y visibilidad desde el centro de la explosión, mediante `TerrainQueries.hasLineOfSight()`, deteniendo la consulta ante la superficie de impacto. Después entrega una vez el impacto a cada objetivo: `WearReceiver` para criaturas, daño de salud para Nyam, estallido de burbujas y `ExplosionReceiver` para destruibles. Las latas colocadas carecen de zona vulnerable, por lo que conservan su mecha ante otras explosiones. Los valores provisionales viven en [GAME_DESIGN.md](GAME_DESIGN.md#p9a--comida-bebidas-y-economía) y se configuran mediante `PrototypeBalance`.
+
 ### Configuración y herramientas de balance
 
 - `PrototypeBalance`: constantes de balance del revamp agrupadas por supervivencia, burbujas, física de items y vuelos, con unidades/comentarios. Incluye tolerancias numéricas separadas de los controles de balance. Editar y recompilar; sin loader ni configuración en caliente.
 - `EnemyDropConfig`: implementa los [perfiles de recompensa](GAME_DESIGN.md#p9a--comida-bebidas-y-economía).
-- `PickupType`: define los IDs de diente. Los IDs 5–9 quedan reservados. La identidad persistente se lee del ID explícito del enum.
+- `PickupType`: define los IDs de dientes (1–4) y refrescos (10). Los IDs 5–9 quedan reservados. La identidad persistente se lee del ID explícito del enum.
 ### Controles y consola
 
 | Acción | Teclado |
@@ -268,6 +276,7 @@ texturas propias por room. La fuente y las regiones se describen en la
 | Moverse | A / D |
 | Agacharse | S (mantener) |
 | Interactuar con puertas frontales y portales | W |
+| Colocar un refresco | E (pulsar) |
 | Saltar y rebotar | ↑ |
 | Bajar por una plataforma fina | S (mantener) + ↑ (pulsar) |
 | Disparar a la izquierda | ← (mantener para repetir) |
@@ -278,7 +287,7 @@ texturas propias por room. La fuente y las regiones se describen en la
 
 Durante la partida, TAB se reserva al mapa y no alterna pantalla completa; con la consola abierta no amplía el mapa. Fuera de `GameScreen`, TAB sigue alternando pantalla completa con una pulsación nueva.
 
-Las flechas apuntan y disparan. Si se mantienen ambas, Nyam dispara en la última dirección. A/D mueven a Nyam y pueden volver a orientarlo 1 s después de soltar ambas flechas. El botón táctil de ataque dispara hacia donde mira Nyam. Las acciones de juego mantenidas se procesan por separado de las acciones puntuales del menú. `GamePad` envía las cuatro acciones táctiles de movimiento, ataque y salto a `RunRuntime`. En Desktop, `DebugConsole` ofrece `seed`, `restart`, `killall`, `destroyblocks`, `spawn` y `stats`. `killall` pide la derrota de las criaturas activas y el estallido normal de las burbujas de la sala. `destroyblocks` dispara la reacción de destrucción de todos los bloques activos de la sala. `spawn list` muestra los IDs disponibles y `stats` muestra los stats activos de Nyam. `stats <damage|range|cadence|power|speed> <valor>` modifica el stat durante la run y conserva el cambio al cambiar de sala. Las pruebas están en [PROTOTYPE.md](PROTOTYPE.md).
+Las flechas apuntan y disparan. Si se mantienen ambas, Nyam dispara en la última dirección. A/D mueven a Nyam y pueden volver a orientarlo 1 s después de soltar ambas flechas. El botón táctil de ataque dispara hacia donde mira Nyam. Las acciones de juego mantenidas se procesan por separado de las acciones puntuales del menú. `GamePad` envía las cuatro acciones táctiles de movimiento, ataque y salto a `RunRuntime`. En Desktop, `DebugConsole` ofrece `seed`, `restart`, `killall`, `destroyblocks`, `spawn`, `soda` y `stats`. `killall` pide la derrota de las criaturas activas y el estallido normal de las burbujas de la sala. `destroyblocks` dispara la reacción de destrucción de todos los bloques activos de la sala. `spawn list` muestra los IDs disponibles; `spawn 10` lanza un pickup de refresco. `soda <n>` fija la cantidad de refrescos de la run (entero no negativo, limitado por `PrototypeBalance.MAX_SODA_COUNT`) y `soda` consulta el contador. `stats` muestra los stats activos de Nyam. `stats <damage|range|cadence|power|speed> <valor>` modifica el stat durante la run y conserva el cambio al cambiar de sala. Las pruebas están en [PROTOTYPE.md](PROTOTYPE.md).
 
 `room <nombre>` busca una pieza en todas las áreas compiladas y abre una run de una sola sala con el primer layout del catálogo. Por ejemplo, `room hoppers`. Si el nombre coincide con varias piezas, usa la ruta completa, como `room the_lobby/1x1/hoppers`. `restart` recarga la misma pieza y `seed <número>` vuelve al recorrido generado.
 
