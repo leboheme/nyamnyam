@@ -173,7 +173,6 @@ final class RoomRuntime {
 
     public void dispose() {
         world.clear();
-        dropRewards.dispose();
     }
 
     private void loadEnemies() {

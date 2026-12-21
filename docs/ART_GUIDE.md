@@ -148,6 +148,34 @@ Las [fuentes editables](../design/art/actors/creatures) conservan los tags de co
 
 Después de editar las fuentes, ejecutar `python3 tools/export_creatures.py` con Aseprite en PATH. El exportador valida las cinco especies y el Dummy antes de escribir los PNG y las regiones `CREATURE_*` del atlas. Las regiones `trapped` se recortan a su contenido visible para que el renderer de burbujas las centre sin depender de los márgenes del canvas. Comparte el compilador de atlas con `tools/export_nyam.py`. El Dummy usa un canvas de 44×96 px y sus nueve poses normales, y añade dos poses compactas de captura.
 
+## Sprites estáticos por capas
+
+`make compile-assets` ejecuta `tools/export_sprites.py`, que descubre fuentes
+`design/art/actors/<familia>/*.aseprite`. Las familias `nyam`, `creatures` y
+`bubbles` conservan sus exportadores específicos de animación.
+
+Cada fuente estática tiene un frame, sin tags ni grupos, y una capa por sprite.
+Familia, archivo y capas usan `snake_case` en minúsculas; las capas tienen nombres
+únicos. Se exportan también las capas ocultas, con opacidad completa y mezcla
+Normal en capas y cels. Cada cel debe quedar dentro del canvas. Se conserva el
+canvas entero de cada pieza, incluida la transparencia, para mantener su alineación.
+
+Una fuente `<familia>/<familia>.aseprite` genera
+`assets/data/game/sprites-<familia>.png` y regiones `<FAMILIA>_<CAPA>` en
+`game.atlas`. Si el archivo tiene otro nombre, se añade al identificador:
+`<familia>/<archivo>.aseprite` produce `sprites-<familia>_<archivo>.png` y
+`<FAMILIA>_<ARCHIVO>_<CAPA>`. No hace falta registrar nuevas familias en el script.
+Las páginas se añaden o actualizan; borrar una fuente no elimina automáticamente
+su página anterior del atlas ni su PNG.
+
+La fuente inicial `teeth/teeth.aseprite` usa canvas de 32×32 y las capas `empty`,
+`normal_full`, `normal_half`, `caries_full` y `caries_half`. Sus regiones son
+`TEETH_EMPTY`, `TEETH_NORMAL_FULL`, `TEETH_NORMAL_HALF`, `TEETH_CARIES_FULL` y
+`TEETH_CARIES_HALF`. `ToothSprites` selecciona estas regiones para el HUD y los
+drops. El HUD usa piezas de 24×24 unidades; los drops conservan su canvas de
+0,5×0,5 m y el giro de su transformada. La mitad normal se superpone al contenedor
+vacío solo en el HUD. Las texturas pertenecen al atlas de `MediaManager.GAME`.
+
 ## Burbujas y poses de captura
 
 La [referencia](../design/art/references/actors/bubbles/reference/design-reference.png) define el cristal lavanda, los brillos blancos y las poses compactas de los cautivos. La [fuente Aseprite](../design/art/actors/bubbles/bubbles.aseprite) tiene 24 frames de 96×96 px con un círculo de reposo de 64 px de diámetro. El margen restante permite dibujar gotas y destellos del estallido. Los tags `cold`, `warm`, `hot` y `pressed` tienen tres poses cada uno. `burst` y `expire` tienen seis poses cada uno.

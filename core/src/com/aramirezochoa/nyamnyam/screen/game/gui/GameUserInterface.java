@@ -2,7 +2,7 @@ package com.aramirezochoa.nyamnyam.screen.game.gui;
 
 import com.badlogic.gdx.graphics.Color;
 import com.aramirezochoa.nyamnyam.screen.game.run.ToothHealth;
-import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
+import com.badlogic.gdx.graphics.g2d.Batch;
 import com.badlogic.gdx.graphics.g2d.BitmapFont;
 import com.badlogic.gdx.graphics.g2d.TextureAtlas;
 import com.badlogic.gdx.math.Interpolation;
@@ -34,9 +34,10 @@ public class GameUserInterface implements GameScreen.GameScreenComponent, GameSt
 
     private BitmapFont messageFont, bigMessageFont;
     private ToothHealth toothHealth;
-    private final ShapeRenderer healthRenderer = new ShapeRenderer();
+    private final ToothSprites toothSprites;
     public GameUserInterface(MediaManager mediaManager, ExtendViewport viewport) {
         this.stage = new Stage(viewport);
+        toothSprites = new ToothSprites(mediaManager.get("data/game/game.atlas"));
         loadFonts(mediaManager);
         loadButtons((TextureAtlas) mediaManager.get("data/game/gui.atlas"));
     }
@@ -157,25 +158,28 @@ public class GameUserInterface implements GameScreen.GameScreenComponent, GameSt
 
     private void renderToothHealth(float worldHeight) {
         if (toothHealth == null) return;
-        healthRenderer.setProjectionMatrix(stage.getViewport().getCamera().combined);
-        healthRenderer.begin(ShapeRenderer.ShapeType.Filled);
-        float size = 18, gap = 6, x = 12, y = worldHeight - 12 - size;
+        Batch batch = stage.getBatch();
+        batch.setProjectionMatrix(stage.getViewport().getCamera().combined);
+        batch.setColor(Color.WHITE);
+        batch.begin();
+        float size = 24, gap = 6, x = 12, y = worldHeight - 12 - size;
         for (int i = 0; i < toothHealth.getContainers(); i++) {
             int halves = Math.max(0, Math.min(2, toothHealth.getNormalHalves() - i * 2));
-            ToothShape.draw(healthRenderer, x + i * (size + gap), y, size, halves, false, 0);
+            float slotX = x + i * (size + gap);
+            if (halves == 1) batch.draw(toothSprites.get(0, false), slotX, y, size, size);
+            batch.draw(toothSprites.get(halves, false), slotX, y, size, size);
         }
         int cariesSpaces = (toothHealth.getCariesHalves() + 1) / 2;
         for (int i = 0; i < cariesSpaces; i++) {
             int halves = Math.min(2, toothHealth.getCariesHalves() - i * 2);
-            ToothShape.draw(healthRenderer, x + (toothHealth.getContainers() + i) * (size + gap),
-                    y, size, halves, true, 0);
+            batch.draw(toothSprites.get(halves, true),
+                    x + (toothHealth.getContainers() + i) * (size + gap), y, size, size);
         }
-        healthRenderer.end();
+        batch.end();
     }
 
     @Override
     public void dispose() {
-        healthRenderer.dispose();
         stage.dispose();
     }
 

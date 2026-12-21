@@ -288,3 +288,19 @@ No se ha abierto la aplicación.
 
 El usuario ha probado el minimapa y confirma que funciona sin observar anomalías.
 Esta prueba no detalla los casos anteriores individualmente.
+
+### Sprites de dientes en HUD y drops
+
+El HUD y los cuatro tipos de pickup usan las cinco regiones `TEETH_*` exportadas
+desde Aseprite. Se retiran los cuadrados dibujados y las texturas provisionales
+creadas por room. El HUD conserva el contenedor debajo de la mitad normal; las
+caries y los drops muestran su pieza sin base. Compilación de `:core:compileJava`
+con Java 17 y `git diff --check` correctos.
+
+Pendiente comprobar jugando tamaño y contraste del HUD, alineación de la mitad
+sobre su contenedor, pérdida y recuperación de vida y los drops con `spawn 1`,
+`spawn 2`, `spawn 3` y `spawn 4`: giro en vuelo, reposo, recogida y conservación al
+salir y volver a la room. No se ha abierto la aplicación.
+
+El usuario ha probado la integración y confirma que por ahora funciona bien.
+La prueba no detalla los casos anteriores individualmente.

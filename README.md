@@ -69,8 +69,12 @@ make compile-tilesets TILESET=green_hill
 ```
 
 `compile-assets` runs the existing character, creature, bubble and environment
-exporters sequentially, then exports the layered tile themes and the manual Tiled sheets. The existing
+exporters sequentially, discovers static actor sheets, then exports the layered tile themes and the manual Tiled sheets. The existing
 exporters update the runtime files in `assets/data/game/`.
+
+New static sprite families are discovered under `design/art/actors/<family>/*.aseprite`.
+See the [static sprite authoring contract](docs/ART_GUIDE.md#sprites-estáticos-por-capas)
+for layer names and generated atlas regions.
 
 `compile-tiles` exports all `design/art/legacy/themes/<theme>/<theme>.aseprite`
 sources, or just `THEME`. Each source has one 32×32 frame and piece layers grouped

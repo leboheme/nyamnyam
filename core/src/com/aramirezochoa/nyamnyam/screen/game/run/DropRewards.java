@@ -2,6 +2,7 @@ package com.aramirezochoa.nyamnyam.screen.game.run;
 
 import com.aramirezochoa.nyamnyam.Constant;
 import com.aramirezochoa.nyamnyam.media.MediaManager;
+import com.aramirezochoa.nyamnyam.screen.game.gui.ToothSprites;
 import com.aramirezochoa.nyamnyam.screen.game.room.CollisionWorld;
 import com.aramirezochoa.nyamnyam.screen.game.run.actor.DirectionType;
 import com.aramirezochoa.nyamnyam.screen.game.run.creatures.CreatureComponent;
@@ -10,14 +11,11 @@ import com.aramirezochoa.nyamnyam.screen.game.run.runtime.ActorWorld;
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.Transform;
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.drop.DropComponent;
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.drop.DropFactory;
-import com.badlogic.gdx.graphics.Pixmap;
-import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.TextureAtlas;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.math.MathUtils;
 import com.badlogic.gdx.math.Vector2;
 import com.badlogic.gdx.utils.Array;
-import java.util.EnumMap;
 import java.util.Random;
 
 import static com.aramirezochoa.nyamnyam.screen.game.run.PrototypeBalance.*;
@@ -34,7 +32,7 @@ final class DropRewards {
     private final Random random = new Random();
     private final Array<DropFoodType> fruits = new Array<>();
     private final Array<DropFoodType> vegetables = new Array<>();
-    private final EnumMap<PickupType, TextureRegion> toothRegions = new EnumMap<>(PickupType.class);
+    private final ToothSprites toothSprites;
     private final Vector2 spawn = new Vector2();
 
     DropRewards(PlacedRoom placement, ActorWorld world, CollisionWorld terrain,
@@ -46,6 +44,7 @@ final class DropRewards {
         this.health = health;
         this.media = media;
         this.atlas = atlas;
+        toothSprites = new ToothSprites(atlas);
         for (DropFoodType type : DropFoodType.values()) {
             if (type.isFruit()) fruits.add(type);
             if (type.isVerdure()) vegetables.add(type);
@@ -137,29 +136,6 @@ final class DropRewards {
     }
 
     private TextureRegion toothRegion(PickupType tooth) {
-        TextureRegion region = toothRegions.get(tooth);
-        if (region != null) return region;
-
-        // Build the provisional tooth icon as a sprite so the regular actor renderer clips it at portals.
-        int size = 20, border = 2, inner = size - border * 2;
-        Pixmap pixmap = new Pixmap(size, size, Pixmap.Format.RGBA8888);
-        try {
-            pixmap.setColor(0xffffffff);
-            pixmap.fill();
-            pixmap.setColor(0x17151fff);
-            pixmap.fillRectangle(border, border, inner, inner);
-            pixmap.setColor(tooth.caries ? 0xb5ba83ff : 0xffffffff);
-            pixmap.fillRectangle(border, border, inner * tooth.halves / 2, inner);
-            region = new TextureRegion(new Texture(pixmap));
-            toothRegions.put(tooth, region);
-            return region;
-        } finally {
-            pixmap.dispose();
-        }
-    }
-
-    void dispose() {
-        for (TextureRegion region : toothRegions.values()) region.getTexture().dispose();
-        toothRegions.clear();
+        return toothSprites.get(tooth.halves, tooth.caries);
     }
 }

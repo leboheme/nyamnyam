@@ -243,6 +243,12 @@ El [ciclo básico de combate](GAME_DESIGN.md#p7a--ciclo-básico-de-combate) fija
 
 `ToothHealth` guarda la salud de la partida en unidades enteras de medio diente. `RunSurvivalService` señala la derrota con `GameState.LOSE`. `GameStatus` notifica cambios de pantalla y conserva datos de perfil del menú y la tienda. Las reglas de salud viven en [P7.C](GAME_DESIGN.md#p7c--supervivencia-cuatro-dientes).
 
+`GameUserInterface` y `DropRewards` seleccionan los sprites de dientes del atlas
+GAME mediante `ToothSprites`. El HUD dibuja con el batch de su Stage; los drops
+usan el `SpriteRenderer` existente, también al restaurar una room. No se crean
+texturas propias por room. La fuente y las regiones se describen en la
+[guía de arte](ART_GUIDE.md#sprites-estáticos-por-capas).
+
 ### Configuración y herramientas de balance
 
 - `PrototypeBalance`: constantes de balance del revamp agrupadas por supervivencia, burbujas, física de items y vuelos, con unidades/comentarios. Incluye tolerancias numéricas separadas de los controles de balance. Editar y recompilar; sin loader ni configuración en caliente.

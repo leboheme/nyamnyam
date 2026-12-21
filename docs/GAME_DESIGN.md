@@ -206,7 +206,7 @@ Reglas acordadas para normales y caries:
 
 El origen de los drops se describe en [P9.A](#p9a--comida-bebidas-y-economía). Colmillo e implante son contenido acordado para incorporar después de validar la base, no ideas descartables. No se han definido medias piezas para esos otros tipos.
 
-Representación provisional: cuadrados con borde blanco, interior oscuro para contenedor vacío, blanco para vida normal y beige verdoso para caries; relleno por mitades. Se usa en pickups y en el HUD arriba a la izquierda. El arte definitivo sigue pendiente. La validación vive en [PROTOTYPE.md](PROTOTYPE.md).
+El HUD arriba a la izquierda y los pickups usan muelas con contorno oscuro: marfil para vida normal, verde amarillento con manchas para caries y silueta oscura para contenedor vacío. Las medias piezas tienen un borde de rotura propio. En el HUD, medio diente normal conserva el contenedor vacío debajo; la caries solo muestra la protección restante. La validación vive en [PROTOTYPE.md](PROTOTYPE.md).
 
 ### P7.D · Estadísticas y atributos
 

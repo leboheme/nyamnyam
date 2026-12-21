@@ -4516,3 +4516,44 @@ BUBBLE_EXPIRE
   orig: 96, 96
   offset: 0, 0
   index: 5
+
+sprites-teeth.png
+size: 160,32
+format: RGBA8888
+filter: Nearest,Nearest
+repeat: none
+TEETH_EMPTY
+  rotate: false
+  xy: 0, 0
+  size: 32, 32
+  orig: 32, 32
+  offset: 0, 0
+  index: -1
+TEETH_NORMAL_FULL
+  rotate: false
+  xy: 32, 0
+  size: 32, 32
+  orig: 32, 32
+  offset: 0, 0
+  index: -1
+TEETH_NORMAL_HALF
+  rotate: false
+  xy: 64, 0
+  size: 32, 32
+  orig: 32, 32
+  offset: 0, 0
+  index: -1
+TEETH_CARIES_FULL
+  rotate: false
+  xy: 96, 0
+  size: 32, 32
+  orig: 32, 32
+  offset: 0, 0
+  index: -1
+TEETH_CARIES_HALF
+  rotate: false
+  xy: 128, 0
+  size: 32, 32
+  orig: 32, 32
+  offset: 0, 0
+  index: -1
