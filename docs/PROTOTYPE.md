@@ -304,3 +304,11 @@ salir y volver a la room. No se ha abierto la aplicación.
 
 El usuario ha probado la integración y confirma que por ahora funciona bien.
 La prueba no detalla los casos anteriores individualmente.
+
+## Paneles destruibles resistentes
+
+Autoría y ciclo de vida en [REMAKE_DIRECTION.md](REMAKE_DIRECTION.md#bloques-destruibles). Para validar, colocar un bloque aislado, dos apilados y una barrera con `room-tools.tsx`, compilar el área y abrir la room. Comprobar que Nyam y las criaturas chocan desde los cuatro lados, que se puede saltar sobre el bloque pero no atravesarlo agachándose, y que los disparos no lo rompen. F11 debe reflejar los apoyos y huecos antes y después de `destroyblocks`. Probar también el estallido de un Walker cerca del bloque, la animación de rotura y la ausencia del bloque al volver a la sala; `restart` debe regenerarlo.
+
+Verificación: `make compile-assets`, compilación completa de `the_lobby`, build de Gradle y `git diff --check`. Se comprobó la compilación en memoria de un objeto Tiled en Intro, su carga, el bloqueo físico por los cuatro lados, la visión, la liberación al retirar al actor, la recuperación de la colisión base y la invalidación de los apoyos. Intro contiene dos columnas de tres bloques. El autor confirmó que funcionan en juego tras colocarlos como objetos y compilar la room. Queda por comprobar individualmente cada caso de la lista anterior.
+
+La paleta técnica se unificó en `room-tools.tsx` y se migraron las siete rooms de The Lobby y las dos plantillas. La comparación de sus definiciones compiladas antes y después resultó idéntica (incluidas las capas visuales, máscaras, atractores y contenido). La exportación CLI de Tiled verificó las nueve piezas con las referencias correctas de colisión y atractores.

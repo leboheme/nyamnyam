@@ -12,6 +12,8 @@ public class RoomCollisionWorld implements CollisionWorld {
 
     public RoomInstance getRoom() { return room; }
 
+    @Override public long getCollisionRevision() { return room.getCollisionRevision(); }
+
     @Override public float getTileSize() { return room.getTileSize(); }
     @Override public float getWidth() { return (room.getWidth() + 2) * room.getTileSize(); }
     @Override public float getHeight() { return (room.getHeight() + 2) * room.getTileSize(); }

@@ -23,9 +23,12 @@ public class RoomInstance {
     private final RoomMaterial[][] materials;
     private final boolean[][] playableCells;
     private final TileType[][] collisionTypes;
+    private final TerrainRegistration[][] occupancy;
+    private long collisionRevision;
     private final RoomLedge[][][] ledges;
     private final int[][] terrainBorders;
     private final RoomLayout layout;
+    private final Array<BreakableBlockSpawn> breakableBlocks = new Array<>();
     private boolean combatCleared;
     private final Array<RoomAttractor> attractors;
     private final Array<RoomModule> footprint;
@@ -51,6 +54,7 @@ public class RoomInstance {
         this.bubbleEmitters = bubbleEmitters;
         materials = new RoomMaterial[height][width];
         collisionTypes = new TileType[height][width];
+        occupancy = new TerrainRegistration[height][width];
         ledges = new RoomLedge[height][width][];
         terrainBorders = new int[height][width];
         for (int y = 0; y < height; y++) {
@@ -90,6 +94,8 @@ public class RoomInstance {
 
     public void markCombatCleared() { combatCleared = true; }
 
+    public Array<BreakableBlockSpawn> getBreakableBlocks() { return breakableBlocks; }
+
     public RoomLayout getLayout() {
         return layout;
     }
@@ -117,7 +123,38 @@ public class RoomInstance {
 
     public TileType getCollisionTypeAt(int x, int y) {
         checkCoordinates(x, y);
-        return collisionTypes[y][x];
+        return occupancy[y][x] == null ? collisionTypes[y][x] : occupancy[y][x].type;
+    }
+
+    public long getCollisionRevision() { return collisionRevision; }
+
+    /** Reserves one playable cell until its owner releases the registration. */
+    public TerrainRegistration occupyCell(int x, int y, TileType type) {
+        checkCoordinates(x, y);
+        if (!playableCells[y][x] || type == null || type == TileType.NO_BLOCK || occupancy[y][x] != null)
+            throw new IllegalArgumentException("Invalid terrain occupancy at " + x + "," + y);
+        TerrainRegistration registration = new TerrainRegistration(x, y, type);
+        occupancy[y][x] = registration;
+        collisionChanged(x, y);
+        return registration;
+    }
+
+    /** Exclusive, idempotently releasable ownership of one overlay cell. */
+    public final class TerrainRegistration {
+        private final int x, y;
+        private final TileType type;
+
+        private TerrainRegistration(int x, int y, TileType type) {
+            this.x = x;
+            this.y = y;
+            this.type = type;
+        }
+
+        public void release() {
+            if (occupancy[y][x] != this) return;
+            occupancy[y][x] = null;
+            collisionChanged(x, y);
+        }
     }
 
     /** Derived room geometry; independent of any character's size or climbing capability. */
@@ -188,7 +225,13 @@ public class RoomInstance {
         checkCoordinates(x, y);
         if (type == null || (!playableCells[y][x] && type != TileType.NO_BLOCK))
             throw new IllegalArgumentException("Invalid collision cell");
+        if (collisionTypes[y][x] == type) return;
         collisionTypes[y][x] = type;
+        if (occupancy[y][x] == null) collisionChanged(x, y);
+    }
+
+    private void collisionChanged(int x, int y) {
+        collisionRevision++;
         for (int row = y - 1; row <= y + 1; row++) for (int col = x - 1; col <= x + 1; col++)
             refreshLedgeAt(col, row);
     }
@@ -218,7 +261,7 @@ public class RoomInstance {
     }
 
     private TileType faceAt(int x, int y) {
-        return x < 0 || y < 0 || x >= width || y >= height ? TileType.NO_BLOCK : collisionTypes[y][x];
+        return x < 0 || y < 0 || x >= width || y >= height ? TileType.NO_BLOCK : getCollisionTypeAt(x, y);
     }
 
     private void refreshLedgeAt(int x, int y) {

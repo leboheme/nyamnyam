@@ -26,6 +26,8 @@ import com.aramirezochoa.nyamnyam.screen.game.run.runtime.player.PlayerShotContr
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.player.PlayerComponent;
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.player.PlayerFactory;
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.player.PlayerRenderer;
+import com.aramirezochoa.nyamnyam.screen.game.run.runtime.prop.BreakableComponent;
+import com.aramirezochoa.nyamnyam.screen.game.run.runtime.prop.PropFactory;
 import com.aramirezochoa.nyamnyam.screen.game.status.GameStatus;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.graphics.g2d.TextureAtlas;
@@ -111,6 +113,16 @@ final class RoomRuntime {
         for (RoomBubbleEmitter emitter : room.getBubbleEmitters()) {
             BubbleFactory.addEmitter(world, emitter, bubbleTerrain, textureAtlas);
         }
+        TextureAtlas environment = mediaManager.get(runState.getCurrentFloor().getEnvironment().getAtlasPath());
+        TextureAtlas park = mediaManager.get(EnvironmentTheme.PARK.getAtlasPath());
+        long visualSeed = runState.getCurrentFloor().getSeed() * 31 + placement.getModuleX();
+        visualSeed = visualSeed * 31 + placement.getModuleY();
+        for (var block : room.getBreakableBlocks()) {
+            if (!placement.isBlockDestroyed(block.id())) {
+                world.add(PropFactory.breakableBlock(
+                        room, block, visualSeed, environment, park, () -> placement.markBlockDestroyed(block.id())));
+            }
+        }
         world.add(player);
         if (health.isDefeated()) survivalService.beginDefeat(player);
         loadEnemies();
@@ -156,6 +168,19 @@ final class RoomRuntime {
     Actor getPlayer() { return player; }
 
     int spawnPickup(int id) { return dropRewards.spawnPickup(id, player); }
+
+    int destroyBlocks() {
+        int[] destroyed = {0};
+        executionContext.runInRoom(() -> {
+            for (int i = 0; i < world.getActors().size; i++) {
+                Actor actor = world.getActors().get(i);
+                var block = actor.getComponent(BreakableComponent.class);
+                if (block != null && block.destroy(actor)) destroyed[0]++;
+            }
+            world.cleanup();
+        });
+        return destroyed[0];
+    }
 
     int killAll() {
         int defeated = 0;

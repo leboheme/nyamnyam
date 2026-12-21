@@ -66,7 +66,7 @@ public class BubbleTerrain {
                 addPlacement(placementXs, tx - width, x, maxOffsetX);
                 addPlacement(placementXs, tx + tile, x, maxOffsetX);
                 TileType type = world.getTileType(col, row);
-                float underside = type.supportsTop() ? ty + tile : ty;
+                float underside = type.supportsTop() && !type.blocksFromBelow() ? ty + tile : ty;
                 addPlacement(placementYs, underside - height, y, maxOffsetY);
                 addPlacement(placementYs, ty + tile, y, maxOffsetY);
             }
@@ -125,6 +125,7 @@ public class BubbleTerrain {
                 if (!world.hasTile(tx, ty)) continue;
                 TileType type = world.getTileType(tx, ty);
                 float tileLeft=tx*tileSize, tileBottom=ty*tileSize;
+                if (type == TileType.SOLID && intersectsTile(x0,y0,x1-x0,y1-y0,tileLeft,tileBottom,tileSize,tileSize)) return false;
                 if (type.supportsTop() && intersectsTile(x0,y0,x1-x0,y1-y0,tileLeft,tileBottom+tileSize,tileSize,0)) return false;
                 if (type.blocksFromLeft() && intersectsTile(x0,y0,x1-x0,y1-y0,tileLeft,tileBottom,0,tileSize)) return false;
                 if (type.blocksFromRight() && intersectsTile(x0,y0,x1-x0,y1-y0,tileLeft+tileSize,tileBottom,0,tileSize)) return false;

@@ -23,6 +23,7 @@ public class RoomConfig {
     public String[] playableCells;
     public RoomPortalConfig[] portals;
     public RoomBubbleEmitterConfig[] bubbleEmitters;
+    public BreakableBlockConfig[] breakableBlocks;
 
     public RoomConfig() {
     }

@@ -14,6 +14,10 @@ public final class PlacedRoom {
     private final Map<String, RoomLink> links = new LinkedHashMap<String, RoomLink>();
     private RoomState state;
     private final IntSet evaluatedEnemyRewards = new IntSet();
+    private final IntSet destroyedBlocks = new IntSet();
+
+    boolean isBlockDestroyed(int id) { return destroyedBlocks.contains(id); }
+    void markBlockDestroyed(int id) { destroyedBlocks.add(id); }
 
     /** Record evaluation, including no-drop outcomes; never reroll an authored spawn on re-entry. */
     boolean claimEnemyReward(int layoutSpawnIndex) {

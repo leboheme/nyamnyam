@@ -12,6 +12,12 @@ public final class ActorWorld {
 
     public <T extends Actor> T add(T actor) {
         actor.setId(nextId++);
+        try {
+            for (ActorComponent component : actor.getComponents()) component.onSpawn(actor);
+        } catch (RuntimeException error) {
+            actor.disposeComponents();
+            throw error;
+        }
         actors.add(actor);
         return actor;
     }

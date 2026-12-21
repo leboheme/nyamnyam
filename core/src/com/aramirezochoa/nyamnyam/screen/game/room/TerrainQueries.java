@@ -214,6 +214,7 @@ public final class TerrainQueries {
         boolean platform = false;
         for (int col = left; col <= right; col++) {
             TileType type = world.getTileType(col, sourceRow);
+            if (type == TileType.SOLID) return null;
             if (type.supportsTop()) platform = true;
         }
         if (!platform) return null;
@@ -256,7 +257,7 @@ public final class TerrainQueries {
         for (int row = (int) (body.y / tile); row < Math.ceil(top / tile); row++) {
             for (int col = (int) (left / tile); col < Math.ceil(right / tile); col++) {
                 TileType type = world.getTileType(col, row);
-                TileType sides = TileType.fromMask(type.getMask() & 6);
+                TileType sides = type == TileType.SOLID ? type : TileType.fromMask(type.getMask() & 6);
                 if (sides.overlaps(left,body.y,right-left,top-body.y,col*tile,row*tile,tile)) return false;
             }
         }
@@ -344,7 +345,7 @@ public final class TerrainQueries {
         if (!world.blocksSight(col, row)) return false;
         TileType type = world.getTileType(col, row);
         float tile = world.getTileSize();
-        if (type == TileType.NO_BLOCK) return true; // Excluded/outside room area.
+        if (type == TileType.NO_BLOCK || type == TileType.SOLID) return true; // Excluded/outside room area.
         float left=col*tile, bottom=row*tile;
         if (type.supportsTop() && intersectsFace(x,y,dx,dy,left,bottom+tile,tile,true)) return true;
         if (type.blocksFromLeft() && intersectsFace(x,y,dx,dy,left,bottom,tile,false)) return true;

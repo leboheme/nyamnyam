@@ -9,7 +9,7 @@ import java.util.List;
 
 import static com.aramirezochoa.nyamnyam.Constant.SUPPORT_HEIGHT_TOLERANCE;
 
-/** Static walking spans and upward platform projections for different body heights. */
+/** Cached walking spans and upward platform projections for different body heights. */
 public final class RoomPlatformMap {
 
     public enum Profile {
@@ -43,11 +43,18 @@ public final class RoomPlatformMap {
     private final int rows;
     private final Layer[] layers = new Layer[Profile.values().length];
 
+    private long revision = Long.MIN_VALUE;
+
     public RoomPlatformMap(CollisionWorld terrain) {
         this.terrain = terrain;
         tile = terrain.getTileSize();
         columns = (int) (terrain.getWidth() / tile);
         rows = (int) (terrain.getHeight() / tile);
+    }
+
+    private void refreshIfNeeded() {
+        long current = terrain.getCollisionRevision();
+        if (revision == current) return;
         float[][] clearance = new float[rows][columns];
         boolean[][] supported = new boolean[rows][columns];
 
@@ -55,7 +62,8 @@ public final class RoomPlatformMap {
             for (int col = 0; col < columns; col++) {
                 float centerX = (col + 0.5f) * tile;
                 float footY = row * tile;
-                if (!terrain.containsBounds(centerX, footY, 0.0625f, tile)) continue;
+                if (!terrain.containsBounds(centerX, footY, 0.0625f, tile)
+                        || terrain.getTileType(col, row) == TileType.SOLID) continue;
                 clearance[row][col] = tile + (row + 1 < rows ? clearance[row + 1][col] : 0);
                 supported[row][col] = TerrainQueries.hasSupportAt(terrain, centerX, footY);
             }
@@ -65,10 +73,12 @@ public final class RoomPlatformMap {
         for (Profile profile : Profile.values()) {
             layers[profile.ordinal()] = buildLayer(profile.height, clearance, supported, platformAbove);
         }
+        revision = current;
     }
 
     /** Finds the span for explicit world-space feet coordinates, or null without a valid support. */
     public Span spanAt(Profile profile, float x, float footY) {
+        refreshIfNeeded();
         int col = (int) Math.floor(x / tile);
         int row = Math.round(footY / tile);
         if (row < 0 || row >= rows || col < 0 || col >= columns
@@ -77,10 +87,12 @@ public final class RoomPlatformMap {
     }
 
     public List<Span> spans(Profile profile) {
+        refreshIfNeeded();
         return layers[profile.ordinal()].spans();
     }
 
     public List<VerticalLink> verticalLinks(Profile profile) {
+        refreshIfNeeded();
         return layers[profile.ordinal()].links();
     }
 
@@ -93,7 +105,8 @@ public final class RoomPlatformMap {
                     platform = 0;
                 } else if (supported[row][col]) {
                     platformAbove[row][col] = platform;
-                    platform = row > 0 && terrain.getTileType(col, row - 1).supportsTop() ? row : 0;
+                    platform = row > 0 && terrain.getTileType(col, row - 1).supportsTop()
+                            && terrain.getTileType(col, row - 1) != TileType.SOLID ? row : 0;
                 }
             }
         }

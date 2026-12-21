@@ -10,6 +10,7 @@ public interface CollisionWorld {
     boolean hasTile(int x, int y);
     TileType getTileType(int x, int y);
     boolean isEnclosed();
+    default long getCollisionRevision() { return 0; }
 
     /** Optical occlusion, separate from directional movement collision. */
     default boolean blocksSight(int x, int y) {

@@ -43,14 +43,31 @@ def compile_environment(aseprite, theme):
     perimeter, perimeter_image, perimeter_catalog = compile_perimeter(
         aseprite, theme / 'perimeter')
     doors, door_image = compile_doors(aseprite, theme / "doors")
-    return {
+    pages = [displays, landscape, perimeter, doors]
+    result = {
         'environment-displays.png': display_image,
         'environment-landscape.png': landscape_image,
         'environment-perimeter.png': perimeter_image,
         'environment-doors.png': door_image,
-        'environment.atlas': ('\n\n'.join((displays, landscape, perimeter, doors)) + '\n').encode(),
         'environment-perimeter.json': (json.dumps(perimeter_catalog, indent=2) + '\n').encode(),
     }
+    blocks = theme / 'breakables/breakable_blocks.aseprite'
+    if blocks.is_file():
+        page, image, _ = compile_actor_page(
+            aseprite, blocks, 'environment-breakable-blocks.png', 'ENV_BREAKABLE_', {'light', 'dark'}, 48)
+        pages.append(page)
+        result['environment-breakable-blocks.png'] = image
+        if theme.name == 'park':
+            with tempfile.TemporaryDirectory(prefix='block-preview-') as temporary:
+                preview = Path(temporary) / 'breakable_block.png'
+                subprocess.run([aseprite, '-b', '--script-param', 'source=' + str(blocks),
+                                '--script-param', 'output=' + str(preview), '--script',
+                                str(ROOT / 'tools/export_breakable_preview.lua')], check=True)
+                result['breakable_block.png'] = preview.read_bytes()
+    elif theme.name == 'park':
+        raise SystemExit('Park requires breakable_blocks.aseprite as the default theme')
+    result['environment.atlas'] = ('\n\n'.join(pages) + '\n').encode()
+    return result
 
 
 def main():
@@ -71,7 +88,8 @@ def main():
         output = TARGET / name
         output.mkdir(parents=True, exist_ok=True)
         for filename, data in files.items():
-            (output / filename).write_bytes(data)
+            target = ROOT / "design/game/rooms/tools" / filename if filename == "breakable_block.png" else output / filename
+            target.write_bytes(data)
         print('Exported environment: ' + name)
 
 

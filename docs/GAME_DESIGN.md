@@ -240,7 +240,7 @@ La recompensa de un actor con rol de enemigo se evalúa al confirmar su muerte, 
 
 Refrescos: propuesta de explosión circular de 1,5 tiles, bloqueada por obstáculos; rompe tiles destructibles y accesos/cofres específicos. Una explosión no atraviesa los tiles que acaba de destruir.
 
-Hay obstáculos rompibles señalizados y paredes secretas aparentemente normales. No se contemplan reacciones en cadena por defecto.
+Los primeros destruibles resistentes son paneles de atrezo deteriorados de una tile (0,5 m), sólidos por los cuatro lados y transitables por encima. Se rompen con una explosión, no con disparos normales, y conservan la destrucción al volver a la sala. El panel tiene variantes claras y oscuras según el área y una animación breve de fragmentos. Las paredes secretas aparentemente normales se incorporarán después. No se contemplan reacciones en cadena por defecto. Los refrescos siguen pendientes.
 
 Se retiran los boosts de oruga/huevo como mascotas asociadas a Tfly/Gluty; sus sprites podrán reutilizarse.
 

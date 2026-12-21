@@ -300,9 +300,10 @@ def read_connectors(map_root, footprint, width, height, tile_size, rows, playabl
     return sorted(result, key=lambda item: item["slot"])
 
 
-def read_room_objects(map_root):
+def read_room_objects(map_root, source_path):
     layers = {"portal": "portals", "bubbleEmitter": "bubbleEmitters", "attractor": "attractors"}
     objects = {kind: [] for kind in layers}
+    objects["breakable_block"] = []
     groups = map_root.findall("objectgroup[@name='objects']")
     if len(groups) > 1:
         raise ValueError("Room TMX may contain only one objects layer")
@@ -317,12 +318,48 @@ def read_room_objects(map_root):
             objects[kind] = legacy[0].findall("object")
 
     if groups:
+        tool_tiles = read_tool_tiles(map_root, source_path)
         for obj in groups[0].findall("object"):
             kind = obj.get("type", obj.get("class", ""))
+            if obj.get("gid") is not None:
+                tool = tool_tiles.get(int(obj.get("gid")) & GID_MASK, {})
+                if tool.get("kind") == "breakable_block":
+                    kind = "breakable_block"
             if kind not in objects:
                 raise ValueError(f"Unknown class {kind!r} in objects for object ID {obj.get('id')}")
             objects[kind].append(obj)
     return objects
+
+
+def read_breakable_blocks(objects, map_root, width, height, tile_size, tile_meters, source_path, faces, playable):
+    if not objects:
+        return []
+    tools = read_tool_tiles(map_root, source_path)
+    cells = set()
+    ids = set()
+    result = []
+    for obj in objects:
+        gid = int(obj.get("gid", "0"))
+        x = float(obj.get("x", "0")) / tile_size
+        y = height - float(obj.get("y", "0")) / tile_size
+        object_id = int(obj.get("id", "0"))
+        if (tile_meters != 0.5 or tile_size != 32 or faces is None or gid & ~GID_MASK
+                or tools.get(gid, {}).get("kind") != "breakable_block"
+                or float(obj.get("rotation", "0")) != 0
+                or any(float(obj.get(key, "0")) != 32 for key in ("width", "height"))
+                or not math.isfinite(x) or not math.isfinite(y)
+                or abs(x - round(x)) > 0.001 or abs(y - round(y)) > 0.001):
+            raise ValueError("Breakable block must be an unrotated 32x32 tool tile aligned to the grid")
+        col, bottom = round(x), round(y)
+        row = height - 1 - bottom
+        if (not 0 <= col < width or not 0 <= row < height or object_id <= 0 or object_id in ids
+                or (col, row) in cells or faces["collision"][row][col] != 0
+                or (playable is not None and playable[row][col] != "1")):
+            raise ValueError("Breakable block needs a unique empty playable cell: " + str(object_id))
+        cells.add((col, row))
+        ids.add(object_id)
+        result.append({"id": object_id, "x": col, "y": bottom})
+    return result
 
 
 def read_portals(objects, width, height, tile_size, tile_meters=1):
@@ -489,6 +526,7 @@ def read_visual_layers(root, source, width, height):
             raise ValueError("Exactly one tiles and one props layer are required")
         layers = legacy
     definitions = {}
+    technical_tiles = read_tool_tiles(root, source)
     for reference in root.findall("tileset"):
         path = (source.parent / reference.get("source")).resolve() if reference.get("source") else source
         visual_source_path(path)
@@ -529,9 +567,9 @@ def read_visual_layers(root, source, width, height):
             if float(layer.get("opacity", "1")) != 1 or layer.get("visible", "1") != "1":
                 raise ValueError("Visual layers must be visible and fully opaque")
             cells = []
-            for row in read_layer(layer, width, height):
+            for row_index, row in enumerate(read_layer(layer, width, height)):
                 values = []
-                for gid in row:
+                for column, gid in enumerate(row):
                     if gid & ~GID_MASK:
                         raise ValueError("Flipped or rotated visual tiles are not supported in this prototype")
                     if gid == 0:
@@ -539,6 +577,10 @@ def read_visual_layers(root, source, width, height):
                         continue
                     if gid not in ids:
                         if gid not in definitions:
+                            kind = technical_tiles.get(gid, {}).get("kind")
+                            if kind == "breakable_block":
+                                raise ValueError(f"Breakable block at ({column}, {row_index}) in {name}/{layer.get('name')} "
+                                                 "must be placed as a tile object in the objects layer")
                             raise ValueError("Unknown visual tile GID: " + str(gid))
                         path, tileset, image, local, columns = definitions[gid]
                         if (int(tileset.get("tilewidth")), int(tileset.get("tileheight"))) != (WORLD_TILE_PIXELS, WORLD_TILE_PIXELS) or columns < 1:
@@ -713,7 +755,7 @@ def read_room(room_id):
         if height == 11 and any(item["slot"] not in ("W0", "E0") for item in connectors):
             raise ValueError("Small area currently supports lateral connectors only")
 
-    objects = read_room_objects(root)
+    objects = read_room_objects(root, source)
     result = {
         "format": "nyam-room",
         "version": 1,
@@ -728,6 +770,10 @@ def read_room(room_id):
         "portals": read_portals(objects["portal"], width, height, tile_width, tile_meters),
         "bubbleEmitters": read_bubble_emitters(objects["bubbleEmitter"], width, height, tile_width, tile_meters),
     }
+    blocks = read_breakable_blocks(objects["breakable_block"], root, width, height, tile_width,
+                                   tile_meters, source, faces, playable_cells)
+    if blocks:
+        result["breakableBlocks"] = blocks
     if faces is not None:
         result["version"] = 2
         result["terrainTheme"] = read_properties(root).get("terrainTheme", "rd")

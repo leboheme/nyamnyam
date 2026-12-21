@@ -1,10 +1,13 @@
 package com.aramirezochoa.nyamnyam.screen.game.run;
 
 import com.aramirezochoa.nyamnyam.screen.game.room.RoomCollisionWorld;
+import com.aramirezochoa.nyamnyam.screen.game.room.TileType;
 import com.aramirezochoa.nyamnyam.screen.game.room.RoomConnector;
 import com.aramirezochoa.nyamnyam.screen.game.room.RoomInstance;
 import com.aramirezochoa.nyamnyam.screen.game.room.TerrainQueries;
 import com.badlogic.gdx.math.Vector2;
+
+import java.util.function.IntPredicate;
 
 /** Finds clear player positions using room geometry, without authored arrival points. */
 public final class RoomEntryResolver {
@@ -13,8 +16,15 @@ public final class RoomEntryResolver {
     private RoomEntryResolver() { }
 
     public static Vector2 atConnector(RoomInstance room, RoomConnector connector, float width, float height) {
-        RoomCollisionWorld world = new RoomCollisionWorld(room);
-        float tile = room.getTileSize();
+        return atConnector(entryWorld(room, id -> false), connector, width, height);
+    }
+
+    public static Vector2 atConnector(PlacedRoom placement, RoomConnector connector, float width, float height) {
+        return atConnector(entryWorld(placement.getRoom(), placement::isBlockDestroyed), connector, width, height);
+    }
+
+    private static Vector2 atConnector(RoomCollisionWorld world, RoomConnector connector, float width, float height) {
+        float tile = world.getTileSize();
         float left = connector.getX() + tile;
         float bottom = connector.getY() + tile;
         char side = connector.getSlot().charAt(0);
@@ -23,7 +33,7 @@ public final class RoomEntryResolver {
             for (float offset : new float[]{0, tile / 2f}) {
                 float y = bottom + offset;
                 if (y + height <= bottom + connector.getHeight() - tile / 2f
-                        && world.containsBounds(x, y, width, height)) {
+                        && world.containsBounds(x, y, width, height) && avoidsSolid(world, x, y, width, height)) {
                     return new Vector2(x, y);
                 }
             }
@@ -42,14 +52,22 @@ public final class RoomEntryResolver {
         if (connector.getWidth() > 0) {
             float x = left + (connector.getWidth() - width) / 2f;
             if (width <= connector.getWidth() - tile && height <= connector.getHeight() - tile / 2f
-                    && world.containsBounds(x, bottom, width, height)) return new Vector2(x, bottom);
+                    && world.containsBounds(x, bottom, width, height)
+                    && avoidsSolid(world, x, bottom, width, height)) return new Vector2(x, bottom);
         }
         throw new IllegalStateException("No clear entry at connector " + connector.getSlot());
     }
 
     public static Vector2 initial(RoomInstance room, float width, float height) {
-        RoomCollisionWorld world = new RoomCollisionWorld(room);
-        float tile = room.getTileSize();
+        return initial(entryWorld(room, id -> false), width, height);
+    }
+
+    public static Vector2 initial(PlacedRoom placement, float width, float height) {
+        return initial(entryWorld(placement.getRoom(), placement::isBlockDestroyed), width, height);
+    }
+
+    private static Vector2 initial(RoomCollisionWorld world, float width, float height) {
+        float tile = world.getTileSize();
         Vector2 best = null;
         float bestScore = Float.POSITIVE_INFINITY;
         float targetX = world.getWidth() / 2f - width / 2f;
@@ -66,6 +84,30 @@ public final class RoomEntryResolver {
         }
         if (best == null) throw new IllegalStateException("No clear initial spawn in modular room");
         return best;
+    }
+
+    /** Entry resolution precedes actor creation; inspect the authored, still-intact blocks. */
+    private static RoomCollisionWorld entryWorld(RoomInstance room, IntPredicate destroyed) {
+        return new RoomCollisionWorld(room) {
+            @Override public TileType getTileType(int x, int y) {
+                for (var block : room.getBreakableBlocks()) {
+                    if (block.x() + 1 == x && block.y() + 1 == y && !destroyed.test(block.id()))
+                        return TileType.SOLID;
+                }
+                return super.getTileType(x, y);
+            }
+        };
+    }
+
+    private static boolean avoidsSolid(RoomCollisionWorld world, float x, float y, float width, float height) {
+        float tile = world.getTileSize();
+        for (int row = (int) Math.floor(y / tile); row < Math.ceil((y + height) / tile); row++) {
+            for (int col = (int) Math.floor(x / tile); col < Math.ceil((x + width) / tile); col++) {
+                if (world.getTileType(col, row) == TileType.SOLID
+                        && TileType.SOLID.overlaps(x, y, width, height, col * tile, row * tile, tile)) return false;
+            }
+        }
+        return true;
     }
 
     private static boolean clear(RoomCollisionWorld world, float x, float y, float width, float height) {

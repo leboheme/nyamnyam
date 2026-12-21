@@ -98,7 +98,10 @@ public final class CombatSystem {
                 hurtboxes.copyWorldBounds(target, i, burstZone);
                 if (reaches(x, y, radius, burstZone)) {
                     BubbleComponent bubble = target.getComponent(BubbleComponent.class);
-                    if (bubble != null && target.getCollision().active) {
+                    ExplosionReceiver receiver = target.getComponent(ExplosionReceiver.class);
+                    if (receiver != null) {
+                        if (canReceiveImpact(source, target)) receiver.onExplosionHit(target, source, damageHalves);
+                    } else if (bubble != null && target.getCollision().active) {
                         bubble.requestBurst(target, source, damageHalves);
                     } else {
                         hit(source, target, damageHalves, true);

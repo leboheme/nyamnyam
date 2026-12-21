@@ -14,6 +14,7 @@ import com.aramirezochoa.nyamnyam.screen.game.debug.RoomCommand;
 import com.aramirezochoa.nyamnyam.screen.game.gui.RoomMapRenderer;
 import com.aramirezochoa.nyamnyam.screen.game.debug.SeedCommand;
 import com.aramirezochoa.nyamnyam.screen.game.debug.KillAllCommand;
+import com.aramirezochoa.nyamnyam.screen.game.debug.DestroyBlocksCommand;
 import com.aramirezochoa.nyamnyam.screen.game.debug.SpawnCommand;
 import com.aramirezochoa.nyamnyam.screen.game.debug.RestartCommand;
 import com.aramirezochoa.nyamnyam.screen.game.debug.StatsCommand;
@@ -96,6 +97,7 @@ public class GameScreen extends AbstractScreen {
         debugConsole.registerCommand(new RoomCommand(this::startDebugRoom));
         debugConsole.registerCommand(new RestartCommand(this::restartRun));
         debugConsole.registerCommand(new SpawnCommand(id -> runRuntime == null ? -1 : runRuntime.spawnPickup(id)));
+        debugConsole.registerCommand(new DestroyBlocksCommand(() -> runRuntime == null ? -1 : runRuntime.destroyBlocks()));
         debugConsole.registerCommand(new KillAllCommand(() -> runRuntime == null ? -1 : runRuntime.killAll()));
         debugConsole.registerCommand(new StatsCommand(() -> runState));
 
@@ -128,7 +130,7 @@ public class GameScreen extends AbstractScreen {
     }
 
     private void startRun(FloorState floor) {
-        Vector2 spawn = RoomEntryResolver.initial(floor.getCurrentRoom(),
+        Vector2 spawn = RoomEntryResolver.initial(floor.getCurrentPlacement(),
                 NYAM_LOGICAL_WIDTH, NYAM_LOGICAL_HEIGHT);
         disposeRunRuntime();
         runState = new RunState();
@@ -163,7 +165,7 @@ public class GameScreen extends AbstractScreen {
             }
         }
         if (entrance == null) throw new IllegalStateException("Missing linked connector " + link.getSlot());
-        Vector2 spawn = RoomEntryResolver.atConnector(room, entrance,
+        Vector2 spawn = RoomEntryResolver.atConnector(destination, entrance,
                 NYAM_LOGICAL_WIDTH, NYAM_LOGICAL_HEIGHT);
         runRuntime.saveRoomState();
         disposeRunRuntime();

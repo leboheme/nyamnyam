@@ -163,9 +163,24 @@ public class RoomLoader {
             materials = expanded;
             playableCells = expandedPlayable;
         }
-        return new RoomInstance(config.width * subdivisions, config.height * subdivisions, Constant.TILE_SIZE, materials, layout, attractors,
+        RoomInstance room = new RoomInstance(config.width * subdivisions, config.height * subdivisions, Constant.TILE_SIZE, materials, layout, attractors,
                 footprint, connectors, playableCells, loadPortals(config, internalPath), loadBubbleEmitters(config, internalPath), config.version >= 2 ? config.terrain : null,
                 config.version >= 2 ? config.collision : null, config.terrainTheme, config.visual);
+        if (config.breakableBlocks != null) {
+            Set<Integer> ids = new HashSet<>();
+            Set<Integer> cells = new HashSet<>();
+            for (BreakableBlockConfig block : config.breakableBlocks) {
+                if (block == null || config.tileMeters != Constant.TILE_SIZE || block.id <= 0
+                        || block.x < 0 || block.x >= room.getWidth() || block.y < 0 || block.y >= room.getHeight()
+                        || !ids.add(block.id) || !cells.add(block.y * room.getWidth() + block.x))
+                    throw new IllegalArgumentException("Invalid breakable block: " + internalPath);
+                int row = room.getHeight() - 1 - block.y;
+                if (!room.isPlayableAt(block.x, row) || room.getCollisionTypeAt(block.x, row) != TileType.NO_BLOCK)
+                    throw new IllegalArgumentException("Breakable block needs an empty playable cell: " + internalPath);
+                room.getBreakableBlocks().add(new BreakableBlockSpawn(block.id, block.x, block.y));
+            }
+        }
+        return room;
     }
 
     private Array<RoomBubbleEmitter> loadBubbleEmitters(RoomConfig config, String path) {

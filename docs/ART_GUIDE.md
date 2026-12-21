@@ -105,8 +105,7 @@ La prueba histórica de autoría añadió las paletas técnicas
 ninguno y los cuatro lados; `collision` contiene siete combinaciones rojas de
 superior, izquierda y derecha sobre transparencia. Borrar una celda de colisión
 equivale a ninguna cara. Las propiedades `borderMask` (T=1, R=2, B=4, L=8) y
-`collisionMask` (T=1, L=2, R=4) definen las piezas de autoría que lee el compilador. La autoría manual actual usa `collision-32.tsx`, con las mismas máscaras y celdas de 32 px. Se regeneran con
-`python3 tools/create_terrain_palettes.py`.
+`collisionMask` (T=1, L=2, R=4) definen las piezas de autoría que lee el compilador. Las paletas históricas de 16 px se regeneran con `python3 tools/create_terrain_palettes.py`. La autoría actual usa las mismas máscaras en imágenes de 32 px dentro de la [paleta técnica compartida](REMAKE_DIRECTION.md#crear-una-room-desde-plantilla).
 
 El mapa conserva su capa `room` oculta y bloqueada; las capas nuevas reproducen
 la silueta que había pintada, con contorno exterior fino y colisión superior
@@ -308,3 +307,9 @@ dintel original desde `backups/doors-before-front-guide-light.aseprite`, según
 ### Sombras verticales
 
 La presentación añade una sombra negra suave a partir del alpha de los módulos del terreno, desplazada solo hacia abajo. Se dibuja sobre las pantallas y detrás de todas las tiles, sin desplazamiento horizontal ni modificación de sus fuentes. La primera prueba usa cuatro pasos de 4 px con opacidades decrecientes. Las siluetas transparentes de las repisas conservan sus huecos.
+
+## Paneles destruibles
+
+Cada entorno puede aportar `design/art/themes/<tema>/breakables/breakable_blocks.aseprite`. La fuente de Park contiene las variantes `light` y `dark` en un único documento de 48×48 px. Cada tag empieza por el bloque intacto de 32×32 centrado en (8,8), seguido de tres frames de rotura de 90 ms (fragmentos en todo el canvas). La caja física permanece en 32×32. Pueden añadirse más frames de rotura al tag; el runtime los reproduce en orden a 90 ms por frame.
+
+`make compile-assets` exporta los tags al atlas de entorno con regiones indexadas `ENV_BREAKABLE_LIGHT` y `ENV_BREAKABLE_DARK`. El runtime elige una variante con la seed visual y posición, utiliza el arte del entorno del piso y recurre a Park si no encuentra la variante. El primer frame de `light` en Park produce `design/game/rooms/tools/breakable_block.png` de 32×32 para Tiled. Ver [autoría de bloques](REMAKE_DIRECTION.md#bloques-destruibles).

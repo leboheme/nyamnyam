@@ -57,7 +57,7 @@ Una consulta compartida sirve cuando varios comportamientos necesitan la misma i
 
 ## Simulación y límites
 
-La room coordina las fases de actualización. Los componentes deciden qué hacer, se aplican las intenciones, la física resuelve el movimiento y el combate procesa los impactos. La retirada de actores se difiere hasta el final de la simulación.
+La room coordina las fases de actualización. Los componentes deciden qué hacer, se aplican las intenciones, la física resuelve el movimiento y el combate procesa los impactos. La retirada de actores se difiere hasta el final de la simulación. `ActorWorld.add()` llama a `ActorComponent.onSpawn()` y la retirada o descarga llama a `dispose()`. `TerrainOccupancy` registra una celda física durante ese ciclo; la sala conserva la geometría base y el registro libera únicamente su contribución. Las consultas de terreno siguen usando la geometría efectiva de la sala. El precálculo de plataformas se invalida mediante la revisión de colisión, sin modificar los contratos de `AiQueries`.
 
 El estado de partida y el estado de cada room se mantienen separados de las definiciones de contenido. Las reglas de juego independientes de plataforma viven en `core`. La pantalla coordina entrada, interfaz y transiciones. Los recursos de presentación se cargan y descargan con la pantalla que los utiliza.
 
