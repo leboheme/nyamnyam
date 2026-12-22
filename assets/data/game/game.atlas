@@ -4128,16 +4128,16 @@ CREATURE_BOOF_DEAD
   index: 0
 CREATURE_BOOF_TRAPPED
   rotate: false
-  xy: 1024, 24
-  size: 40, 47
-  orig: 40, 47
+  xy: 1028, 27
+  size: 32, 44
+  orig: 32, 44
   offset: 0, 0
   index: 0
 CREATURE_BOOF_TRAPPED
   rotate: false
-  xy: 1096, 23
-  size: 40, 48
-  orig: 40, 48
+  xy: 1101, 27
+  size: 30, 44
+  orig: 30, 44
   offset: 0, 0
   index: 1
 
