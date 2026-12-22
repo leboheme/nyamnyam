@@ -48,7 +48,7 @@ public final class CreatureFactory {
             case BOOF -> {
                 actor.addComponent(Hurtboxes.body());
                 addVision(actor, terrain, facing, BOOF_VISION_RANGE_METERS,
-                        BOOF_VISION_HALF_ANGLE_DEGREES, BOOF_VISIBLE_SAMPLES);
+                        BOOF_VISION_HALF_ANGLE_DEGREES, BOOF_VISIBLE_SAMPLES, false);
                 actor.getIntentComponent().getIntent().facing = facing;
                 actor.addComponent(new CreatureBehaviorComponent(new FSMCreature(actor, CreatureAction.PATROL, null,
                         new BoofBrain())));
@@ -63,7 +63,7 @@ public final class CreatureFactory {
                     case WALKER_X -> new WalkerXBrain();
                     case HOPPER -> {
                         addVision(actor, terrain, facing, HOPPER_VISION_RANGE_METERS,
-                                HOPPER_VISION_HALF_ANGLE_DEGREES, HOPPER_VISIBLE_SAMPLES);
+                                HOPPER_VISION_HALF_ANGLE_DEGREES, HOPPER_VISIBLE_SAMPLES, true);
                         yield new HopperBrain();
                     }
                     default -> throw new IllegalStateException("Expected a Walker variant or Hopper");
@@ -82,8 +82,8 @@ public final class CreatureFactory {
     }
 
     private static void addVision(Actor actor, CollisionWorld terrain, DirectionType facing,
-                                  float rangeMeters, float angle, int samples) {
+                                  float rangeMeters, float angle, int samples, boolean bilateral) {
         actor.addComponent(new VisionDebugComponent(
-                new VisionField(rangeMeters, angle, samples), 0.75f)).setDirection(facing);
+                new VisionField(rangeMeters, angle, samples), 0.75f, bilateral)).setDirection(facing);
     }
 }

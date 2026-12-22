@@ -14,7 +14,7 @@ SPECIES = {
     "walker": COMMON | {"rush"},
     "walker_b": COMMON | {"warn", "charge", "recover"},
     "walker_x": COMMON | {"warn", "charge", "recover"},
-    "hopper": COMMON | {"rush", "rise", "fall", "warn", "charge", "recover"},
+    "hopper": COMMON | {"rise", "fall", "warn", "recover"},
     "boof": COMMON | {"rush"},
     "dummy": COMMON,
 }

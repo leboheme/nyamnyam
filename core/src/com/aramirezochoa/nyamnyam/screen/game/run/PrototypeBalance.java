@@ -60,23 +60,15 @@ public final class PrototypeBalance {
     public static final int BOOF_VISIBLE_SAMPLES = 1;
     public static final int BOOF_CONTACT_DAMAGE_HALVES = 1;
 
-    public static final float HOPPER_JUMP_PREPARE_SECONDS = 0.18f;
-    public static final float HOPPER_LANDING_RECOVER_SECONDS = 0.15f;
-    public static final float HOPPER_PATROL_JUMP_SPEED = 6.25f;
-    public static final float HOPPER_PATROL_JUMP_CHANCE = 0.30f;
-    public static final float HOPPER_VISIBLE_JUMP_CHANCE_BONUS = 0.20f;
+    public static final float HOPPER_WALK_SPEED = 1.5625f;
+    public static final float HOPPER_ATTACK_JUMP_SPEED = 6.25f;
     public static final float HOPPER_VISION_RANGE_METERS = 5.0f;
     public static final float HOPPER_VISION_HALF_ANGLE_DEGREES = 60f;
     public static final int HOPPER_VISIBLE_SAMPLES = 1;
     public static final float HOPPER_ATTACK_RANGE_METERS = 1.5f;
     public static final float HOPPER_ATTACK_WINDUP_SECONDS = 0.4f;
     public static final float HOPPER_ATTACK_RECOVERY_SECONDS = 0.6f;
-    public static final float HOPPER_CHARGE_SECONDS = 0.45f;
-    public static final float HOPPER_CHARGE_SPEED_FACTOR = 2.5f;
-
-    // Hopper perception limits (meters), not simulated or guaranteed jump reach.
-    public static final float HOPPER_MAX_WALL_HEIGHT = 1.0f;
-    public static final float HOPPER_MAX_WALL_WIDTH = 0.5f;
+    public static final float HOPPER_ATTACK_HORIZONTAL_SPEED = 5.859375f;
 
     // Health is stored in half teeth: 1 unit = 0.5 tooth. Normal containers reserve whole spaces.
     public static final int STARTING_TOOTH_CONTAINERS = 3;

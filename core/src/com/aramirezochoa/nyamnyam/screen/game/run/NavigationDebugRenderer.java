@@ -192,11 +192,18 @@ final class NavigationDebugRenderer {
             float farX = x + (vision.getDirection() == DirectionType.RIGHT ? 1 : -1) * field.range;
             float extent = field.range * field.slope;
             renderer.setColor(0.75f, 0.4f, 1f, 0.65f);
-            renderer.line(x, y, farX, y + extent);
-            renderer.line(x, y, farX, y - extent);
-            renderer.line(farX, y - extent, farX, y + extent);
+            renderVisionCone(x, y, farX, extent);
+            if (vision.isBilateral()) {
+                renderVisionCone(x, y, 2 * x - farX, extent);
+            }
         }
         renderer.end();
+    }
+
+    private void renderVisionCone(float x, float y, float farX, float extent) {
+        renderer.line(x, y, farX, y + extent);
+        renderer.line(x, y, farX, y - extent);
+        renderer.line(farX, y - extent, farX, y + extent);
     }
 
     void renderResistance(ActorWorld world, SpriteBatch batch, BitmapFont font) {
