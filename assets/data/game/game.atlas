@@ -3405,7 +3405,7 @@ NYAM_BEAM_IMPACT
   index: 3
 
 creature-walker.png
-size: 1088,64
+size: 1024,64
 format: RGBA8888
 filter: Nearest,Nearest
 repeat: none
@@ -3500,32 +3500,25 @@ CREATURE_WALKER_HURT
   orig: 64, 64
   offset: 0, 0
   index: 0
-CREATURE_WALKER_HURT
+CREATURE_WALKER_DEAD
   rotate: false
   xy: 832, 0
   size: 64, 64
   orig: 64, 64
   offset: 0, 0
-  index: 1
-CREATURE_WALKER_DEAD
+  index: 0
+CREATURE_WALKER_TRAPPED
   rotate: false
-  xy: 896, 0
-  size: 64, 64
-  orig: 64, 64
+  xy: 909, 26
+  size: 38, 37
+  orig: 38, 37
   offset: 0, 0
   index: 0
 CREATURE_WALKER_TRAPPED
   rotate: false
-  xy: 976, 32
-  size: 32, 32
-  orig: 32, 32
-  offset: 0, 0
-  index: 0
-CREATURE_WALKER_TRAPPED
-  rotate: false
-  xy: 1040, 36
-  size: 32, 28
-  orig: 32, 28
+  xy: 974, 26
+  size: 36, 37
+  orig: 36, 37
   offset: 0, 0
   index: 1
 
@@ -3548,56 +3541,56 @@ CREATURE_WALKER_B_IDLE
   orig: 64, 64
   offset: 0, 0
   index: 1
-CREATURE_WALKER_B_WALK
+CREATURE_WALKER_B_IDLE
   rotate: false
   xy: 128, 0
   size: 64, 64
   orig: 64, 64
   offset: 0, 0
-  index: 0
-CREATURE_WALKER_B_WALK
+  index: 2
+CREATURE_WALKER_B_IDLE
   rotate: false
   xy: 192, 0
   size: 64, 64
   orig: 64, 64
   offset: 0, 0
-  index: 1
+  index: 3
 CREATURE_WALKER_B_WALK
   rotate: false
   xy: 256, 0
   size: 64, 64
   orig: 64, 64
   offset: 0, 0
-  index: 2
-CREATURE_WALKER_B_WARN
+  index: 0
+CREATURE_WALKER_B_WALK
   rotate: false
   xy: 320, 0
   size: 64, 64
   orig: 64, 64
   offset: 0, 0
-  index: 0
-CREATURE_WALKER_B_WARN
+  index: 1
+CREATURE_WALKER_B_WALK
   rotate: false
   xy: 384, 0
   size: 64, 64
   orig: 64, 64
   offset: 0, 0
-  index: 1
-CREATURE_WALKER_B_WARN
+  index: 2
+CREATURE_WALKER_B_WALK
   rotate: false
   xy: 448, 0
   size: 64, 64
   orig: 64, 64
   offset: 0, 0
-  index: 2
-CREATURE_WALKER_B_CHARGE
+  index: 3
+CREATURE_WALKER_B_WARN
   rotate: false
   xy: 512, 0
   size: 64, 64
   orig: 64, 64
   offset: 0, 0
   index: 0
-CREATURE_WALKER_B_CHARGE
+CREATURE_WALKER_B_WARN
   rotate: false
   xy: 576, 0
   size: 64, 64
@@ -3610,63 +3603,63 @@ CREATURE_WALKER_B_CHARGE
   size: 64, 64
   orig: 64, 64
   offset: 0, 0
-  index: 2
+  index: 0
 CREATURE_WALKER_B_CHARGE
   rotate: false
   xy: 704, 0
   size: 64, 64
   orig: 64, 64
   offset: 0, 0
-  index: 3
+  index: 1
 CREATURE_WALKER_B_CHARGE
   rotate: false
   xy: 768, 0
   size: 64, 64
   orig: 64, 64
   offset: 0, 0
-  index: 4
-CREATURE_WALKER_B_RECOVER
+  index: 2
+CREATURE_WALKER_B_CHARGE
   rotate: false
   xy: 832, 0
   size: 64, 64
   orig: 64, 64
   offset: 0, 0
-  index: 0
+  index: 3
 CREATURE_WALKER_B_RECOVER
   rotate: false
   xy: 896, 0
   size: 64, 64
   orig: 64, 64
   offset: 0, 0
-  index: 1
+  index: 0
 CREATURE_WALKER_B_RECOVER
   rotate: false
   xy: 960, 0
   size: 64, 64
   orig: 64, 64
   offset: 0, 0
-  index: 2
+  index: 1
 CREATURE_WALKER_B_RECOVER
   rotate: false
   xy: 1024, 0
   size: 64, 64
   orig: 64, 64
   offset: 0, 0
-  index: 3
-CREATURE_WALKER_B_HURT
+  index: 2
+CREATURE_WALKER_B_RECOVER
   rotate: false
   xy: 1088, 0
   size: 64, 64
   orig: 64, 64
   offset: 0, 0
-  index: 0
+  index: 3
 CREATURE_WALKER_B_HURT
   rotate: false
   xy: 1152, 0
   size: 64, 64
   orig: 64, 64
   offset: 0, 0
-  index: 1
+  index: 0
 CREATURE_WALKER_B_DEAD
   rotate: false
   xy: 1216, 0
@@ -3676,16 +3669,16 @@ CREATURE_WALKER_B_DEAD
   index: 0
 CREATURE_WALKER_B_TRAPPED
   rotate: false
-  xy: 1296, 32
-  size: 32, 32
-  orig: 32, 32
+  xy: 1293, 27
+  size: 38, 36
+  orig: 38, 36
   offset: 0, 0
   index: 0
 CREATURE_WALKER_B_TRAPPED
   rotate: false
-  xy: 1360, 32
-  size: 32, 32
-  orig: 32, 32
+  xy: 1359, 27
+  size: 35, 36
+  orig: 35, 36
   offset: 0, 0
   index: 1
 
@@ -3708,56 +3701,56 @@ CREATURE_WALKER_X_IDLE
   orig: 64, 64
   offset: 0, 0
   index: 1
-CREATURE_WALKER_X_WALK
+CREATURE_WALKER_X_IDLE
   rotate: false
   xy: 128, 0
   size: 64, 64
   orig: 64, 64
   offset: 0, 0
-  index: 0
-CREATURE_WALKER_X_WALK
+  index: 2
+CREATURE_WALKER_X_IDLE
   rotate: false
   xy: 192, 0
   size: 64, 64
   orig: 64, 64
   offset: 0, 0
-  index: 1
+  index: 3
 CREATURE_WALKER_X_WALK
   rotate: false
   xy: 256, 0
   size: 64, 64
   orig: 64, 64
   offset: 0, 0
-  index: 2
-CREATURE_WALKER_X_WARN
+  index: 0
+CREATURE_WALKER_X_WALK
   rotate: false
   xy: 320, 0
   size: 64, 64
   orig: 64, 64
   offset: 0, 0
-  index: 0
-CREATURE_WALKER_X_WARN
+  index: 1
+CREATURE_WALKER_X_WALK
   rotate: false
   xy: 384, 0
   size: 64, 64
   orig: 64, 64
   offset: 0, 0
-  index: 1
-CREATURE_WALKER_X_WARN
+  index: 2
+CREATURE_WALKER_X_WALK
   rotate: false
   xy: 448, 0
   size: 64, 64
   orig: 64, 64
   offset: 0, 0
-  index: 2
-CREATURE_WALKER_X_CHARGE
+  index: 3
+CREATURE_WALKER_X_WARN
   rotate: false
   xy: 512, 0
   size: 64, 64
   orig: 64, 64
   offset: 0, 0
   index: 0
-CREATURE_WALKER_X_CHARGE
+CREATURE_WALKER_X_WARN
   rotate: false
   xy: 576, 0
   size: 64, 64
@@ -3770,63 +3763,63 @@ CREATURE_WALKER_X_CHARGE
   size: 64, 64
   orig: 64, 64
   offset: 0, 0
-  index: 2
+  index: 0
 CREATURE_WALKER_X_CHARGE
   rotate: false
   xy: 704, 0
   size: 64, 64
   orig: 64, 64
   offset: 0, 0
-  index: 3
+  index: 1
 CREATURE_WALKER_X_CHARGE
   rotate: false
   xy: 768, 0
   size: 64, 64
   orig: 64, 64
   offset: 0, 0
-  index: 4
-CREATURE_WALKER_X_RECOVER
+  index: 2
+CREATURE_WALKER_X_CHARGE
   rotate: false
   xy: 832, 0
   size: 64, 64
   orig: 64, 64
   offset: 0, 0
-  index: 0
+  index: 3
 CREATURE_WALKER_X_RECOVER
   rotate: false
   xy: 896, 0
   size: 64, 64
   orig: 64, 64
   offset: 0, 0
-  index: 1
+  index: 0
 CREATURE_WALKER_X_RECOVER
   rotate: false
   xy: 960, 0
   size: 64, 64
   orig: 64, 64
   offset: 0, 0
-  index: 2
+  index: 1
 CREATURE_WALKER_X_RECOVER
   rotate: false
   xy: 1024, 0
   size: 64, 64
   orig: 64, 64
   offset: 0, 0
-  index: 3
-CREATURE_WALKER_X_HURT
+  index: 2
+CREATURE_WALKER_X_RECOVER
   rotate: false
   xy: 1088, 0
   size: 64, 64
   orig: 64, 64
   offset: 0, 0
-  index: 0
+  index: 3
 CREATURE_WALKER_X_HURT
   rotate: false
   xy: 1152, 0
   size: 64, 64
   orig: 64, 64
   offset: 0, 0
-  index: 1
+  index: 0
 CREATURE_WALKER_X_DEAD
   rotate: false
   xy: 1216, 0
@@ -3836,16 +3829,16 @@ CREATURE_WALKER_X_DEAD
   index: 0
 CREATURE_WALKER_X_TRAPPED
   rotate: false
-  xy: 1296, 32
-  size: 32, 32
-  orig: 32, 32
+  xy: 1292, 26
+  size: 40, 37
+  orig: 40, 37
   offset: 0, 0
   index: 0
 CREATURE_WALKER_X_TRAPPED
   rotate: false
-  xy: 1362, 30
-  size: 28, 32
-  orig: 28, 32
+  xy: 1355, 26
+  size: 37, 37
+  orig: 37, 37
   offset: 0, 0
   index: 1
 

@@ -18,10 +18,15 @@ final class CreatureSpriteRenderer implements ActorComponent, CreaturePresentati
     private enum Pose { IDLE, WALK, RUSH, RISE, FALL, WARN, CHARGE, RECOVER, HURT, DEAD }
 
     private final EnumMap<Pose, Array<TextureAtlas.AtlasRegion>> frames = new EnumMap<>(Pose.class);
+    private final boolean walker;
     private Pose pose = Pose.IDLE;
     private float elapsed;
 
     CreatureSpriteRenderer(TextureAtlas atlas, CreatureType type) {
+        walker = switch (type) {
+            case WALKER, WALKER_B, WALKER_X -> true;
+            default -> false;
+        };
         for (Pose key : Pose.values()) {
             Array<TextureAtlas.AtlasRegion> regions = atlas.findRegions("CREATURE_" + type.name() + "_" + key.name());
             if (regions.size > 0) frames.put(key, regions);
@@ -51,13 +56,19 @@ final class CreatureSpriteRenderer implements ActorComponent, CreaturePresentati
 
     @Override public void render(Actor actor, SpriteBatch batch, float offsetX) {
         Array<TextureAtlas.AtlasRegion> clip = frames.get(pose);
-        int tick = (int) (elapsed / 0.1f);
+        float frameSeconds = walker ? switch (pose) {
+            case WALK -> 0.16f;
+            case RUSH, CHARGE -> 0.05f;
+            default -> 0.1f;
+        } : 0.1f;
+        int tick = (int) (elapsed / frameSeconds);
         TextureRegion frame = clip.get(tick % clip.size);
         float width = frame.getRegionWidth() / (float) WORLD_PIXELS_PER_METER;
         float height = frame.getRegionHeight() / (float) WORLD_PIXELS_PER_METER;
         Transform body = actor.getTransform();
         boolean left = actor.getIntentComponent().getIntent().facing == DirectionType.LEFT;
         float x = body.position.x + offsetX + (body.size.x - width) / 2;
-        batch.draw(frame, left ? x + width : x, body.position.y, left ? -width : width, height);
+        float y = body.position.y - (walker ? 2f / WORLD_PIXELS_PER_METER : 0f);
+        batch.draw(frame, left ? x + width : x, y, left ? -width : width, height);
     }
 }

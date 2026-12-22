@@ -18,6 +18,7 @@ public final class PrototypeBalance {
     public static final float TILE_INERTIA_FRICTION = 56.25f;
 
     // Choose durations once on phase entry, not each frame.
+    public static final float WALKER_WALK_SPEED = 1.171875f;
     public static final float WALKER_MOVE_MIN_SECONDS = 0.35f;
     public static final float WALKER_MOVE_MAX_SECONDS = 0.8f;
     public static final float WALKER_OBSERVE_SIDE_SECONDS = 1f;
@@ -27,7 +28,7 @@ public final class PrototypeBalance {
     public static final float WALKER_EXPLOSIVE_WARNING_SECONDS = 0.15f;
     public static final float WALKER_EXPLOSIVE_CHARGE_SECONDS = 0.75f;
     public static final float WALKER_CHARGE_RECOVERY_SECONDS = 0.4f;
-    public static final float WALKER_RUN_SPEED_FACTOR = 2f;
+    public static final float WALKER_RUN_SPEED_FACTOR = 4.6875f / WALKER_WALK_SPEED;
     public static final float WALKER_BURST_RADIUS_METERS = 0.75f;
     public static final float WALKER_BURST_VISUAL_SECONDS = 0.25f;
 
