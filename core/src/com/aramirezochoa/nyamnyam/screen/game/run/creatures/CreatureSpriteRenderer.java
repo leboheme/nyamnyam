@@ -15,6 +15,7 @@ import static com.aramirezochoa.nyamnyam.Constant.WORLD_PIXELS_PER_METER;
 import static com.aramirezochoa.nyamnyam.screen.game.run.PrototypeBalance.BANQUI_LANDING_PAUSE_SECONDS;
 import static com.aramirezochoa.nyamnyam.screen.game.run.PrototypeBalance.FOLL_SHOT_WARNING_SECONDS;
 import static com.aramirezochoa.nyamnyam.screen.game.run.PrototypeBalance.FOLL_SHOT_RECOVERY_SECONDS;
+import static com.aramirezochoa.nyamnyam.screen.game.run.PrototypeBalance.MOSQUITO_WARNING_SECONDS;
 
 /** Plays the creature's authored poses using its resolved action and direction. */
 final class CreatureSpriteRenderer implements ActorComponent, CreaturePresentationRenderer.Sprite {
@@ -24,6 +25,7 @@ final class CreatureSpriteRenderer implements ActorComponent, CreaturePresentati
     private final boolean walker;
     private final boolean banqui;
     private final boolean foll;
+    private final boolean fly;
     private Pose pose = Pose.IDLE;
     private float elapsed;
 
@@ -34,6 +36,7 @@ final class CreatureSpriteRenderer implements ActorComponent, CreaturePresentati
         };
         banqui = type == CreatureType.BANQUI;
         foll = type == CreatureType.FOLL;
+        fly = type == CreatureType.FLY_BLACK || type == CreatureType.FLY_GREEN || type == CreatureType.FLY_RED;
         for (Pose key : Pose.values()) {
             Array<TextureAtlas.AtlasRegion> regions = atlas.findRegions("CREATURE_" + type.name() + "_" + key.name());
             if (regions.size > 0) frames.put(key, regions);
@@ -53,7 +56,7 @@ final class CreatureSpriteRenderer implements ActorComponent, CreaturePresentati
             case HOP -> actor.getMotion().velocity.y > 0 ? Pose.RISE : Pose.FALL;
             case DROP -> Pose.FALL;
             case CHASE, FOLLOW, PANIC -> Pose.RUSH;
-            case THINK -> Pose.IDLE;
+            case THINK, FLY -> Pose.IDLE;
             case PATROL, ADVANCE -> actor.getIntentComponent().getIntent().horizontal == 0 ? Pose.IDLE : Pose.WALK;
         };
         if (next != pose) {
@@ -69,6 +72,11 @@ final class CreatureSpriteRenderer implements ActorComponent, CreaturePresentati
             case RUSH, CHARGE -> 0.05f;
             default -> 0.1f;
         } : 0.1f;
+        if (fly) frameSeconds = switch (pose) {
+            case WARN -> MOSQUITO_WARNING_SECONDS / clip.size;
+            case CHARGE -> 0.035f;
+            default -> 0.05f;
+        };
         if (banqui && pose == Pose.RECOVER) {
             frameSeconds = BANQUI_LANDING_PAUSE_SECONDS / clip.size;
         }
@@ -87,6 +95,7 @@ final class CreatureSpriteRenderer implements ActorComponent, CreaturePresentati
         boolean left = actor.getIntentComponent().getIntent().facing == DirectionType.LEFT;
         float x = body.position.x + offsetX + (body.size.x - width) / 2;
         float y = body.position.y - (walker ? 2f / WORLD_PIXELS_PER_METER : 0f);
+        if (fly) y += (body.size.y - height) / 2;
         batch.draw(frame, left ? x + width : x, y, left ? -width : width, height);
     }
 }

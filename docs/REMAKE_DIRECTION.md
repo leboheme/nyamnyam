@@ -230,7 +230,7 @@ La cámara sigue al protagonista dentro de los límites de la sala. Limita la ve
 
 Nyam usa una caja de 0,3125×0,78125 m para terreno y daño de contacto, equivalente a 20×50 px a la escala actual de 64 px/m. Agachado, conserva el ancho y reduce la altura a 0,390625 m (25 px). La búsqueda de posiciones iniciales y llegadas de puertas recibe estas dimensiones desde `PrototypeBalance`.
 
-`CreatureType` define los cuerpos de las criaturas. Las tres variantes Walker usan un cuerpo de 0,46875×0,46875 m (30×30 px). Hopper usa 0,625×0,703125 m (40×45 px). Boof usa 0,40625×0,78125 m (26×50 px). Banqui usa provisionalmente 0,5625×0,65625 m (36×42 px). Foll usa provisionalmente 0,75×1 m (48×64 px). `CreatureFactory` aplica esas dimensiones al cuerpo físico y a la zona de daño por contacto. Las proporciones del dibujo se documentan en la [guía de arte](ART_GUIDE.md#criaturas-redondas-en-aseprite).
+`CreatureType` define los cuerpos de las criaturas. Las tres variantes Walker usan un cuerpo de 0,46875×0,46875 m (30×30 px). Hopper usa 0,625×0,703125 m (40×45 px). Boof usa 0,40625×0,78125 m (26×50 px). Banqui usa provisionalmente 0,5625×0,65625 m (36×42 px). Foll usa provisionalmente 0,75×1 m (48×64 px). Las tres moscas usan 0,1875×0,1875 m (12×12 px), sin gravedad, con la silueta centrada sobre el cuerpo físico. `CreatureFactory` aplica esas dimensiones al cuerpo físico y a la zona de daño por contacto. Las proporciones del dibujo se documentan en la [guía de arte](ART_GUIDE.md#criaturas-redondas-en-aseprite).
 
 `PlayerMotor` gestiona la disponibilidad del doble salto según las [reglas de movilidad](GAME_DESIGN.md#movimiento-y-terreno--prueba-provisional). La altura del doble salto y del rebote sobre burbujas se ajusta en `PrototypeBalance.NYAM_REBOUND_JUMP_APEX_METERS`.
 
@@ -283,7 +283,7 @@ El HUD muestra el sprite `SODA_HUD` y la cantidad de refrescos debajo de los die
 | Disparar a la derecha | → (mantener para repetir) |
 | Ampliar el minimapa al centro de la pantalla | TAB (mantener) |
 | Overlay de terreno, percepción y cajas de actores | F10 |
-| Tramos caminables y proyecciones de subida por perfil de 0,5, 1, 2 y 3 m, y apagado | F11 (cíclico) |
+| Tramos caminables y proyecciones de subida por perfil de 0,5, 1, 2 y 3 m, grafo aéreo y apagado | F11 (cíclico) |
 
 Durante la partida, TAB se reserva al mapa y no alterna pantalla completa; con la consola abierta no amplía el mapa. Fuera de `GameScreen`, TAB sigue alternando pantalla completa con una pulsación nueva.
 
@@ -352,6 +352,10 @@ El mapa de plataformas proyecta cada TOP hacia abajo hasta el primer apoyo de la
 `AiQueries.gapWidthAtSpanEnd(actor, direction)` y `TerrainQueries.gapWidthAtSpanEnd(map, body, grounded, direction)` devuelven un `float` en metros, o `-1` cuando falta un hueco válido. Los anchos de `RoomPlatformMap.Span` también usan metros y admiten medios metros.
 
 `AiQueries.platformBodyGapToPlayer(observer)` mide en metros la separación horizontal entre el observador y Nyam apoyados en el mismo tramo caminable según el perfil de altura del observador. Devuelve cero si las cajas se tocan o se solapan en X, y `-1` si Nyam está inactivo, falta apoyo o el tramo es distinto.
+
+### Navegación aérea
+
+`AiQueries.playerCenter(Vector2 output)` escribe el centro del cuerpo de Nyam activo y devuelve `true`. Si está inactivo, devuelve `false` sin modificar el vector. `AiQueries.nextAirwayTileToPlayer(Actor observer, Vector2 output)` devuelve el siguiente punto de tile alcanzable hacia Nyam, su última posición alcanzable o un nodo de recuperación cuando la criatura queda fuera del grafo. Devuelve `false` si no hay destino alcanzable. `AirNavigation` reutiliza las comprobaciones de ocupación y desplazamiento de `BubbleTerrain` en un grafo de centros de tiles libres (`NO_BLOCK`). Para estas consultas, `FlightCollisionWorld` adapta cualquier tile con colisión a `SOLID`. El contexto de sala conserva un grafo por dimensiones del cuerpo, invalidado por la revisión de colisión, y cachea hasta 16 campos de distancias por grafo, compartidos entre criaturas y calculados por anchura desde la tile de destino. Cada mosca conserva el siguiente punto hasta entrar en otra tile o cambiar el destino o la geometría. El punto se deriva del ID del actor y el índice de la tile con margen para toda su caja física, y el centro de tile sirve como alternativa si el punto preferido queda bloqueado. Dentro de la tile de destino se aproxima al centro exacto de Nyam. `AirRecoveryComponent` corrige la posición hacia el nodo libre más cercano si la geometría física impide salir de una posición inválida; cuando existe salida física, la consulta devuelve un waypoint de recuperación. F11 dibuja los nodos y conexiones del mismo grafo para las dimensiones de la mosca verde. El mosquito rojo comparte `AirPursuitState` y `AirRecoveryComponent` con la verde. Usa `playerCenter` para comprobar el alcance radial y fijar su dirección al entrar en carga. Ambos conservan la resolución física normal contra el terreno. `AiQueries.steerAirMovement(Actor observer, Vector2 desiredVelocity, float dt, float maxSpeed, Vector2 output)` escribe una velocidad ajustada a partir de la dirección deseada, la duración del paso, el límite de velocidad y las moscas activas próximas. La separación local se combina con el avance, valida el desplazamiento respecto al terreno y permite continuar si no hay desvío libre. Durante la aproximación final suaviza la atracción para espaciar el grupo. `AirPursuitState` y `AirHoverState` usan la consulta. La mosca negra solo se aparta de otras moscas; el mosquito rojo conserva su dirección durante la carga. Cada actor controla su movimiento sin resolución de solapes entre hermanas.
 
 ## Presentación de burbujas y cautivos
 

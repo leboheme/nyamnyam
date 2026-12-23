@@ -60,7 +60,7 @@ public class RunRuntime {
         if (Gdx.input.isKeyJustPressed(Input.Keys.F10)) actorDebug = !actorDebug;
         if (Gdx.input.isKeyJustPressed(Input.Keys.F11)) {
             platformProfileIndex++;
-            if (platformProfileIndex == platformProfiles.length) platformProfileIndex = -1;
+            if (platformProfileIndex > platformProfiles.length) platformProfileIndex = -1;
         }
         PlayerInput input = playerInput;
         input.left = touchInput.left || keyboardEnabled && Gdx.input.isKeyPressed(Input.Keys.A);
@@ -124,7 +124,9 @@ public class RunRuntime {
         try {
             fontData.setScale(scaleX / Constant.WORLD_PIXELS_PER_METER, scaleY / Constant.WORLD_PIXELS_PER_METER);
             debugResistanceFont.setUseIntegerPositions(false);
-            if (platformProfileIndex >= 0) {
+            if (platformProfileIndex == platformProfiles.length) {
+                navigationDebugRenderer.renderAirGraph(roomRuntime.getAirNavigation(), projection);
+            } else if (platformProfileIndex >= 0) {
                 navigationDebugRenderer.renderPlatformSpans(roomRuntime.getPlatformMap(),
                         platformProfiles[platformProfileIndex], projection, entityBatch, debugResistanceFont);
             }

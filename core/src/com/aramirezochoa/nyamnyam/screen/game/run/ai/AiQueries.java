@@ -30,6 +30,29 @@ public final class AiQueries {
         return true;
     }
 
+    /** Writes the active player's body center, or returns false without changing output. */
+    public static boolean playerCenter(Vector2 output) {
+        Actor player = activePlayer();
+        if (player == null) return false;
+        Rectangle body = player.getCollision().bounds;
+        output.set(body.x + body.width / 2, body.y + body.height / 2);
+        return true;
+    }
+
+    /** Writes the next preferred air tile point toward the player, or the last reachable position. */
+    public static boolean nextAirwayTileToPlayer(Actor observer, Vector2 output) {
+        Actor player = activePlayer();
+        return RoomSimulationContext.currentAirNavigation().nextWaypoint(observer,
+                player == null ? null : player.getCollision().bounds, output);
+    }
+
+    /** Writes a terrain-safe local steering velocity, without modifying neighboring actors. */
+    public static void steerAirMovement(Actor observer, Vector2 desiredVelocity, float dt,
+                                        float maxSpeed, Vector2 output) {
+        RoomSimulationContext.currentAirNavigation().steerMovement(observer,
+                RoomSimulationContext.currentWorld().getActors(), desiredVelocity, dt, maxSpeed, output);
+    }
+
     /** Tests player visibility from an eye positioned at a fraction of the observer's body height. */
     public static boolean canSeePlayer(Actor observer, DirectionType direction, VisionField field,
                                        float eyeHeightFraction) {

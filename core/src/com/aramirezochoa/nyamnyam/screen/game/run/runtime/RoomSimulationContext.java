@@ -4,6 +4,7 @@ import com.aramirezochoa.nyamnyam.screen.game.room.CollisionWorld;
 import com.aramirezochoa.nyamnyam.screen.game.room.RoomInstance;
 import com.aramirezochoa.nyamnyam.screen.game.room.terrain.RoomPlatformMap;
 import com.aramirezochoa.nyamnyam.screen.game.run.actor.PlayerInput;
+import com.aramirezochoa.nyamnyam.screen.game.run.ai.AirNavigation;
 
 /** Room-local simulation services scoped to the game thread. */
 public final class RoomSimulationContext {
@@ -12,6 +13,7 @@ public final class RoomSimulationContext {
     private final RoomInstance room;
     private final CollisionWorld terrain;
     private final RoomPlatformMap platforms;
+    private final AirNavigation airNavigation;
     private final ActorWorld world;
     private final CombatSystem combat;
     private final Actor player;
@@ -22,15 +24,19 @@ public final class RoomSimulationContext {
         this.room = room;
         this.terrain = terrain;
         this.platforms = platforms;
+        this.airNavigation = new AirNavigation(terrain);
         this.world = world;
         this.combat = combat;
         this.player = player;
         this.playerInput = playerInput;
     }
 
+    public AirNavigation getAirNavigation() { return airNavigation; }
+
     public static RoomInstance currentRoom() { return requireCurrent().room; }
     public static CollisionWorld currentTerrain() { return requireCurrent().terrain; }
     public static RoomPlatformMap currentPlatforms() { return requireCurrent().platforms; }
+    public static AirNavigation currentAirNavigation() { return requireCurrent().airNavigation; }
     public static ActorWorld currentWorld() { return requireCurrent().world; }
     public static CombatSystem currentCombat() { return requireCurrent().combat; }
     /** Returns the room's player actor, including while its collision is suspended. */

@@ -8,6 +8,8 @@ import com.aramirezochoa.nyamnyam.screen.game.room.RoomPortal;
 import com.aramirezochoa.nyamnyam.screen.game.room.terrain.RoomPlatformMap;
 import com.aramirezochoa.nyamnyam.screen.game.run.actor.DirectionType;
 import com.aramirezochoa.nyamnyam.screen.game.run.actor.VisionField;
+import com.aramirezochoa.nyamnyam.screen.game.run.ai.AirNavigation;
+import com.aramirezochoa.nyamnyam.screen.game.run.creatures.CreatureType;
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.Actor;
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.ActorWorld;
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.AttackComponent;
@@ -134,6 +136,24 @@ final class NavigationDebugRenderer {
             font.draw(batch, Integer.toString((int) link.height()), x + 0.3125f, y);
         }
         batch.end();
+    }
+
+    void renderAirGraph(AirNavigation navigation, Matrix4 projection) {
+        renderer.setProjectionMatrix(projection);
+        renderer.begin(ShapeRenderer.ShapeType.Line);
+        var size = CreatureType.FLY_GREEN.getDimension();
+        navigation.visitGraph(size.x, size.y, new AirNavigation.GraphVisitor() {
+            @Override public void edge(float x, float y, float nextX, float nextY) {
+                renderer.setColor(0.35f, 0.95f, 1f, 1f);
+                renderer.line(x, y, nextX, nextY);
+            }
+
+            @Override public void node(float x, float y) {
+                renderer.setColor(1f, 0.85f, 0.3f, 1f);
+                renderer.rect(x - 0.04f, y - 0.04f, 0.08f, 0.08f);
+            }
+        });
+        renderer.end();
     }
 
     private void renderSpanEnd(float x, float y, RoomPlatformMap.End end) {

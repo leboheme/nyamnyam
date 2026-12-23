@@ -18,6 +18,9 @@ SPECIES = {
     "boof": COMMON | {"rush"},
     "dummy": COMMON,
     "foll": COMMON | {"warn", "fire"},
+    "fly_black": {"idle", "hurt", "dead", "trapped"},
+    "fly_green": {"idle", "hurt", "dead", "trapped"},
+    "fly_red": {"idle", "hurt", "dead", "trapped", "warn", "charge"},
     "banqui": {"idle", "recover", "rise", "fall", "hurt", "dead", "trapped"},
 }
 

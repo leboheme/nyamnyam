@@ -21,6 +21,7 @@ import com.aramirezochoa.nyamnyam.screen.game.run.runtime.CombatSystem;
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.IntentSystem;
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.PhysicsSystem;
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.RoomSimulationContext;
+import com.aramirezochoa.nyamnyam.screen.game.run.ai.AirNavigation;
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.bubble.BubbleComponent;
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.bubble.BubbleFactory;
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.effect.EffectFactory;
@@ -169,6 +170,7 @@ final class RoomRuntime {
     }
 
     RoomPlatformMap getPlatformMap() { return platformMap; }
+    AirNavigation getAirNavigation() { return executionContext.getAirNavigation(); }
 
     boolean hasNavigation() { return navigation != null; }
     ActorWorld getWorld() { return world; }

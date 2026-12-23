@@ -7,6 +7,7 @@ import com.aramirezochoa.nyamnyam.screen.game.run.actor.DirectionType;
 import com.aramirezochoa.nyamnyam.screen.game.run.actor.VisionField;
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.Actor;
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.ActorWorld;
+import com.aramirezochoa.nyamnyam.screen.game.run.runtime.AirRecoveryComponent;
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.CollisionLayer;
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.CombatComponent;
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.CombatShape;
@@ -30,9 +31,10 @@ public final class CreatureFactory {
         Actor actor = new Actor();
         actor.getTransform().set(x, y, type.getDimension().x, type.getDimension().y);
         actor.getCollision().layer = CollisionLayer.ENEMY;
-        actor.getMotion().affectedByGravity = true;
+        boolean fly = type == CreatureType.FLY_BLACK || type == CreatureType.FLY_GREEN || type == CreatureType.FLY_RED;
+        actor.getMotion().affectedByGravity = !fly;
         actor.addComponent(new CreatureComponent(type, layoutSpawnIndex));
-        actor.addComponent(new GroundMovement(CREATURE_GROUND_ACCELERATION_SECONDS,
+        if (!fly) actor.addComponent(new GroundMovement(CREATURE_GROUND_ACCELERATION_SECONDS,
                 CREATURE_GROUND_BRAKING_SECONDS));
         actor.addComponent(new IntentComponent());
         actor.addComponent(new ResistanceComponent(type.getResistance()));
@@ -55,6 +57,16 @@ public final class CreatureFactory {
                 actor.addComponent(new CreatureBehaviorComponent(new FSMCreature(actor, CreatureAction.PATROL, null,
                         new BoofBrain())));
                 actor.addComponent(new ContactDamageComponent(BOOF_CONTACT_DAMAGE_HALVES));
+            }
+            case FLY_BLACK, FLY_GREEN, FLY_RED -> {
+                if (type != CreatureType.FLY_BLACK) actor.addComponent(new AirRecoveryComponent());
+                actor.addComponent(Hurtboxes.body());
+                actor.getIntentComponent().getIntent().facing = facing;
+                CreatureBrain brain = type == CreatureType.FLY_RED ? new MosquitoBrain()
+                        : new FlyBrain(type == CreatureType.FLY_GREEN);
+                CreatureAction initial = type == CreatureType.FLY_BLACK ? CreatureAction.THINK : CreatureAction.FLY;
+                actor.addComponent(new CreatureBehaviorComponent(new FSMCreature(actor, initial, null, brain)));
+                if (type != CreatureType.FLY_BLACK) actor.addComponent(new ContactDamageComponent(BASIC_ENEMY_DAMAGE_HALVES));
             }
             case FOLL -> {
                 actor.addComponent(Hurtboxes.body());

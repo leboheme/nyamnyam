@@ -19,6 +19,24 @@
       <property name="enemyType" value="BANQUI" />
     </properties>
   </tile>
+  <tile id="7">
+    <properties>
+      <property name="kind" value="enemy" />
+      <property name="enemyType" value="FLY_BLACK" />
+    </properties>
+  </tile>
+  <tile id="8">
+    <properties>
+      <property name="kind" value="enemy" />
+      <property name="enemyType" value="FLY_GREEN" />
+    </properties>
+  </tile>
+  <tile id="9">
+    <properties>
+      <property name="kind" value="enemy" />
+      <property name="enemyType" value="FLY_RED" />
+    </properties>
+  </tile>
   <tile id="62">
     <properties>
       <property name="kind" value="enemy" />

@@ -142,6 +142,8 @@ La carpeta [reference](../design/art/actors/creatures/reference) conserva las ho
 | Boof | 72×72 px | 54 px, la altura de Nyam | 16 |
 | Banqui | 64×64 px | 46 px, un 85 % de Nyam | 16 |
 | Foll | 80×80 px | 70 px (1,09 m) | 20 |
+| Moscas negra y verde | 24×24 px | 16 px con alas levantadas | 8 por especie |
+| Mosquito rojo | 24×24 px | 16 px con alas levantadas | 14 |
 
 Los canvas incluyen margen para las orejas, la lengua y los avisos. El tamaño visible lo determina la silueta. Todos los frames usan 64 px por metro y apoyo en el borde inferior del canvas. Las [dimensiones físicas](REMAKE_DIRECTION.md#materiales-y-doble-salto) pertenecen a la simulación.
 
@@ -150,6 +152,8 @@ Las [fuentes editables](../design/art/actors/creatures) conservan los tags de co
 Banqui recupera la cara redonda del original con orejas curvadas y ojos ovalados de contorno definido. Su cola carnosa coral en espiral nace bajo la barbilla. La [referencia aprobada](../design/art/references/actors/creatures/banqui/banqui-concept.png) y la [hoja de animaciones](../design/art/references/actors/creatures/banqui/banqui-sheet.png) conservan el diseño. Usa cuatro poses `idle`, cuatro `recover` que comprimen la cola durante los 0,25 s de pausa, dos `rise` que la estiran, dos `fall` que la recogen, una `hurt`, una `dead` y dos `trapped`. Las poses de ascenso, caída y recuperación mantienen su último frame hasta cambiar de acción.
 
 Foll es un bot de limpieza con carcasa marfil y gris, franjas naranjas de servicio, pantalla negra de ojos digitales cian, brazos con cepillo y pinza, núcleo emisor en el pecho y una rueda central. El [boceto](../design/art/references/actors/creatures/foll/foll-boceto.png), el [diseño aprobado](../design/art/references/actors/creatures/foll/foll-concept.png) y la [hoja de animaciones](../design/art/references/actors/creatures/foll/foll-sheet.png) conservan la dirección visual. Usa cuatro poses `idle`, cuatro `walk`, cuatro `warn` que iluminan progresivamente el núcleo durante 0,5 s, cuatro `fire` durante 0,3 s con retroceso y destello, una `hurt` con interferencias, una `dead` con pantalla apagada y dos `trapped` con expresiones de alarma. El proyectil de Foll utiliza la saliva espumosa descrita en la sección de proyectiles.
+
+La familia de [moscas](../design/art/references/actors/creatures/flies/concepto-final.png) comparte una esfera redonda sin patas ni ojos y dos alas cortas. Sus tres colores son negro, verde y rojo. La [hoja de animaciones](../design/art/references/actors/creatures/flies/hoja-animaciones.png) conserva el aleteo, con cuatro poses `idle`, una `hurt`, una `dead` y dos `trapped`. El mosquito añade dos `warn` y cuatro `charge`. El cuerpo queda centrado en la caja física durante el vuelo y las alas cambian de posición. Las poses de vuelo usan 50 ms por frame, el aviso ralentiza temporalmente el aleteo a 150 ms y la carga usa 35 ms.
 
 Después de editar las fuentes, ejecutar `python3 tools/export_creatures.py` con Aseprite en PATH. El exportador valida las especies y el Dummy antes de escribir los PNG y las regiones `CREATURE_*` del atlas. Las regiones `trapped` se recortan a su contenido visible para que el renderer de burbujas las centre sin depender de los márgenes del canvas. Comparte el compilador de atlas con `tools/export_nyam.py`. El Dummy usa un canvas de 44×96 px y sus nueve poses normales, y añade dos poses compactas de captura.
 

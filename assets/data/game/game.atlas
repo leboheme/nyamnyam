@@ -4924,3 +4924,231 @@ PROJECTILE_SALIVA_IMPACT
   orig: 24, 24
   offset: 0, 0
   index: 3
+
+creature-fly_black.png
+size: 192,24
+format: RGBA8888
+filter: Nearest,Nearest
+repeat: none
+CREATURE_FLY_BLACK_IDLE
+  rotate: false
+  xy: 0, 0
+  size: 24, 24
+  orig: 24, 24
+  offset: 0, 0
+  index: 0
+CREATURE_FLY_BLACK_IDLE
+  rotate: false
+  xy: 24, 0
+  size: 24, 24
+  orig: 24, 24
+  offset: 0, 0
+  index: 1
+CREATURE_FLY_BLACK_IDLE
+  rotate: false
+  xy: 48, 0
+  size: 24, 24
+  orig: 24, 24
+  offset: 0, 0
+  index: 2
+CREATURE_FLY_BLACK_IDLE
+  rotate: false
+  xy: 72, 0
+  size: 24, 24
+  orig: 24, 24
+  offset: 0, 0
+  index: 3
+CREATURE_FLY_BLACK_HURT
+  rotate: false
+  xy: 96, 0
+  size: 24, 24
+  orig: 24, 24
+  offset: 0, 0
+  index: 0
+CREATURE_FLY_BLACK_DEAD
+  rotate: false
+  xy: 120, 0
+  size: 24, 24
+  orig: 24, 24
+  offset: 0, 0
+  index: 0
+CREATURE_FLY_BLACK_TRAPPED
+  rotate: false
+  xy: 150, 2
+  size: 12, 16
+  orig: 12, 16
+  offset: 0, 0
+  index: 0
+CREATURE_FLY_BLACK_TRAPPED
+  rotate: false
+  xy: 172, 6
+  size: 16, 12
+  orig: 16, 12
+  offset: 0, 0
+  index: 1
+
+creature-fly_green.png
+size: 192,24
+format: RGBA8888
+filter: Nearest,Nearest
+repeat: none
+CREATURE_FLY_GREEN_IDLE
+  rotate: false
+  xy: 0, 0
+  size: 24, 24
+  orig: 24, 24
+  offset: 0, 0
+  index: 0
+CREATURE_FLY_GREEN_IDLE
+  rotate: false
+  xy: 24, 0
+  size: 24, 24
+  orig: 24, 24
+  offset: 0, 0
+  index: 1
+CREATURE_FLY_GREEN_IDLE
+  rotate: false
+  xy: 48, 0
+  size: 24, 24
+  orig: 24, 24
+  offset: 0, 0
+  index: 2
+CREATURE_FLY_GREEN_IDLE
+  rotate: false
+  xy: 72, 0
+  size: 24, 24
+  orig: 24, 24
+  offset: 0, 0
+  index: 3
+CREATURE_FLY_GREEN_HURT
+  rotate: false
+  xy: 96, 0
+  size: 24, 24
+  orig: 24, 24
+  offset: 0, 0
+  index: 0
+CREATURE_FLY_GREEN_DEAD
+  rotate: false
+  xy: 120, 0
+  size: 24, 24
+  orig: 24, 24
+  offset: 0, 0
+  index: 0
+CREATURE_FLY_GREEN_TRAPPED
+  rotate: false
+  xy: 150, 2
+  size: 12, 16
+  orig: 12, 16
+  offset: 0, 0
+  index: 0
+CREATURE_FLY_GREEN_TRAPPED
+  rotate: false
+  xy: 172, 6
+  size: 16, 12
+  orig: 16, 12
+  offset: 0, 0
+  index: 1
+
+creature-fly_red.png
+size: 336,24
+format: RGBA8888
+filter: Nearest,Nearest
+repeat: none
+CREATURE_FLY_RED_IDLE
+  rotate: false
+  xy: 0, 0
+  size: 24, 24
+  orig: 24, 24
+  offset: 0, 0
+  index: 0
+CREATURE_FLY_RED_IDLE
+  rotate: false
+  xy: 24, 0
+  size: 24, 24
+  orig: 24, 24
+  offset: 0, 0
+  index: 1
+CREATURE_FLY_RED_IDLE
+  rotate: false
+  xy: 48, 0
+  size: 24, 24
+  orig: 24, 24
+  offset: 0, 0
+  index: 2
+CREATURE_FLY_RED_IDLE
+  rotate: false
+  xy: 72, 0
+  size: 24, 24
+  orig: 24, 24
+  offset: 0, 0
+  index: 3
+CREATURE_FLY_RED_HURT
+  rotate: false
+  xy: 96, 0
+  size: 24, 24
+  orig: 24, 24
+  offset: 0, 0
+  index: 0
+CREATURE_FLY_RED_DEAD
+  rotate: false
+  xy: 120, 0
+  size: 24, 24
+  orig: 24, 24
+  offset: 0, 0
+  index: 0
+CREATURE_FLY_RED_TRAPPED
+  rotate: false
+  xy: 150, 2
+  size: 12, 16
+  orig: 12, 16
+  offset: 0, 0
+  index: 0
+CREATURE_FLY_RED_TRAPPED
+  rotate: false
+  xy: 172, 6
+  size: 16, 12
+  orig: 16, 12
+  offset: 0, 0
+  index: 1
+CREATURE_FLY_RED_WARN
+  rotate: false
+  xy: 192, 0
+  size: 24, 24
+  orig: 24, 24
+  offset: 0, 0
+  index: 0
+CREATURE_FLY_RED_WARN
+  rotate: false
+  xy: 216, 0
+  size: 24, 24
+  orig: 24, 24
+  offset: 0, 0
+  index: 1
+CREATURE_FLY_RED_CHARGE
+  rotate: false
+  xy: 240, 0
+  size: 24, 24
+  orig: 24, 24
+  offset: 0, 0
+  index: 0
+CREATURE_FLY_RED_CHARGE
+  rotate: false
+  xy: 264, 0
+  size: 24, 24
+  orig: 24, 24
+  offset: 0, 0
+  index: 1
+CREATURE_FLY_RED_CHARGE
+  rotate: false
+  xy: 288, 0
+  size: 24, 24
+  orig: 24, 24
+  offset: 0, 0
+  index: 2
+CREATURE_FLY_RED_CHARGE
+  rotate: false
+  xy: 312, 0
+  size: 24, 24
+  orig: 24, 24
+  offset: 0, 0
+  index: 3

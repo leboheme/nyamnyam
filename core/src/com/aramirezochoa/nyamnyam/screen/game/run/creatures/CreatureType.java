@@ -9,6 +9,9 @@ import static com.aramirezochoa.nyamnyam.screen.game.run.PrototypeBalance.BOOF_W
 import static com.aramirezochoa.nyamnyam.screen.game.run.PrototypeBalance.DUMMY_PATROL_SPEED;
 import static com.aramirezochoa.nyamnyam.screen.game.run.PrototypeBalance.HOPPER_WALK_SPEED;
 import static com.aramirezochoa.nyamnyam.screen.game.run.PrototypeBalance.FOLL_WALK_SPEED;
+import static com.aramirezochoa.nyamnyam.screen.game.run.PrototypeBalance.FLY_GREEN_SPEED;
+import static com.aramirezochoa.nyamnyam.screen.game.run.PrototypeBalance.FLY_HOVER_SPEED;
+import static com.aramirezochoa.nyamnyam.screen.game.run.PrototypeBalance.MOSQUITO_FLY_SPEED;
 import static com.aramirezochoa.nyamnyam.screen.game.run.PrototypeBalance.WALKER_WALK_SPEED;
 
 /** Immutable species attributes shared by creature actors. */
@@ -20,7 +23,10 @@ public enum CreatureType {
     BOOF(0.40625f, 0.78125f, CreatureSize.SMALL, RoomRole.ENEMY, BOOF_WALK_SPEED, 9),
     DUMMY(0.5f, 1.5f, CreatureSize.MEDIUM, RoomRole.PREY, DUMMY_PATROL_SPEED, 12),
     BANQUI(0.5625f, 0.65625f, CreatureSize.SMALL, RoomRole.ENEMY, BANQUI_HOP_HORIZONTAL_SPEED, 6),
-    FOLL(0.75f, 1f, CreatureSize.SMALL, RoomRole.ENEMY, FOLL_WALK_SPEED, 9);
+    FOLL(0.75f, 1f, CreatureSize.SMALL, RoomRole.ENEMY, FOLL_WALK_SPEED, 9),
+    FLY_BLACK(0.1875f, 0.1875f, CreatureSize.SMALL, RoomRole.ENEMY, FLY_HOVER_SPEED, 3),
+    FLY_GREEN(0.1875f, 0.1875f, CreatureSize.SMALL, RoomRole.ENEMY, FLY_GREEN_SPEED, 3),
+    FLY_RED(0.1875f, 0.1875f, CreatureSize.SMALL, RoomRole.ENEMY, MOSQUITO_FLY_SPEED, 3);
 
     private final float width, height;
     private final CreatureSize size;

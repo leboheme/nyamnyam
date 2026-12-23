@@ -12,6 +12,7 @@ public enum CreatureAction {
     DROP,
     HOP,
     FOLLOW,
+    FLY,
     BITE_WARNING,
     EXPLOSION_WARNING,
     SHOT_WARNING,
