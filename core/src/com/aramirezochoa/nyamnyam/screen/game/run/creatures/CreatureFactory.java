@@ -1,6 +1,7 @@
 package com.aramirezochoa.nyamnyam.screen.game.run.creatures;
 
 import com.aramirezochoa.nyamnyam.screen.game.room.CollisionWorld;
+import com.aramirezochoa.nyamnyam.screen.game.room.TerrainCollisionProfile;
 import com.aramirezochoa.nyamnyam.screen.game.run.BubbleTerrain;
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.projectile.SalivaProjectile;
 import com.aramirezochoa.nyamnyam.screen.game.run.actor.DirectionType;
@@ -59,7 +60,8 @@ public final class CreatureFactory {
                 actor.addComponent(new ContactDamageComponent(BOOF_CONTACT_DAMAGE_HALVES));
             }
             case FLY_BLACK, FLY_GREEN, FLY_RED -> {
-                if (type != CreatureType.FLY_BLACK) actor.addComponent(new AirRecoveryComponent());
+                actor.getCollision().terrainProfile = TerrainCollisionProfile.FULL_CELL;
+                actor.addComponent(new AirRecoveryComponent(type != CreatureType.FLY_BLACK));
                 actor.addComponent(Hurtboxes.body());
                 actor.getIntentComponent().getIntent().facing = facing;
                 CreatureBrain brain = type == CreatureType.FLY_RED ? new MosquitoBrain()

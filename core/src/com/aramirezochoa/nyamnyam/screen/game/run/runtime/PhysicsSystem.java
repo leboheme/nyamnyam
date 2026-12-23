@@ -1,14 +1,18 @@
 package com.aramirezochoa.nyamnyam.screen.game.run.runtime;
 
+import com.aramirezochoa.nyamnyam.screen.game.room.CollisionWorld;
 import com.aramirezochoa.nyamnyam.screen.game.room.RoomCollisionWorld;
 import com.aramirezochoa.nyamnyam.screen.game.room.RoomInstance;
 import com.aramirezochoa.nyamnyam.screen.game.room.RoomMaterial;
 import com.aramirezochoa.nyamnyam.screen.game.room.TileType;
 import com.aramirezochoa.nyamnyam.screen.game.room.TerrainQueries;
+import com.aramirezochoa.nyamnyam.screen.game.room.TerrainCollisionProfile;
 import com.badlogic.gdx.math.Intersector;
 import com.badlogic.gdx.math.Rectangle;
 import com.badlogic.gdx.utils.Array;
 import com.badlogic.gdx.utils.IdentityMap;
+
+import java.util.EnumMap;
 
 import static com.aramirezochoa.nyamnyam.Constant.COLLISION_EPSILON;
 import static com.aramirezochoa.nyamnyam.screen.game.run.PrototypeBalance.FREE_CONTACT_SEPARATION_SPEED;
@@ -19,6 +23,7 @@ import static com.aramirezochoa.nyamnyam.screen.game.run.PrototypeBalance.ROOM_T
 /** Integrates runtime actors against room terrain independently of their behavior or role. */
 public final class PhysicsSystem {
     private final RoomCollisionWorld collisionWorld;
+    private final EnumMap<TerrainCollisionProfile, CollisionWorld> terrainViews = new EnumMap<>(TerrainCollisionProfile.class);
     private final ActorContainment containment;
     private final PortalSystem portals;
     private final ActorWorld world;
@@ -32,6 +37,9 @@ public final class PhysicsSystem {
     public PhysicsSystem(RoomCollisionWorld collisionWorld, ActorContainment containment,
                                 ActorWorld world) {
         this.collisionWorld = collisionWorld;
+        for (TerrainCollisionProfile profile : TerrainCollisionProfile.values()) {
+            terrainViews.put(profile, profile.view(collisionWorld));
+        }
         this.containment = containment;
         this.world = world;
         portals = new PortalSystem(this);
@@ -40,6 +48,10 @@ public final class PhysicsSystem {
     public PortalSystem getPortals() { return portals; }
 
     RoomInstance room() { return collisionWorld.getRoom(); }
+
+    private CollisionWorld terrainFor(Actor actor) {
+        return terrainViews.get(actor.getCollision().movementTerrainProfile());
+    }
 
     public void update(float deltaTime) {
         if (deltaTime <= 0) return;
@@ -271,7 +283,8 @@ public final class PhysicsSystem {
     /** A supporting top is hit only when crossed downwards from above. */
     private float findCrossedFloor(Actor actor, Rectangle bounds, float dy) {
         Motion motion = actor.getMotion();
-        float tile = collisionWorld.getTileSize();
+        CollisionWorld terrain = terrainFor(actor);
+        float tile = terrain.getTileSize();
         float nextBottom = bounds.y + dy;
         int firstColumn = (int) Math.floor((bounds.x + COLLISION_EPSILON) / tile);
         int lastColumn = (int) Math.floor((bounds.x + bounds.width - COLLISION_EPSILON) / tile);
@@ -284,7 +297,7 @@ public final class PhysicsSystem {
             float top = (row + 1) * tile;
             if (!Float.isNaN(floor) && top <= floor) continue;
             for (int column = firstColumn; column <= lastColumn; column++) {
-                TileType type = collisionWorld.getTileType(column, row);
+                TileType type = terrain.getTileType(column, row);
                 boolean platform = type.supportsTop() && type != TileType.SOLID;
                 if (!type.supportsTop() || (platform && motion.droppedPlatformTop == top)
                         || (type != TileType.SOLID && containment.allowsBlockingCellOverlap(actor, bounds.x, top, bounds.width, bounds.height, column, row))) {
@@ -330,14 +343,15 @@ public final class PhysicsSystem {
     private boolean canOccupy(Actor actor, Rectangle bounds, float dx, float dy) {
         float x = bounds.x + dx, y = bounds.y + dy;
         if (!containment.contains(actor, x, y, bounds.width, bounds.height)) return false;
-        float tile = collisionWorld.getTileSize();
+        CollisionWorld terrain = terrainFor(actor);
+        float tile = terrain.getTileSize();
         int left = (int) Math.floor((Math.min(bounds.x,x) - COLLISION_EPSILON) / tile);
         int right = (int) Math.floor((Math.max(bounds.x,x) + bounds.width + COLLISION_EPSILON) / tile);
         int bottom = (int) Math.floor((Math.min(bounds.y,y) + COLLISION_EPSILON) / tile);
         int top = (int) Math.floor((Math.max(bounds.y,y) + bounds.height - COLLISION_EPSILON) / tile);
         // TOP is resolved by findCrossedFloor (including deliberate drop-through).
         for (int row = bottom; row <= top; row++) for (int col = left; col <= right; col++) {
-            TileType type = collisionWorld.getTileType(col,row);
+            TileType type = terrain.getTileType(col,row);
             TileType sides = type == TileType.SOLID ? type : TileType.fromMask(type.getMask() & 6);
             if (sides.crosses(bounds.x,bounds.y,bounds.width,bounds.height,dx,dy,col*tile,row*tile,tile)
                     && (type == TileType.SOLID || !containment.allowsBlockingCellOverlap(actor,x,y,bounds.width,bounds.height,col,row))) return false;
@@ -347,7 +361,7 @@ public final class PhysicsSystem {
 
     boolean canOccupy(Actor actor, float x, float y, float width, float height) {
         if (!containment.contains(actor, x, y, width, height)) return false;
-        if (!TerrainQueries.isAreaClear(collisionWorld,x,y,width,height)) return false;
+        if (!TerrainQueries.isAreaClear(terrainViews.get(actor.getCollision().terrainProfile),x,y,width,height)) return false;
         return actorsAllowOccupancy(actor,x,y,width,height);
     }
 

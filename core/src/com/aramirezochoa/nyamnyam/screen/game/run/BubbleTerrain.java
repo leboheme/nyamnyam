@@ -2,6 +2,7 @@ package com.aramirezochoa.nyamnyam.screen.game.run;
 
 import com.aramirezochoa.nyamnyam.screen.game.room.CollisionWorld;
 import com.aramirezochoa.nyamnyam.screen.game.room.TileType;
+import com.aramirezochoa.nyamnyam.screen.game.room.TerrainCollisionProfile;
 import com.badlogic.gdx.math.Vector2;
 import com.badlogic.gdx.utils.FloatArray;
 
@@ -9,12 +10,24 @@ import static com.aramirezochoa.nyamnyam.screen.game.run.PrototypeBalance.*;
 
 /** Terrain clearance for bubble movement, shots and contact propagation. */
 public class BubbleTerrain {
+    private final CollisionWorld terrain;
     private final CollisionWorld world;
+    private final TerrainCollisionProfile profile;
     private final FloatArray placementXs = new FloatArray(16);
     private final FloatArray placementYs = new FloatArray(16);
 
-    public BubbleTerrain(CollisionWorld world) {
-        this.world = world;
+    public BubbleTerrain(CollisionWorld terrain) {
+        this(terrain, TerrainCollisionProfile.FACES);
+    }
+
+    public BubbleTerrain(CollisionWorld terrain, TerrainCollisionProfile profile) {
+        this.terrain = terrain;
+        this.profile = profile;
+        world = profile.view(terrain);
+    }
+
+    public BubbleTerrain withProfile(TerrainCollisionProfile profile) {
+        return this.profile == profile ? this : new BubbleTerrain(terrain, profile);
     }
 
     public boolean canOccupy(float x, float y, float width, float height) {

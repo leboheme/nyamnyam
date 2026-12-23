@@ -1,6 +1,7 @@
 package com.aramirezochoa.nyamnyam.screen.game.run.runtime.bubble;
 
 import com.aramirezochoa.nyamnyam.Constant;
+import com.aramirezochoa.nyamnyam.screen.game.room.TerrainCollisionProfile;
 import com.aramirezochoa.nyamnyam.screen.game.run.BubbleTerrain;
 import com.aramirezochoa.nyamnyam.screen.game.run.creatures.CreatureBehaviorComponent;
 import com.aramirezochoa.nyamnyam.screen.game.run.creatures.CreatureComponent;
@@ -41,6 +42,7 @@ public final class BubbleCapture implements ActorComponent {
 
         ActorWorld world = RoomSimulationContext.currentWorld();
         BubbleTerrain terrain = new BubbleTerrain(RoomSimulationContext.currentTerrain());
+        BubbleTerrain clearance = terrain.withProfile(TerrainCollisionProfile.FULL_CELL);
         Vector2 position = new Vector2();
 
         Rectangle body = target.getCollision().bounds;
@@ -48,13 +50,13 @@ public final class BubbleCapture implements ActorComponent {
         float height = Constant.CANDY_DIMENSION.y;
         float x = body.x + (body.width - width) / 2f;
         float y = body.y + Math.max(0, (body.height - height) / 2f);
-        if (!terrain.findFreePosition(x, y, width, height,
+        if (!clearance.findFreePosition(x, y, width, height,
                 BUBBLE_SPAWN_ADJUSTMENT, BUBBLE_SPAWN_ADJUSTMENT, position)) {
             // A creature can fit in a passage that is too narrow for a standard bubble.
             width = Math.min(width, body.width);
             height = Math.min(height, body.height);
             x = body.x + (body.width - width) / 2f;
-            if (!terrain.findFreePosition(x, y, width, height,
+            if (!clearance.findFreePosition(x, y, width, height,
                     BUBBLE_SPAWN_ADJUSTMENT, BUBBLE_SPAWN_ADJUSTMENT, position)) return false;
         }
 
@@ -88,7 +90,8 @@ public final class BubbleCapture implements ActorComponent {
         float x = body.x + (body.width - transform.size.x) / 2f;
         float y = body.y;
         Vector2 position = new Vector2();
-        if (terrain.findFreePosition(x, y, transform.size.x, transform.size.y,
+        BubbleTerrain clearance = terrain.withProfile(captive.getCollision().terrainProfile);
+        if (clearance.findFreePosition(x, y, transform.size.x, transform.size.y,
                 BUBBLE_SPAWN_ADJUSTMENT, BUBBLE_SPAWN_ADJUSTMENT, position)) {
             transform.position.set(position);
         }

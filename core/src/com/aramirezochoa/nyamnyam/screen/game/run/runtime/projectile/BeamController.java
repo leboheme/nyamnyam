@@ -2,6 +2,7 @@ package com.aramirezochoa.nyamnyam.screen.game.run.runtime.projectile;
 
 import com.aramirezochoa.nyamnyam.Constant;
 import com.aramirezochoa.nyamnyam.media.MediaManager;
+import com.aramirezochoa.nyamnyam.screen.game.room.TerrainCollisionProfile;
 import com.aramirezochoa.nyamnyam.screen.game.run.BubbleTerrain;
 import com.aramirezochoa.nyamnyam.screen.game.run.actor.ActorController;
 import com.aramirezochoa.nyamnyam.screen.game.run.actor.DirectionType;
@@ -135,7 +136,8 @@ public final class BeamController implements ActorController<Actor> {
         float width = Constant.CANDY_DIMENSION.x, height = Constant.CANDY_DIMENSION.y;
         float x = actor.getTransform().position.x + (actor.getTransform().size.x - width) / 2f;
         float y = actor.getTransform().position.y + (actor.getTransform().size.y - height) / 2f;
-        boolean fits = terrain.findFreePosition(x, y, width, height,
+        BubbleTerrain clearance = terrain.withProfile(TerrainCollisionProfile.FULL_CELL);
+        boolean fits = clearance.findFreePosition(x, y, width, height,
                 BUBBLE_SPAWN_ADJUSTMENT, BUBBLE_SPAWN_ADJUSTMENT, bubblePosition);
         Actor bubble = BubbleFactory.bubble(fits ? bubblePosition.x : x,
                 fits ? bubblePosition.y : y, BubbleType.NORMAL, atlas, world, terrain);

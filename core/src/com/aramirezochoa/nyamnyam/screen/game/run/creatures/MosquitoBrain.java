@@ -30,7 +30,7 @@ final class MosquitoBrain implements CreatureBrain {
         if (states.is(flight.key())) {
             cooldown = Math.max(0, cooldown - dt);
             Rectangle bounds = actor.getCollision().bounds;
-            if (cooldown == 0 && AiQueries.playerCenter(player)
+            if (cooldown == 0 && !actor.getCollision().isRecoveringTerrain() && AiQueries.playerCenter(player)
                     && player.dst2(bounds.x + bounds.width / 2, bounds.y + bounds.height / 2)
                     <= MOSQUITO_ATTACK_RANGE_METERS * MOSQUITO_ATTACK_RANGE_METERS) {
                 states.transitionTo(warning.key(), actor);

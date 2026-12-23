@@ -1,7 +1,7 @@
 package com.aramirezochoa.nyamnyam.screen.game.run.ai;
 
 import com.aramirezochoa.nyamnyam.screen.game.room.CollisionWorld;
-import com.aramirezochoa.nyamnyam.screen.game.room.TileType;
+import com.aramirezochoa.nyamnyam.screen.game.room.TerrainCollisionProfile;
 import com.aramirezochoa.nyamnyam.screen.game.run.BubbleTerrain;
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.Actor;
 import com.aramirezochoa.nyamnyam.screen.game.run.creatures.CreatureComponent;
@@ -56,7 +56,7 @@ public final class AirNavigation {
 
     public AirNavigation(CollisionWorld terrain) {
         this.terrain = terrain;
-        clearance = new BubbleTerrain(new FlightCollisionWorld(terrain));
+        clearance = new BubbleTerrain(terrain, TerrainCollisionProfile.FULL_CELL);
         physicalClearance = new BubbleTerrain(terrain);
     }
 
@@ -187,12 +187,13 @@ public final class AirNavigation {
         return (value >>> 40) / (float) (1L << 24);
     }
 
-    /** Repairs a body embedded in terrain only when ordinary movement cannot reach any free node. */
-    public boolean embeddedPosition(Rectangle body, Vector2 output) {
-        BodySize size = new BodySize(body.width, body.height);
-        if (canOccupy(size, body.x + body.width / 2, body.y + body.height / 2)) return false;
-        Graph graph = graph(size);
-        return !graph.recoveryWaypoint(body, output, true) && graph.recoveryWaypoint(body, output, false);
+    public boolean isFreePosition(Rectangle body) {
+        return clearance.canOccupy(body.x, body.y, body.width, body.height);
+    }
+
+    /** Finds a free graph point, optionally requiring travel through the original terrain faces. */
+    public boolean findRecoveryPoint(Rectangle body, boolean requireTravel, Vector2 output) {
+        return graph(new BodySize(body.width, body.height)).recoveryWaypoint(body, output, requireTravel);
     }
 
     public void visitGraph(float width, float height, GraphVisitor visitor) {
@@ -215,22 +216,6 @@ public final class AirNavigation {
     private boolean canTravel(BodySize size, float x, float y, float toX, float toY) {
         return canOccupy(size, toX, toY) && clearance.canTravel(x - size.width / 2, y - size.height / 2,
                 size.width, size.height, toX - x, toY - y);
-    }
-
-    /** Flight navigation treats every authored collision face as an occupied cell. */
-    private record FlightCollisionWorld(CollisionWorld terrain) implements CollisionWorld {
-        @Override public float getTileSize() { return terrain.getTileSize(); }
-        @Override public float getWidth() { return terrain.getWidth(); }
-        @Override public float getHeight() { return terrain.getHeight(); }
-        @Override public boolean isEnclosed() { return terrain.isEnclosed(); }
-        @Override public long getCollisionRevision() { return terrain.getCollisionRevision(); }
-        @Override public boolean hasTile(int x, int y) { return getTileType(x, y) != TileType.NO_BLOCK; }
-        @Override public TileType getTileType(int x, int y) {
-            return terrain.getTileType(x, y) == TileType.NO_BLOCK ? TileType.NO_BLOCK : TileType.SOLID;
-        }
-        @Override public boolean containsBounds(float x, float y, float width, float height) {
-            return terrain.containsBounds(x, y, width, height);
-        }
     }
 
     private final class Graph {

@@ -4,6 +4,7 @@ import com.aramirezochoa.nyamnyam.Constant;
 import com.aramirezochoa.nyamnyam.screen.game.room.RoomAttractor;
 import com.aramirezochoa.nyamnyam.screen.game.room.RoomBubbleEmitter;
 import com.aramirezochoa.nyamnyam.screen.game.room.RoomMaterial;
+import com.aramirezochoa.nyamnyam.screen.game.room.TerrainCollisionProfile;
 import com.aramirezochoa.nyamnyam.screen.game.run.BubbleTerrain;
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.Actor;
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.ActorWorld;
@@ -24,6 +25,7 @@ public final class BubbleFactory {
         actor.getTransform().set(x, y, Constant.CANDY_DIMENSION.x, Constant.CANDY_DIMENSION.y);
         actor.getCollision().layer = CollisionLayer.FREE;
         actor.getCollision().material = RoomMaterial.REBOUND;
+        actor.getCollision().terrainProfile = TerrainCollisionProfile.FULL_CELL;
         actor.getMotion().affectedByGravity = true;
         actor.addComponent(new BubbleComponent(type, world, terrain));
         actor.addComponent(new BubbleMotor(world));

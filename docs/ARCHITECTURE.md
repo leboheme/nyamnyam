@@ -31,7 +31,7 @@ El paquete `run/runtime` contiene las piezas compartidas de los actores y los si
 
 Empieza por montar el actor con sus componentes y registrarlo en el área. Si la decisión pertenece al actor, el componente puede tomarla incluso cuando necesita consultar a otros actores. Una burbuja puede detectar solapes, decidir cuándo estalla y avisar a sus vecinas. Cada vecina procesa el impacto según su propio estado.
 
-Un sistema tiene sentido cuando varios actores necesitan una resolución común y un orden compartido. La física es el ejemplo central. Integra el movimiento, decide qué superficie se cruzó primero y comunica el resultado del contacto. El componente del actor interpreta ese resultado según su comportamiento.
+Un sistema tiene sentido cuando varios actores necesitan una resolución común y un orden compartido. La física es el ejemplo central. Integra el movimiento, decide qué superficie se cruzó primero y comunica el resultado del contacto. El componente del actor interpreta ese resultado según su comportamiento. El perfil de terreno pertenece a `ActorCollision`; `PhysicsSystem` aplica una vista de `CollisionWorld` según el perfil, y la navegación usa la misma interpretación de las tiles cuando corresponde. Los perfiles y su asignación se describen en [REMAKE_DIRECTION.md](REMAKE_DIRECTION.md#física-de-sala-y-vuelos-de-drops).
 
 Nyam y las burbujas ilustran esa frontera. La física resuelve el contacto y el rebote. Nyam gestiona su capacidad de salto y la burbuja gestiona el estallido. Incorporar otro actor con esas capacidades consiste en componer su comportamiento. La room sigue coordinando las mismas fases de simulación.
 
