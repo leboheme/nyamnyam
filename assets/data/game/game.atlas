@@ -4486,3 +4486,121 @@ SODA_PRESSURE
   orig: 32, 32
   offset: 0, 0
   index: 2
+
+creature-banqui.png
+size: 1024,64
+format: RGBA8888
+filter: Nearest,Nearest
+repeat: none
+CREATURE_BANQUI_IDLE
+  rotate: false
+  xy: 0, 0
+  size: 64, 64
+  orig: 64, 64
+  offset: 0, 0
+  index: 0
+CREATURE_BANQUI_IDLE
+  rotate: false
+  xy: 64, 0
+  size: 64, 64
+  orig: 64, 64
+  offset: 0, 0
+  index: 1
+CREATURE_BANQUI_IDLE
+  rotate: false
+  xy: 128, 0
+  size: 64, 64
+  orig: 64, 64
+  offset: 0, 0
+  index: 2
+CREATURE_BANQUI_IDLE
+  rotate: false
+  xy: 192, 0
+  size: 64, 64
+  orig: 64, 64
+  offset: 0, 0
+  index: 3
+CREATURE_BANQUI_RECOVER
+  rotate: false
+  xy: 256, 0
+  size: 64, 64
+  orig: 64, 64
+  offset: 0, 0
+  index: 0
+CREATURE_BANQUI_RECOVER
+  rotate: false
+  xy: 320, 0
+  size: 64, 64
+  orig: 64, 64
+  offset: 0, 0
+  index: 1
+CREATURE_BANQUI_RECOVER
+  rotate: false
+  xy: 384, 0
+  size: 64, 64
+  orig: 64, 64
+  offset: 0, 0
+  index: 2
+CREATURE_BANQUI_RECOVER
+  rotate: false
+  xy: 448, 0
+  size: 64, 64
+  orig: 64, 64
+  offset: 0, 0
+  index: 3
+CREATURE_BANQUI_RISE
+  rotate: false
+  xy: 512, 0
+  size: 64, 64
+  orig: 64, 64
+  offset: 0, 0
+  index: 0
+CREATURE_BANQUI_RISE
+  rotate: false
+  xy: 576, 0
+  size: 64, 64
+  orig: 64, 64
+  offset: 0, 0
+  index: 1
+CREATURE_BANQUI_FALL
+  rotate: false
+  xy: 640, 0
+  size: 64, 64
+  orig: 64, 64
+  offset: 0, 0
+  index: 0
+CREATURE_BANQUI_FALL
+  rotate: false
+  xy: 704, 0
+  size: 64, 64
+  orig: 64, 64
+  offset: 0, 0
+  index: 1
+CREATURE_BANQUI_HURT
+  rotate: false
+  xy: 768, 0
+  size: 64, 64
+  orig: 64, 64
+  offset: 0, 0
+  index: 0
+CREATURE_BANQUI_DEAD
+  rotate: false
+  xy: 832, 0
+  size: 64, 64
+  orig: 64, 64
+  offset: 0, 0
+  index: 0
+CREATURE_BANQUI_TRAPPED
+  rotate: false
+  xy: 911, 26
+  size: 34, 37
+  orig: 34, 37
+  offset: 0, 0
+  index: 0
+CREATURE_BANQUI_TRAPPED
+  rotate: false
+  xy: 975, 25
+  size: 34, 38
+  orig: 34, 38
+  offset: 0, 0
+  index: 1

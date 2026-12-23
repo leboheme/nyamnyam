@@ -230,7 +230,7 @@ La cámara sigue al protagonista dentro de los límites de la sala. Limita la ve
 
 Nyam usa una caja de 0,3125×0,78125 m para terreno y daño de contacto, equivalente a 20×50 px a la escala actual de 64 px/m. Agachado, conserva el ancho y reduce la altura a 0,390625 m (25 px). La búsqueda de posiciones iniciales y llegadas de puertas recibe estas dimensiones desde `PrototypeBalance`.
 
-`CreatureType` define los cuerpos de las criaturas. Las tres variantes Walker usan un cuerpo de 0,46875×0,46875 m (30×30 px). Hopper usa 0,625×0,703125 m (40×45 px). Boof usa 0,40625×0,78125 m (26×50 px). `CreatureFactory` aplica esas dimensiones al cuerpo físico y a la zona de daño por contacto. Las proporciones del dibujo se documentan en la [guía de arte](ART_GUIDE.md#criaturas-redondas-en-aseprite).
+`CreatureType` define los cuerpos de las criaturas. Las tres variantes Walker usan un cuerpo de 0,46875×0,46875 m (30×30 px). Hopper usa 0,625×0,703125 m (40×45 px). Boof usa 0,40625×0,78125 m (26×50 px). Banqui usa provisionalmente 0,5625×0,65625 m (36×42 px). `CreatureFactory` aplica esas dimensiones al cuerpo físico y a la zona de daño por contacto. Las proporciones del dibujo se documentan en la [guía de arte](ART_GUIDE.md#criaturas-redondas-en-aseprite).
 
 `PlayerMotor` gestiona la disponibilidad del doble salto según las [reglas de movilidad](GAME_DESIGN.md#movimiento-y-terreno--prueba-provisional). La altura del doble salto y del rebote sobre burbujas se ajusta en `PrototypeBalance.NYAM_REBOUND_JUMP_APEX_METERS`.
 

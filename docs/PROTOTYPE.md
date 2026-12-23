@@ -89,6 +89,8 @@ Pendiente de prueba manual la legibilidad de Nyam y Walker, el encuadre completo
 
 Las cinco especies actuales usan las fuentes y proporciones de la [guía de arte](ART_GUIDE.md#criaturas-redondas-en-aseprite). Probar `room walkers`, `room hoppers` y `room boofs`. Con F10, comprobar que las cajas siguen las proporciones acordadas y que los walkers pequeños reciben el beam al disparar desde el suelo. Revisar aviso, carga, recuperación, salto, captura y remate, incluyendo la pose final del cuerpo al aterrizar. En los Walkers, comprobar la marcha lenta de las cuatro patas y sus anclajes, el cambio brusco de ritmo y el polvo al huir o cargar, la lectura de las tres carcasas y la bolsa de Walker X agitada con gotas y humo durante el aviso y la carga. Validar en juego la lectura de las especies pequeñas y la expresión y escala de Boof junto a Nyam.
 
+Para Banqui, colocar el objeto `BANQUI` del tileset `green_hill_creatures` en el layout de una sala y compilarla. Comprobar los saltos cíclicos, el giro al encontrar paredes, la pausa al aterrizar y la caída a plataformas inferiores. Probar también el daño por contacto, la captura y la recuperación al escapar. Comprobar visualmente la compresión y extensión de la cola, su apoyo al aterrizar y la escala de la criatura junto a Nyam.
+
 Validación estática completada con 108 regiones normales de las cinco especies redondas, las páginas del atlas presentes y los 15 spawns de los layouts actuales despejados para las nuevas cajas. Las fuentes Aseprite tienen los pies alineados y margen superior y lateral en todas las poses. La exportación repetida conserva idénticos el atlas y los PNG. El build completo pasa. La validación en juego queda pendiente.
 
 ## Burbujas rediseñadas y cautivos

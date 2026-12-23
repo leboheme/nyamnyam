@@ -54,6 +54,13 @@ public final class CreatureFactory {
                         new BoofBrain())));
                 actor.addComponent(new ContactDamageComponent(BOOF_CONTACT_DAMAGE_HALVES));
             }
+            case BANQUI -> {
+                actor.addComponent(Hurtboxes.body());
+                actor.getIntentComponent().getIntent().facing = facing;
+                actor.addComponent(new CreatureBehaviorComponent(
+                        new FSMCreature(actor, CreatureAction.RECOVER, null, new BanquiBrain())));
+                actor.addComponent(new ContactDamageComponent(BASIC_ENEMY_DAMAGE_HALVES));
+            }
             case WALKER, WALKER_B, WALKER_X, HOPPER -> {
                 actor.addComponent(Hurtboxes.body());
                 actor.getIntentComponent().getIntent().facing = facing;

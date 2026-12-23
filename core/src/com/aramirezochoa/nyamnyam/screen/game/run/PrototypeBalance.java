@@ -71,6 +71,10 @@ public final class PrototypeBalance {
     public static final float HOPPER_ATTACK_RECOVERY_SECONDS = 0.6f;
     public static final float HOPPER_ATTACK_HORIZONTAL_SPEED = 5.859375f;
 
+    public static final float BANQUI_HOP_HORIZONTAL_SPEED = 2.34375f;
+    public static final float BANQUI_HOP_VERTICAL_SPEED = 7.5f;
+    public static final float BANQUI_LANDING_PAUSE_SECONDS = 0.25f;
+
     // Health is stored in half teeth: 1 unit = 0.5 tooth. Normal containers reserve whole spaces.
     public static final int STARTING_TOOTH_CONTAINERS = 3;
     public static final int MAX_TOOTH_SPACES = 8;

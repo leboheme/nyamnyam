@@ -7,6 +7,12 @@
       <property name="enemyType" value="BOOF" />
     </properties>
   </tile>
+  <tile id="6">
+    <properties>
+      <property name="kind" value="enemy" />
+      <property name="enemyType" value="BANQUI" />
+    </properties>
+  </tile>
   <tile id="62">
     <properties>
       <property name="kind" value="enemy" />
