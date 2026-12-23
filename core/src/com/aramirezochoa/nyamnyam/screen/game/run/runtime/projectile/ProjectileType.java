@@ -5,5 +5,6 @@ public enum ProjectileType {
     BEAM,
     SPIKE_BALL,
     TORNADO,
-    ENERGY
+    ENERGY,
+    SALIVA
 }

@@ -51,6 +51,7 @@ compile-tilesets:
 # Keep atlas writers sequential, including when Make is invoked with -j.
 compile-assets:
 	python3 tools/export_nyam.py
+	python3 tools/export_projectiles.py
 	python3 tools/export_creatures.py
 	python3 tools/export_bubbles.py
 	python3 tools/export_soda.py

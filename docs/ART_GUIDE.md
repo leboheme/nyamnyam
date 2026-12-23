@@ -149,15 +149,19 @@ Las [fuentes editables](../design/art/actors/creatures) conservan los tags de co
 
 Banqui recupera la cara redonda del original con orejas curvadas y ojos ovalados de contorno definido. Su cola carnosa coral en espiral nace bajo la barbilla. La [referencia aprobada](../design/art/references/actors/creatures/banqui/banqui-concept.png) y la [hoja de animaciones](../design/art/references/actors/creatures/banqui/banqui-sheet.png) conservan el diseño. Usa cuatro poses `idle`, cuatro `recover` que comprimen la cola durante los 0,25 s de pausa, dos `rise` que la estiran, dos `fall` que la recogen, una `hurt`, una `dead` y dos `trapped`. Las poses de ascenso, caída y recuperación mantienen su último frame hasta cambiar de acción.
 
-Foll es un bot de limpieza con carcasa marfil y gris, franjas naranjas de servicio, pantalla negra de ojos digitales cian, brazos con cepillo y pinza, núcleo emisor en el pecho y una rueda central. El [boceto](../design/art/references/actors/creatures/foll/foll-boceto.png), el [diseño aprobado](../design/art/references/actors/creatures/foll/foll-concept.png) y la [hoja de animaciones](../design/art/references/actors/creatures/foll/foll-sheet.png) conservan la dirección visual. Usa cuatro poses `idle`, cuatro `walk`, cuatro `warn` que iluminan progresivamente el núcleo durante 0,5 s, cuatro `fire` durante 0,3 s con retroceso y destello, una `hurt` con interferencias, una `dead` con pantalla apagada y dos `trapped` con expresiones de alarma. La bola de energía usa las regiones `ENERGY` del atlas.
+Foll es un bot de limpieza con carcasa marfil y gris, franjas naranjas de servicio, pantalla negra de ojos digitales cian, brazos con cepillo y pinza, núcleo emisor en el pecho y una rueda central. El [boceto](../design/art/references/actors/creatures/foll/foll-boceto.png), el [diseño aprobado](../design/art/references/actors/creatures/foll/foll-concept.png) y la [hoja de animaciones](../design/art/references/actors/creatures/foll/foll-sheet.png) conservan la dirección visual. Usa cuatro poses `idle`, cuatro `walk`, cuatro `warn` que iluminan progresivamente el núcleo durante 0,5 s, cuatro `fire` durante 0,3 s con retroceso y destello, una `hurt` con interferencias, una `dead` con pantalla apagada y dos `trapped` con expresiones de alarma. El proyectil de Foll utiliza la saliva espumosa descrita en la sección de proyectiles.
 
 Después de editar las fuentes, ejecutar `python3 tools/export_creatures.py` con Aseprite en PATH. El exportador valida las especies y el Dummy antes de escribir los PNG y las regiones `CREATURE_*` del atlas. Las regiones `trapped` se recortan a su contenido visible para que el renderer de burbujas las centre sin depender de los márgenes del canvas. Comparte el compilador de atlas con `tools/export_nyam.py`. El Dummy usa un canvas de 44×96 px y sus nueve poses normales, y añade dos poses compactas de captura.
+
+## Proyectiles animados
+
+La [saliva](../design/art/actors/projectiles/saliva.aseprite) es una pequeña bola de líquido espumoso celeste, con un contorno azul oscuro y gotitas más pequeñas detrás. El canvas es de 24×24 px, con una silueta de vuelo de aproximadamente 16×12 px. Sus cuatro frames `flight` forman un bucle y los cuatro `impact` representan la salpicadura en 160 ms. Las [referencias](../design/art/references/actors/projectiles/saliva) conservan las propuestas y la hoja de animaciones. `tools/export_projectiles.py`, integrado en `make compile-assets`, descubre los Aseprite animados de esta familia y genera las regiones `PROJECTILE_<TIPO>_FLIGHT` y `PROJECTILE_<TIPO>_IMPACT`.
 
 ## Sprites estáticos por capas
 
 `make compile-assets` ejecuta `tools/export_sprites.py`, que descubre fuentes
 `design/art/actors/<familia>/*.aseprite`. Las familias `nyam`, `creatures` y
-`bubbles` y `soda` conservan sus exportadores específicos de animación.
+`bubbles`, `soda` y `projectiles` conservan sus exportadores específicos de animación.
 
 Cada fuente estática tiene un frame, sin tags ni grupos, y una capa por sprite.
 Familia, archivo y capas usan `snake_case` en minúsculas; las capas tienen nombres

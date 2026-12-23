@@ -81,7 +81,9 @@ public final class PrototypeBalance {
     public static final float FOLL_SHOT_WARNING_SECONDS = 0.5f;
     public static final float FOLL_SHOT_RECOVERY_SECONDS = 0.3f;
     public static final float FOLL_SHOT_SPEED = 5.46875f;
-    public static final float FOLL_SHOT_SIZE = 0.375f;
+    public static final float FOLL_SHOT_WIDTH = 0.25f;
+    public static final float FOLL_SHOT_HEIGHT = 0.1875f;
+    public static final float SALIVA_IMPACT_SECONDS = 0.16f;
     public static final float FOLL_SHOT_FORWARD_OFFSET = 0.109375f; // 7 px from the torso center.
     public static final float FOLL_SHOT_LIFETIME_SECONDS = 4f;
 
