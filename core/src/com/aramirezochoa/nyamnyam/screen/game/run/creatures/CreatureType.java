@@ -20,7 +20,7 @@ public enum CreatureType {
     BOOF(0.40625f, 0.78125f, CreatureSize.SMALL, RoomRole.ENEMY, BOOF_WALK_SPEED, 9),
     DUMMY(0.5f, 1.5f, CreatureSize.MEDIUM, RoomRole.PREY, DUMMY_PATROL_SPEED, 12),
     BANQUI(0.5625f, 0.65625f, CreatureSize.SMALL, RoomRole.ENEMY, BANQUI_HOP_HORIZONTAL_SPEED, 6),
-    FOLL(0.5625f, 0.75f, CreatureSize.SMALL, RoomRole.ENEMY, FOLL_WALK_SPEED, 9);
+    FOLL(0.75f, 1f, CreatureSize.SMALL, RoomRole.ENEMY, FOLL_WALK_SPEED, 9);
 
     private final float width, height;
     private final CreatureSize size;

@@ -82,6 +82,7 @@ public final class PrototypeBalance {
     public static final float FOLL_SHOT_RECOVERY_SECONDS = 0.3f;
     public static final float FOLL_SHOT_SPEED = 5.46875f;
     public static final float FOLL_SHOT_SIZE = 0.375f;
+    public static final float FOLL_SHOT_FORWARD_OFFSET = 0.109375f; // 7 px from the torso center.
     public static final float FOLL_SHOT_LIFETIME_SECONDS = 4f;
 
     // Health is stored in half teeth: 1 unit = 0.5 tooth. Normal containers reserve whole spaces.

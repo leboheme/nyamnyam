@@ -4606,140 +4606,147 @@ CREATURE_BANQUI_TRAPPED
   index: 1
 
 creature-foll.png
-size: 1216,64
+size: 1600,80
 format: RGBA8888
 filter: Nearest,Nearest
 repeat: none
 CREATURE_FOLL_IDLE
   rotate: false
   xy: 0, 0
-  size: 64, 64
-  orig: 64, 64
+  size: 80, 80
+  orig: 80, 80
   offset: 0, 0
   index: 0
-CREATURE_FOLL_WALK
+CREATURE_FOLL_IDLE
   rotate: false
-  xy: 64, 0
-  size: 64, 64
-  orig: 64, 64
-  offset: 0, 0
-  index: 0
-CREATURE_FOLL_WALK
-  rotate: false
-  xy: 128, 0
-  size: 64, 64
-  orig: 64, 64
+  xy: 80, 0
+  size: 80, 80
+  orig: 80, 80
   offset: 0, 0
   index: 1
-CREATURE_FOLL_WALK
+CREATURE_FOLL_IDLE
   rotate: false
-  xy: 192, 0
-  size: 64, 64
-  orig: 64, 64
+  xy: 160, 0
+  size: 80, 80
+  orig: 80, 80
   offset: 0, 0
   index: 2
-CREATURE_FOLL_WALK
+CREATURE_FOLL_IDLE
   rotate: false
-  xy: 256, 0
-  size: 64, 64
-  orig: 64, 64
+  xy: 240, 0
+  size: 80, 80
+  orig: 80, 80
   offset: 0, 0
   index: 3
 CREATURE_FOLL_WALK
   rotate: false
   xy: 320, 0
-  size: 64, 64
-  orig: 64, 64
+  size: 80, 80
+  orig: 80, 80
   offset: 0, 0
-  index: 4
+  index: 0
 CREATURE_FOLL_WALK
   rotate: false
-  xy: 384, 0
-  size: 64, 64
-  orig: 64, 64
+  xy: 400, 0
+  size: 80, 80
+  orig: 80, 80
   offset: 0, 0
-  index: 5
+  index: 1
 CREATURE_FOLL_WALK
   rotate: false
-  xy: 448, 0
-  size: 64, 64
-  orig: 64, 64
+  xy: 480, 0
+  size: 80, 80
+  orig: 80, 80
   offset: 0, 0
-  index: 6
+  index: 2
 CREATURE_FOLL_WALK
   rotate: false
-  xy: 512, 0
-  size: 64, 64
-  orig: 64, 64
+  xy: 560, 0
+  size: 80, 80
+  orig: 80, 80
   offset: 0, 0
-  index: 7
+  index: 3
 CREATURE_FOLL_WARN
   rotate: false
-  xy: 576, 0
-  size: 64, 64
-  orig: 64, 64
+  xy: 640, 0
+  size: 80, 80
+  orig: 80, 80
   offset: 0, 0
   index: 0
 CREATURE_FOLL_WARN
   rotate: false
-  xy: 640, 0
-  size: 64, 64
-  orig: 64, 64
+  xy: 720, 0
+  size: 80, 80
+  orig: 80, 80
   offset: 0, 0
   index: 1
 CREATURE_FOLL_WARN
   rotate: false
-  xy: 704, 0
-  size: 64, 64
-  orig: 64, 64
+  xy: 800, 0
+  size: 80, 80
+  orig: 80, 80
   offset: 0, 0
   index: 2
 CREATURE_FOLL_WARN
   rotate: false
-  xy: 768, 0
-  size: 64, 64
-  orig: 64, 64
+  xy: 880, 0
+  size: 80, 80
+  orig: 80, 80
   offset: 0, 0
   index: 3
 CREATURE_FOLL_FIRE
   rotate: false
-  xy: 832, 0
-  size: 64, 64
-  orig: 64, 64
+  xy: 960, 0
+  size: 80, 80
+  orig: 80, 80
   offset: 0, 0
   index: 0
 CREATURE_FOLL_FIRE
   rotate: false
-  xy: 896, 0
-  size: 64, 64
-  orig: 64, 64
+  xy: 1040, 0
+  size: 80, 80
+  orig: 80, 80
   offset: 0, 0
   index: 1
 CREATURE_FOLL_FIRE
   rotate: false
-  xy: 960, 0
-  size: 64, 64
-  orig: 64, 64
+  xy: 1120, 0
+  size: 80, 80
+  orig: 80, 80
   offset: 0, 0
   index: 2
+CREATURE_FOLL_FIRE
+  rotate: false
+  xy: 1200, 0
+  size: 80, 80
+  orig: 80, 80
+  offset: 0, 0
+  index: 3
 CREATURE_FOLL_HURT
   rotate: false
-  xy: 1024, 0
-  size: 64, 64
-  orig: 64, 64
+  xy: 1280, 0
+  size: 80, 80
+  orig: 80, 80
   offset: 0, 0
   index: 0
 CREATURE_FOLL_DEAD
   rotate: false
-  xy: 1088, 0
-  size: 64, 64
-  orig: 64, 64
+  xy: 1360, 0
+  size: 80, 80
+  orig: 80, 80
   offset: 0, 0
   index: 0
 CREATURE_FOLL_TRAPPED
   rotate: false
-  xy: 1161, 9
-  size: 47, 54
-  orig: 47, 54
+  xy: 1458, 11
+  size: 42, 68
+  orig: 42, 68
   offset: 0, 0
   index: 0
+CREATURE_FOLL_TRAPPED
+  rotate: false
+  xy: 1538, 11
+  size: 41, 68
+  orig: 41, 68
+  offset: 0, 0
+  index: 1

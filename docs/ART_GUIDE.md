@@ -141,7 +141,7 @@ La carpeta [reference](../design/art/actors/creatures/reference) conserva las ho
 | Hopper | 80×80 px | 54 px, la altura de Nyam | 24 |
 | Boof | 72×72 px | 54 px, la altura de Nyam | 16 |
 | Banqui | 64×64 px | 46 px, un 85 % de Nyam | 16 |
-| Foll (provisional) | 64×64 px | 52 px aprox. | 19 |
+| Foll | 80×80 px | 70 px (1,09 m) | 20 |
 
 Los canvas incluyen margen para las orejas, la lengua y los avisos. El tamaño visible lo determina la silueta. Todos los frames usan 64 px por metro y apoyo en el borde inferior del canvas. Las [dimensiones físicas](REMAKE_DIRECTION.md#materiales-y-doble-salto) pertenecen a la simulación.
 
@@ -149,7 +149,7 @@ Las [fuentes editables](../design/art/actors/creatures) conservan los tags de co
 
 Banqui recupera la cara redonda del original con orejas curvadas y ojos ovalados de contorno definido. Su cola carnosa coral en espiral nace bajo la barbilla. La [referencia aprobada](../design/art/references/actors/creatures/banqui/banqui-concept.png) y la [hoja de animaciones](../design/art/references/actors/creatures/banqui/banqui-sheet.png) conservan el diseño. Usa cuatro poses `idle`, cuatro `recover` que comprimen la cola durante los 0,25 s de pausa, dos `rise` que la estiran, dos `fall` que la recogen, una `hurt`, una `dead` y dos `trapped`. Las poses de ascenso, caída y recuperación mantienen su último frame hasta cambiar de acción.
 
-Foll usa provisionalmente los [sprites del legacy](../design/art/references/actors/creatures/foll) escalados por vecino más próximo, con los tags `idle`, `walk`, `warn`, `fire`, `hurt`, `dead` y `trapped`. La bola de energía usa las regiones `ENERGY` del atlas.
+Foll es un bot de limpieza con carcasa marfil y gris, franjas naranjas de servicio, pantalla negra de ojos digitales cian, brazos con cepillo y pinza, núcleo emisor en el pecho y una rueda central. El [boceto](../design/art/references/actors/creatures/foll/foll-boceto.png), el [diseño aprobado](../design/art/references/actors/creatures/foll/foll-concept.png) y la [hoja de animaciones](../design/art/references/actors/creatures/foll/foll-sheet.png) conservan la dirección visual. Usa cuatro poses `idle`, cuatro `walk`, cuatro `warn` que iluminan progresivamente el núcleo durante 0,5 s, cuatro `fire` durante 0,3 s con retroceso y destello, una `hurt` con interferencias, una `dead` con pantalla apagada y dos `trapped` con expresiones de alarma. La bola de energía usa las regiones `ENERGY` del atlas.
 
 Después de editar las fuentes, ejecutar `python3 tools/export_creatures.py` con Aseprite en PATH. El exportador valida las especies y el Dummy antes de escribir los PNG y las regiones `CREATURE_*` del atlas. Las regiones `trapped` se recortan a su contenido visible para que el renderer de burbujas las centre sin depender de los márgenes del canvas. Comparte el compilador de atlas con `tools/export_nyam.py`. El Dummy usa un canvas de 44×96 px y sus nueve poses normales, y añade dos poses compactas de captura.
 

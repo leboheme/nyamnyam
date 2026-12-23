@@ -40,7 +40,8 @@ public final class EnergyProjectile implements ActorComponent, Renderer {
     public static void spawn(Actor shooter, ActorWorld world, BubbleTerrain terrain, TextureAtlas atlas) {
         Rectangle body = shooter.getCollision().bounds;
         DirectionType direction = shooter.getIntentComponent().getIntent().facing;
-        float x = body.x + (body.width - FOLL_SHOT_SIZE) / 2;
+        float x = body.x + (body.width - FOLL_SHOT_SIZE) / 2
+                + (direction == DirectionType.RIGHT ? FOLL_SHOT_FORWARD_OFFSET : -FOLL_SHOT_FORWARD_OFFSET);
         float y = body.y + (body.height - FOLL_SHOT_SIZE) / 2;
         if (!terrain.canOccupy(x, y, FOLL_SHOT_SIZE, FOLL_SHOT_SIZE)) return;
         Actor actor = ProjectileFactory.projectile(ProjectileType.ENERGY, x, y,

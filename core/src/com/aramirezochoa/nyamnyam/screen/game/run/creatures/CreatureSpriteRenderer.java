@@ -13,6 +13,8 @@ import java.util.EnumMap;
 
 import static com.aramirezochoa.nyamnyam.Constant.WORLD_PIXELS_PER_METER;
 import static com.aramirezochoa.nyamnyam.screen.game.run.PrototypeBalance.BANQUI_LANDING_PAUSE_SECONDS;
+import static com.aramirezochoa.nyamnyam.screen.game.run.PrototypeBalance.FOLL_SHOT_WARNING_SECONDS;
+import static com.aramirezochoa.nyamnyam.screen.game.run.PrototypeBalance.FOLL_SHOT_RECOVERY_SECONDS;
 
 /** Plays the creature's authored poses using its resolved action and direction. */
 final class CreatureSpriteRenderer implements ActorComponent, CreaturePresentationRenderer.Sprite {
@@ -21,6 +23,7 @@ final class CreatureSpriteRenderer implements ActorComponent, CreaturePresentati
     private final EnumMap<Pose, Array<TextureAtlas.AtlasRegion>> frames = new EnumMap<>(Pose.class);
     private final boolean walker;
     private final boolean banqui;
+    private final boolean foll;
     private Pose pose = Pose.IDLE;
     private float elapsed;
 
@@ -30,6 +33,7 @@ final class CreatureSpriteRenderer implements ActorComponent, CreaturePresentati
             default -> false;
         };
         banqui = type == CreatureType.BANQUI;
+        foll = type == CreatureType.FOLL;
         for (Pose key : Pose.values()) {
             Array<TextureAtlas.AtlasRegion> regions = atlas.findRegions("CREATURE_" + type.name() + "_" + key.name());
             if (regions.size > 0) frames.put(key, regions);
@@ -68,8 +72,14 @@ final class CreatureSpriteRenderer implements ActorComponent, CreaturePresentati
         if (banqui && pose == Pose.RECOVER) {
             frameSeconds = BANQUI_LANDING_PAUSE_SECONDS / clip.size;
         }
+        if (foll && pose == Pose.WARN) {
+            frameSeconds = FOLL_SHOT_WARNING_SECONDS / clip.size;
+        } else if (foll && pose == Pose.FIRE) {
+            frameSeconds = FOLL_SHOT_RECOVERY_SECONDS / clip.size;
+        }
         int tick = (int) (elapsed / frameSeconds);
-        boolean holdLastFrame = banqui && (pose == Pose.RISE || pose == Pose.FALL || pose == Pose.RECOVER);
+        boolean holdLastFrame = (banqui && (pose == Pose.RISE || pose == Pose.FALL || pose == Pose.RECOVER))
+                || (foll && (pose == Pose.WARN || pose == Pose.FIRE));
         TextureRegion frame = clip.get(holdLastFrame ? Math.min(tick, clip.size - 1) : tick % clip.size);
         float width = frame.getRegionWidth() / (float) WORLD_PIXELS_PER_METER;
         float height = frame.getRegionHeight() / (float) WORLD_PIXELS_PER_METER;
