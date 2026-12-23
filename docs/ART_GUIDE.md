@@ -200,9 +200,9 @@ se describe en [REMAKE_DIRECTION.md](REMAKE_DIRECTION.md#refrescos).
 
 ## Burbujas y poses de captura
 
-La [referencia](../design/art/references/actors/bubbles/reference/design-reference.png) define el cristal lavanda, los brillos blancos y las poses compactas de los cautivos. La [fuente Aseprite](../design/art/actors/bubbles/bubbles.aseprite) tiene 24 frames de 96×96 px con un círculo de reposo de 64 px de diámetro. El margen restante permite dibujar gotas y destellos del estallido. Los tags `cold`, `warm`, `hot` y `pressed` tienen tres poses cada uno. `burst` y `expire` tienen seis poses cada uno.
+El [concepto C aprobado](../design/art/references/actors/bubbles/bubble-concepts.png) define un aro celeste fino con reflejos crema y un matiz lavanda iridiscente que oscila por el borde. La [hoja de referencia](../design/art/references/actors/bubbles/bubble-iridescent-sheet.png) conserva las poses de cada fase. La [fuente Aseprite](../design/art/actors/bubbles/bubbles.aseprite) tiene 40 frames de 96×96 px con un círculo de reposo de aproximadamente 64 px de diámetro. Los tags `cold`, `warm`, `hot` y `pressed` tienen ocho poses cada uno, con ciclos de 0,8 s y desplazamiento del reflejo lavanda. `burst` y `expire` tienen cuatro poses cada uno, con gotas y fragmentos del aro.
 
-El interior queda transparente con un lavado de cristal tenue para leer el cautivo dibujado por debajo. El render centra el círculo sobre la caja de la burbuja y adapta toda la composición cuando la captura ocupa un cuerpo más pequeño. La selección y duración de las fases en juego siguen el [contrato de presentación](REMAKE_DIRECTION.md#presentación-de-burbujas-y-cautivos).
+El interior queda transparente para leer el cautivo dibujado por debajo. El render centra el círculo sobre la caja de la burbuja y adapta toda la composición cuando la captura ocupa un cuerpo más pequeño. La selección y duración de las fases en juego siguen el [contrato de presentación](REMAKE_DIRECTION.md#presentación-de-burbujas-y-cautivos).
 
 Las [poses de captura generadas](../design/art/references/actors/creatures/trapped.png) se importaron al tag `trapped` de cada fuente de criatura. Cada tag contiene una pose encogida y otra de forcejeo. El renderer las reproduce a 200 ms por frame y ajusta las poses al interior del aro.
 

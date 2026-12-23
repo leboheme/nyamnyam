@@ -101,7 +101,9 @@ En Intro, capturar el Dummy y comprobar su pose de dianas compactas dentro del c
 
 Dejar envejecer burbujas vacías y ocupadas para revisar reposo, aviso, destellos y expiración. Empujarlas desde ambos lados para comprobar la deformación. Reventar una captura directamente y en cadena, y revisar las gotas del estallido. Dejar caducar otra captura y comprobar la liberación, la media resistencia y el enfado. La prueba visual dentro del juego queda pendiente.
 
-Validación estática completada con 24 frames de burbuja y 12 poses de captura presentes, únicas y dentro de sus PNG. Se compararon los 117 frames normales anteriores píxel a píxel. Los tres exportadores producen idénticos PNG y contenido del atlas al repetirse. El build completo pasa.
+En la revisión de las burbujas celestes, comprobar el desplazamiento del reflejo lavanda, la legibilidad del cautivo, las fases de desgaste, la presión y los destellos breves al estallar o caducar. El nuevo atlas contiene 40 frames y mantiene el centro transparente.
+
+Validación estática anterior completada con 24 frames de burbuja y 12 poses de captura presentes, únicas y dentro de sus PNG. Se compararon los 117 frames normales anteriores píxel a píxel. Los tres exportadores producen idénticos PNG y contenido del atlas al repetirse. El build completo pasa.
 
 ## Paneles neutros del escenario
 

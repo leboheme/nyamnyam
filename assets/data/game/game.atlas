@@ -4218,7 +4218,7 @@ CREATURE_DUMMY_TRAPPED
   index: 1
 
 bubbles.png
-size: 2304,96
+size: 3840,96
 format: RGBA8888
 filter: Nearest,Nearest
 repeat: none
@@ -4243,153 +4243,265 @@ BUBBLE_COLD
   orig: 96, 96
   offset: 0, 0
   index: 2
-BUBBLE_WARM
+BUBBLE_COLD
   rotate: false
   xy: 288, 0
   size: 96, 96
   orig: 96, 96
   offset: 0, 0
-  index: 0
-BUBBLE_WARM
+  index: 3
+BUBBLE_COLD
   rotate: false
   xy: 384, 0
   size: 96, 96
   orig: 96, 96
   offset: 0, 0
-  index: 1
-BUBBLE_WARM
+  index: 4
+BUBBLE_COLD
   rotate: false
   xy: 480, 0
   size: 96, 96
   orig: 96, 96
   offset: 0, 0
-  index: 2
-BUBBLE_HOT
+  index: 5
+BUBBLE_COLD
   rotate: false
   xy: 576, 0
   size: 96, 96
   orig: 96, 96
   offset: 0, 0
-  index: 0
-BUBBLE_HOT
+  index: 6
+BUBBLE_COLD
   rotate: false
   xy: 672, 0
   size: 96, 96
   orig: 96, 96
   offset: 0, 0
-  index: 1
-BUBBLE_HOT
+  index: 7
+BUBBLE_WARM
   rotate: false
   xy: 768, 0
   size: 96, 96
   orig: 96, 96
   offset: 0, 0
-  index: 2
-BUBBLE_PRESSED
+  index: 0
+BUBBLE_WARM
   rotate: false
   xy: 864, 0
   size: 96, 96
   orig: 96, 96
   offset: 0, 0
-  index: 0
-BUBBLE_PRESSED
+  index: 1
+BUBBLE_WARM
   rotate: false
   xy: 960, 0
   size: 96, 96
   orig: 96, 96
   offset: 0, 0
-  index: 1
-BUBBLE_PRESSED
+  index: 2
+BUBBLE_WARM
   rotate: false
   xy: 1056, 0
   size: 96, 96
   orig: 96, 96
   offset: 0, 0
-  index: 2
-BUBBLE_BURST
+  index: 3
+BUBBLE_WARM
   rotate: false
   xy: 1152, 0
   size: 96, 96
   orig: 96, 96
   offset: 0, 0
-  index: 0
-BUBBLE_BURST
+  index: 4
+BUBBLE_WARM
   rotate: false
   xy: 1248, 0
   size: 96, 96
   orig: 96, 96
   offset: 0, 0
+  index: 5
+BUBBLE_WARM
+  rotate: false
+  xy: 1344, 0
+  size: 96, 96
+  orig: 96, 96
+  offset: 0, 0
+  index: 6
+BUBBLE_WARM
+  rotate: false
+  xy: 1440, 0
+  size: 96, 96
+  orig: 96, 96
+  offset: 0, 0
+  index: 7
+BUBBLE_HOT
+  rotate: false
+  xy: 1536, 0
+  size: 96, 96
+  orig: 96, 96
+  offset: 0, 0
+  index: 0
+BUBBLE_HOT
+  rotate: false
+  xy: 1632, 0
+  size: 96, 96
+  orig: 96, 96
+  offset: 0, 0
+  index: 1
+BUBBLE_HOT
+  rotate: false
+  xy: 1728, 0
+  size: 96, 96
+  orig: 96, 96
+  offset: 0, 0
+  index: 2
+BUBBLE_HOT
+  rotate: false
+  xy: 1824, 0
+  size: 96, 96
+  orig: 96, 96
+  offset: 0, 0
+  index: 3
+BUBBLE_HOT
+  rotate: false
+  xy: 1920, 0
+  size: 96, 96
+  orig: 96, 96
+  offset: 0, 0
+  index: 4
+BUBBLE_HOT
+  rotate: false
+  xy: 2016, 0
+  size: 96, 96
+  orig: 96, 96
+  offset: 0, 0
+  index: 5
+BUBBLE_HOT
+  rotate: false
+  xy: 2112, 0
+  size: 96, 96
+  orig: 96, 96
+  offset: 0, 0
+  index: 6
+BUBBLE_HOT
+  rotate: false
+  xy: 2208, 0
+  size: 96, 96
+  orig: 96, 96
+  offset: 0, 0
+  index: 7
+BUBBLE_PRESSED
+  rotate: false
+  xy: 2304, 0
+  size: 96, 96
+  orig: 96, 96
+  offset: 0, 0
+  index: 0
+BUBBLE_PRESSED
+  rotate: false
+  xy: 2400, 0
+  size: 96, 96
+  orig: 96, 96
+  offset: 0, 0
+  index: 1
+BUBBLE_PRESSED
+  rotate: false
+  xy: 2496, 0
+  size: 96, 96
+  orig: 96, 96
+  offset: 0, 0
+  index: 2
+BUBBLE_PRESSED
+  rotate: false
+  xy: 2592, 0
+  size: 96, 96
+  orig: 96, 96
+  offset: 0, 0
+  index: 3
+BUBBLE_PRESSED
+  rotate: false
+  xy: 2688, 0
+  size: 96, 96
+  orig: 96, 96
+  offset: 0, 0
+  index: 4
+BUBBLE_PRESSED
+  rotate: false
+  xy: 2784, 0
+  size: 96, 96
+  orig: 96, 96
+  offset: 0, 0
+  index: 5
+BUBBLE_PRESSED
+  rotate: false
+  xy: 2880, 0
+  size: 96, 96
+  orig: 96, 96
+  offset: 0, 0
+  index: 6
+BUBBLE_PRESSED
+  rotate: false
+  xy: 2976, 0
+  size: 96, 96
+  orig: 96, 96
+  offset: 0, 0
+  index: 7
+BUBBLE_BURST
+  rotate: false
+  xy: 3072, 0
+  size: 96, 96
+  orig: 96, 96
+  offset: 0, 0
+  index: 0
+BUBBLE_BURST
+  rotate: false
+  xy: 3168, 0
+  size: 96, 96
+  orig: 96, 96
+  offset: 0, 0
   index: 1
 BUBBLE_BURST
   rotate: false
-  xy: 1344, 0
+  xy: 3264, 0
   size: 96, 96
   orig: 96, 96
   offset: 0, 0
   index: 2
 BUBBLE_BURST
   rotate: false
-  xy: 1440, 0
+  xy: 3360, 0
   size: 96, 96
   orig: 96, 96
   offset: 0, 0
   index: 3
-BUBBLE_BURST
-  rotate: false
-  xy: 1536, 0
-  size: 96, 96
-  orig: 96, 96
-  offset: 0, 0
-  index: 4
-BUBBLE_BURST
-  rotate: false
-  xy: 1632, 0
-  size: 96, 96
-  orig: 96, 96
-  offset: 0, 0
-  index: 5
 BUBBLE_EXPIRE
   rotate: false
-  xy: 1728, 0
+  xy: 3456, 0
   size: 96, 96
   orig: 96, 96
   offset: 0, 0
   index: 0
 BUBBLE_EXPIRE
   rotate: false
-  xy: 1824, 0
+  xy: 3552, 0
   size: 96, 96
   orig: 96, 96
   offset: 0, 0
   index: 1
 BUBBLE_EXPIRE
   rotate: false
-  xy: 1920, 0
+  xy: 3648, 0
   size: 96, 96
   orig: 96, 96
   offset: 0, 0
   index: 2
 BUBBLE_EXPIRE
   rotate: false
-  xy: 2016, 0
+  xy: 3744, 0
   size: 96, 96
   orig: 96, 96
   offset: 0, 0
   index: 3
-BUBBLE_EXPIRE
-  rotate: false
-  xy: 2112, 0
-  size: 96, 96
-  orig: 96, 96
-  offset: 0, 0
-  index: 4
-BUBBLE_EXPIRE
-  rotate: false
-  xy: 2208, 0
-  size: 96, 96
-  orig: 96, 96
-  offset: 0, 0
-  index: 5
 
 sprites-teeth.png
 size: 160,32
