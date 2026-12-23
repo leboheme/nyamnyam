@@ -14,6 +14,8 @@ public enum CreatureAction {
     FOLLOW,
     BITE_WARNING,
     EXPLOSION_WARNING,
+    SHOT_WARNING,
+    FIRE,
     RECOVER,
     HURT,
     DEFEATED

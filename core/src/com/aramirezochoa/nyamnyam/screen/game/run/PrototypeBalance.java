@@ -75,6 +75,15 @@ public final class PrototypeBalance {
     public static final float BANQUI_HOP_VERTICAL_SPEED = 7.5f;
     public static final float BANQUI_LANDING_PAUSE_SECONDS = 0.25f;
 
+    public static final float FOLL_WALK_SPEED = 1.71875f;
+    public static final float FOLL_WALK_MIN_SECONDS = 1.5f;
+    public static final float FOLL_WALK_MAX_SECONDS = 3.5f;
+    public static final float FOLL_SHOT_WARNING_SECONDS = 0.5f;
+    public static final float FOLL_SHOT_RECOVERY_SECONDS = 0.3f;
+    public static final float FOLL_SHOT_SPEED = 5.46875f;
+    public static final float FOLL_SHOT_SIZE = 0.375f;
+    public static final float FOLL_SHOT_LIFETIME_SECONDS = 4f;
+
     // Health is stored in half teeth: 1 unit = 0.5 tooth. Normal containers reserve whole spaces.
     public static final int STARTING_TOOTH_CONTAINERS = 3;
     public static final int MAX_TOOTH_SPACES = 8;

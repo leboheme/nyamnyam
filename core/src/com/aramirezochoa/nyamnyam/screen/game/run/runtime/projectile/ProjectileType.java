@@ -4,5 +4,6 @@ package com.aramirezochoa.nyamnyam.screen.game.run.runtime.projectile;
 public enum ProjectileType {
     BEAM,
     SPIKE_BALL,
-    TORNADO
+    TORNADO,
+    ENERGY
 }

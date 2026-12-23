@@ -17,6 +17,7 @@ SPECIES = {
     "hopper": COMMON | {"rise", "fall", "warn", "recover"},
     "boof": COMMON | {"rush"},
     "dummy": COMMON,
+    "foll": COMMON | {"warn", "fire"},
     "banqui": {"idle", "recover", "rise", "fall", "hurt", "dead", "trapped"},
 }
 

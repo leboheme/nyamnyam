@@ -8,6 +8,7 @@ import static com.aramirezochoa.nyamnyam.screen.game.run.PrototypeBalance.BANQUI
 import static com.aramirezochoa.nyamnyam.screen.game.run.PrototypeBalance.BOOF_WALK_SPEED;
 import static com.aramirezochoa.nyamnyam.screen.game.run.PrototypeBalance.DUMMY_PATROL_SPEED;
 import static com.aramirezochoa.nyamnyam.screen.game.run.PrototypeBalance.HOPPER_WALK_SPEED;
+import static com.aramirezochoa.nyamnyam.screen.game.run.PrototypeBalance.FOLL_WALK_SPEED;
 import static com.aramirezochoa.nyamnyam.screen.game.run.PrototypeBalance.WALKER_WALK_SPEED;
 
 /** Immutable species attributes shared by creature actors. */
@@ -18,7 +19,8 @@ public enum CreatureType {
     HOPPER(0.625f, 0.703125f, CreatureSize.SMALL, RoomRole.ENEMY, HOPPER_WALK_SPEED, 6),
     BOOF(0.40625f, 0.78125f, CreatureSize.SMALL, RoomRole.ENEMY, BOOF_WALK_SPEED, 9),
     DUMMY(0.5f, 1.5f, CreatureSize.MEDIUM, RoomRole.PREY, DUMMY_PATROL_SPEED, 12),
-    BANQUI(0.5625f, 0.65625f, CreatureSize.SMALL, RoomRole.ENEMY, BANQUI_HOP_HORIZONTAL_SPEED, 6);
+    BANQUI(0.5625f, 0.65625f, CreatureSize.SMALL, RoomRole.ENEMY, BANQUI_HOP_HORIZONTAL_SPEED, 6),
+    FOLL(0.5625f, 0.75f, CreatureSize.SMALL, RoomRole.ENEMY, FOLL_WALK_SPEED, 9);
 
     private final float width, height;
     private final CreatureSize size;

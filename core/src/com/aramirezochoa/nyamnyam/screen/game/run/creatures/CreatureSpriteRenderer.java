@@ -16,7 +16,7 @@ import static com.aramirezochoa.nyamnyam.screen.game.run.PrototypeBalance.BANQUI
 
 /** Plays the creature's authored poses using its resolved action and direction. */
 final class CreatureSpriteRenderer implements ActorComponent, CreaturePresentationRenderer.Sprite {
-    private enum Pose { IDLE, WALK, RUSH, RISE, FALL, WARN, CHARGE, RECOVER, HURT, DEAD }
+    private enum Pose { IDLE, WALK, RUSH, RISE, FALL, WARN, FIRE, CHARGE, RECOVER, HURT, DEAD }
 
     private final EnumMap<Pose, Array<TextureAtlas.AtlasRegion>> frames = new EnumMap<>(Pose.class);
     private final boolean walker;
@@ -42,7 +42,8 @@ final class CreatureSpriteRenderer implements ActorComponent, CreaturePresentati
         Pose next = switch (action) {
             case DEFEATED, EXPLODE -> Pose.DEAD;
             case HURT -> Pose.HURT;
-            case BITE_WARNING, EXPLOSION_WARNING -> Pose.WARN;
+            case BITE_WARNING, EXPLOSION_WARNING, SHOT_WARNING -> Pose.WARN;
+            case FIRE -> Pose.FIRE;
             case RECOVER -> Pose.RECOVER;
             case CHARGE -> Pose.CHARGE;
             case HOP -> actor.getMotion().velocity.y > 0 ? Pose.RISE : Pose.FALL;

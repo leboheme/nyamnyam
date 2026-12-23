@@ -37,7 +37,7 @@ Mbers y Rinos comparten una excepción prevista al ciclo de captura. Al agotarse
 
 ## Criaturas implementadas
 
-Walkers, Hoppers, Boofs y Banquis son el punto de partida del bestiario. Las demás familias de la tabla quedan como líneas de diseño. Las reglas generales de daño y captura pertenecen al [GDD](GAME_DESIGN.md#p7a--ciclo-básico-de-combate).
+Walkers, Hoppers, Boofs, Banquis y Folls son el punto de partida del bestiario. Las demás familias de la tabla quedan como líneas de diseño. Las reglas generales de daño y captura pertenecen al [GDD](GAME_DESIGN.md#p7a--ciclo-básico-de-combate).
 
 La marcha en suelo de las criaturas actuales usa 180 ms para alcanzar su velocidad de marcha desde parado y 40 ms para frenar desde esa velocidad. Al invertir el rumbo, primero frenan y luego aceleran. El ajuste se aplica al merodeo, la persecución y la frenada al entrar en la pausa de Boof.
 
@@ -47,10 +47,11 @@ La marcha en suelo de las criaturas actuales usa 180 ms para alcanzar su velocid
 | **Walker respondón** | Comparte el merodeo. Al recibir un impacto, se orienta hacia el atacante y avisa durante 0,15 s. Luego carga mordiendo durante un máximo de 0,65 s y se recupera durante 0,4 s. |
 | **Walker explosivo** | Comparte el merodeo. Al recibir un impacto, avisa durante 0,15 s en la dirección del atacante. Luego carga durante un máximo de 0,75 s. Si toca a Nyam durante la carga, explota al instante. Si sobrevive, se recupera durante 0,4 s. |
 | **Hopper** | Patrulla de lado a lado a 1,56 m/s y gira ante paredes y bordes. Si detecta a Nyam por delante o por detrás en el mismo tramo de plataforma y hay menos de 1,5 m entre sus cuerpos en horizontal, se orienta hacia él y mueve las orejas durante el aviso de 0,4 s y salta hacia delante a 5,86 m/s, con impulso vertical de 6,25 m/s. Conserva el rumbo durante el salto y se recupera durante 0,6 s al aterrizar. |
+| **Foll** | Camina a 1,72 m/s durante 1,5–3,5 s, girando ante paredes y bordes. Se detiene y avisa durante 0,5 s, dispara una bola de energía horizontal a 5,47 m/s hacia donde mira y se recupera durante 0,3 s. El terreno detiene el proyectil. Tiene 9 de resistencia y quita medio diente por contacto o disparo. Valores provisionales. |
 | **Banqui** | Salta hacia delante a 2,34 m/s con impulso vertical de 7,5 m/s, gira ante paredes durante el salto y espera 0,25 s tras aterrizar. Puede caer a plataformas inferiores. Tiene 6 de resistencia y quita medio diente por contacto. Los valores son provisionales. |
 | **Boof** | Alterna marcha y pausa, gira ante paredes y bordes y persigue horizontalmente mientras ve a Nyam. Pierde la persecución al dejar de verlo y retoma la patrulla. Tiene 9 de resistencia y quita medio diente por contacto. |
 
-Boof, Hopper, Banqui y todos los Walkers infligen medio diente por contacto corporal. La embestida del respondón y el salto de ataque de Hopper usan el cuerpo de la criatura. El Walker explosivo detona al contactar durante su carga. El Dummy es seguro al tacto.
+Boof, Hopper, Banqui, Foll y todos los Walkers infligen medio diente por contacto corporal. La embestida del respondón y el salto de ataque de Hopper usan el cuerpo de la criatura. El Walker explosivo detona al contactar durante su carga. El Dummy es seguro al tacto.
 
 Los Walkers patrullan a 1,17 m/s y alcanzan 4,69 m/s al huir o cargar. El paso tranquilo contrasta con la carrera rápida, acompañada por pequeñas nubes de polvo. Los Walker reaccionan a los golpes y al desgaste que los deja libres. Los disparos sucesivos siguen desgastando sin reiniciar la huida ni la secuencia de aviso, carga y recuperación. El respondón prepara la embestida tensando su cuerpo y el explosivo muestra la bolsa amarilla agitada con gotas y humo durante el aviso y la carga. Los Walkers fijan el rumbo al empezar el aviso. Sus cargas terminan al agotar su tiempo, encontrar una pared o perder el suelo al salir por un borde. El Walker explosivo también explota al agotar la resistencia. El estallido daña a Nyam, cubre un radio de 0,75 m y alcanza a cada objetivo con una zona vulnerable dentro del radio, incluso si hay terreno de por medio. La derrota por el estallido sigue el cierre normal de la sala.
 
