@@ -1,6 +1,7 @@
 package com.aramirezochoa.nyamnyam.screen.game.run.ai;
 
 import com.aramirezochoa.nyamnyam.screen.game.room.CollisionWorld;
+import com.aramirezochoa.nyamnyam.screen.game.room.OpenTileGraph;
 import com.aramirezochoa.nyamnyam.screen.game.room.TerrainCollisionProfile;
 import com.aramirezochoa.nyamnyam.screen.game.run.BubbleTerrain;
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.Actor;
@@ -11,8 +12,6 @@ import com.badlogic.gdx.math.Vector2;
 import com.badlogic.gdx.utils.Array;
 
 import java.util.Arrays;
-import java.util.HashMap;
-import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.WeakHashMap;
 
@@ -31,57 +30,81 @@ public final class AirNavigation {
         void edge(float x, float y, float nextX, float nextY);
     }
 
-    private final CollisionWorld terrain;
-    private static final int CACHED_DESTINATIONS = 16;
-
     private static final class Pursuit {
-        final long id;
-        final Vector2 lastTarget = new Vector2();
-        final Vector2 waypoint = new Vector2();
-        boolean hasLastTarget;
+        final Vector2 arrivalTarget = new Vector2();
         boolean arriving;
-        Graph graph;
-        int destination = -1;
-        int sourceNode = -1;
-        int nextNode = -1;
-
-        Pursuit(long id) { this.id = id; }
     }
 
+    private final OpenTileGraph graph;
     private final BubbleTerrain clearance;
     private final BubbleTerrain physicalClearance;
     private final Map<Actor, Pursuit> pursuits = new WeakHashMap<>();
-    private final Map<BodySize, Graph> graphs = new HashMap<>();
-    private long revision = Long.MIN_VALUE;
+    private final Vector2 lastTarget = new Vector2();
+    private final int[] distance, next, queue;
+    private int destination = -1;
+    private long fieldRevision = Long.MIN_VALUE;
 
-    public AirNavigation(CollisionWorld terrain) {
-        this.terrain = terrain;
+    public AirNavigation(CollisionWorld terrain, OpenTileGraph graph) {
+        this.graph = graph;
         clearance = new BubbleTerrain(terrain, TerrainCollisionProfile.FULL_CELL);
         physicalClearance = new BubbleTerrain(terrain);
+        distance = new int[graph.size()];
+        next = new int[graph.size()];
+        queue = new int[graph.size()];
     }
 
-    /** Returns the next preferred flight point and remembers the last reachable player position per actor. */
+    /** Returns the next preferred flight point toward the latest player tile in the graph. */
     public boolean nextWaypoint(Actor observer, Rectangle target, Vector2 output) {
+        long revision = graph.refresh();
+        int targetNode = target == null ? -1 : graph.nodeAt(target.getX() + target.width / 2,
+                target.getY() + target.height / 2);
+        if (graph.isOpen(targetNode)) lastTarget.set(target.x + target.width / 2, target.y + target.height / 2);
+        int goal = graph.isOpen(targetNode) ? targetNode : destination;
+        if (goal != destination || revision != fieldRevision) rebuildField(goal, revision);
+
         Rectangle body = observer.getCollision().bounds;
         BodySize size = new BodySize(body.width, body.height);
-        Graph graph = graph(size);
         float x = body.x + body.width / 2, y = body.y + body.height / 2;
-        Pursuit pursuit = pursuits.computeIfAbsent(observer, ignored -> new Pursuit(observer.getId()));
+        Pursuit pursuit = pursuits.computeIfAbsent(observer, ignored -> new Pursuit());
         pursuit.arriving = false;
-        if (!canOccupy(size, x, y)) {
-            pursuit.nextNode = -1;
-            return graph.recoveryWaypoint(body, output, true);
+        int current = graph.nodeAt(x, y);
+        if (!graph.isOpen(current) || !canOccupy(size, x, y)) return findRecoveryPoint(body, true, output);
+        if (destination < 0 || distance[current] < 0) return false;
+
+        if (canTravel(size, x, y, lastTarget.x, lastTarget.y)) {
+            pursuit.arriving = current == destination;
+            pursuit.arrivalTarget.set(lastTarget);
+            output.set(lastTarget);
+            return true;
         }
-        if (target != null) {
-            float targetX = target.x + target.width / 2, targetY = target.y + target.height / 2;
-            if (graph.waypoint(x, y, targetX, targetY, pursuit, output)) {
-                pursuit.lastTarget.set(targetX, targetY);
-                pursuit.hasLastTarget = true;
-                return true;
+
+        int waypoint = next[current];
+        if (waypoint >= 0 && pointToward(waypoint, size, observer.getId(), x, y, output)) return true;
+
+        // Align inside the current tile before taking a turn around a corner.
+        output.set(graph.x(current), graph.y(current));
+        return canTravel(size, x, y, output.x, output.y);
+    }
+
+    private void rebuildField(int goal, long revision) {
+        destination = goal;
+        fieldRevision = revision;
+        Arrays.fill(distance, -1);
+        Arrays.fill(next, -1);
+        if (!graph.isOpen(goal)) return;
+        int tail = 0;
+        queue[tail++] = goal;
+        distance[goal] = 0;
+        for (int head = 0; head < tail; head++) {
+            int current = queue[head];
+            for (int i = 0; i < graph.neighborCount(current); i++) {
+                int neighbor = graph.neighbor(current, i);
+                if (distance[neighbor] >= 0) continue;
+                distance[neighbor] = distance[current] + 1;
+                next[neighbor] = current;
+                queue[tail++] = neighbor;
             }
         }
-        return pursuit.hasLastTarget && graph.waypoint(x, y, pursuit.lastTarget.x,
-                pursuit.lastTarget.y, pursuit, output);
     }
 
     /** Adjusts only the observer's velocity, keeping terrain clearance and forward progress. */
@@ -98,7 +121,7 @@ public final class AirNavigation {
         boolean arriving = pursuit != null && pursuit.arriving;
         if (arriving) {
             // Near the final target, soften attraction so the group can spread around it.
-            float distance = pursuit.lastTarget.dst(x, y);
+            float distance = pursuit.arrivalTarget.dst(x, y);
             output.limit(maxSpeed * Math.min(1, distance / FLY_NEIGHBOR_RADIUS));
             forwardX = output.x;
             forwardY = output.y;
@@ -191,22 +214,38 @@ public final class AirNavigation {
         return clearance.canOccupy(body.x, body.y, body.width, body.height);
     }
 
-    /** Finds a free graph point, optionally requiring travel through the original terrain faces. */
+    /** Finds a graph point the body fits, optionally requiring travel through the original faces. */
     public boolean findRecoveryPoint(Rectangle body, boolean requireTravel, Vector2 output) {
-        return graph(new BodySize(body.width, body.height)).recoveryWaypoint(body, output, requireTravel);
-    }
-
-    public void visitGraph(float width, float height, GraphVisitor visitor) {
-        graph(new BodySize(width, height)).visit(visitor);
-    }
-
-    private Graph graph(BodySize size) {
-        long currentRevision = terrain.getCollisionRevision();
-        if (revision != currentRevision) {
-            graphs.clear();
-            revision = currentRevision;
+        graph.refresh();
+        BodySize size = new BodySize(body.width, body.height);
+        float fromX = body.x + body.width / 2, fromY = body.y + body.height / 2;
+        float best = Float.POSITIVE_INFINITY;
+        for (int node = 0; node < graph.size(); node++) {
+            if (!graph.isOpen(node)) continue;
+            float x = graph.x(node), y = graph.y(node);
+            float dx = x - fromX, dy = y - fromY;
+            float distance = dx * dx + dy * dy;
+            if (distance >= best || !canOccupy(size, x, y)) continue;
+            if (requireTravel && !physicalClearance.canTravel(body.x, body.y, body.width, body.height, dx, dy)) continue;
+            best = distance;
+            output.set(x, y);
         }
-        return graphs.computeIfAbsent(size, Graph::new);
+        return best < Float.POSITIVE_INFINITY;
+    }
+
+    public void visitGraph(GraphVisitor visitor) {
+        graph.refresh();
+        for (int node = 0; node < graph.size(); node++) {
+            if (!graph.isOpen(node)) continue;
+            float x = graph.x(node), y = graph.y(node);
+            for (int i = 0; i < graph.neighborCount(node); i++) {
+                int neighbor = graph.neighbor(node, i);
+                if (neighbor > node) visitor.edge(x, y, graph.x(neighbor), graph.y(neighbor));
+            }
+        }
+        for (int node = 0; node < graph.size(); node++) {
+            if (graph.isOpen(node)) visitor.node(graph.x(node), graph.y(node));
+        }
     }
 
     private boolean canOccupy(BodySize size, float x, float y) {
@@ -218,176 +257,15 @@ public final class AirNavigation {
                 size.width, size.height, toX - x, toY - y);
     }
 
-    private final class Graph {
-        private final BodySize size;
-        private final float tile = terrain.getTileSize();
-        private final int columns = Math.round(terrain.getWidth() / tile);
-        private final int rows = Math.round(terrain.getHeight() / tile);
-        private final boolean[] free = new boolean[columns * rows];
-        private final int[][] edges = new int[columns * rows][];
-        private final Map<Integer, int[]> distances = new LinkedHashMap<>(16, 0.75f, true) {
-            @Override protected boolean removeEldestEntry(Map.Entry<Integer, int[]> eldest) {
-                return size() > CACHED_DESTINATIONS;
-            }
-        };
-
-        private Graph(BodySize size) {
-            this.size = size;
-            for (int i = 0; i < free.length; i++) free[i] = canOccupy(size, x(i), y(i));
-            for (int i = 0; i < free.length; i++) {
-                if (!free[i]) continue;
-                int col = i % columns, row = i / columns;
-                int[] adjacent = new int[4];
-                int count = 0;
-                if (col > 0 && connects(i, i - 1)) adjacent[count++] = i - 1;
-                if (col + 1 < columns && connects(i, i + 1)) adjacent[count++] = i + 1;
-                if (row > 0 && connects(i, i - columns)) adjacent[count++] = i - columns;
-                if (row + 1 < rows && connects(i, i + columns)) adjacent[count++] = i + columns;
-                edges[i] = Arrays.copyOf(adjacent, count);
-            }
-        }
-
-        private void visit(GraphVisitor visitor) {
-            for (int i = 0; i < free.length; i++) {
-                if (!free[i]) continue;
-                for (int next : edges[i]) {
-                    if (next > i) visitor.edge(x(i), y(i), x(next), y(next));
-                }
-            }
-            for (int i = 0; i < free.length; i++) {
-                if (free[i]) visitor.node(x(i), y(i));
-            }
-        }
-
-        private boolean connects(int from, int to) {
-            return free[to] && canTravel(size, x(from), y(from), x(to), y(to));
-        }
-
-        private float x(int node) { return (node % columns + 0.5f) * tile; }
-        private float y(int node) { return (node / columns + 0.5f) * tile; }
-
-        private int[] nearby(float x, float y) {
-            int[] nodes = new int[9];
-            int count = 0;
-            int centerCol = (int) Math.floor(x / tile), centerRow = (int) Math.floor(y / tile);
-            for (int row = Math.max(0, centerRow - 1); row <= Math.min(rows - 1, centerRow + 1); row++) {
-                for (int col = Math.max(0, centerCol - 1); col <= Math.min(columns - 1, centerCol + 1); col++) {
-                    int node = row * columns + col;
-                    if (free[node]) nodes[count++] = node;
-                }
-            }
-            return Arrays.copyOf(nodes, count);
-        }
-
-        private int nodeAt(float x, float y) {
-            int col = (int) Math.floor(x / tile), row = (int) Math.floor(y / tile);
-            return col >= 0 && col < columns && row >= 0 && row < rows ? row * columns + col : -1;
-        }
-
-        private int[] distancesTo(int destination) {
-            return distances.computeIfAbsent(destination, node -> {
-                int[] distance = new int[free.length];
-                Arrays.fill(distance, -1);
-                int[] queue = new int[free.length];
-                int tail = 0;
-                queue[tail++] = node;
-                distance[node] = 0;
-                for (int head = 0; head < tail; head++) {
-                    int current = queue[head];
-                    for (int next : edges[current]) {
-                        if (distance[next] >= 0) continue;
-                        distance[next] = distance[current] + 1;
-                        queue[tail++] = next;
-                    }
-                }
-                return distance;
-            });
-        }
-
-        private void preferredPoint(int node, Pursuit pursuit, Vector2 output) {
-            long seed = mix(pursuit.id ^ (0x9E3779B97F4A7C15L * (node + 1L)));
-            float marginX = Math.max(0, (tile - size.width) / 2 - COLLISION_EPSILON);
-            float marginY = Math.max(0, (tile - size.height) / 2 - COLLISION_EPSILON);
-            output.set(x(node) + (2 * unit(seed) - 1) * marginX * FLY_TILE_POINT_SPREAD,
-                    y(node) + (2 * unit(mix(seed)) - 1) * marginY * FLY_TILE_POINT_SPREAD);
-        }
-
-        private boolean pointToward(int node, float fromX, float fromY, Pursuit pursuit, Vector2 output) {
-            preferredPoint(node, pursuit, output);
-            if (canTravel(size, fromX, fromY, output.x, output.y)) return true;
-            output.set(x(node), y(node));
-            return canTravel(size, fromX, fromY, output.x, output.y);
-        }
-
-        private boolean waypoint(float fromX, float fromY, float toX, float toY,
-                                 Pursuit pursuit, Vector2 output) {
-            int destination = nodeAt(toX, toY);
-            if (destination < 0 || !free[destination] || !canOccupy(size, toX, toY)) return false;
-            int current = nodeAt(fromX, fromY);
-            if (destination == current && canTravel(size, fromX, fromY, toX, toY)) {
-                pursuit.nextNode = -1;
-                pursuit.arriving = true;
-                output.set(toX, toY);
-                return true;
-            }
-            int[] distance = distancesTo(destination);
-            if (pursuit.graph == this && pursuit.destination == destination && pursuit.sourceNode == current
-                    && pursuit.nextNode >= 0 && pursuit.nextNode != current
-                    && canTravel(size, fromX, fromY, pursuit.waypoint.x, pursuit.waypoint.y)) {
-                output.set(pursuit.waypoint);
-                return true;
-            }
-            int next = -1;
-            if (current >= 0 && free[current] && distance[current] > 0) {
-                for (int adjacent : edges[current]) {
-                    if (distance[adjacent] == distance[current] - 1
-                            && pointToward(adjacent, fromX, fromY, pursuit, output)) {
-                        next = adjacent;
-                        break;
-                    }
-                }
-            }
-            if (next < 0) {
-                // A body near a corner may need to align inside a free tile before taking an edge.
-                float best = Float.POSITIVE_INFINITY;
-                for (int node : nearby(fromX, fromY)) {
-                    if (distance[node] < 0 || !canTravel(size, fromX, fromY, x(node), y(node))) continue;
-                    float cost = distance[node] + (float) Math.sqrt(distanceSquared(node, fromX, fromY)) / tile;
-                    if (cost < best) {
-                        best = cost;
-                        next = node;
-                    }
-                }
-                if (next < 0) return false;
-                if (next == current) output.set(x(next), y(next));
-                else if (!pointToward(next, fromX, fromY, pursuit, output)) return false;
-            }
-            pursuit.graph = this;
-            pursuit.destination = destination;
-            pursuit.sourceNode = current;
-            pursuit.nextNode = next;
-            pursuit.waypoint.set(output);
-            return true;
-        }
-
-        private boolean recoveryWaypoint(Rectangle body, Vector2 output, boolean requireTravel) {
-            float fromX = body.x + body.width / 2, fromY = body.y + body.height / 2;
-            float best = Float.POSITIVE_INFINITY;
-            for (int node = 0; node < free.length; node++) {
-                if (!free[node]) continue;
-                float distance = distanceSquared(node, fromX, fromY);
-                if (distance >= best) continue;
-                if (requireTravel && !physicalClearance.canTravel(body.x, body.y, body.width, body.height,
-                        x(node) - fromX, y(node) - fromY)) continue;
-                best = distance;
-                output.set(x(node), y(node));
-            }
-            return best < Float.POSITIVE_INFINITY;
-        }
-
-        private float distanceSquared(int node, float fromX, float fromY) {
-            float dx = x(node) - fromX, dy = y(node) - fromY;
-            return dx * dx + dy * dy;
-        }
+    private boolean pointToward(int node, BodySize size, long actorId, float fromX, float fromY, Vector2 output) {
+        long seed = mix(actorId ^ (0x9E3779B97F4A7C15L * (node + 1L)));
+        float marginX = Math.max(0, (graph.tileSize() - size.width) / 2 - COLLISION_EPSILON);
+        float marginY = Math.max(0, (graph.tileSize() - size.height) / 2 - COLLISION_EPSILON);
+        float x = graph.x(node), y = graph.y(node);
+        output.set(x + (2 * unit(seed) - 1) * marginX * FLY_TILE_POINT_SPREAD,
+                y + (2 * unit(mix(seed)) - 1) * marginY * FLY_TILE_POINT_SPREAD);
+        if (canTravel(size, fromX, fromY, output.x, output.y)) return true;
+        output.set(x, y);
+        return canTravel(size, fromX, fromY, x, y);
     }
 }

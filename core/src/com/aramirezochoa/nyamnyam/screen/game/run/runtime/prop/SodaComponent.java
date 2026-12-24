@@ -31,17 +31,14 @@ final class SodaComponent implements ActorComponent, Renderer {
     @Override public void update(float deltaTime, Actor actor) {
         elapsed += deltaTime;
         if (elapsed < SODA_FUSE_SECONDS) return;
-        var terrain = RoomSimulationContext.currentTerrain();
+        float tile = RoomSimulationContext.currentOpenTiles().tileSize();
         var bounds = actor.getCollision().bounds;
-        float x = bounds.x + bounds.width / 2;
-        float y = bounds.y + bounds.height / 2;
-        float tileSize = terrain.getTileSize();
-        if (terrain.blocksSight(MathUtils.floor(x / tileSize), MathUtils.floor(y / tileSize))) {
-            EffectFactory.addExplosionVisual(x, y, SODA_BLAST_RADIUS_METERS, SODA_BLAST_VISUAL_SECONDS);
-        } else {
-            EffectFactory.detonate(actor, SODA_BLAST_RADIUS_METERS, SODA_DAMAGE_HALVES,
-                    SODA_BLAST_VISUAL_SECONDS, SODA_CREATURE_WEAR, true);
-        }
+        int column = MathUtils.floor((bounds.x + bounds.width / 2) / tile);
+        int row = MathUtils.floor((bounds.y + bounds.height / 2) / tile);
+        EffectFactory.addExplosionVisual((column + 0.5f) * tile, (row + 0.5f) * tile,
+                1.5f * tile, SODA_BLAST_VISUAL_SECONDS);
+        RoomSimulationContext.currentCombat().resolveTileExplosion(actor, column, row,
+                SODA_DAMAGE_HALVES, SODA_CREATURE_WEAR);
         media.playSound(MediaManager.SOUND_EXPLOSION);
         actor.getLifecycle().requestRemoval();
     }

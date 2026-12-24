@@ -2,6 +2,7 @@ package com.aramirezochoa.nyamnyam.screen.game.run.runtime;
 
 import com.aramirezochoa.nyamnyam.screen.game.room.CollisionWorld;
 import com.aramirezochoa.nyamnyam.screen.game.room.RoomInstance;
+import com.aramirezochoa.nyamnyam.screen.game.room.OpenTileGraph;
 import com.aramirezochoa.nyamnyam.screen.game.room.terrain.RoomPlatformMap;
 import com.aramirezochoa.nyamnyam.screen.game.run.actor.PlayerInput;
 import com.aramirezochoa.nyamnyam.screen.game.run.ai.AirNavigation;
@@ -13,6 +14,7 @@ public final class RoomSimulationContext {
     private final RoomInstance room;
     private final CollisionWorld terrain;
     private final RoomPlatformMap platforms;
+    private final OpenTileGraph openTiles;
     private final AirNavigation airNavigation;
     private final ActorWorld world;
     private final CombatSystem combat;
@@ -24,7 +26,8 @@ public final class RoomSimulationContext {
         this.room = room;
         this.terrain = terrain;
         this.platforms = platforms;
-        this.airNavigation = new AirNavigation(terrain);
+        this.openTiles = new OpenTileGraph(terrain);
+        this.airNavigation = new AirNavigation(terrain, openTiles);
         this.world = world;
         this.combat = combat;
         this.player = player;
@@ -37,6 +40,7 @@ public final class RoomSimulationContext {
     public static CollisionWorld currentTerrain() { return requireCurrent().terrain; }
     public static RoomPlatformMap currentPlatforms() { return requireCurrent().platforms; }
     public static AirNavigation currentAirNavigation() { return requireCurrent().airNavigation; }
+    public static OpenTileGraph currentOpenTiles() { return requireCurrent().openTiles; }
     public static ActorWorld currentWorld() { return requireCurrent().world; }
     public static CombatSystem currentCombat() { return requireCurrent().combat; }
     /** Returns the room's player actor, including while its collision is suspended. */

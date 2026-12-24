@@ -1,7 +1,6 @@
 package com.aramirezochoa.nyamnyam.screen.game.run.runtime;
 
-import com.aramirezochoa.nyamnyam.screen.game.room.CollisionWorld;
-import com.aramirezochoa.nyamnyam.screen.game.room.TerrainQueries;
+import com.aramirezochoa.nyamnyam.screen.game.room.OpenTileGraph;
 import com.aramirezochoa.nyamnyam.screen.game.run.RunSurvivalService;
 import com.aramirezochoa.nyamnyam.screen.game.run.actor.DirectionType;
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.bubble.BubbleComponent;
@@ -10,8 +9,6 @@ import com.badlogic.gdx.math.MathUtils;
 import com.badlogic.gdx.math.Rectangle;
 import com.badlogic.gdx.utils.Array;
 import java.util.function.Consumer;
-
-import static com.aramirezochoa.nyamnyam.Constant.COLLISION_EPSILON;
 
 /** Resolves attacks between actors belonging to one area. */
 public final class CombatSystem {
@@ -93,61 +90,57 @@ public final class CombatSystem {
 
     /** Applies a radial impact once per vulnerable actor, preserving the source's attribution. */
     public void resolveExplosion(Actor source, float x, float y, float radius, int damageHalves) {
-        resolveExplosion(source, x, y, radius, damageHalves, -1, false);
-    }
-
-    /** Nonnegative creature wear replaces the legacy lethal impact; terrain can shield targets. */
-    public void resolveExplosion(Actor source, float x, float y, float radius, int damageHalves,
-                                 float creatureWear, boolean blockedByTerrain) {
         Array<Actor> actors = RoomSimulationContext.currentWorld().getActors();
-        CollisionWorld terrain = blockedByTerrain ? RoomSimulationContext.currentTerrain() : null;
-        Array<Actor> reachedTargets = blockedByTerrain ? new Array<>() : null;
         for (int index = 0; index < actors.size; index++) {
             Actor target = actors.get(index);
             Hurtboxes hurtboxes = target.getComponent(Hurtboxes.class);
             if (hurtboxes == null || !hurtboxes.isEnabled(target)) continue;
             for (int i = 0; i < hurtboxes.size(); i++) {
                 hurtboxes.copyWorldBounds(target, i, burstZone);
-                if (reaches(x, y, radius, burstZone)
-                        && (!blockedByTerrain || exposed(terrain, x, y, radius, burstZone,
-                                target.getComponent(TerrainOccupancy.class) != null))) {
-                    if (blockedByTerrain) reachedTargets.add(target);
-                    else deliverExplosion(source, target, damageHalves, creatureWear);
+                if (reaches(x, y, radius, burstZone)) {
+                    deliverExplosion(source, target, damageHalves, -1);
                     break;
                 }
             }
         }
-        // Keep terrain and targets fixed until the entire blast has been evaluated.
-        if (reachedTargets != null) {
-            for (Actor target : reachedTargets) deliverExplosion(source, target, damageHalves, creatureWear);
-        }
     }
 
-    private boolean exposed(CollisionWorld terrain, float x, float y, float radius, Rectangle zone,
-                            boolean terrainTarget) {
-        float nearestX = MathUtils.clamp(x, zone.x, zone.x + zone.width);
-        float nearestY = MathUtils.clamp(y, zone.y, zone.y + zone.height);
-        if (visibleImpactPoint(terrain, x, y, nearestX, nearestY, radius, terrainTarget)) return true;
-        if (visibleImpactPoint(terrain, x, y, zone.x + zone.width / 2, zone.y + zone.height / 2, radius, terrainTarget)) return true;
-        return visibleImpactPoint(terrain, x, y, zone.x, zone.y, radius, terrainTarget)
-                || visibleImpactPoint(terrain, x, y, zone.x + zone.width, zone.y, radius, terrainTarget)
-                || visibleImpactPoint(terrain, x, y, zone.x, zone.y + zone.height, radius, terrainTarget)
-                || visibleImpactPoint(terrain, x, y, zone.x + zone.width, zone.y + zone.height, radius, terrainTarget);
+    /** Hits the origin and open cardinal neighbors, plus terrain receivers on the blast boundary. */
+    public void resolveTileExplosion(Actor source, int column, int row, int damageHalves, float creatureWear) {
+        OpenTileGraph graph = RoomSimulationContext.currentOpenTiles();
+        graph.refresh();
+        int origin = graph.nodeAt(column, row);
+        if (!graph.isOpen(origin)) return;
+
+        Array<Actor> targets = new Array<>();
+        for (Actor target : RoomSimulationContext.currentWorld().getActors()) {
+            if (!canReceiveImpact(source, target)) continue;
+            TerrainOccupancy occupancy = target.getComponent(TerrainOccupancy.class);
+            boolean adjacentReceiver = occupancy != null && target.getComponent(ExplosionReceiver.class) != null
+                    && occupancy.isAdjacentTo(column, row);
+            if (adjacentReceiver || overlapsBlastTiles(target, graph, origin)) targets.add(target);
+        }
+        // Each actor was visited once, and broken panels only affect future blasts.
+        for (Actor target : targets) deliverExplosion(source, target, damageHalves, creatureWear);
     }
 
-    private boolean visibleImpactPoint(CollisionWorld terrain, float x, float y, float tx, float ty, float radius,
-                                       boolean terrainTarget) {
-        float dx = tx - x, dy = ty - y;
-        float distanceSquared = dx * dx + dy * dy;
-        if (distanceSquared > radius * radius) return false;
-        if (terrainTarget) {
-            // Stop just before a destructible's own occupied cell, keeping other terrain opaque.
-            if (distanceSquared <= COLLISION_EPSILON * COLLISION_EPSILON) return true;
-            float fraction = 1 - COLLISION_EPSILON / (float) Math.sqrt(distanceSquared);
-            tx = x + dx * fraction;
-            ty = y + dy * fraction;
+    private boolean overlapsBlastTiles(Actor target, OpenTileGraph graph, int origin) {
+        Hurtboxes hurtboxes = target.getComponent(Hurtboxes.class);
+        for (int i = 0; i < hurtboxes.size(); i++) {
+            hurtboxes.copyWorldBounds(target, i, burstZone);
+            if (overlapsTile(graph, origin)) return true;
+            for (int j = 0; j < graph.neighborCount(origin); j++) {
+                if (overlapsTile(graph, graph.neighbor(origin, j))) return true;
+            }
         }
-        return TerrainQueries.hasLineOfSight(terrain, x, y, tx, ty);
+        return false;
+    }
+
+    private boolean overlapsTile(OpenTileGraph graph, int node) {
+        float tile = graph.tileSize();
+        float left = graph.column(node) * tile, bottom = graph.row(node) * tile;
+        return burstZone.x < left + tile && burstZone.x + burstZone.width > left
+                && burstZone.y < bottom + tile && burstZone.y + burstZone.height > bottom;
     }
 
     private void deliverExplosion(Actor source, Actor target, int damageHalves, float creatureWear) {

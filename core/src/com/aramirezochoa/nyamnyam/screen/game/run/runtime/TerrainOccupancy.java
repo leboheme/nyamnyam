@@ -15,6 +15,11 @@ public final class TerrainOccupancy implements ActorComponent {
         this.row = row;
     }
 
+    /** Tests cardinal adjacency in the collision world's bottom-up tile coordinates. */
+    public boolean isAdjacentTo(int worldColumn, int worldRow) {
+        return Math.abs(column + 1 - worldColumn) + Math.abs(room.getHeight() - row - worldRow) == 1;
+    }
+
     @Override public void onSpawn(Actor actor) {
         registration = room.occupyCell(column, row, TileType.SOLID);
     }

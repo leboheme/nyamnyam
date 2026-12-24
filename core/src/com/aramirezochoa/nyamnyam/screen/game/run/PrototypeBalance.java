@@ -35,7 +35,6 @@ public final class PrototypeBalance {
     public static final int STARTING_SODA_COUNT = 3;
     public static final int MAX_SODA_COUNT = 99;
     public static final float SODA_FUSE_SECONDS = 1.5f;
-    public static final float SODA_BLAST_RADIUS_METERS = 0.75f;
     public static final float SODA_BLAST_VISUAL_SECONDS = 0.25f;
     public static final int SODA_DAMAGE_HALVES = 1;
     public static final float SODA_CREATURE_WEAR = 12f;
