@@ -133,7 +133,7 @@ public final class BeamController implements ActorController<Actor> {
     }
 
     private void transform() {
-        float width = Constant.CANDY_DIMENSION.x, height = Constant.CANDY_DIMENSION.y;
+        float width = Constant.BUBBLE_DIMENSION.x, height = Constant.BUBBLE_DIMENSION.y;
         float x = actor.getTransform().position.x + (actor.getTransform().size.x - width) / 2f;
         float y = actor.getTransform().position.y + (actor.getTransform().size.y - height) / 2f;
         BubbleTerrain clearance = terrain.withProfile(TerrainCollisionProfile.FULL_CELL);

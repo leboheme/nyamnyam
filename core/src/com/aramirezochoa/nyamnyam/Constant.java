@@ -112,6 +112,7 @@ public class Constant {
     public static final float BEAM_DISTANCE = 200f;
 
     public static final Vector2 CANDY_DIMENSION = new Vector2(1, 1);
+    public static final Vector2 BUBBLE_DIMENSION = new Vector2(0.75f, 0.75f);
     public static final float CANDY_TIME_TO_LOOSEN = 5f;
     public static final float CANDY_VELOCITY = 40f;
 
@@ -131,7 +132,7 @@ public class Constant {
     public static final int SCORE_INTERVAL_EXTRA_LIFE = 5000;
 
     // Projectiles
-    public static final Vector2 BEAM_DIMENSION = new Vector2(1, 1);
+    public static final Vector2 BEAM_DIMENSION = new Vector2(0.25f, 0.1875f);
     public static final Vector2 HORN_DIMENSION = VECTOR_16;
     public static final float HORN_VELOCITY = -100f;
     public static final Vector2 ROCK_DIMENSION = VECTOR_24;

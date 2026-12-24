@@ -46,8 +46,8 @@ public final class BubbleCapture implements ActorComponent {
         Vector2 position = new Vector2();
 
         Rectangle body = target.getCollision().bounds;
-        float width = Constant.CANDY_DIMENSION.x;
-        float height = Constant.CANDY_DIMENSION.y;
+        float width = Constant.BUBBLE_DIMENSION.x;
+        float height = Constant.BUBBLE_DIMENSION.y;
         float x = body.x + (body.width - width) / 2f;
         float y = body.y + Math.max(0, (body.height - height) / 2f);
         if (!clearance.findFreePosition(x, y, width, height,

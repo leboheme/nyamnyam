@@ -13,7 +13,6 @@ import com.aramirezochoa.nyamnyam.screen.game.run.runtime.projectile.BeamRendere
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.projectile.ProjectileFactory;
 import com.badlogic.gdx.graphics.g2d.TextureAtlas;
 import com.badlogic.gdx.math.Rectangle;
-import com.badlogic.gdx.math.Vector2;
 
 import static com.aramirezochoa.nyamnyam.screen.game.run.PrototypeBalance.*;
 
@@ -21,7 +20,6 @@ import static com.aramirezochoa.nyamnyam.screen.game.run.PrototypeBalance.*;
 final class PlayerFireController {
     private final TextureAtlas atlas;
     private final MediaManager media;
-    private final Vector2 origin = new Vector2();
 
     PlayerFireController(TextureAtlas atlas, MediaManager media) {
         this.atlas = atlas;
@@ -33,13 +31,14 @@ final class PlayerFireController {
         BubbleTerrain terrain = new BubbleTerrain(RoomSimulationContext.currentTerrain());
         Rectangle body = player.getCollision().bounds;
         boolean right = direction != DirectionType.LEFT;
-        float fraction = right ? NYAM_SHOT_FORWARD_FRACTION : 1 - NYAM_SHOT_FORWARD_FRACTION;
         float width = Constant.BEAM_DIMENSION.x;
-        float x = body.x + body.width * fraction - width / 2f;
-        float y = body.y + (body.height - BEAM_LOGICAL_HEIGHT) / 2f;
-        float front = right ? x + width - BEAM_TERRAIN_PROBE_WIDTH : x;
-        if (terrain.findFreePosition(front, y, BEAM_TERRAIN_PROBE_WIDTH, BEAM_LOGICAL_HEIGHT,
-                0, BEAM_ORIGIN_VERTICAL_ADJUSTMENT, origin)) y = origin.y;
+        float height = Constant.BEAM_DIMENSION.y;
+        float x = body.x + (body.width - width) / 2f;
+        float y = body.y + (body.height - height) / 2f;
+        float mouthOffset = body.width * (NYAM_SHOT_FORWARD_FRACTION - 0.5f);
+        float dx = right ? mouthOffset : -mouthOffset;
+        // If the mouth is against a wall, let the first flight step resolve the hit.
+        if (terrain.canTravel(x, y, width, height, dx, 0)) x += dx;
 
         Actor beam = ProjectileFactory.beam(x, y, true, player);
         BeamRenderer renderer = new BeamRenderer(atlas, right);

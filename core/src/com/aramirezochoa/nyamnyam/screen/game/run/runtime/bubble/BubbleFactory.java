@@ -22,7 +22,7 @@ public final class BubbleFactory {
     public static Actor bubble(float x, float y, BubbleType type,
                                       TextureAtlas atlas, ActorWorld world, BubbleTerrain terrain) {
         Actor actor = new Actor();
-        actor.getTransform().set(x, y, Constant.CANDY_DIMENSION.x, Constant.CANDY_DIMENSION.y);
+        actor.getTransform().set(x, y, Constant.BUBBLE_DIMENSION.x, Constant.BUBBLE_DIMENSION.y);
         actor.getCollision().layer = CollisionLayer.FREE;
         actor.getCollision().material = RoomMaterial.REBOUND;
         actor.getCollision().terrainProfile = TerrainCollisionProfile.FULL_CELL;
@@ -47,8 +47,8 @@ public final class BubbleFactory {
 
     public static void addEmitter(ActorWorld world, RoomBubbleEmitter emitter,
                              BubbleTerrain terrain, TextureAtlas atlas) {
-        float width = Constant.CANDY_DIMENSION.x;
-        float height = Constant.CANDY_DIMENSION.y;
+        float width = Constant.BUBBLE_DIMENSION.x;
+        float height = Constant.BUBBLE_DIMENSION.y;
         int dx = emitter.direction.x, dy = emitter.direction.y;
         float cx = emitter.x + (dx == 0 ? emitter.length / 2 : 0);
         float cy = emitter.y + (dx != 0 ? emitter.length / 2 : 0);

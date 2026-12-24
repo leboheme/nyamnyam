@@ -161,9 +161,7 @@ public final class PrototypeBalance {
     public static final float NYAM_BEAM_POWER_SPEED_FACTOR = 0.2f;
 
     // Beam body and local origin adjustments; the visual frame keeps its atlas size.
-    public static final float BEAM_LOGICAL_HEIGHT = 0.5f;
     public static final float BEAM_TERRAIN_PROBE_WIDTH = 0.03125f;
-    public static final float BEAM_ORIGIN_VERTICAL_ADJUSTMENT = 0.25f;
     public static final float BUBBLE_SPAWN_ADJUSTMENT = 0.5f;
 
     // Soul combat P1: provisional feedback and separation window, independent of bubbles.

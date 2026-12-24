@@ -56,6 +56,8 @@ En Intro, comprobar que el agachado manual conserva pies y hitbox y que el rebot
 
 ## Combate, burbujas y derrota
 
+- En Intro, disparar hacia el interior con la espalda pegada a cada marco lateral. El Beam debe salir en ambos sentidos. Girarse y disparar contra el marco para comprobar que la burbuja se forma dentro de la sala. Con F10, comprobar las cajas del disparo y la burbuja. Capturar un Hopper y mantener salto para rebotar varias veces sobre él.
+
 - Comprobar la animación de disparo y la conversión de Beam en burbuja vacía. Con F10, comprobar que el área vulnerable de Nyam se atenúa durante la invulnerabilidad y vuelve a activarse después.
 - En Intro, mantener salto para rebotar varias veces sobre una misma burbuja. Soltarlo en el aire y caer encima para reventarla. Probar también el estallido al saltar desde abajo y comprobar que las criaturas libres atraviesan las burbujas sin reventarlas. Empujar una burbuja de frente por el suelo libre, comprobar el estallido al empujarla contra una pared y probar a girarse mientras sigue en contacto lateral. Comprobar que varias burbujas solapadas estallan en cadena y que una pared interrumpe la propagación.
 - Abrir `room boofs` y comprobar que Boof alterna marcha y pausa, gira ante paredes y bordes, permanece en su plataforma y hace daño por contacto. Acercarse de frente y comprobar que acelera; salir de su campo visual y comprobar que vuelve a la patrulla inmediatamente. Repetir con varios Boofs y con obstáculos entre Nyam y ellos. Capturarlo y rematarlo para comprobar que cuenta para resolver la sala.

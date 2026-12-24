@@ -246,7 +246,9 @@ El [ciclo básico de combate](GAME_DESIGN.md#p7a--ciclo-básico-de-combate) fija
 
 `TerrainCollisionProfile` ofrece tres vistas vivas de `CollisionWorld`: `FACES` conserva las caras originales, `FULL_CELL` convierte las colisiones normales en `SOLID` y las variantes SOFT en `NO_BLOCK` y `ROOM_BOUNDS` deja libre el terreno interior conservando los límites jugables. `ActorCollision.terrainProfile` vale `FACES` por defecto. `PhysicsSystem` conserva estas vistas por sala y las utiliza al resolver suelos, barridos y ocupación. `AirNavigation` usa la misma vista `FULL_CELL`. Las tres moscas y las burbujas usan ese perfil, incluidas las cargas, los impulsos y los empujes. Los actores que necesiten atravesar terreno pueden seleccionar `ROOM_BOUNDS`. Los registros dinámicos de ocupación y la revisión de colisión se consultan en la geometría original.
 
-La emisión de burbujas, la captura y la conversión de Beam comprueban que la burbuja quepa con `BubbleTerrain.withProfile(FULL_CELL)`. Al liberar un cautivo se comprueba su propio perfil de terreno. El perfil del cuerpo del Beam durante el disparo sigue siendo el de las caras originales.
+El Beam usa una caja de 0,25×0,1875 m (16×12 px) con el perfil `FACES`. `PlayerFireController.fire()` comprueba el recorrido desde el centro de Nyam hasta la boca con `BubbleTerrain.canTravel()`. Si el paso está bloqueado, el disparo sale del centro y el primer tramo de vuelo resuelve el choque.
+
+La emisión, la captura y la conversión de Beam comprueban que la burbuja estándar de 0,75×0,75 m (48×48 px) quepa con `BubbleTerrain.withProfile(FULL_CELL)`. Al liberar un cautivo se comprueba su propio perfil de terreno.
 
 `DropComponent` lleva el vuelo inicial y habilita la recogida al aterrizar. El mismo actor entra entonces en la física común como cuerpo desplazable. La factoría y el estado guardado reconstruyen ese actor en su fase de vuelo o recogida al reentrar. `PlacedArea` conserva el snapshot en `RoomState`: identificador, fase, transformada y movimiento. El registro de recompensas evaluadas por spawn se conserva cuando se sustituye el snapshot.
 
