@@ -93,12 +93,10 @@ public final class PrototypeBalance {
     public static final float FLY_NEIGHBOR_RADIUS = 0.3125f;
     public static final float FLY_SEPARATION_FACTOR = 0.65f;
     public static final float FLY_TILE_POINT_SPREAD = 0.75f;
-    public static final float MOSQUITO_FLY_SPEED = FLY_GREEN_SPEED * 1.2f;
-    public static final float MOSQUITO_CHARGE_SPEED = 2.34375f;
-    public static final float MOSQUITO_ATTACK_RANGE_METERS = 1f;
-    public static final float MOSQUITO_ATTACK_COOLDOWN_SECONDS = 1f;
-    public static final float MOSQUITO_WARNING_SECONDS = 0.3f;
-    public static final float MOSQUITO_CHARGE_SECONDS = 0.55f;
+    public static final float MOSQUITO_LEADER_SPEED = FLY_GREEN_SPEED * 1.2f;
+    public static final float MOSQUITO_ORBIT_SPEED = MOSQUITO_LEADER_SPEED * 3;
+    public static final float MOSQUITO_ORBIT_RADIUS = 0.5f;
+    public static final float MOSQUITO_ORBIT_RADIANS_PER_SECOND = 2.25f;
 
     // Health is stored in half teeth: 1 unit = 0.5 tooth. Normal containers reserve whole spaces.
     public static final int STARTING_TOOTH_CONTAINERS = 3;

@@ -15,7 +15,6 @@ import static com.aramirezochoa.nyamnyam.Constant.WORLD_PIXELS_PER_METER;
 import static com.aramirezochoa.nyamnyam.screen.game.run.PrototypeBalance.BANQUI_LANDING_PAUSE_SECONDS;
 import static com.aramirezochoa.nyamnyam.screen.game.run.PrototypeBalance.FOLL_SHOT_WARNING_SECONDS;
 import static com.aramirezochoa.nyamnyam.screen.game.run.PrototypeBalance.FOLL_SHOT_RECOVERY_SECONDS;
-import static com.aramirezochoa.nyamnyam.screen.game.run.PrototypeBalance.MOSQUITO_WARNING_SECONDS;
 
 /** Plays the creature's authored poses using its resolved action and direction. */
 final class CreatureSpriteRenderer implements ActorComponent, CreaturePresentationRenderer.Sprite {
@@ -72,11 +71,7 @@ final class CreatureSpriteRenderer implements ActorComponent, CreaturePresentati
             case RUSH, CHARGE -> 0.05f;
             default -> 0.1f;
         } : 0.1f;
-        if (fly) frameSeconds = switch (pose) {
-            case WARN -> MOSQUITO_WARNING_SECONDS / clip.size;
-            case CHARGE -> 0.035f;
-            default -> 0.05f;
-        };
+        if (fly) frameSeconds = 0.05f;
         if (banqui && pose == Pose.RECOVER) {
             frameSeconds = BANQUI_LANDING_PAUSE_SECONDS / clip.size;
         }

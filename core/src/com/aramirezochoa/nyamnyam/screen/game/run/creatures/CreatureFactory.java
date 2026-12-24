@@ -61,10 +61,12 @@ public final class CreatureFactory {
             }
             case FLY_BLACK, FLY_GREEN, FLY_RED -> {
                 actor.getCollision().terrainProfile = TerrainCollisionProfile.FULL_CELL;
-                actor.addComponent(new AirRecoveryComponent(type != CreatureType.FLY_BLACK));
+                if (type != CreatureType.FLY_RED) {
+                    actor.addComponent(new AirRecoveryComponent(type != CreatureType.FLY_BLACK));
+                }
                 actor.addComponent(Hurtboxes.body());
                 actor.getIntentComponent().getIntent().facing = facing;
-                CreatureBrain brain = type == CreatureType.FLY_RED ? new MosquitoBrain()
+                CreatureBrain brain = type == CreatureType.FLY_RED ? new MosquitoBrain(joinRedSwarm(world, actor))
                         : new FlyBrain(type == CreatureType.FLY_GREEN);
                 CreatureAction initial = type == CreatureType.FLY_BLACK ? CreatureAction.THINK : CreatureAction.FLY;
                 actor.addComponent(new CreatureBehaviorComponent(new FSMCreature(actor, initial, null, brain)));
@@ -110,6 +112,20 @@ public final class CreatureFactory {
         }
         actor.syncCollisionBounds();
         return actor;
+    }
+
+    private static RedFlySwarm joinRedSwarm(ActorWorld world, Actor member) {
+        RedFlySwarm swarm = null;
+        for (Actor actor : world.getActors()) {
+            RedFlySwarmMember other = actor.getComponent(RedFlySwarmMember.class);
+            if (other != null && !actor.getLifecycle().isRemovalRequested()) {
+                swarm = other.getSwarm();
+                break;
+            }
+        }
+        if (swarm == null) swarm = new RedFlySwarm();
+        member.addComponent(new RedFlySwarmMember(swarm, member));
+        return swarm;
     }
 
     private static void addVision(Actor actor, CollisionWorld terrain, DirectionType facing,
