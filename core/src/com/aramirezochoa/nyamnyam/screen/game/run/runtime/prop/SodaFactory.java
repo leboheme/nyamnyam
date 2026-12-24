@@ -19,6 +19,8 @@ public final class SodaFactory {
         actor.getCollision().displaceable = true;
         actor.getCollision().terrainProfile = TerrainCollisionProfile.FULL_CELL;
         actor.getMotion().affectedByGravity = true;
+        actor.getMotion().pushVelocityFactor = SODA_PUSH_VELOCITY_FACTOR;
+        actor.getMotion().terrainFrictionFactor = SODA_TERRAIN_FRICTION_FACTOR;
         SodaComponent soda = actor.addComponent(new SodaComponent(atlas, media));
         actor.setRenderer(soda);
         actor.syncCollisionBounds();

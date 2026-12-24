@@ -9,6 +9,8 @@ public final class Motion {
     public final Vector2 velocity = new Vector2();
     public final Vector2 acceleration = new Vector2();
     public final Vector2 inertia = new Vector2();
+    public float terrainFrictionFactor = 1f;
+    public float pushVelocityFactor;
     public boolean affectedByGravity;
     public boolean grounded;
     boolean groundedOnPlatform;
@@ -41,8 +43,9 @@ public final class Motion {
 
     public void finishStep(float deltaTime) {
         float oldX = inertia.x, oldY = inertia.y;
-        if (contactY) inertia.x = approachZero(inertia.x, TILE_INERTIA_FRICTION * deltaTime);
-        if (contactX) inertia.y = approachZero(inertia.y, TILE_INERTIA_FRICTION * deltaTime);
+        float friction = TILE_INERTIA_FRICTION * terrainFrictionFactor * deltaTime;
+        if (contactY) inertia.x = approachZero(inertia.x, friction);
+        if (contactX) inertia.y = approachZero(inertia.y, friction);
         velocity.add(inertia.x - oldX, inertia.y - oldY);
     }
 

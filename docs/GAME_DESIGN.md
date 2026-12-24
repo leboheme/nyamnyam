@@ -250,7 +250,7 @@ Tipos: pasivas permanentes, pasivas temporales y activas recargables, preparadas
 
 Los objetos sueltos (`FREE`) caen y chocan entre sí. Los pickups con efecto condicionado permanecen si no pueden aplicarse. El protagonista atraviesa los objetos no recogibles desplazándolos gradualmente, sin usarlos como plataformas ni quedar bloqueado. Los enemigos ignoran los objetos sueltos.
 
-Los objetos anclados (`ANCHORED`) conservan su posición relativa a un soporte, como un pedestal o un cofre. No se empujan por separado: si el soporte se mueve, se mueven con él. Un objeto anclado que no se pueda recoger bloquea al protagonista. Esta categoría tiene soporte de colisión, pero todavía no hay contenido de pedestales o cofres. Los refrescos colocados (`BOMB`) caen, se desplazan al empujarlos con Nyam y se separan de otros objetos desplazables.
+Los objetos anclados (`ANCHORED`) conservan su posición relativa a un soporte, como un pedestal o un cofre. No se empujan por separado: si el soporte se mueve, se mueven con él. Un objeto anclado que no se pueda recoger bloquea al protagonista. Esta categoría tiene soporte de colisión, pero todavía no hay contenido de pedestales o cofres. Los refrescos colocados (`BOMB`) caen y se separan de otros objetos desplazables. Al empujarlos, Nyam les transmite 1,35 veces su velocidad horizontal hasta un máximo de 5,625 m/s. Un empujón más lento en la misma dirección conserva el impulso que ya lleva la lata. La lata conserva el impulso al salir por un borde y se frena al tocar suelo o se detiene contra una pared.
 
 Calidad/tier numérico ascendente, inicialmente 0–2 (el kit básico usa sobre todo 0–1); escalable sin nombres de categoría rígidos.
 

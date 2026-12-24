@@ -129,6 +129,7 @@ public final class PhysicsSystem {
         Rectangle body = item.getCollision().bounds;
         float offset = body.x + body.width / 2 - (source.x + source.width / 2);
         float speed = player.getMotion().velocity.x;
+        Motion motion = item.getMotion();
         float direction = Math.abs(offset) > COLLISION_EPSILON ? Math.signum(offset) : speed < 0 ? -1 : 1;
         float overlap = direction > 0 ? source.x + source.width - body.x : body.x + body.width - source.x;
         float distance = Math.min(overlap + COLLISION_EPSILON, FREE_CONTACT_SEPARATION_SPEED * deltaTime);
@@ -137,7 +138,19 @@ public final class PhysicsSystem {
         for (int i = 0; i < steps; i++) {
             float fraction = movementFraction(item, body, dx, 0);
             move(item, dx * fraction, 0);
-            if (fraction < 1) break;
+            if (fraction < 1) {
+                if (motion.pushVelocityFactor > 0) {
+                    motion.velocity.x = 0;
+                    motion.contactTiles(true, false);
+                }
+                return;
+            }
+        }
+        // A slower push during braking must not cancel the impulse already given to the item.
+        if (motion.pushVelocityFactor > 0 && speed * direction > 0) {
+            float pushSpeed = Math.min(Math.abs(speed) * motion.pushVelocityFactor, FREE_CONTACT_SEPARATION_SPEED);
+            motion.inertia.x = direction * Math.max(pushSpeed, motion.inertia.x * direction);
+            motion.velocity.x = motion.inertia.x;
         }
     }
 

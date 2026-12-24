@@ -28,7 +28,7 @@ El tránsito de [P6.D](GAME_DESIGN.md#p6d--portales-dentro-de-una-sala) dedica 0
 
 ### Movimiento propio e inercia compartida
 
-`Motion` guarda velocidad efectiva e inercia en cada actor. `setMovementX` combina el movimiento que pide el motor con la inercia horizontal. La gravedad actúa sobre la velocidad efectiva y reduce la inercia vertical de sentido opuesto. La física cancela la inercia normal al bloquear un eje contra terreno y aplica roce a la tangencial. Los snapshots de drops guardan ambas componentes.
+`Motion` guarda velocidad efectiva e inercia en cada actor. `setMovementX` combina el movimiento que pide el motor con la inercia horizontal. La gravedad actúa sobre la velocidad efectiva y reduce la inercia vertical de sentido opuesto. La física cancela la inercia normal al bloquear un eje contra terreno y aplica roce a la tangencial. Los snapshots de drops guardan ambas componentes. El roce de terreno se multiplica por `Motion.terrainFrictionFactor` (1 por defecto, 0,32 para la lata). `PhysicsSystem.pushDisplaceableActor()` transmite la velocidad horizontal según `Motion.pushVelocityFactor` cuando Nyam empuja el objeto en esa dirección. `PlayerMotor` usa `GroundMovement` para el movimiento propio de Nyam, con 0,14 s de frenado al soltar la dirección en suelo, 0,04 s al invertirla y respuesta inmediata en el aire.
 
 ### Organización de fuentes y entorno del área
 

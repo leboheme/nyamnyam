@@ -19,6 +19,7 @@ import static com.aramirezochoa.nyamnyam.screen.game.run.PrototypeBalance.NYAM_E
 import static com.aramirezochoa.nyamnyam.screen.game.run.PrototypeBalance.NYAM_GROUND_ACCELERATION_SECONDS;
 import static com.aramirezochoa.nyamnyam.screen.game.run.PrototypeBalance.NYAM_GROUND_BRAKING_SECONDS;
 import static com.aramirezochoa.nyamnyam.screen.game.run.PrototypeBalance.NYAM_GROUND_JUMP_APEX_METERS;
+import static com.aramirezochoa.nyamnyam.screen.game.run.PrototypeBalance.NYAM_GROUND_TURN_SECONDS;
 import static com.aramirezochoa.nyamnyam.screen.game.run.PrototypeBalance.NYAM_LOGICAL_HEIGHT;
 import static com.aramirezochoa.nyamnyam.screen.game.run.PrototypeBalance.NYAM_REBOUND_JUMP_APEX_METERS;
 import static com.aramirezochoa.nyamnyam.screen.game.run.PrototypeBalance.ROOM_RUNTIME_GRAVITY;
@@ -66,6 +67,8 @@ public final class PlayerMotor implements Rebound {
 
     private static final GroundMovement GROUND_MOVEMENT =
             new GroundMovement(NYAM_GROUND_ACCELERATION_SECONDS, NYAM_GROUND_BRAKING_SECONDS);
+    private static final GroundMovement GROUND_TURN =
+            new GroundMovement(NYAM_GROUND_ACCELERATION_SECONDS, NYAM_GROUND_TURN_SECONDS);
 
     @Override public void update(float deltaTime, Actor actor) {
         if (actor.getComponent(PlayerComponent.class).isDefeated()) {
@@ -102,7 +105,8 @@ public final class PlayerMotor implements Rebound {
         float targetMovement = intent.horizontal * maxMovement;
         if (motion.grounded) {
             float currentMovement = motion.velocity.x - motion.inertia.x;
-            targetMovement = GROUND_MOVEMENT.approach(currentMovement, targetMovement, maxMovement, deltaTime);
+            GroundMovement movement = currentMovement * targetMovement < 0 ? GROUND_TURN : GROUND_MOVEMENT;
+            targetMovement = movement.approach(currentMovement, targetMovement, maxMovement, deltaTime);
         }
         motion.setMovementX(targetMovement);
         jumpHeld = intent.jump;

@@ -34,6 +34,8 @@ public final class PrototypeBalance {
 
     public static final int STARTING_SODA_COUNT = 3;
     public static final int MAX_SODA_COUNT = 99;
+    public static final float SODA_TERRAIN_FRICTION_FACTOR = 0.32f;
+    public static final float SODA_PUSH_VELOCITY_FACTOR = 1.35f;
     public static final float SODA_FUSE_SECONDS = 1.5f;
     public static final float SODA_BLAST_VISUAL_SECONDS = 0.25f;
     public static final int SODA_DAMAGE_HALVES = 1;
@@ -146,7 +148,8 @@ public final class PrototypeBalance {
     // Minimum horizontal movement speed at Speed 0.
     public static final float NYAM_BASE_MOVE_METERS_PER_SECOND = 3f;
     public static final float NYAM_GROUND_ACCELERATION_SECONDS = 0.085f;
-    public static final float NYAM_GROUND_BRAKING_SECONDS = 0.04f;
+    public static final float NYAM_GROUND_BRAKING_SECONDS = 0.14f;
+    public static final float NYAM_GROUND_TURN_SECONDS = 0.04f;
     // Nyam's shot origin, reflected horizontally with facing direction.
     public static final float NYAM_SHOT_FORWARD_FRACTION = 0.8f;
 
