@@ -32,6 +32,8 @@ final class ChargeState implements ActorBehaviorState<Actor, CreatureAction> {
 
     @Override public ActorStateSignal update(float dt) {
         if (remaining <= 0 || !hasRequiredFooting()) return ActorStateSignal.COMPLETE;
+        // The warning ends at rest. Only check the result after a charge step has run.
+        if (remaining < duration && actor.getMotion().velocity.x == 0) return ActorStateSignal.COMPLETE;
         Intent intent = actor.getIntentComponent().getIntent();
         float step = actor.getComponent(CreatureComponent.class).getWalkSpeed() * speedFactor * dt;
         if (AiQueries.hasWallAhead(actor, intent.facing, step)) return ActorStateSignal.COMPLETE;

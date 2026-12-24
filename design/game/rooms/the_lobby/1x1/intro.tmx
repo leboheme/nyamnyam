@@ -74,7 +74,7 @@
  </objectgroup>
  <group id="2" name="content">
   <objectgroup id="3" name="0">
-   <object id="1" gid="59" x="320" y="384" width="32" height="32"/>
+   <object id="1" gid="59" x="352" y="128" width="32" height="32"/>
   </objectgroup>
  </group>
  <group id="12" name="fg_props">

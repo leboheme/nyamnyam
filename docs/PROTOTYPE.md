@@ -335,6 +335,8 @@ comportamiento previo de Walker X. Los valores y la integración se describen en
 
 En memoria se comprobó el impacto único sobre dos tiles, la exclusión de diagonales, la apertura de una ruta al retirar un panel y la ausencia de impactos con origen en TOP. En partida, comprobar que el estallido se centra en la tile de la lata y que la cruz se corta ante una plataforma.
 
+En memoria, Walker B y Walker X alcanzaron la lata en carga y pasaron a recuperación sin desplazarla. Una lata en movimiento se detuvo contra un cuerpo terrestre y atravesó uno sin gravedad. En partida, probar el bloqueo en ambos sentidos, saltar por encima de la lata y comprobar que las burbujas la atraviesan.
+
 Pendiente verificar jugando el contador bajo los dientes y el pickup de `spawn 10`,
 colocar con E en suelo y aire, empujar una lata desde una plataforma, observar
 la agitación y espuma, recibir daño con Nyam y romper los paneles de Intro.

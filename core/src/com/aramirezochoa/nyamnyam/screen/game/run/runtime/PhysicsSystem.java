@@ -342,15 +342,48 @@ public final class PhysicsSystem {
     }
 
     private float movementFraction(Actor actor, Rectangle bounds, float dx, float dy) {
-        if (canOccupy(actor, bounds, dx, dy)) return 1;
+        float limit = dx == 0 ? 1 : horizontalContactFraction(actor, bounds, dx);
+        if (canOccupy(actor, bounds, dx * limit, dy)) return limit;
         float allowed = 0;
-        float blocked = 1;
+        float blocked = limit;
         for (int i = 0; i < 16; i++) {
             float middle = (allowed + blocked) / 2;
             if (canOccupy(actor, bounds, dx * middle, dy * middle)) allowed = middle;
             else blocked = middle;
         }
         return allowed;
+    }
+
+    /** Lateral contact stops both a walking creature and a sliding bomb at the other body's edge. */
+    private float horizontalContactFraction(Actor actor, Rectangle bounds, float dx) {
+        boolean bomb = isDisplaceableBomb(actor);
+        if (!bomb && !isGroundCreature(actor)) return 1;
+
+        float distance = Math.abs(dx);
+        Array<Actor> actors = world.getActors();
+        for (int i = 0; i < actors.size; i++) {
+            Actor other = actors.get(i);
+            if (!canContact(other) || !(bomb ? isGroundCreature(other) : isDisplaceableBomb(other))) continue;
+            Rectangle obstacle = other.getCollision().bounds;
+            if (bounds.y + bounds.height <= obstacle.y + COLLISION_EPSILON
+                    || obstacle.y + obstacle.height <= bounds.y + COLLISION_EPSILON) continue;
+
+            // A can placed inside an enemy must still allow the two bodies to separate.
+            float offset = obstacle.x + obstacle.width / 2 - (bounds.x + bounds.width / 2);
+            if (offset * dx <= 0) continue;
+            float gap = dx > 0 ? obstacle.x - (bounds.x + bounds.width)
+                    : bounds.x - (obstacle.x + obstacle.width);
+            distance = Math.min(distance, Math.max(0, gap));
+        }
+        return distance / Math.abs(dx);
+    }
+
+    private boolean isDisplaceableBomb(Actor actor) {
+        return actor.getCollision().layer == CollisionLayer.BOMB && actor.getCollision().displaceable;
+    }
+
+    private boolean isGroundCreature(Actor actor) {
+        return actor.getCollision().layer == CollisionLayer.ENEMY && actor.getMotion().affectedByGravity;
     }
 
     private boolean canOccupy(Actor actor, Rectangle bounds, float dx, float dy) {

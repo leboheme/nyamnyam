@@ -6,7 +6,7 @@ import com.aramirezochoa.nyamnyam.screen.game.run.ai.AiQueries;
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.Actor;
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.Intent;
 
-/** Moves the practice dummy between the room's walls. */
+/** Patrols the practice dummy between walls and platform edges. */
 final class DummyPatrol implements CreatureBrain {
     private DirectionType direction;
 
@@ -21,11 +21,21 @@ final class DummyPatrol implements CreatureBrain {
     @Override public void update(Actor actor, ActorStateMachine<Actor, CreatureAction> states,
                                  float deltaTime) {
         float step = actor.getComponent(CreatureComponent.class).getWalkSpeed() * deltaTime;
-        if (AiQueries.hasWallAhead(actor, direction, step)) {
-            direction = direction.flip();
-        }
         Intent intent = actor.getIntentComponent().getIntent();
+        if (blocked(actor, direction, step)) {
+            DirectionType opposite = direction.flip();
+            if (blocked(actor, opposite, step)) {
+                intent.horizontal = 0;
+                return;
+            }
+            direction = opposite;
+        }
         intent.facing = direction;
         intent.horizontal = direction == DirectionType.RIGHT ? 1 : -1;
+    }
+
+    private boolean blocked(Actor actor, DirectionType direction, float step) {
+        return AiQueries.hasWallAhead(actor, direction, step)
+                || (actor.getMotion().grounded && !AiQueries.hasGroundAhead(actor, direction, step));
     }
 }
