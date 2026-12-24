@@ -3,6 +3,7 @@ package com.aramirezochoa.nyamnyam.screen.game.run.runtime.prop;
 import com.aramirezochoa.nyamnyam.media.MediaManager;
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.Actor;
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.CollisionLayer;
+import com.aramirezochoa.nyamnyam.screen.game.room.TerrainCollisionProfile;
 import com.badlogic.gdx.graphics.g2d.TextureAtlas;
 
 import static com.aramirezochoa.nyamnyam.screen.game.run.PrototypeBalance.*;
@@ -16,6 +17,7 @@ public final class SodaFactory {
         actor.getTransform().set(x, y, SODA_BODY_WIDTH, SODA_BODY_HEIGHT);
         actor.getCollision().layer = CollisionLayer.BOMB;
         actor.getCollision().displaceable = true;
+        actor.getCollision().terrainProfile = TerrainCollisionProfile.FULL_CELL;
         actor.getMotion().affectedByGravity = true;
         SodaComponent soda = actor.addComponent(new SodaComponent(atlas, media));
         actor.setRenderer(soda);

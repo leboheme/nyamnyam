@@ -39,14 +39,19 @@ public final class EffectFactory {
         Rectangle bounds = source.getCollision().bounds;
         float x = bounds.x + bounds.width / 2;
         float y = bounds.y + bounds.height / 2;
+        addExplosionVisual(x, y, radius, duration);
+        RoomSimulationContext.currentCombat().resolveExplosion(source, x, y, radius, damageHalves,
+                creatureWear, blockedByTerrain);
+    }
+
+    /** Places the explosion animation without applying any combat effects. */
+    public static void addExplosionVisual(float x, float y, float radius, float duration) {
         Actor actor = new Actor();
         actor.getTransform().set(x - radius, y - radius, radius * 2, radius * 2);
         actor.getCollision().active = false;
         actor.addComponent(new Explosion(duration));
         actor.setRenderer(new ExplosionRenderer());
         RoomSimulationContext.currentWorld().add(actor);
-        RoomSimulationContext.currentCombat().resolveExplosion(source, x, y, radius, damageHalves,
-                creatureWear, blockedByTerrain);
     }
 
     /** Copies presentation and geometry into a visual actor that only collides with terrain. */

@@ -7,6 +7,7 @@ import com.aramirezochoa.nyamnyam.screen.game.room.RoomCollisionWorld;
 import com.aramirezochoa.nyamnyam.screen.game.room.RoomEnemySpawn;
 import com.aramirezochoa.nyamnyam.screen.game.room.RoomInstance;
 import com.aramirezochoa.nyamnyam.screen.game.room.TerrainQueries;
+import com.aramirezochoa.nyamnyam.screen.game.room.TerrainCollisionProfile;
 import com.aramirezochoa.nyamnyam.screen.game.room.terrain.RoomPlatformMap;
 import com.aramirezochoa.nyamnyam.screen.game.run.actor.PlayerInput;
 import com.aramirezochoa.nyamnyam.screen.game.run.actor.DirectionType;
@@ -182,23 +183,24 @@ final class RoomRuntime {
     private void placeSoda() {
         if (health.isDefeated() || !player.getCollision().active || runState.getSodaCount() == 0
                 || physicsSystem.getPortals().isInTransit(player)) return;
+        var sodaTerrain = TerrainCollisionProfile.FULL_CELL.view(collisionWorld);
         var bounds = player.getCollision().bounds;
         float centerX = bounds.x + (bounds.width - SODA_BODY_WIDTH) / 2;
         float y = bounds.y;
-        if (!TerrainQueries.isAreaClear(collisionWorld, centerX, y, SODA_BODY_WIDTH, SODA_BODY_HEIGHT)) return;
+        if (!TerrainQueries.isAreaClear(sodaTerrain, centerX, y, SODA_BODY_WIDTH, SODA_BODY_HEIGHT)) return;
 
         boolean facingLeft = player.getIntentComponent().getIntent().facing == DirectionType.LEFT;
         float direction = facingLeft ? -1 : 1;
         float offset = (bounds.width + SODA_BODY_WIDTH) / 2;
         float x = centerX + direction * offset;
-        if (!TerrainQueries.isAreaClear(collisionWorld, Math.min(centerX, x), y,
+        if (!TerrainQueries.isAreaClear(sodaTerrain, Math.min(centerX, x), y,
                 SODA_BODY_WIDTH + offset, SODA_BODY_HEIGHT)) {
             // Near a wall, place as far forward as clearance permits, without crossing it.
             float clear = 0, blocked = offset;
             for (int i = 0; i < 8; i++) {
                 float distance = (clear + blocked) / 2;
                 float left = Math.min(centerX, centerX + direction * distance);
-                if (TerrainQueries.isAreaClear(collisionWorld, left, y,
+                if (TerrainQueries.isAreaClear(sodaTerrain, left, y,
                         SODA_BODY_WIDTH + distance, SODA_BODY_HEIGHT)) clear = distance;
                 else blocked = distance;
             }

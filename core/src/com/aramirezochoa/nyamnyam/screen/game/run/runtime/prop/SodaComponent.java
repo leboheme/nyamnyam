@@ -4,11 +4,13 @@ import com.aramirezochoa.nyamnyam.media.MediaManager;
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.Actor;
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.ActorComponent;
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.Renderer;
+import com.aramirezochoa.nyamnyam.screen.game.run.runtime.RoomSimulationContext;
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.Transform;
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.effect.EffectFactory;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.graphics.g2d.TextureAtlas;
 import com.badlogic.gdx.graphics.g2d.TextureAtlas.AtlasRegion;
+import com.badlogic.gdx.math.MathUtils;
 import com.badlogic.gdx.utils.Array;
 
 import static com.aramirezochoa.nyamnyam.screen.game.run.PrototypeBalance.*;
@@ -29,8 +31,17 @@ final class SodaComponent implements ActorComponent, Renderer {
     @Override public void update(float deltaTime, Actor actor) {
         elapsed += deltaTime;
         if (elapsed < SODA_FUSE_SECONDS) return;
-        EffectFactory.detonate(actor, SODA_BLAST_RADIUS_METERS, SODA_DAMAGE_HALVES,
-                SODA_BLAST_VISUAL_SECONDS, SODA_CREATURE_WEAR, true);
+        var terrain = RoomSimulationContext.currentTerrain();
+        var bounds = actor.getCollision().bounds;
+        float x = bounds.x + bounds.width / 2;
+        float y = bounds.y + bounds.height / 2;
+        float tileSize = terrain.getTileSize();
+        if (terrain.blocksSight(MathUtils.floor(x / tileSize), MathUtils.floor(y / tileSize))) {
+            EffectFactory.addExplosionVisual(x, y, SODA_BLAST_RADIUS_METERS, SODA_BLAST_VISUAL_SECONDS);
+        } else {
+            EffectFactory.detonate(actor, SODA_BLAST_RADIUS_METERS, SODA_DAMAGE_HALVES,
+                    SODA_BLAST_VISUAL_SECONDS, SODA_CREATURE_WEAR, true);
+        }
         media.playSound(MediaManager.SOUND_EXPLOSION);
         actor.getLifecycle().requestRemoval();
     }
