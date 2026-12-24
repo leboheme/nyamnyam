@@ -5,6 +5,7 @@ import com.aramirezochoa.nyamnyam.screen.game.run.RunSurvivalService;
 import com.aramirezochoa.nyamnyam.screen.game.run.actor.DirectionType;
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.bubble.BubbleComponent;
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.player.PlayerComponent;
+import com.aramirezochoa.nyamnyam.screen.game.run.runtime.projectile.ProjectileComponent;
 import com.badlogic.gdx.math.MathUtils;
 import com.badlogic.gdx.math.Rectangle;
 import com.badlogic.gdx.utils.Array;
@@ -46,6 +47,15 @@ public final class CombatSystem {
             }
         }
         return accepted;
+    }
+
+    /** Delivers an overlapping projectile to a receiver on a different damage layer. */
+    boolean resolveProjectileImpact(Actor projectile, Actor target) {
+        ProjectileComponent shot = projectile.getComponent(ProjectileComponent.class);
+        DamageLayer targetLayer = target.getComponent(DamageLayer.class);
+        if (targetLayer == null || targetLayer == shot.getDamageLayer()) return false;
+        ProjectileReceiver receiver = target.getComponent(ProjectileReceiver.class);
+        return receiver != null && receiver.onProjectileHit(target, projectile);
     }
 
     /** Resolves body contact at the current position using the target's active hurtboxes. */

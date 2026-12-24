@@ -15,6 +15,11 @@ public final class AttackComponent implements ActorComponent {
     private int maxContacts;
     private BiPredicate<Actor, Actor> deliver;
 
+    public void activateProjectile(DirectionType direction) {
+        activate(CombatShape.body(), direction, target -> true, 1, (projectile, target) ->
+                RoomSimulationContext.currentCombat().resolveProjectileImpact(projectile, target));
+    }
+
     public void activate(CombatShape shape, DirectionType direction, Predicate<Actor> filter,
                          int maxContacts, int damageHalves) {
         activate(shape, direction, filter, maxContacts, (attacker, target) ->
@@ -38,8 +43,9 @@ public final class AttackComponent implements ActorComponent {
     float minOverlap() { return shape.minOverlap(); }
 
     boolean deliverContact(Actor source, Actor target) {
+        if (!deliver.test(source, target)) return false;
         contacted.add(target);
-        return deliver.test(source, target);
+        return true;
     }
 
     public int contactCount() { return contacted.size; }

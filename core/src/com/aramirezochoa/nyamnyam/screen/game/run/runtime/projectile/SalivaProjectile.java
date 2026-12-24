@@ -6,11 +6,8 @@ import com.aramirezochoa.nyamnyam.screen.game.run.runtime.Actor;
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.ActorComponent;
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.ActorWorld;
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.AttackComponent;
-import com.aramirezochoa.nyamnyam.screen.game.run.runtime.CollisionLayer;
-import com.aramirezochoa.nyamnyam.screen.game.run.runtime.CombatShape;
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.Renderer;
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.RoomSimulationContext;
-import com.aramirezochoa.nyamnyam.screen.game.run.runtime.player.PlayerComponent;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.graphics.g2d.TextureAtlas;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
@@ -40,8 +37,7 @@ public final class SalivaProjectile implements ActorComponent, Renderer {
         }
         projectile = actor.getComponent(ProjectileComponent.class);
         attack = actor.addComponent(new AttackComponent());
-        attack.activate(CombatShape.body(), direction, target -> target.getComponent(PlayerComponent.class) != null,
-                1, BASIC_ENEMY_DAMAGE_HALVES);
+        attack.activateProjectile(direction);
     }
 
     public static void spawn(Actor shooter, ActorWorld world, BubbleTerrain terrain, TextureAtlas atlas) {
@@ -52,8 +48,7 @@ public final class SalivaProjectile implements ActorComponent, Renderer {
         float y = body.y + (body.height - FOLL_SHOT_HEIGHT) / 2;
         if (!terrain.canOccupy(x, y, FOLL_SHOT_WIDTH, FOLL_SHOT_HEIGHT)) return;
         Actor actor = ProjectileFactory.projectile(ProjectileType.SALIVA, x, y,
-                FOLL_SHOT_WIDTH, FOLL_SHOT_HEIGHT, false, shooter);
-        actor.getCollision().layer = CollisionLayer.NONE;
+                FOLL_SHOT_WIDTH, FOLL_SHOT_HEIGHT, shooter, BASIC_ENEMY_DAMAGE_HALVES, 0, null);
         SalivaProjectile component = actor.addComponent(new SalivaProjectile(actor, terrain, direction, atlas));
         if (atlas != null) actor.setRenderer(component);
         world.add(actor);
@@ -75,7 +70,7 @@ public final class SalivaProjectile implements ActorComponent, Renderer {
         int steps = Math.max(1, (int) Math.ceil(Math.abs(dx) / ROOM_PHYSICS_MAX_MOVEMENT_STEP));
         float step = dx / steps;
         for (int i = 0; i < steps; i++) {
-            if (hitPlayer(actor)) return;
+            if (contactTarget(actor)) return;
             Rectangle bounds = actor.getCollision().bounds;
             if (!terrain.canTravel(bounds.x, bounds.y, bounds.width, bounds.height, step, 0)) {
                 startImpact(actor);
@@ -84,11 +79,11 @@ public final class SalivaProjectile implements ActorComponent, Renderer {
             actor.getTransform().position.x += step;
             actor.syncCollisionBounds();
             projectile.advance(Math.abs(step), duration / steps);
-            if (hitPlayer(actor)) return;
+            if (contactTarget(actor)) return;
         }
     }
 
-    private boolean hitPlayer(Actor actor) {
+    private boolean contactTarget(Actor actor) {
         RoomSimulationContext.currentCombat().resolveAttack(actor, attack);
         if (attack.contactCount() == 0) return false;
         startImpact(actor);

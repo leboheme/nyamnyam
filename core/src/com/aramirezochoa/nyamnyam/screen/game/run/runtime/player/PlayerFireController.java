@@ -40,11 +40,11 @@ final class PlayerFireController {
         // If the mouth is against a wall, let the first flight step resolve the hit.
         if (terrain.canTravel(x, y, width, height, dx, 0)) x += dx;
 
-        Actor beam = ProjectileFactory.beam(x, y, true, player);
+        Actor beam = ProjectileFactory.beam(x, y, player, damage, atlas);
         BeamRenderer renderer = new BeamRenderer(atlas, right);
         beam.setRenderer(renderer);
         ActorBehaviorComponent.attach(beam, new BeamController(world, terrain,
-                atlas, media, right ? 1 : -1, range, damage, speed, renderer));
+                atlas, media, right ? 1 : -1, range, speed, renderer));
         world.add(beam);
         player.getComponent(PlayerRenderer.class).showShot();
         media.playSound(MediaManager.SOUND_SHOT);

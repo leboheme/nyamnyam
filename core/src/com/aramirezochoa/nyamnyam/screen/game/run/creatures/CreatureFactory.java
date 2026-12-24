@@ -12,6 +12,7 @@ import com.aramirezochoa.nyamnyam.screen.game.run.runtime.AirRecoveryComponent;
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.CollisionLayer;
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.CombatComponent;
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.CombatShape;
+import com.aramirezochoa.nyamnyam.screen.game.run.runtime.DamageLayer;
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.GroundMovement;
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.Hurtboxes;
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.IntentComponent;
@@ -35,6 +36,7 @@ public final class CreatureFactory {
         boolean fly = type == CreatureType.FLY_BLACK || type == CreatureType.FLY_GREEN || type == CreatureType.FLY_RED;
         actor.getMotion().affectedByGravity = !fly;
         actor.addComponent(new CreatureComponent(type, layoutSpawnIndex));
+        actor.addComponent(DamageLayer.CREATURE);
         if (!fly) actor.addComponent(new GroundMovement(CREATURE_GROUND_ACCELERATION_SECONDS,
                 CREATURE_GROUND_BRAKING_SECONDS));
         actor.addComponent(new IntentComponent());

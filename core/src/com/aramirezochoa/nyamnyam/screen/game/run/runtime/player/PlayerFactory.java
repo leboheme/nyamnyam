@@ -6,6 +6,7 @@ import com.aramirezochoa.nyamnyam.screen.game.run.RunState;
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.Actor;
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.ActorBehaviorComponent;
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.CollisionLayer;
+import com.aramirezochoa.nyamnyam.screen.game.run.runtime.DamageLayer;
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.Hurtboxes;
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.IntentComponent;
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.bubble.BubbleInteraction;
@@ -27,6 +28,7 @@ public final class PlayerFactory {
         actor.getCollision().layer = CollisionLayer.PLAYER;
         actor.getMotion().affectedByGravity = true;
         actor.addComponent(new PlayerComponent(stats));
+        actor.addComponent(DamageLayer.PLAYER);
         actor.addComponent(Hurtboxes.body(owner -> owner.getComponent(PlayerComponent.class).canReceiveHit()));
         actor.addComponent(new IntentComponent());
         actor.addComponent(new BubbleInteraction(new Rectangle(0, 0, 1, 1),

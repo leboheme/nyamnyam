@@ -6,14 +6,10 @@ import com.aramirezochoa.nyamnyam.screen.game.room.TerrainCollisionProfile;
 import com.aramirezochoa.nyamnyam.screen.game.run.BubbleTerrain;
 import com.aramirezochoa.nyamnyam.screen.game.run.actor.ActorController;
 import com.aramirezochoa.nyamnyam.screen.game.run.actor.DirectionType;
-import com.aramirezochoa.nyamnyam.screen.game.run.creatures.CreatureComponent;
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.Actor;
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.ActorWorld;
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.AttackComponent;
-import com.aramirezochoa.nyamnyam.screen.game.run.runtime.CombatShape;
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.RoomSimulationContext;
-import com.aramirezochoa.nyamnyam.screen.game.run.runtime.WearReceiver;
-import com.aramirezochoa.nyamnyam.screen.game.run.runtime.bubble.BubbleCapture;
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.bubble.BubbleComponent;
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.bubble.BubbleFactory;
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.bubble.BubbleMotor;
@@ -32,7 +28,6 @@ public final class BeamController implements ActorController<Actor> {
     private final MediaManager media;
     private final int direction;
     private final float range;
-    private final float damage;
     private final float speed;
     private final BeamRenderer renderer;
     private final Vector2 bubblePosition = new Vector2();
@@ -45,15 +40,14 @@ public final class BeamController implements ActorController<Actor> {
     private float explosionTime;
 
     public BeamController(ActorWorld world, BubbleTerrain terrain,
-                                 TextureAtlas atlas,
-                                 MediaManager media, int direction, float range, float damage, float speed, BeamRenderer renderer) {
+                          TextureAtlas atlas, MediaManager media, int direction,
+                          float range, float speed, BeamRenderer renderer) {
         this.world = world;
         this.terrain = terrain;
         this.atlas = atlas;
         this.media = media;
         this.direction = direction;
         this.range = range;
-        this.damage = damage;
         this.speed = speed;
         this.renderer = renderer;
     }
@@ -62,10 +56,7 @@ public final class BeamController implements ActorController<Actor> {
         this.actor = actor;
         projectile = actor.getComponent(ProjectileComponent.class);
         contact = actor.addComponent(new AttackComponent());
-        contact.activate(CombatShape.body(), direction < 0 ? DirectionType.LEFT : DirectionType.RIGHT,
-                target -> target != projectile.getSource()
-                        && target.getComponent(CreatureComponent.class) != null,
-                1, this::applyImpact);
+        contact.activateProjectile(direction < 0 ? DirectionType.LEFT : DirectionType.RIGHT);
         if (!terrain.canOccupy(actor.getTransform().position.x, actor.getTransform().position.y,
                 actor.getTransform().size.x, actor.getTransform().size.y)) explode();
     }
@@ -111,16 +102,6 @@ public final class BeamController implements ActorController<Actor> {
         if (contact.contactCount() == 0) return false;
         media.playSound(MediaManager.SOUND_HIT_PROJECTILE);
         explode();
-        return true;
-    }
-
-    private boolean applyImpact(Actor beam, Actor target) {
-        Actor shooter = projectile.getSource();
-        Actor source = shooter == null ? beam : shooter;
-        WearReceiver wear = target.getComponent(WearReceiver.class);
-        if (wear != null) {
-            wear.receiveWear(target, source, damage, () -> BubbleCapture.trap(target, source, atlas));
-        }
         return true;
     }
 

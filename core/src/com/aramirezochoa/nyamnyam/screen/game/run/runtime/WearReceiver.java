@@ -1,9 +1,10 @@
 package com.aramirezochoa.nyamnyam.screen.game.run.runtime;
 
+import com.aramirezochoa.nyamnyam.screen.game.run.runtime.projectile.ProjectileComponent;
 import java.util.function.BooleanSupplier;
 
 /** Applies wear and resolves depleted resistance. */
-public final class WearReceiver implements ActorComponent {
+public final class WearReceiver implements ProjectileReceiver {
     @FunctionalInterface
     public interface WearReaction {
         void accept(Actor source, float remaining);
@@ -13,6 +14,11 @@ public final class WearReceiver implements ActorComponent {
 
     /** Receives the source and remaining resistance after wear leaves the actor free. */
     public void onWear(WearReaction reaction) { wearReaction = reaction; }
+
+    @Override public boolean onProjectileHit(Actor owner, Actor projectile) {
+        ProjectileComponent shot = projectile.getComponent(ProjectileComponent.class);
+        return receiveWear(owner, shot.getSource(), shot.getWear(), () -> shot.onDepleted(owner));
+    }
 
     public boolean receiveWear(Actor owner, Actor source, float amount) {
         return receiveWear(owner, source, amount, () -> false);
