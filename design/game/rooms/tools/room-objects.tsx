@@ -1,5 +1,5 @@
 <?xml version='1.0' encoding='utf-8'?>
-<tileset version="1.10" tiledversion="1.12.0" name="room-objects" tilewidth="128" tileheight="128" tilecount="22" columns="8" objectalignment="bottomleft">
+<tileset version="1.10" tiledversion="1.12.0" name="room-objects" tilewidth="128" tileheight="128" tilecount="30" columns="8" objectalignment="bottomleft">
  <grid orientation="orthogonal" width="32" height="32" />
  <tile id="0" type="collision">
   <properties>
@@ -156,5 +156,61 @@
    <property name="kind" value="breakable_block" />
   </properties>
   <image source="breakable_block.png" width="32" height="32" />
+ </tile>
+ <tile id="21" type="collision">
+  <properties>
+   <property name="collisionMask" type="int" value="17" />
+   <property name="faces" value="top" />
+  </properties>
+  <image source="collision/soft_top.png" width="32" height="32" />
+ </tile>
+ <tile id="22" type="collision">
+  <properties>
+   <property name="collisionMask" type="int" value="18" />
+   <property name="faces" value="left" />
+  </properties>
+  <image source="collision/soft_left.png" width="32" height="32" />
+ </tile>
+ <tile id="23" type="collision">
+  <properties>
+   <property name="collisionMask" type="int" value="19" />
+   <property name="faces" value="top,left" />
+  </properties>
+  <image source="collision/soft_top_left.png" width="32" height="32" />
+ </tile>
+ <tile id="25" type="collision">
+  <properties>
+   <property name="collisionMask" type="int" value="20" />
+   <property name="faces" value="right" />
+  </properties>
+  <image source="collision/soft_right.png" width="32" height="32" />
+ </tile>
+ <tile id="26" type="collision">
+  <properties>
+   <property name="collisionMask" type="int" value="21" />
+   <property name="faces" value="top,right" />
+  </properties>
+  <image source="collision/soft_top_right.png" width="32" height="32" />
+ </tile>
+ <tile id="27" type="collision">
+  <properties>
+   <property name="collisionMask" type="int" value="22" />
+   <property name="faces" value="right,left" />
+  </properties>
+  <image source="collision/soft_right_left.png" width="32" height="32" />
+ </tile>
+ <tile id="28" type="collision">
+  <properties>
+   <property name="collisionMask" type="int" value="23" />
+   <property name="faces" value="top,right,left" />
+  </properties>
+  <image source="collision/soft_top_right_left.png" width="32" height="32" />
+ </tile>
+ <tile id="29" type="collision">
+  <properties>
+   <property name="collisionMask" type="int" value="31" />
+   <property name="faces" value="solid" />
+  </properties>
+  <image source="collision/soft_solid.png" width="32" height="32" />
  </tile>
 </tileset>

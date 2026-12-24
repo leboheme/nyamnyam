@@ -62,7 +62,7 @@ public final class RoomRenderer {
     }
 
     private TextureRegion physical(RoomInstance room,int x,int y) {
-        int mask=room.getCollisionTypeAt(x,y).getMask();
+        int mask=room.getCollisionTypeAt(x,y).faceMask();
         if (mask==0 || mask==TileType.SOLID.getMask()) return null;
         if (mask==1) {
             boolean left=hasTop(room,x-1,y),right=hasTop(room,x+1,y);

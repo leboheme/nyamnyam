@@ -103,7 +103,7 @@ public final class RoomEntryResolver {
         float tile = world.getTileSize();
         for (int row = (int) Math.floor(y / tile); row < Math.ceil((y + height) / tile); row++) {
             for (int col = (int) Math.floor(x / tile); col < Math.ceil((x + width) / tile); col++) {
-                if (world.getTileType(col, row) == TileType.SOLID
+                if (world.getTileType(col, row).blocksFromBelow()
                         && TileType.SOLID.overlaps(x, y, width, height, col * tile, row * tile, tile)) return false;
             }
         }

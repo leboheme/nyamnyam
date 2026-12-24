@@ -690,7 +690,9 @@ def read_face_layers(root, source, width, height):
         for tile in tileset.findall("tile"):
             definitions[first + int(tile.get("id"))] = read_properties(tile)
     result = {}
-    for name, empty, prop, maximum in (("terrain", -1, "borderMask", 15), ("collision", 0, "collisionMask", 7)):
+    collision_masks = {*range(8), 15, *range(17, 24), 31}
+    for name, empty, prop, valid_masks in (("terrain", -1, "borderMask", range(16)),
+                                           ("collision", 0, "collisionMask", collision_masks)):
         layer = layers[name][0]
         if layer is None:
             result[name] = [[empty] * width for _ in range(height)]
@@ -710,7 +712,7 @@ def read_face_layers(root, source, width, height):
                     continue
                 value = definitions.get(gid, {}).get(prop)
                 if (value is None or not re.fullmatch(r"\d+", value)
-                        or not (0 <= int(value) <= maximum or (name == "collision" and int(value) == 15))):
+                        or int(value) not in valid_masks):
                     raise ValueError("Invalid {} at {},{}".format(prop,x,y))
                 cells.append(int(value))
             rows.append(cells)
@@ -764,10 +766,11 @@ def validate_room_object_clearance(objects, tools, connectors, blocks, faces, pl
         raise ValueError("Door and bubble emitter tiles require a collision layer")
     occupied = {(block["x"], height - 1 - block["y"]) for block in blocks}
 
-    def check(col, row, allowed, label):
+    def check(col, row, allowed, label, *, aerial=False):
         if not (0 <= col < width and 0 <= row < height) or (playable is not None and playable[row][col] != "1"):
             raise ValueError(f"{label} reserved cell ({col}, {row}) is outside the playable room")
         mask = faces["collision"][row][col]
+        mask = 0 if aerial and mask & 16 else mask & 15
         if (col, row) in occupied or mask & ~allowed:
             raise ValueError(f"{label} reserved cell ({col}, {row}) is obstructed")
 
@@ -803,7 +806,7 @@ def validate_room_object_clearance(objects, tools, connectors, blocks, faces, pl
         row = round(float(obj.get("y")) / tile_size) - h
         for cy in range(row, row + h):
             for cx in range(col, col + w):
-                check(cx, cy, 0, "Bubble emitter " + str(obj.get("id")))
+                check(cx, cy, 0, "Bubble emitter " + str(obj.get("id")), aerial=True)
 
 
 def read_room(room_id):

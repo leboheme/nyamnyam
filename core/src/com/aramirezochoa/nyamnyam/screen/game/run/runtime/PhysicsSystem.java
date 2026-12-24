@@ -298,9 +298,9 @@ public final class PhysicsSystem {
             if (!Float.isNaN(floor) && top <= floor) continue;
             for (int column = firstColumn; column <= lastColumn; column++) {
                 TileType type = terrain.getTileType(column, row);
-                boolean platform = type.supportsTop() && type != TileType.SOLID;
+                boolean platform = type.supportsTop() && !type.blocksFromBelow();
                 if (!type.supportsTop() || (platform && motion.droppedPlatformTop == top)
-                        || (type != TileType.SOLID && containment.allowsBlockingCellOverlap(actor, bounds.x, top, bounds.width, bounds.height, column, row))) {
+                        || (!type.blocksFromBelow() && containment.allowsBlockingCellOverlap(actor, bounds.x, top, bounds.width, bounds.height, column, row))) {
                     continue;
                 }
                 tileBounds.set(column * tile, row * tile, tile, tile);
@@ -352,9 +352,9 @@ public final class PhysicsSystem {
         // TOP is resolved by findCrossedFloor (including deliberate drop-through).
         for (int row = bottom; row <= top; row++) for (int col = left; col <= right; col++) {
             TileType type = terrain.getTileType(col,row);
-            TileType sides = type == TileType.SOLID ? type : TileType.fromMask(type.getMask() & 6);
+            TileType sides = type.blocksFromBelow() ? type : TileType.fromMask(type.getMask() & 6);
             if (sides.crosses(bounds.x,bounds.y,bounds.width,bounds.height,dx,dy,col*tile,row*tile,tile)
-                    && (type == TileType.SOLID || !containment.allowsBlockingCellOverlap(actor,x,y,bounds.width,bounds.height,col,row))) return false;
+                    && (type.blocksFromBelow() || !containment.allowsBlockingCellOverlap(actor,x,y,bounds.width,bounds.height,col,row))) return false;
         }
         return actorsAllowOccupancy(actor,x,y,bounds.width,bounds.height);
     }

@@ -21,7 +21,7 @@ public enum TerrainCollisionProfile {
             TileType authored = terrain.getTileType(x, y);
             return switch (profile) {
                 case FACES -> authored;
-                case FULL_CELL -> authored == TileType.NO_BLOCK ? TileType.NO_BLOCK : TileType.SOLID;
+                case FULL_CELL -> authored == TileType.NO_BLOCK || authored.isSoft() ? TileType.NO_BLOCK : TileType.SOLID;
                 case ROOM_BOUNDS -> TileType.NO_BLOCK;
             };
         }

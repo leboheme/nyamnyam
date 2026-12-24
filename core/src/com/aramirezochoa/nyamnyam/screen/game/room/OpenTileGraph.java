@@ -11,7 +11,7 @@ public final class OpenTileGraph {
     private long revision = Long.MIN_VALUE;
 
     public OpenTileGraph(CollisionWorld terrain) {
-        this.terrain = terrain;
+        this.terrain = TerrainCollisionProfile.FULL_CELL.view(terrain);
         tile = terrain.getTileSize();
         columns = Math.round(terrain.getWidth() / tile);
         rows = Math.round(terrain.getHeight() / tile);
