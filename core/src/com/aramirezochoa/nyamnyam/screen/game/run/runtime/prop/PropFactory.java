@@ -2,6 +2,7 @@ package com.aramirezochoa.nyamnyam.screen.game.run.runtime.prop;
 
 import com.aramirezochoa.nyamnyam.screen.game.room.BreakableBlockSpawn;
 import com.aramirezochoa.nyamnyam.screen.game.room.FireSpawn;
+import com.aramirezochoa.nyamnyam.screen.game.room.GlassSpawn;
 import com.aramirezochoa.nyamnyam.screen.game.room.RoomInstance;
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.Actor;
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.ActorWorld;
@@ -19,6 +20,7 @@ import com.badlogic.gdx.utils.Array;
 import java.util.Random;
 import java.util.function.Consumer;
 
+import static com.aramirezochoa.nyamnyam.Constant.WORLD_PIXELS_PER_METER;
 import static com.aramirezochoa.nyamnyam.screen.game.run.PrototypeBalance.*;
 
 /** Creates fixed scenery props and their independent destruction effects. */
@@ -37,6 +39,28 @@ public final class PropFactory {
         ContactDamageComponent.attach(actor, FIRE_DAMAGE_HALVES, FIRE_CREATURE_WEAR,
                 FIRE_CONTACT_COOLDOWN_SECONDS, owner -> fire.isLit());
         actor.setRenderer(actor.addComponent(new FireRenderer(fire, atlas)));
+        actor.syncCollisionBounds();
+        return actor;
+    }
+
+    public static Actor glass(RoomInstance room, GlassSpawn spawn, long visualSeed,
+                              TextureAtlas atlas) {
+        long seed = visualSeed ^ (spawn.x() * 73856093L) ^ (spawn.y() * 19349663L);
+        int variant = new Random(seed).nextInt(3) + 1;
+        AtlasRegion artwork = atlas.findRegion("GLASS_VARIANT_" + variant);
+        if (artwork == null) throw new IllegalStateException("Missing glass artwork: " + variant);
+        float tile = room.getTileSize();
+        Actor actor = new Actor();
+        actor.getTransform().set((spawn.x() + 1) * tile, (spawn.y() + 1) * tile, tile, tile);
+        actor.getCollision().terrainOnly = true;
+        actor.addComponent(DamageLayer.TRAP);
+        ContactDamageComponent.attach(actor, GLASS_DAMAGE_HALVES, GLASS_CREATURE_WEAR,
+                GLASS_CONTACT_COOLDOWN_SECONDS, owner -> owner.getLifecycle().isActive());
+        actor.setRenderer((owner, batch) -> {
+            Transform transform = owner.getTransform();
+            batch.draw(artwork, transform.position.x, transform.position.y - 2f / WORLD_PIXELS_PER_METER,
+                    transform.size.x, transform.size.y);
+        });
         actor.syncCollisionBounds();
         return actor;
     }

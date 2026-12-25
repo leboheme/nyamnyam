@@ -57,6 +57,13 @@ def main():
             if count == 0:
                 atlas = atlas.rstrip() + '\n\n' + page + '\n'
             exports.append((image_name, image.read_bytes()))
+    glass = SOURCE / 'glass/glass.aseprite'
+    if glass.is_file():
+        with tempfile.TemporaryDirectory(prefix='nyam-glass-preview-') as temporary:
+            preview = Path(temporary) / 'glass.png'
+            subprocess.run([aseprite, '-b', '--layer', 'variant_1', str(glass),
+                            '--save-as', str(preview)], check=True)
+            (ROOT / 'design/game/rooms/tools/glass.png').write_bytes(preview.read_bytes())
     # Validate all sources before updating runtime assets.
     for name, image in exports:
         (TARGET / name).write_bytes(image)

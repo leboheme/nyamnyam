@@ -343,6 +343,8 @@ La [llama](../design/art/actors/fire/fire.aseprite) usa tres poses de 120 ms en 
 
 El tag `ashes` de la misma fuente contiene el fotograma del fuego apagado. Las cenizas ocupan los 6 px inferiores de la celda. La tile 112 de [park_props](../design/game/themes/park/park_props.png) conserva el mismo dibujo como decoración independiente.
 
+Los [cristales](../design/art/actors/glass/glass.aseprite) tienen tres variantes estáticas de 32×32 px en las capas `variant_1`, `variant_2` y `variant_3`. El render se desplaza 2 px hacia abajo respecto a la caja de contacto. `make compile-assets` exporta las tres variantes al atlas y la primera como vista previa de Tiled.
+
 `make compile-assets` ejecuta `tools/export_fire.py` para generar `FIRE_FLAME` y `FIRE_ASHES` en `game.atlas`. Las vistas previas de Tiled recortan la primera pose de cada tag a 32×32 px, centrada y alineada por abajo. Ver [colocación en Tiled](REMAKE_DIRECTION.md#fuego).
 
 ## Paneles destruibles

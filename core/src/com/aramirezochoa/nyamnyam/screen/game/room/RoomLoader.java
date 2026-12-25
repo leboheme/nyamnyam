@@ -175,6 +175,13 @@ public class RoomLoader {
                 room.getBreakableBlocks().add(new BreakableBlockSpawn(block.id, block.x, block.y));
             }
         }
+        if (config.glass != null) {
+            for (GlassConfig glass : config.glass) {
+                if (glass == null) throw new IllegalArgumentException("Invalid glass: " + internalPath);
+                validateCellObject(room, config.tileMeters, glass.id, glass.x, glass.y, ids, cells, "Glass", internalPath);
+                room.getGlass().add(new GlassSpawn(glass.id, glass.x, glass.y));
+            }
+        }
         if (config.fires != null) {
             for (FireConfig fire : config.fires) {
                 if (fire == null || fire.initialState == null) throw new IllegalArgumentException("Invalid fire: " + internalPath);

@@ -1,5 +1,5 @@
 <?xml version='1.0' encoding='utf-8'?>
-<tileset version="1.10" tiledversion="1.12.0" name="room-objects" tilewidth="128" tileheight="128" tilecount="32" columns="8" objectalignment="bottomleft">
+<tileset version="1.10" tiledversion="1.12.0" name="room-objects" tilewidth="128" tileheight="128" tilecount="33" columns="8" objectalignment="bottomleft">
  <grid orientation="orthogonal" width="32" height="32" />
  <tile id="0" type="collision">
   <properties>
@@ -226,5 +226,11 @@
    <property name="initialState" value="EXTINGUISHED" />
   </properties>
   <image source="fire_off.png" width="32" height="32" />
+ </tile>
+ <tile id="32" type="glass">
+  <properties>
+   <property name="kind" value="glass" />
+  </properties>
+  <image source="glass.png" width="32" height="32" />
  </tile>
 </tileset>

@@ -20,6 +20,12 @@ En `objects`, colocar un objeto `fire` de [room-objects.tsx](../design/game/room
 
 Los valores provisionales de `PrototypeBalance` son medio diente para Nyam y 3 puntos de desgaste para las criaturas, con un intervalo de 1 s por llama y criatura. Ver [prueba en Intro](PROTOTYPE.md#fuego-y-cenizas).
 
+### Cristales
+
+En `objects`, colocar `glass` de [room-objects.tsx](../design/game/rooms/tools/room-objects.tsx) en una celda jugable libre, alineada a la rejilla y sin rotación. El compilador exporta `glass` con `id`, `x` e `y`. Las tres variantes visuales se eligen con la semilla del piso y la posición.
+
+El contacto usa los mismos valores provisionales que el fuego, configurados por separado en `PrototypeBalance`. Ver [arte de los cristales](ART_GUIDE.md#trampas-del-parque).
+
 ### Bloques destruibles
 
 Usar el tile de bloque de `design/game/rooms/tools/room-objects.tsx` (32×32 px) en la capa `objects` de la room. Tiene `kind=breakable_block` y alineación inferior izquierda. La celda debe estar libre de colisión base, dentro del área jugable y alineada a la rejilla, sin rotación ni duplicados. El compilador exporta `breakableBlocks` con `id` (el ID de objeto de Tiled), `x` y `y` en tiles desde la esquina inferior izquierda. Son comunes a todos los layouts de la room. El preview se exporta junto al arte de Park según [ART_GUIDE.md](ART_GUIDE.md#paneles-destruibles).

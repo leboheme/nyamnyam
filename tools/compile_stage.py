@@ -337,6 +337,7 @@ def read_room_objects(map_root, source_path):
     objects = {kind: [] for kind in layers}
     objects["breakable_block"] = []
     objects["fire"] = []
+    objects["glass"] = []
     objects["door"] = []
     groups = map_root.findall("objectgroup[@name='objects']")
     if len(groups) > 1:
@@ -357,7 +358,7 @@ def read_room_objects(map_root, source_path):
             kind = obj.get("type", obj.get("class", ""))
             if obj.get("gid") is not None:
                 tool = tool_tiles.get(int(obj.get("gid")) & GID_MASK, {})
-                if tool.get("kind") in ("breakable_block", "door", "bubbleEmitter", "fire"):
+                if tool.get("kind") in ("breakable_block", "door", "bubbleEmitter", "fire", "glass"):
                     kind = tool["kind"]
             if kind not in objects:
                 raise ValueError(f"Unknown class {kind!r} in objects for object ID {obj.get('id')}")
@@ -368,7 +369,7 @@ def read_room_objects(map_root, source_path):
 def read_cell_objects(kind, objects, tools, width, height, tile_size, tile_meters, faces, playable):
     if not objects:
         return []
-    label = "Breakable block" if kind == "breakable_block" else "Fire"
+    label = {"breakable_block": "Breakable block", "fire": "Fire", "glass": "Glass"}[kind]
     cells = set()
     ids = set()
     result = []
@@ -645,8 +646,8 @@ def read_visual_layers(root, source, width, height):
                         continue
                     if gid not in ids:
                         kind = technical_tiles.get(gid, {}).get("kind")
-                        if kind in ("breakable_block", "fire"):
-                            label = "Breakable block" if kind == "breakable_block" else "Fire"
+                        if kind in ("breakable_block", "fire", "glass"):
+                            label = {"breakable_block": "Breakable block", "fire": "Fire", "glass": "Glass"}[kind]
                             raise ValueError(f"{label} at ({column}, {row_index}) in {name}/{layer.get('name')} "
                                              "must be placed as a tile object in the objects layer")
                         if gid not in definitions:
@@ -902,13 +903,19 @@ def read_room(room_id):
                                tile_width, tile_meters, faces, playable_cells)
     fires = read_cell_objects("fire", objects["fire"], tools, width, height,
                               tile_width, tile_meters, faces, playable_cells)
+    glass = read_cell_objects("glass", objects["glass"], tools, width, height,
+                              tile_width, tile_meters, faces, playable_cells)
+    occupied_ids, occupied_cells = set(), set()
+    for item in blocks + fires + glass:
+        cell = (item["x"], item["y"])
+        if item["id"] in occupied_ids or cell in occupied_cells:
+            raise ValueError("Cell objects must have unique IDs and cells")
+        occupied_ids.add(item["id"])
+        occupied_cells.add(cell)
     if fires:
-        if {block["id"] for block in blocks} & {fire["id"] for fire in fires}:
-            raise ValueError("Fire and breakable block IDs must be unique")
-        block_cells = {(block["x"], block["y"]) for block in blocks}
-        if any((fire["x"], fire["y"]) in block_cells for fire in fires):
-            raise ValueError("Fire cannot overlap a breakable block")
         result["fires"] = fires
+    if glass:
+        result["glass"] = glass
     validate_room_object_clearance(objects, tools, connectors, blocks, faces,
                                    playable_cells, width, height, tile_width)
     if blocks:

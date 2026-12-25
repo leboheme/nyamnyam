@@ -132,6 +132,9 @@ final class RoomRuntime {
                         room, block, visualSeed, environment, park, () -> placement.markBlockDestroyed(block.id())));
             }
         }
+        for (var glass : room.getGlass()) {
+            world.add(PropFactory.glass(room, glass, visualSeed, textureAtlas));
+        }
         for (var fire : room.getFires()) {
             world.add(PropFactory.fire(room, fire, textureAtlas, placement.fireState(fire),
                     state -> placement.setFireState(fire.id(), state)));
