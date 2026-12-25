@@ -45,6 +45,10 @@ public final class PrototypeBalance {
     public static final float SODA_BODY_HEIGHT = 0.40625f;
     public static final float SODA_SPRITE_SIZE = 0.5f;
 
+    public static final int FIRE_DAMAGE_HALVES = 1;
+    public static final float FIRE_CREATURE_WEAR = 3f;
+    public static final float FIRE_CONTACT_COOLDOWN_SECONDS = 1f;
+
     public static final float DUMMY_PATROL_SPEED = 1.0f;
     public static final float CREATURE_GROUND_ACCELERATION_SECONDS = 0.18f;
     public static final float CREATURE_GROUND_BRAKING_SECONDS = 0.04f;

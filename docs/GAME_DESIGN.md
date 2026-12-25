@@ -212,6 +212,22 @@ El HUD arriba a la izquierda y los pickups usan muelas con contorno oscuro: marf
 
 Los valores base y las reglas de aplicación de los stats pertenecen a [CHARACTERS.md](CHARACTERS.md#stats-y-valores-iniciales). La vida máxima y los espacios de salud se describen en [Supervivencia](#p7c--supervivencia-cuatro-dientes).
 
+### P7.E · Trampas e infraestructura del parque
+
+Las trampas forman parte de la infraestructura común del parque. Pueden aparecer en cualquier área y combinarse en recorridos de esquiva.
+
+- Cristales en el suelo que obligan a saltar.
+- Fuego que se apaga al tercer impacto de proyectil. Las cenizas se pueden pisar sin daño.
+- Panel electrificado que se esquiva saltando o agachándose según su altura.
+- Puerta automática que golpea al cerrarse y bloquea el paso.
+- Pasarela automática que arrastra a quien se apoya en ella.
+
+Una explosión que alcance los cristales, el fuego o la electricidad neutraliza el peligro. Al regresar a la sala, el fuego apagado sigue apagado y el que continúa encendido vuelve a necesitar tres impactos.
+
+Las trampas pueden dañar a protagonistas y criaturas. Nyam conserva su [invulnerabilidad general](#p7c--supervivencia-cuatro-dientes) y las criaturas tienen un intervalo entre golpes por fuente.
+
+Ver [referencias visuales](ART_GUIDE.md#trampas-del-parque).
+
 ## P8 · Personajes y uso compartido de burbujas
 
 Los protagonistas comparten las reglas de [combate y burbujas](#p7a--ciclo-básico-de-combate). Sus ataques, remates y herramientas de movilidad se describen en [CHARACTERS.md](CHARACTERS.md). La prueba actual se centra en Nyam.

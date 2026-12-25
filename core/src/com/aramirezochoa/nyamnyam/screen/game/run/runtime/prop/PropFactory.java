@@ -1,9 +1,12 @@
 package com.aramirezochoa.nyamnyam.screen.game.run.runtime.prop;
 
 import com.aramirezochoa.nyamnyam.screen.game.room.BreakableBlockSpawn;
+import com.aramirezochoa.nyamnyam.screen.game.room.FireSpawn;
 import com.aramirezochoa.nyamnyam.screen.game.room.RoomInstance;
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.Actor;
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.ActorWorld;
+import com.aramirezochoa.nyamnyam.screen.game.run.runtime.ContactDamageComponent;
+import com.aramirezochoa.nyamnyam.screen.game.run.runtime.DamageLayer;
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.Hurtboxes;
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.SpriteRenderer;
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.TerrainOccupancy;
@@ -14,10 +17,29 @@ import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.utils.Array;
 
 import java.util.Random;
+import java.util.function.Consumer;
+
+import static com.aramirezochoa.nyamnyam.screen.game.run.PrototypeBalance.*;
 
 /** Creates fixed scenery props and their independent destruction effects. */
 public final class PropFactory {
     private PropFactory() { }
+
+    public static Actor fire(RoomInstance room, FireSpawn spawn, TextureAtlas atlas,
+                             FireSpawn.State state, Consumer<FireSpawn.State> onStateChanged) {
+        float tile = room.getTileSize();
+        Actor actor = new Actor();
+        actor.getTransform().set((spawn.x() + 1) * tile, (spawn.y() + 1) * tile, tile, tile);
+        actor.getCollision().terrainOnly = true;
+        actor.addComponent(DamageLayer.TRAP);
+        FireComponent fire = actor.addComponent(new FireComponent(state, onStateChanged));
+        actor.addComponent(Hurtboxes.body(owner -> fire.isLit()));
+        ContactDamageComponent.attach(actor, FIRE_DAMAGE_HALVES, FIRE_CREATURE_WEAR,
+                FIRE_CONTACT_COOLDOWN_SECONDS, owner -> fire.isLit());
+        actor.setRenderer(actor.addComponent(new FireRenderer(fire, atlas)));
+        actor.syncCollisionBounds();
+        return actor;
+    }
 
     public static Actor breakableBlock(RoomInstance room, BreakableBlockSpawn spawn, long visualSeed,
                                       TextureAtlas theme, TextureAtlas park, Runnable onDestroyed) {

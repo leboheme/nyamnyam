@@ -12,6 +12,7 @@ import com.aramirezochoa.nyamnyam.screen.game.run.runtime.AirRecoveryComponent;
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.CollisionLayer;
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.CombatComponent;
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.CombatShape;
+import com.aramirezochoa.nyamnyam.screen.game.run.runtime.ContactDamageComponent;
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.DamageLayer;
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.GroundMovement;
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.Hurtboxes;
@@ -59,7 +60,7 @@ public final class CreatureFactory {
                 actor.getIntentComponent().getIntent().facing = facing;
                 actor.addComponent(new CreatureBehaviorComponent(new FSMCreature(actor, CreatureAction.PATROL, null,
                         new BoofBrain())));
-                actor.addComponent(new ContactDamageComponent(BOOF_CONTACT_DAMAGE_HALVES));
+                addContactDamage(actor, BOOF_CONTACT_DAMAGE_HALVES);
             }
             case FLY_BLACK, FLY_GREEN, FLY_RED -> {
                 actor.getCollision().terrainProfile = TerrainCollisionProfile.FULL_CELL;
@@ -72,7 +73,7 @@ public final class CreatureFactory {
                         : new FlyBrain(type == CreatureType.FLY_GREEN);
                 CreatureAction initial = type == CreatureType.FLY_BLACK ? CreatureAction.THINK : CreatureAction.FLY;
                 actor.addComponent(new CreatureBehaviorComponent(new FSMCreature(actor, initial, null, brain)));
-                if (type != CreatureType.FLY_BLACK) actor.addComponent(new ContactDamageComponent(BASIC_ENEMY_DAMAGE_HALVES));
+                if (type != CreatureType.FLY_BLACK) addContactDamage(actor, BASIC_ENEMY_DAMAGE_HALVES);
             }
             case FOLL -> {
                 actor.addComponent(Hurtboxes.body());
@@ -80,14 +81,14 @@ public final class CreatureFactory {
                 BubbleTerrain shotTerrain = new BubbleTerrain(terrain);
                 actor.addComponent(new CreatureBehaviorComponent(new FSMCreature(actor, CreatureAction.PATROL, null,
                         new FollBrain(shooter -> SalivaProjectile.spawn(shooter, world, shotTerrain, atlas)))));
-                actor.addComponent(new ContactDamageComponent(BASIC_ENEMY_DAMAGE_HALVES));
+                addContactDamage(actor, BASIC_ENEMY_DAMAGE_HALVES);
             }
             case BANQUI -> {
                 actor.addComponent(Hurtboxes.body());
                 actor.getIntentComponent().getIntent().facing = facing;
                 actor.addComponent(new CreatureBehaviorComponent(
                         new FSMCreature(actor, CreatureAction.RECOVER, null, new BanquiBrain())));
-                actor.addComponent(new ContactDamageComponent(BASIC_ENEMY_DAMAGE_HALVES));
+                addContactDamage(actor, BASIC_ENEMY_DAMAGE_HALVES);
             }
             case WALKER, WALKER_B, WALKER_X, HOPPER -> {
                 actor.addComponent(Hurtboxes.body());
@@ -105,7 +106,7 @@ public final class CreatureFactory {
                 };
                 actor.addComponent(new CreatureBehaviorComponent(
                         new FSMCreature(actor, CreatureAction.PATROL, null, brain)));
-                actor.addComponent(new ContactDamageComponent(BASIC_ENEMY_DAMAGE_HALVES));
+                addContactDamage(actor, BASIC_ENEMY_DAMAGE_HALVES);
             }
         }
         if (atlas != null) {
@@ -114,6 +115,16 @@ public final class CreatureFactory {
         }
         actor.syncCollisionBounds();
         return actor;
+    }
+
+    private static void addContactDamage(Actor actor, int damageHalves) {
+        CreatureBehaviorComponent behavior = actor.getComponent(CreatureBehaviorComponent.class);
+        boolean explosive = actor.getComponent(CreatureComponent.class).getType() == CreatureType.WALKER_X;
+        ContactDamageComponent.attach(actor, damageHalves, 0, 0, owner -> switch (behavior.currentAction()) {
+            case HURT, DEFEATED, EXPLODE -> false;
+            case CHARGE -> !explosive || !owner.getMotion().grounded;
+            default -> true;
+        });
     }
 
     private static RedFlySwarm joinRedSwarm(ActorWorld world, Actor member) {

@@ -1,6 +1,8 @@
 package com.aramirezochoa.nyamnyam.screen.game.run;
 
+import com.aramirezochoa.nyamnyam.screen.game.room.FireSpawn;
 import com.aramirezochoa.nyamnyam.screen.game.room.RoomInstance;
+import com.badlogic.gdx.utils.IntMap;
 import com.badlogic.gdx.utils.IntSet;
 import java.util.Collections;
 import java.util.LinkedHashMap;
@@ -15,9 +17,13 @@ public final class PlacedRoom {
     private RoomState state;
     private final IntSet evaluatedEnemyRewards = new IntSet();
     private final IntSet destroyedBlocks = new IntSet();
+    private final IntMap<FireSpawn.State> fireStates = new IntMap<>();
 
     boolean isBlockDestroyed(int id) { return destroyedBlocks.contains(id); }
     void markBlockDestroyed(int id) { destroyedBlocks.add(id); }
+
+    FireSpawn.State fireState(FireSpawn fire) { return fireStates.get(fire.id(), fire.initialState()); }
+    void setFireState(int id, FireSpawn.State state) { fireStates.put(id, state); }
 
     /** Record evaluation, including no-drop outcomes; never reroll an authored spawn on re-entry. */
     boolean claimEnemyReward(int layoutSpawnIndex) {

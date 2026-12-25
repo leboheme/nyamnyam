@@ -2,7 +2,6 @@ package com.aramirezochoa.nyamnyam.screen.game.run.runtime;
 
 import com.aramirezochoa.nyamnyam.screen.game.room.OpenTileGraph;
 import com.aramirezochoa.nyamnyam.screen.game.run.RunSurvivalService;
-import com.aramirezochoa.nyamnyam.screen.game.run.actor.DirectionType;
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.bubble.BubbleComponent;
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.player.PlayerComponent;
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.projectile.ProjectileComponent;
@@ -52,17 +51,40 @@ public final class CombatSystem {
     /** Delivers an overlapping projectile to a receiver on a different damage layer. */
     boolean resolveProjectileImpact(Actor projectile, Actor target) {
         ProjectileComponent shot = projectile.getComponent(ProjectileComponent.class);
-        DamageLayer targetLayer = target.getComponent(DamageLayer.class);
-        if (targetLayer == null || targetLayer == shot.getDamageLayer()) return false;
+        if (!canDamageLayer(shot.getDamageLayer(), target)) return false;
         ProjectileReceiver receiver = target.getComponent(ProjectileReceiver.class);
         return receiver != null && receiver.onProjectileHit(target, projectile);
     }
 
-    /** Resolves body contact at the current position using the target's active hurtboxes. */
-    public void resolveBodyContact(Actor source, Actor target, int damageHalves) {
-        if (!source.getCollision().active || !canReceiveImpact(source, target)) return;
-        CombatShape.body().place(source, DirectionType.RIGHT, attackShape);
-        if (overlapsHurtbox(target, 0)) hit(source, target, damageHalves);
+    private boolean canDamageLayer(DamageLayer sourceLayer, Actor target) {
+        DamageLayer targetLayer = target.getComponent(DamageLayer.class);
+        return sourceLayer != null && targetLayer != null && sourceLayer != targetLayer;
+    }
+
+    /** Resolves a body's contact attack, with independent cooldowns for creatures. */
+    public int resolveContactAttack(Actor source, AttackComponent attack, int damageHalves,
+                                    float wear, float cooldownSeconds) {
+        if (!source.getLifecycle().isActive() || !source.getCollision().active) return 0;
+        DamageLayer layer = source.getComponent(DamageLayer.class);
+        if (layer == null || !attack.isContactActive()) return 0;
+        attack.placeShape(source, attackShape);
+        int accepted = 0;
+        for (Actor target : RoomSimulationContext.currentWorld().getActors()) {
+            if (!canDamageLayer(layer, target) || !canReceiveImpact(source, target)
+                    || !attack.canHitByContact(target) || !overlapsHurtbox(target, attack.minOverlap())) continue;
+            if (target.getComponent(PlayerComponent.class) != null) {
+                if (damageHalves > 0 && survival.hit(target, damageHalves)) accepted++;
+                continue;
+            }
+            CombatComponent combat = target.getComponent(CombatComponent.class);
+            WearReceiver receiver = target.getComponent(WearReceiver.class);
+            if (combat != null && combat.isActive() && receiver != null
+                    && receiver.receiveWear(target, source, wear)) {
+                attack.startContactCooldown(target, cooldownSeconds);
+                accepted++;
+            }
+        }
+        return accepted;
     }
 
     private boolean overlapsHurtbox(Actor target, float minOverlap) {

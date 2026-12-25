@@ -164,8 +164,8 @@ La [saliva](../design/art/actors/projectiles/saliva.aseprite) es una pequeña bo
 ## Sprites estáticos por capas
 
 `make compile-assets` ejecuta `tools/export_sprites.py`, que descubre fuentes
-`design/art/actors/<familia>/*.aseprite`. Las familias `nyam`, `creatures` y
-`bubbles`, `soda` y `projectiles` conservan sus exportadores específicos de animación.
+`design/art/actors/<familia>/*.aseprite`. Las familias `nyam`, `creatures`,
+`bubbles`, `soda`, `projectiles` y `fire` conservan sus exportadores específicos de animación.
 
 Cada fuente estática tiene un frame, sin tags ni grupos, y una capa por sprite.
 Familia, archivo y capas usan `snake_case` en minúsculas; las capas tienen nombres
@@ -334,6 +334,16 @@ dintel original desde `backups/doors-before-front-guide-light.aseprite`, según
 ### Sombras verticales
 
 La presentación añade una sombra negra suave a partir del alpha de los módulos del terreno, desplazada solo hacia abajo. Se dibuja sobre las pantallas y detrás de todas las tiles, sin desplazamiento horizontal ni modificación de sus fuentes. La primera prueba usa cuatro pasos de 4 px con opacidades decrecientes. Las siluetas transparentes de las repisas conservan sus huecos.
+
+## Trampas del parque
+
+La [lámina de exploración](../design/art/references/environment/traps/reference/park-traps-concept.png) muestra la puerta de cierre lateral y las averías en las [pantallas de fondo](#proyección-de-área-y-paneles-por-defecto). Ver [diseño de trampas](GAME_DESIGN.md#p7e--trampas-e-infraestructura-del-parque).
+
+La [llama](../design/art/actors/fire/fire.aseprite) usa tres poses de 120 ms en el tag `flame`. El canvas de 36×36 px se centra sobre una tile de 32×32 px y se alinea por abajo. Las puntas pueden sobresalir 2 px por lado y 4 px por arriba.
+
+El tag `ashes` de la misma fuente contiene el fotograma del fuego apagado. Las cenizas ocupan los 6 px inferiores de la celda. La tile 112 de [park_props](../design/game/themes/park/park_props.png) conserva el mismo dibujo como decoración independiente.
+
+`make compile-assets` ejecuta `tools/export_fire.py` para generar `FIRE_FLAME` y `FIRE_ASHES` en `game.atlas`. Las vistas previas de Tiled recortan la primera pose de cada tag a 32×32 px, centrada y alineada por abajo. Ver [colocación en Tiled](REMAKE_DIRECTION.md#fuego).
 
 ## Paneles destruibles
 

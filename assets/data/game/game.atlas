@@ -5152,3 +5152,37 @@ CREATURE_FLY_RED_CHARGE
   orig: 24, 24
   offset: 0, 0
   index: 3
+
+fire.png
+size: 144,36
+format: RGBA8888
+filter: Nearest,Nearest
+repeat: none
+FIRE_FLAME
+  rotate: false
+  xy: 0, 0
+  size: 36, 36
+  orig: 36, 36
+  offset: 0, 0
+  index: 0
+FIRE_FLAME
+  rotate: false
+  xy: 36, 0
+  size: 36, 36
+  orig: 36, 36
+  offset: 0, 0
+  index: 1
+FIRE_FLAME
+  rotate: false
+  xy: 72, 0
+  size: 36, 36
+  orig: 36, 36
+  offset: 0, 0
+  index: 2
+FIRE_ASHES
+  rotate: false
+  xy: 108, 0
+  size: 36, 36
+  orig: 36, 36
+  offset: 0, 0
+  index: 0

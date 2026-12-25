@@ -24,6 +24,7 @@ public class RoomConfig {
     public RoomPortalConfig[] portals;
     public RoomBubbleEmitterConfig[] bubbleEmitters;
     public BreakableBlockConfig[] breakableBlocks;
+    public FireConfig[] fires;
 
     public RoomConfig() {
     }

@@ -166,21 +166,33 @@ public class RoomLoader {
         RoomInstance room = new RoomInstance(config.width * subdivisions, config.height * subdivisions, Constant.TILE_SIZE, materials, layout, attractors,
                 footprint, connectors, playableCells, loadPortals(config, internalPath), loadBubbleEmitters(config, internalPath), config.version >= 2 ? config.terrain : null,
                 config.version >= 2 ? config.collision : null, config.terrainTheme, config.visual);
+        Set<Integer> ids = new HashSet<>();
+        Set<Integer> cells = new HashSet<>();
         if (config.breakableBlocks != null) {
-            Set<Integer> ids = new HashSet<>();
-            Set<Integer> cells = new HashSet<>();
             for (BreakableBlockConfig block : config.breakableBlocks) {
-                if (block == null || config.tileMeters != Constant.TILE_SIZE || block.id <= 0
-                        || block.x < 0 || block.x >= room.getWidth() || block.y < 0 || block.y >= room.getHeight()
-                        || !ids.add(block.id) || !cells.add(block.y * room.getWidth() + block.x))
-                    throw new IllegalArgumentException("Invalid breakable block: " + internalPath);
-                int row = room.getHeight() - 1 - block.y;
-                if (!room.isPlayableAt(block.x, row) || room.getCollisionTypeAt(block.x, row) != TileType.NO_BLOCK)
-                    throw new IllegalArgumentException("Breakable block needs an empty playable cell: " + internalPath);
+                if (block == null) throw new IllegalArgumentException("Invalid breakable block: " + internalPath);
+                validateCellObject(room, config.tileMeters, block.id, block.x, block.y, ids, cells, "Breakable block", internalPath);
                 room.getBreakableBlocks().add(new BreakableBlockSpawn(block.id, block.x, block.y));
             }
         }
+        if (config.fires != null) {
+            for (FireConfig fire : config.fires) {
+                if (fire == null || fire.initialState == null) throw new IllegalArgumentException("Invalid fire: " + internalPath);
+                validateCellObject(room, config.tileMeters, fire.id, fire.x, fire.y, ids, cells, "Fire", internalPath);
+                room.getFires().add(new FireSpawn(fire.id, fire.x, fire.y, fire.initialState));
+            }
+        }
         return room;
+    }
+
+    private void validateCellObject(RoomInstance room, float tileMeters, int id, int x, int y,
+                                    Set<Integer> ids, Set<Integer> cells, String label, String path) {
+        if (tileMeters != Constant.TILE_SIZE || id <= 0 || x < 0 || x >= room.getWidth()
+                || y < 0 || y >= room.getHeight() || !ids.add(id) || !cells.add(y * room.getWidth() + x))
+            throw new IllegalArgumentException("Invalid " + label + ": " + path);
+        int row = room.getHeight() - 1 - y;
+        if (!room.isPlayableAt(x, row) || room.getCollisionTypeAt(x, row) != TileType.NO_BLOCK)
+            throw new IllegalArgumentException(label + " needs an empty playable cell: " + path);
     }
 
     private Array<RoomBubbleEmitter> loadBubbleEmitters(RoomConfig config, String path) {

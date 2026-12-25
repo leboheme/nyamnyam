@@ -328,6 +328,17 @@ La paleta técnica se unificó en `room-tools.tsx` y se migraron las siete rooms
 
 La paleta pasó posteriormente a `room-objects.tsx`, con SOLID, puertas y emisores orientados. Se fusionaron las capas `connectors` y `objects` en las siete rooms y las dos plantillas. La migración conserva exactamente las posiciones y slots de los conectores, los segmentos de emisión, los objetos y las capas visuales; se retiraron las caras de colisión conflictivas de las huellas reservadas (17 celdas). La exportación CLI de Tiled abrió las nueve piezas y el build completo pasó. Se cargaron las siete rooms y se comprobaron posiciones de llegada válidas en sus 22 puertas, la carga de SOLID, las cuatro orientaciones de emisión y el rechazo de celdas SOLID en las tres filas inferiores de puertas y accesos laterales, así como en las huellas de emisores. Se comprobó que la fila superior de las puertas y sus accesos admite SOLID. Pendiente revisar jugando las plataformas afectadas después del nuevo pintado de las rooms.
 
+## Fuego y cenizas
+
+[Intro](../design/game/rooms/the_lobby/1x1/intro.tmx) tiene dos fuegos encendidos en las celdas (6, 8) y (6, 4), medidas desde abajo. Cada actor muestra sus propias cenizas al apagarse. Ver [autoría y valores de prueba](REMAKE_DIRECTION.md#fuego).
+
+- Abrir `room intro` y activar F10. Comprobar que la caja de ataque y la zona vulnerable ocupan la misma tile durante toda la animación. Cruzar la llama y comprobar el daño y la invulnerabilidad de Nyam.
+- Disparar dos veces a una llama y comprobar que sigue encendida. El tercer impacto debe apagarla. Apagar la otra con una lata de refresco. En ambos casos deben quedar las cenizas y poder cruzar la celda sin daño.
+- Probar un fuego colocado directamente en estado apagado. Debe mostrar las cenizas desde el inicio, permitir el paso de proyectiles y carecer de caja de ataque activa en F10.
+- En una run con varias salas, apagar una llama y dar dos impactos a la otra. Salir y regresar a Intro. Comprobar el [estado al regresar](GAME_DESIGN.md#p7e--trampas-e-infraestructura-del-parque) y que `restart` recupera ambas llamas.
+
+El autor confirmó la lectura de la llama en juego. Se verificó en memoria la compilación de ambos estados, el intervalo de daño por llama y el apagado por proyectiles y explosión. Queda pendiente comprobar en juego las cenizas, el daño y la reentrada.
+
 ## Refrescos
 
 Validación sin abrir la aplicación: compilación de assets, build de Gradle y

@@ -1,5 +1,5 @@
 <?xml version='1.0' encoding='utf-8'?>
-<tileset version="1.10" tiledversion="1.12.0" name="room-objects" tilewidth="128" tileheight="128" tilecount="30" columns="8" objectalignment="bottomleft">
+<tileset version="1.10" tiledversion="1.12.0" name="room-objects" tilewidth="128" tileheight="128" tilecount="32" columns="8" objectalignment="bottomleft">
  <grid orientation="orthogonal" width="32" height="32" />
  <tile id="0" type="collision">
   <properties>
@@ -212,5 +212,19 @@
    <property name="faces" value="solid" />
   </properties>
   <image source="collision/soft_solid.png" width="32" height="32" />
+ </tile>
+ <tile id="30" type="fire">
+  <properties>
+   <property name="kind" value="fire" />
+   <property name="initialState" value="LIT" />
+  </properties>
+  <image source="fire.png" width="32" height="32" />
+ </tile>
+ <tile id="31" type="fire">
+  <properties>
+   <property name="kind" value="fire" />
+   <property name="initialState" value="EXTINGUISHED" />
+  </properties>
+  <image source="fire_off.png" width="32" height="32" />
  </tile>
 </tileset>

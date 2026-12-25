@@ -132,6 +132,10 @@ final class RoomRuntime {
                         room, block, visualSeed, environment, park, () -> placement.markBlockDestroyed(block.id())));
             }
         }
+        for (var fire : room.getFires()) {
+            world.add(PropFactory.fire(room, fire, textureAtlas, placement.fireState(fire),
+                    state -> placement.setFireState(fire.id(), state)));
+        }
         world.add(player);
         if (health.isDefeated()) survivalService.beginDefeat(player);
         loadEnemies();

@@ -29,6 +29,7 @@ public class RoomInstance {
     private final int[][] terrainBorders;
     private final RoomLayout layout;
     private final Array<BreakableBlockSpawn> breakableBlocks = new Array<>();
+    private final Array<FireSpawn> fires = new Array<>();
     private boolean combatCleared;
     private final Array<RoomAttractor> attractors;
     private final Array<RoomModule> footprint;
@@ -95,6 +96,7 @@ public class RoomInstance {
     public void markCombatCleared() { combatCleared = true; }
 
     public Array<BreakableBlockSpawn> getBreakableBlocks() { return breakableBlocks; }
+    public Array<FireSpawn> getFires() { return fires; }
 
     public RoomLayout getLayout() {
         return layout;

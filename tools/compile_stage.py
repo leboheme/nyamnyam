@@ -336,6 +336,7 @@ def read_room_objects(map_root, source_path):
     layers = {"portal": "portals", "bubbleEmitter": "bubbleEmitters", "attractor": "attractors"}
     objects = {kind: [] for kind in layers}
     objects["breakable_block"] = []
+    objects["fire"] = []
     objects["door"] = []
     groups = map_root.findall("objectgroup[@name='objects']")
     if len(groups) > 1:
@@ -356,7 +357,7 @@ def read_room_objects(map_root, source_path):
             kind = obj.get("type", obj.get("class", ""))
             if obj.get("gid") is not None:
                 tool = tool_tiles.get(int(obj.get("gid")) & GID_MASK, {})
-                if tool.get("kind") in ("breakable_block", "door", "bubbleEmitter"):
+                if tool.get("kind") in ("breakable_block", "door", "bubbleEmitter", "fire"):
                     kind = tool["kind"]
             if kind not in objects:
                 raise ValueError(f"Unknown class {kind!r} in objects for object ID {obj.get('id')}")
@@ -364,10 +365,10 @@ def read_room_objects(map_root, source_path):
     return objects
 
 
-def read_breakable_blocks(objects, map_root, width, height, tile_size, tile_meters, source_path, faces, playable):
+def read_cell_objects(kind, objects, tools, width, height, tile_size, tile_meters, faces, playable):
     if not objects:
         return []
-    tools = read_tool_tiles(map_root, source_path)
+    label = "Breakable block" if kind == "breakable_block" else "Fire"
     cells = set()
     ids = set()
     result = []
@@ -377,21 +378,27 @@ def read_breakable_blocks(objects, map_root, width, height, tile_size, tile_mete
         y = height - float(obj.get("y", "0")) / tile_size
         object_id = int(obj.get("id", "0"))
         if (tile_meters != 0.5 or tile_size != 32 or faces is None or gid & ~GID_MASK
-                or tools.get(gid, {}).get("kind") != "breakable_block"
+                or tools.get(gid, {}).get("kind") != kind
                 or float(obj.get("rotation", "0")) != 0
                 or any(float(obj.get(key, "0")) != 32 for key in ("width", "height"))
                 or not math.isfinite(x) or not math.isfinite(y)
                 or abs(x - round(x)) > 0.001 or abs(y - round(y)) > 0.001):
-            raise ValueError("Breakable block must be an unrotated 32x32 tool tile aligned to the grid")
+            raise ValueError(f"{label} must be an unrotated 32x32 tool tile aligned to the grid")
         col, bottom = round(x), round(y)
         row = height - 1 - bottom
         if (not 0 <= col < width or not 0 <= row < height or object_id <= 0 or object_id in ids
                 or (col, row) in cells or faces["collision"][row][col] != 0
                 or (playable is not None and playable[row][col] != "1")):
-            raise ValueError("Breakable block needs a unique empty playable cell: " + str(object_id))
+            raise ValueError(f"{label} needs a unique empty playable cell: {object_id}")
         cells.add((col, row))
         ids.add(object_id)
-        result.append({"id": object_id, "x": col, "y": bottom})
+        placement = {"id": object_id, "x": col, "y": bottom}
+        if kind == "fire":
+            state = tools[gid].get("initialState", "LIT")
+            if state not in ("LIT", "EXTINGUISHED"):
+                raise ValueError(f"Invalid fire state for object {object_id}: {state}")
+            placement["initialState"] = state
+        result.append(placement)
     return result
 
 
@@ -637,11 +644,12 @@ def read_visual_layers(root, source, width, height):
                         values.append(0)
                         continue
                     if gid not in ids:
+                        kind = technical_tiles.get(gid, {}).get("kind")
+                        if kind in ("breakable_block", "fire"):
+                            label = "Breakable block" if kind == "breakable_block" else "Fire"
+                            raise ValueError(f"{label} at ({column}, {row_index}) in {name}/{layer.get('name')} "
+                                             "must be placed as a tile object in the objects layer")
                         if gid not in definitions:
-                            kind = technical_tiles.get(gid, {}).get("kind")
-                            if kind == "breakable_block":
-                                raise ValueError(f"Breakable block at ({column}, {row_index}) in {name}/{layer.get('name')} "
-                                                 "must be placed as a tile object in the objects layer")
                             raise ValueError("Unknown visual tile GID: " + str(gid))
                         path, tileset, image, local, columns = definitions[gid]
                         if (int(tileset.get("tilewidth")), int(tileset.get("tileheight"))) != (WORLD_TILE_PIXELS, WORLD_TILE_PIXELS) or columns < 1:
@@ -890,8 +898,17 @@ def read_room(room_id):
         "portals": read_portals(objects["portal"], width, height, tile_width, tile_meters),
         "bubbleEmitters": read_bubble_emitters(objects["bubbleEmitter"], width, height, tile_width, tile_meters, tools),
     }
-    blocks = read_breakable_blocks(objects["breakable_block"], root, width, height, tile_width,
-                                   tile_meters, source, faces, playable_cells)
+    blocks = read_cell_objects("breakable_block", objects["breakable_block"], tools, width, height,
+                               tile_width, tile_meters, faces, playable_cells)
+    fires = read_cell_objects("fire", objects["fire"], tools, width, height,
+                              tile_width, tile_meters, faces, playable_cells)
+    if fires:
+        if {block["id"] for block in blocks} & {fire["id"] for fire in fires}:
+            raise ValueError("Fire and breakable block IDs must be unique")
+        block_cells = {(block["x"], block["y"]) for block in blocks}
+        if any((fire["x"], fire["y"]) in block_cells for fire in fires):
+            raise ValueError("Fire cannot overlap a breakable block")
+        result["fires"] = fires
     validate_room_object_clearance(objects, tools, connectors, blocks, faces,
                                    playable_cells, width, height, tile_width)
     if blocks:

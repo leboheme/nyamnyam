@@ -12,7 +12,7 @@ ROOT = Path(__file__).resolve().parents[1]
 SOURCE = ROOT / 'design/art/actors'
 TARGET = ROOT / 'assets/data/game'
 # These families have animation-specific exporters and existing region IDs.
-ANIMATED_FAMILIES = {'nyam', 'creatures', 'bubbles', 'soda', 'projectiles'}
+ANIMATED_FAMILIES = {'nyam', 'creatures', 'bubbles', 'soda', 'projectiles', 'fire'}
 
 
 def main():
