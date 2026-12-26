@@ -58,6 +58,43 @@ keeps font rendering independent of native FreeType in the browser build.
 
 ## Aseprite exports
 
+### Collect Aseprite sheets
+
+Save the PNG and JSON next to the original `.aseprite` in `design/art/actors/` or
+`design/art/themes/`, using the same basename. In **File → Export Sprite Sheet**,
+use these settings for both static sheets and animations.
+
+- **Layout** — Horizontal, no constraints. Disable Merge Duplicates, Ignore Empty and Size=x2.
+- **Sprite** — Sprite, Visible Layers, All Frames. Disable Split Layers and Split Tags.
+- **Borders** — Set all padding and spacing to zero. Disable Trim Sprite, Trim Cels and Extrude.
+- **Output** — Enable PNG and JSON Data, choose Array and include Layers, Tags and Slices.
+  Keep the default item filename and tag name.
+
+For static sheets, place the visible pieces side by side in one frame and name
+each slice. For animations, name each sequence with a tag. The equivalent CLI
+export for Nyam, from the repository root, is
+
+```bash
+aseprite -b design/art/actors/player/nyam.aseprite \
+  --sheet design/art/actors/player/nyam.png \
+  --data design/art/actors/player/nyam.json \
+  --sheet-type horizontal --format json-array \
+  --list-layers --list-tags --list-slices
+make export-assets
+```
+
+`make export-assets` uses Python 3 to collect every complete pair recursively.
+It validates the sheets, replaces the matching files under `design/export/` and
+removes the collected copies beside the originals. Actor sheets go directly into
+`design/export/actors/` and theme sheets into `design/export/themes/<theme>/`.
+For example, Nyam produces `design/export/actors/nyam.png` and `nyam.json`.
+Keep basenames unique across actors and within each theme. The collector skips
+`backups/` and sources ending in `_old.aseprite`. Track both files in Git. Sources with neither
+output are skipped. A missing partner or invalid sheet stops collection before
+any files move. This step requires the local art folder and works without Aseprite.
+
+### Build runtime assets
+
 With `aseprite` on PATH, export editable game art without opening the export dialog:
 
 ```bash

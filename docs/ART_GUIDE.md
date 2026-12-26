@@ -123,7 +123,7 @@ Editar las poses dentro de esos tags manteniendo el apoyo. El exportador usa las
 
 Para actualizar la hoja de revisión, ejecutar `aseprite -b design/art/actors/nyam/nyam.aseprite --sheet design/art/actors/nyam/poses.png --sheet-type rows --sheet-columns 8`. La fuente de verdad editable es el archivo Aseprite. La hoja de revisión es una salida temporal; no se conserva en el repositorio.
 
-El beam conserva su [fuente Aseprite](../design/art/actors/nyam/beam.aseprite) con los tags `flight` e `impact`. Se exporta como hoja horizontal de frames de 64×64 px en `assets/data/game/nyam-beam.png`.
+El beam conserva su [fuente Aseprite](../design/art/actors/projectiles/beam.aseprite) con los tags `flight` e `impact`. Se exporta como hoja horizontal de frames de 64×64 px en `assets/data/game/nyam-beam.png`.
 
 La adaptación felina sustituye el cuerpo redondo anterior y conserva los 32 frames, los 13 tags, los tiempos y la escala de reposo. La hoja generada es referencia de importación; el Aseprite es la fuente editable.
 
@@ -191,7 +191,7 @@ vacío solo en el HUD. Las texturas pertenecen al atlas de `MediaManager.GAME`.
 
 ## Refrescos del Nyam Park
 
-La [fuente editable](../design/art/actors/soda/soda.aseprite) usa un canvas de
+La [fuente editable](../design/art/actors/items/soda/soda.aseprite) usa un canvas de
 32×32 px y siete frames. La lata es naranja, con bandas crema y el emblema de
 la cara de Nyam, mascota original del parque. Este emblema sustituirá la estrella
 en las futuras revisiones del atrezo del parque.
@@ -204,13 +204,13 @@ se describe en [REMAKE_DIRECTION.md](REMAKE_DIRECTION.md#refrescos).
 
 ## Burbujas y poses de captura
 
-El [concepto C aprobado](../design/art/references/actors/bubbles/bubble-concepts.png) define un aro celeste fino con reflejos crema y un matiz lavanda iridiscente que oscila por el borde. La [hoja de referencia](../design/art/references/actors/bubbles/bubble-iridescent-sheet.png) conserva las poses de cada fase. La [fuente Aseprite](../design/art/actors/bubbles/bubbles.aseprite) tiene 40 frames de 96×96 px con un círculo de reposo de aproximadamente 64 px de diámetro. Los tags `cold`, `warm`, `hot` y `pressed` tienen ocho poses cada uno, con ciclos de 0,8 s y desplazamiento del reflejo lavanda. `burst` y `expire` tienen cuatro poses cada uno, con gotas y fragmentos del aro.
+El [concepto C aprobado](../design/art/references/actors/bubbles/bubble-concepts.png) define un aro celeste fino con reflejos crema y un matiz lavanda iridiscente que oscila por el borde. La [hoja de referencia](../design/art/references/actors/bubbles/bubble-iridescent-sheet.png) conserva las poses de cada fase. La [fuente Aseprite](../design/art/actors/projectiles/bubbles.aseprite) tiene 40 frames de 96×96 px con un círculo de reposo de aproximadamente 64 px de diámetro. Los tags `cold`, `warm`, `hot` y `pressed` tienen ocho poses cada uno, con ciclos de 0,8 s y desplazamiento del reflejo lavanda. `burst` y `expire` tienen cuatro poses cada uno, con gotas y fragmentos del aro.
 
 El interior queda transparente para leer el cautivo dibujado por debajo. El render centra el círculo sobre la caja de la burbuja y adapta toda la composición cuando la captura ocupa un cuerpo más pequeño. La selección y duración de las fases en juego siguen el [contrato de presentación](REMAKE_DIRECTION.md#presentación-de-burbujas-y-cautivos).
 
 Las [poses de captura generadas](../design/art/references/actors/creatures/trapped.png) se importaron al tag `trapped` de cada fuente de criatura. Cada tag contiene una pose encogida y otra de forcejeo. El renderer las reproduce a 200 ms por frame y ajusta las poses al interior del aro.
 
-Después de editar el cristal, ejecutar `python3 tools/export_bubbles.py`. Después de editar cautivos, ejecutar `python3 tools/export_creatures.py`. Ambos actualizan las regiones del atlas desde las fuentes Aseprite. La hoja inicial y los prompts de ImageGen se conservan en [reference](../design/art/actors/bubbles/reference) y en el [prompt de captura](../design/art/references/actors/creatures/trapped.prompt.txt).
+Después de editar el cristal, ejecutar `python3 tools/export_bubbles.py`. Después de editar cautivos, ejecutar `python3 tools/export_creatures.py`. Ambos actualizan las regiones del atlas desde las fuentes Aseprite. La hoja inicial y los prompts de ImageGen se conservan en [reference](../design/art/actors/projectiles/bubbles/reference) y en el [prompt de captura](../design/art/references/actors/creatures/trapped.prompt.txt).
 
 ## Paneles neutros del parque
 
@@ -339,13 +339,13 @@ La presentación añade una sombra negra suave a partir del alpha de los módulo
 
 Ver [diseño de trampas](GAME_DESIGN.md#p7e--trampas-e-infraestructura-del-parque).
 
-La [llama](../design/art/actors/fire/fire.aseprite) usa tres poses de 120 ms en el tag `flame`. El canvas de 36×36 px se centra sobre una tile de 32×32 px y se alinea por abajo. Las puntas pueden sobresalir 2 px por lado y 4 px por arriba.
+La [llama](../design/art/actors/trap/fire.aseprite) usa tres poses de 120 ms en el tag `flame`. El canvas de 36×36 px se centra sobre una tile de 32×32 px y se alinea por abajo. Las puntas pueden sobresalir 2 px por lado y 4 px por arriba.
 
 El tag `ashes` de la misma fuente contiene el fotograma del fuego apagado. Las cenizas ocupan los 6 px inferiores de la celda. La tile 112 de [park_props](../design/game/themes/park/park_props.png) conserva el mismo dibujo como decoración independiente.
 
-Los [cristales](../design/art/actors/glass/glass.aseprite) tienen tres variantes estáticas de 32×32 px en las capas `variant_1`, `variant_2` y `variant_3`. El render se desplaza 2 px hacia abajo respecto a la caja de contacto. `make compile-assets` exporta las tres variantes al atlas y la primera como vista previa de Tiled.
+Los [cristales](../design/art/actors/trap/glass.aseprite) tienen tres variantes estáticas de 32×32 px en las capas `variant_1`, `variant_2` y `variant_3`. El render se desplaza 2 px hacia abajo respecto a la caja de contacto. `make compile-assets` exporta las tres variantes al atlas y la primera como vista previa de Tiled.
 
-El [panel electrificado](../design/art/actors/electric_panel/electric_panel.aseprite) usa un lienzo de 36×36 px, centrado sobre una tile de 32×32. Las capas separan la base, los pilotos verde y rojo y tres poses de electricidad. `make compile-assets` exporta las capas al atlas y genera una vista previa de 32×32 para Tiled.
+El [panel electrificado](../design/art/actors/trap/electric_panel.aseprite) usa un lienzo de 36×36 px, centrado sobre una tile de 32×32. Las capas separan la base, los pilotos verde y rojo y tres poses de electricidad. `make compile-assets` exporta las capas al atlas y genera una vista previa de 32×32 para Tiled.
 
 `make compile-assets` ejecuta `tools/export_fire.py` para generar `FIRE_FLAME` y `FIRE_ASHES` en `game.atlas`. Las vistas previas de Tiled recortan la primera pose de cada tag a 32×32 px, centrada y alineada por abajo. Ver [colocación en Tiled](REMAKE_DIRECTION.md#fuego).
 

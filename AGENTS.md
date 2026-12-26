@@ -27,6 +27,7 @@ Distinguish provisional implementation limits from general design rules.
 
 - For gameplay changes, read the relevant design rule and architecture boundary first.
 - For rooms, controls or gameplay integration, start with the technical contract. Check the validation guide for existing evidence.
+- When creating or editing Aseprite art, follow the [sprite sheet export procedure](README.md#collect-aseprite-sheets) for the editor or CLI, then run `make export-assets`.
 - Use the legacy reference for historical behavior on `master`. Verify current behavior against the code on `revamp`.
 
 ## User Preferences

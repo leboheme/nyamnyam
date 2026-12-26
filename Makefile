@@ -48,6 +48,10 @@ compile-tiles:
 compile-tilesets:
 	python3 tools/export_tiled_tilesets.py $(if $(TILESET),"$(TILESET)",)
 
+.PHONY: export-assets
+export-assets:
+	python3 tools/export_assets.py
+
 # Keep atlas writers sequential, including when Make is invoked with -j.
 compile-assets:
 	python3 tools/export_nyam.py
