@@ -52,8 +52,15 @@ compile-tilesets:
 export-assets:
 	python3 tools/export_assets.py
 
-# Keep atlas writers sequential, including when Make is invoked with -j.
 compile-assets:
+ifneq ($(wildcard design/art/),)
+	$(MAKE) export-assets
+endif
+	$(GRADLE) --offline :desktop:previewActorAtlas
+	python3 tools/compile_assets.py
+
+.PHONY: compile-legacy-assets
+compile-legacy-assets:
 	python3 tools/export_nyam.py
 	python3 tools/export_projectiles.py
 	python3 tools/export_creatures.py

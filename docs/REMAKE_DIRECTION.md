@@ -50,6 +50,26 @@ El tránsito de [P6.D](GAME_DESIGN.md#p6d--portales-dentro-de-una-sala) dedica 0
 
 `Motion` guarda velocidad efectiva e inercia en cada actor. `setMovementX` combina el movimiento que pide el motor con la inercia horizontal. La gravedad actúa sobre la velocidad efectiva y reduce la inercia vertical de sentido opuesto. La física cancela la inercia normal al bloquear un eje contra terreno y aplica roce a la tangencial. Los snapshots de drops guardan ambas componentes. El roce de terreno se multiplica por `Motion.terrainFrictionFactor` (1 por defecto, 0,32 para la lata). `PhysicsSystem.pushDisplaceableActor()` transmite la velocidad horizontal según `Motion.pushVelocityFactor` cuando Nyam empuja el objeto en esa dirección. `PlayerMotor` usa `GroundMovement` para el movimiento propio de Nyam, con 0,14 s de frenado al soltar la dirección en suelo, 0,04 s al invertirla y respuesta inmediata en el aire.
 
+### Claves del atlas de actores
+
+El [generador del atlas](../README.md#preview-actor-atlas) lee las hojas de
+`design/export/actors/` exportadas con capas separadas. Cada capa aporta una
+clave base. Si hay tags, añade `_<tag>` a la clave para cada tramo. La clave
+resultante se pasa a mayúsculas y los espacios se sustituyen por guiones bajos.
+El nombre del archivo identifica la página PNG. Por ejemplo, la capa
+`electric_panel_green` genera `ELECTRIC_PANEL_GREEN` sin tags y
+`ELECTRIC_PANEL_GREEN_BLINK` con el tag `blink`.
+
+Los rangos de tags se aplican a la línea de tiempo de cada capa. Sin tags se
+usa la línea de tiempo completa. Los índices empiezan en cero para cada clave.
+Si todos los fotogramas de una secuencia son transparentes, se omite la clave.
+Si alguno tiene contenido, se conservan todos los fotogramas, incluidos los
+transparentes. Una clave repetida detiene la generación e indica ambos orígenes.
+
+Las capas `creature_fly_black`, `creature_fly_green` y `creature_fly_red`
+identifican las variantes aunque compartan el tag `idle`. Las poses `trapped`
+se recortan al contenido visible para centrar al cautivo dentro de la burbuja.
+
 ### Organización de fuentes y entorno del área
 
 `design/` separa dos etapas de autoría. `design/art/` es un enlace local a las
@@ -63,8 +83,15 @@ herramientas históricos). Los originales `.aseprite` y `.kra` no se copian aqu�
 La metadata de especies de `<tema>_creatures.tsx` se edita en este árbol; el exportador
 conserva sus propiedades por ID y valida las dimensiones antes de actualizar la imagen.
 
-`make compile-assets` lee arte de `design/art/`, exporta los PNG/TSX para Tiled a
-`design/game/themes/` y los atlas runtime a `assets/`. `make compile-room` y
+[El flujo de compilación](../README.md#build-runtime-assets) usa las hojas
+versionadas de `design/export/`. El atlas `assets/data/game/game.atlas` conserva
+las páginas compartidas de comida, efectos y compatibilidad y referencia una
+página por hoja de actor en `assets/data/game/actors/`. Las imágenes de los
+catálogos TSX y fondos de sala existentes se actualizan antes de compilar las
+áreas. El atlas de entorno y las vistas previas de objetos de Tiled se generan
+con sus exportadores específicos.
+
+`make compile-room` y
 `make compile-area` leen exclusivamente `design/game/` y producen paquetes de área
 y texturas en `assets/`. Compilar áreas no necesita el symlink de arte ni Aseprite.
 Las referencias visuales deben resolver dentro de `design/game/`; el compilador

@@ -1,6 +1,6 @@
 { "frames": [
    {
-    "filename": "glass (variant_1).aseprite",
+    "filename": "glass (glass_variant_1).aseprite",
     "frame": { "x": 0, "y": 0, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
@@ -9,7 +9,7 @@
     "duration": 100
    },
    {
-    "filename": "glass (variant_2).aseprite",
+    "filename": "glass (glass_variant_2).aseprite",
     "frame": { "x": 32, "y": 0, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
@@ -18,7 +18,7 @@
     "duration": 100
    },
    {
-    "filename": "glass (variant_3).aseprite",
+    "filename": "glass (glass_variant_3).aseprite",
     "frame": { "x": 64, "y": 0, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
@@ -37,9 +37,9 @@
   "frameTags": [
   ],
   "layers": [
-   { "name": "variant_1", "opacity": 255, "blendMode": "normal" },
-   { "name": "variant_2", "opacity": 255, "blendMode": "normal" },
-   { "name": "variant_3", "opacity": 255, "blendMode": "normal" }
+   { "name": "glass_variant_1", "opacity": 255, "blendMode": "normal" },
+   { "name": "glass_variant_2", "opacity": 255, "blendMode": "normal" },
+   { "name": "glass_variant_3", "opacity": 255, "blendMode": "normal" }
   ],
   "slices": [
   ]

@@ -1,6 +1,6 @@
 { "frames": [
    {
-    "filename": "electric_panel (panel).aseprite",
+    "filename": "electric_panel (electric_panel_panel).aseprite",
     "frame": { "x": 0, "y": 0, "w": 36, "h": 36 },
     "rotated": false,
     "trimmed": false,
@@ -9,7 +9,7 @@
     "duration": 100
    },
    {
-    "filename": "electric_panel (led_green).aseprite",
+    "filename": "electric_panel (electric_panel_green).aseprite",
     "frame": { "x": 36, "y": 0, "w": 36, "h": 36 },
     "rotated": false,
     "trimmed": false,
@@ -18,7 +18,7 @@
     "duration": 100
    },
    {
-    "filename": "electric_panel (led_red).aseprite",
+    "filename": "electric_panel (electric_panel_red).aseprite",
     "frame": { "x": 72, "y": 0, "w": 36, "h": 36 },
     "rotated": false,
     "trimmed": false,
@@ -27,7 +27,7 @@
     "duration": 100
    },
    {
-    "filename": "electric_panel (electricity_1).aseprite",
+    "filename": "electric_panel (electric_panel_electricity_1).aseprite",
     "frame": { "x": 108, "y": 0, "w": 36, "h": 36 },
     "rotated": false,
     "trimmed": false,
@@ -36,7 +36,7 @@
     "duration": 100
    },
    {
-    "filename": "electric_panel (electricity_2).aseprite",
+    "filename": "electric_panel (electric_panel_electricity_2).aseprite",
     "frame": { "x": 144, "y": 0, "w": 36, "h": 36 },
     "rotated": false,
     "trimmed": false,
@@ -45,7 +45,7 @@
     "duration": 100
    },
    {
-    "filename": "electric_panel (electricity_3).aseprite",
+    "filename": "electric_panel (electric_panel_electricity_3).aseprite",
     "frame": { "x": 180, "y": 0, "w": 36, "h": 36 },
     "rotated": false,
     "trimmed": false,
@@ -64,12 +64,12 @@
   "frameTags": [
   ],
   "layers": [
-   { "name": "panel", "opacity": 255, "blendMode": "normal" },
-   { "name": "led_green", "opacity": 255, "blendMode": "normal" },
-   { "name": "led_red", "opacity": 255, "blendMode": "normal" },
-   { "name": "electricity_1", "opacity": 255, "blendMode": "normal" },
-   { "name": "electricity_2", "opacity": 255, "blendMode": "normal" },
-   { "name": "electricity_3", "opacity": 255, "blendMode": "normal" }
+   { "name": "electric_panel_panel", "opacity": 255, "blendMode": "normal" },
+   { "name": "electric_panel_green", "opacity": 255, "blendMode": "normal" },
+   { "name": "electric_panel_red", "opacity": 255, "blendMode": "normal" },
+   { "name": "electric_panel_electricity_1", "opacity": 255, "blendMode": "normal" },
+   { "name": "electric_panel_electricity_2", "opacity": 255, "blendMode": "normal" },
+   { "name": "electric_panel_electricity_3", "opacity": 255, "blendMode": "normal" }
   ],
   "slices": [
   ]

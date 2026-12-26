@@ -56,4 +56,15 @@ tasks.register('generateBitmapFonts', JavaExec) {
     workingDir rootProject.projectDir
 }
 
+tasks.register('previewActorAtlas', JavaExec) {
+    dependsOn classes
+    classpath = sourceSets.main.runtimeClasspath
+    mainClass = 'com.aramirezochoa.nyamnyam.tools.ActorAtlasPreview'
+    workingDir rootProject.projectDir
+    args project.layout.buildDirectory.dir('actor-atlas').get().asFile.absolutePath
+    if (project.hasProperty('actors')) {
+        args project.property('actors').split(',')
+    }
+}
+
 eclipse.project.name = appName + "-desktop"

@@ -117,13 +117,13 @@ cuando ambas están presentes.
 
 La [referencia de diseño](../design/art/references/actors/nyam/design-reference.png) define al felino naranja bípedo situado a la derecha: orejas triangulares, mechones de mejilla, cabeza grande, torso pequeño y barriga crema. Los otros dos personajes no forman parte del sprite de Nyam. La [hoja generada](../design/art/references/actors/nyam/reference-sheet.png) y su [prompt](../design/art/references/actors/nyam/reference-sheet.prompt.txt) conservan el origen de las poses. La adaptación usa 72×72 px con apoyo en y=70 y orientación derecha.
 
-La [fuente editable](../design/art/actors/nyam/nyam.aseprite) usa 100 ms por frame como referencia y contiene 32 frames con los tags `idle`, `run`, `jump`, `fall`, `fire`, `eat`, `hurt`, `dead`, `crouch`, `crawl`, `side`, `top` y `bottom`. Los tags de agachado y avance bajo tienen dibujos propios. Los cantos laterales, la plataforma superior y el rebote sobre burbuja usan poses diferenciadas.
+La [fuente editable](../design/art/actors/player/nyam.aseprite) usa 100 ms por frame como referencia y contiene 32 frames con los tags `idle`, `run`, `jump`, `fall`, `fire`, `eat`, `hurt`, `dead`, `crouch`, `crawl`, `side`, `top` y `bottom`. Los tags de agachado y avance bajo tienen dibujos propios. Los cantos laterales, la plataforma superior y el rebote sobre burbuja usan poses diferenciadas.
 
-Editar las poses dentro de esos tags manteniendo el apoyo. El exportador usa las dimensiones reales de los frames, también rectangulares; cambiar el canvas modifica su extensión en el área a 64 px/m, sin alterar la caja física. No se fuerza un tamaño de 72×72. Desde la raíz, ejecutar `python3 tools/export_nyam.py` con Aseprite disponible en PATH. El exportador genera `assets/data/game/nyam.png` y actualiza sus regiones `PLAYER_NYAM_*` en `game.atlas` desde los tags y posiciones exportados. Se puede modificar el número de frames de cada tag. El renderer reproduce el gesto completo de disparo y comida dentro de sus respectivas ventanas de presentación. El ancho y el alto se convierten por separado desde píxeles a metros, con apoyo inferior y centrado horizontal; las poses de agachado se dibujan a escala nativa, sin aplastarlas por código.
+Editar las poses dentro de esos tags manteniendo el apoyo. El exportador usa las dimensiones reales de los frames, también rectangulares; cambiar el canvas modifica su extensión en el área a 64 px/m, sin alterar la caja física. No se fuerza un tamaño de 72×72. La capa `player_nyam` y los tags identifican las regiones `PLAYER_NYAM_*`. Ver [exportación de Aseprite](../README.md#collect-aseprite-sheets). Se puede modificar el número de frames de cada tag. El renderer reproduce el gesto completo de disparo y comida dentro de sus respectivas ventanas de presentación. El ancho y el alto se convierten por separado desde píxeles a metros, con apoyo inferior y centrado horizontal; las poses de agachado se dibujan a escala nativa, sin aplastarlas por código.
 
-Para actualizar la hoja de revisión, ejecutar `aseprite -b design/art/actors/nyam/nyam.aseprite --sheet design/art/actors/nyam/poses.png --sheet-type rows --sheet-columns 8`. La fuente de verdad editable es el archivo Aseprite. La hoja de revisión es una salida temporal; no se conserva en el repositorio.
+Para actualizar la hoja de revisión, ejecutar `aseprite -b design/art/actors/player/nyam.aseprite --sheet design/art/actors/player/poses.png --sheet-type rows --sheet-columns 8`. La fuente de verdad editable es el archivo Aseprite. La hoja de revisión es una salida temporal; no se conserva en el repositorio.
 
-El beam conserva su [fuente Aseprite](../design/art/actors/projectiles/beam.aseprite) con los tags `flight` e `impact`. Se exporta como hoja horizontal de frames de 64×64 px en `assets/data/game/nyam-beam.png`.
+El beam conserva su [fuente Aseprite](../design/art/actors/projectiles/beam.aseprite) con los tags `flight` e `impact`. Se exporta como hoja horizontal de frames de 64×64 px en `assets/data/game/actors/beam.png`.
 
 La adaptación felina sustituye el cuerpo redondo anterior y conserva los 32 frames, los 13 tags, los tiempos y la escala de reposo. La hoja generada es referencia de importación; el Aseprite es la fuente editable.
 
@@ -131,7 +131,7 @@ La adaptación felina sustituye el cuerpo redondo anterior y conserva los 32 fra
 
 La [guía visual](../design/art/references/actors/creatures/reference/design-reference.png) recoge la primera pasada de las cinco especies. Los primeros Walkers eran ratoncitos crema, coral y amarillo; el Hopper anterior era un glotón redondo con orejas largas y el Boof anterior era una masa crema con manchas moradas y una lengua grande. Los nuevos Walkers son híbridos de tortuga y caracol, con un organismo carnoso rosado, cuatro patas cortas con uñas claras que nacen de aberturas laterales y un cuello inclinado hacia delante con los ojos en los extremos de sus dos antenas. Walker tiene una carcasa verde oliva con una espiral lateral, Walker B una carcasa coral con crestas puntiagudas y Walker X una carcasa inferior del mismo verde con una bolsa amarilla viscosa y lobulada encima. El nuevo Hopper es una criatura ciega entre conejo, topo y animal acorazado, con dos grandes incisivos, orejas hacia atrás y patas con garras. Boof recupera el azul del original y sigue el nuevo boceto del autor: cabeza ovalada vista de tres cuartos, pupilas pequeñas hacia delante, boca ancha con dos dientes cuadrados, barriga adelantada y extremidades cortas terminadas en cascos azul oscuro.
 
-La carpeta [reference](../design/art/actors/creatures/reference) conserva las hojas generadas con ImageGen y los prompts usados.
+La carpeta de [referencias](../design/art/references/actors/creatures) conserva las hojas generadas con ImageGen y los prompts usados.
 
 | Especie | Canvas Aseprite | Altura visible de reposo | Frames |
 | --- | --- | --- | --- |
@@ -155,34 +155,20 @@ Foll es un bot de limpieza con carcasa marfil y gris, franjas naranjas de servic
 
 La familia de [moscas](../design/art/references/actors/creatures/flies/concepto-final.png) comparte una esfera redonda sin patas ni ojos y dos alas cortas. Sus tres colores son negro, verde y rojo. La [hoja de animaciones](../design/art/references/actors/creatures/flies/hoja-animaciones.png) conserva el aleteo, con cuatro poses `idle`, una `hurt`, una `dead` y dos `trapped`. El mosquito conserva dos `warn` y cuatro `charge` de su comportamiento anterior, sin uso en el enjambre actual. El cuerpo queda centrado en la caja física durante el vuelo y las alas cambian de posición. Las poses de vuelo usan 50 ms por frame.
 
-Después de editar las fuentes, ejecutar `python3 tools/export_creatures.py` con Aseprite en PATH. El exportador valida las especies y el Dummy antes de escribir los PNG y las regiones `CREATURE_*` del atlas. Las regiones `trapped` se recortan a su contenido visible para que el renderer de burbujas las centre sin depender de los márgenes del canvas. Comparte el compilador de atlas con `tools/export_nyam.py`. El Dummy usa un canvas de 44×96 px y sus nueve poses normales, y añade dos poses compactas de captura.
+Cada criatura usa una capa `creature_<tipo>` y los tags de sus poses. Ver [claves del atlas](REMAKE_DIRECTION.md#claves-del-atlas-de-actores). El Dummy usa un canvas de 44×96 px y sus nueve poses normales, y añade dos poses compactas de captura.
 
 ## Proyectiles animados
 
-La [saliva](../design/art/actors/projectiles/saliva.aseprite) es una pequeña bola de líquido espumoso celeste, con un contorno azul oscuro y gotitas más pequeñas detrás. El canvas es de 24×24 px, con una silueta de vuelo de aproximadamente 16×12 px. Sus cuatro frames `flight` forman un bucle y los cuatro `impact` representan la salpicadura en 160 ms. Las [referencias](../design/art/references/actors/projectiles/saliva) conservan las propuestas y la hoja de animaciones. `tools/export_projectiles.py`, integrado en `make compile-assets`, descubre los Aseprite animados de esta familia y genera las regiones `PROJECTILE_<TIPO>_FLIGHT` y `PROJECTILE_<TIPO>_IMPACT`.
+La [saliva](../design/art/actors/projectiles/saliva.aseprite) es una pequeña bola de líquido espumoso celeste, con un contorno azul oscuro y gotitas más pequeñas detrás. El canvas es de 24×24 px, con una silueta de vuelo de aproximadamente 16×12 px. Sus cuatro frames `flight` forman un bucle y los cuatro `impact` representan la salpicadura en 160 ms. Las [referencias](../design/art/references/actors/projectiles/saliva) conservan las propuestas y la hoja de animaciones. La capa `projectile_saliva` aporta las regiones `PROJECTILE_SALIVA_FLIGHT` y `PROJECTILE_SALIVA_IMPACT`.
 
 ## Sprites estáticos por capas
 
-`make compile-assets` ejecuta `tools/export_sprites.py`, que descubre fuentes
-`design/art/actors/<familia>/*.aseprite`. Las familias `nyam`, `creatures`,
-`bubbles`, `soda`, `projectiles` y `fire` conservan sus exportadores específicos de animación.
+Cada pieza ocupa una capa con nombre propio. Para exportarlas, mostrar todas
+las piezas y seguir el [preset de actores](../README.md#collect-aseprite-sheets).
+La [clave de cada región](REMAKE_DIRECTION.md#claves-del-atlas-de-actores) procede
+del nombre de la capa. Se conserva el canvas entero para mantener la alineación.
 
-Cada fuente estática tiene un frame, sin tags ni grupos, y una capa por sprite.
-Familia, archivo y capas usan `snake_case` en minúsculas; las capas tienen nombres
-únicos. Se exportan también las capas ocultas, con opacidad completa y mezcla
-Normal en capas y cels. Cada cel debe quedar dentro del canvas. Se conserva el
-canvas entero de cada pieza, incluida la transparencia, para mantener su alineación.
-
-Una fuente `<familia>/<familia>.aseprite` genera
-`assets/data/game/sprites-<familia>.png` y regiones `<FAMILIA>_<CAPA>` en
-`game.atlas`. Si el archivo tiene otro nombre, se añade al identificador:
-`<familia>/<archivo>.aseprite` produce `sprites-<familia>_<archivo>.png` y
-`<FAMILIA>_<ARCHIVO>_<CAPA>`. No hace falta registrar nuevas familias en el script.
-Las páginas se añaden o actualizan; borrar una fuente no elimina automáticamente
-su página anterior del atlas ni su PNG.
-
-La fuente inicial `teeth/teeth.aseprite` usa canvas de 32×32 y las capas `empty`,
-`normal_full`, `normal_half`, `caries_full` y `caries_half`. Sus regiones son
+La fuente `items/teeth/teeth.aseprite` usa un canvas de 32×32 y cinco capas. Sus regiones son
 `TEETH_EMPTY`, `TEETH_NORMAL_FULL`, `TEETH_NORMAL_HALF`, `TEETH_CARIES_FULL` y
 `TEETH_CARIES_HALF`. `ToothSprites` selecciona estas regiones para el HUD y los
 drops. El HUD usa piezas de 24×24 unidades; los drops conservan su canvas de
@@ -198,8 +184,7 @@ en las futuras revisiones del atrezo del parque.
 
 Los tags `hud` y `pickup` contienen una pose cada uno. `shake` contiene dos
 poses inclinadas y `pressure` tres poses con presión creciente y espuma.
-`tools/export_soda.py`, incluido en `make compile-assets`, genera `soda.png`
-y las regiones indexadas `SODA_*` de `game.atlas`. La reproducción de las poses
+La capa `soda` aporta las regiones indexadas `SODA_*` de `game.atlas`. La reproducción de las poses
 se describe en [REMAKE_DIRECTION.md](REMAKE_DIRECTION.md#refrescos).
 
 ## Burbujas y poses de captura
@@ -210,7 +195,7 @@ El interior queda transparente para leer el cautivo dibujado por debajo. El rend
 
 Las [poses de captura generadas](../design/art/references/actors/creatures/trapped.png) se importaron al tag `trapped` de cada fuente de criatura. Cada tag contiene una pose encogida y otra de forcejeo. El renderer las reproduce a 200 ms por frame y ajusta las poses al interior del aro.
 
-Después de editar el cristal, ejecutar `python3 tools/export_bubbles.py`. Después de editar cautivos, ejecutar `python3 tools/export_creatures.py`. Ambos actualizan las regiones del atlas desde las fuentes Aseprite. La hoja inicial y los prompts de ImageGen se conservan en [reference](../design/art/actors/projectiles/bubbles/reference) y en el [prompt de captura](../design/art/references/actors/creatures/trapped.prompt.txt).
+Después de editar burbujas o cautivos, seguir el [flujo de exportación](../README.md#collect-aseprite-sheets) y ejecutar `make compile-assets`. La hoja inicial y los prompts de ImageGen se conservan en [referencias](../design/art/references/actors/bubbles) y en el [prompt de captura](../design/art/references/actors/creatures/trapped.prompt.txt).
 
 ## Paneles neutros del parque
 
@@ -240,8 +225,7 @@ Las fuentes `design/art/themes/<tema>/background/room_MxN.aseprite` usan un
 frame estático y canvas de `768*M × 384*N` px (64 px/m; room base de 12×6 m).
 Se permiten sufijos para variantes, como `room_1x1_worn.aseprite`. Los nombres de
 capas y tags son libres: se compone el frame con sus capas visibles y alpha,
-sin recorte. `make compile-assets` ejecuta `tools/export_room_backgrounds.py` y
-exporta cada PNG a `design/game/themes/<tema>/background/<nombre>.png`, sin TSX.
+sin recorte. La compilación de assets copia cada fondo exportado a `design/game/themes/<tema>/background/<nombre>.png`, sin TSX.
 La carpeta pertenece al tema; la room elige cualquier imagen válida de
 `design/game/` mediante la [capa de imagen de Tiled](REMAKE_DIRECTION.md#tilesets-pintados-en-tiled).
 Estos fondos no se incluyen en el atlas de entorno ni se seleccionan por tamaño
@@ -292,7 +276,7 @@ de la esquina `1x1`, para reducir la frecuencia de juntas. Las variantes tienen 
 cada eje requiere una pieza `1x1` de fallback. `corner/1x1` contiene una única
 esquina. Esquinas y tramos se reflejan para orientar la banda crema al interior.
 Para añadir variantes basta con crear capas en el grupo de tamaño correspondiente
-y ejecutar `make compile-assets`, sin registrar IDs en Java.
+y ejecutar `python3 tools/export_environment.py`, sin registrar IDs en Java.
 
 La puerta lateral usa la familia A de entrada de parque: carcasa azul grisácea más
 estrecha y redondeada, indicador ámbar horizontal, doble flecha naranja y una
@@ -343,14 +327,14 @@ La [llama](../design/art/actors/trap/fire.aseprite) usa tres poses de 120 ms en 
 
 El tag `ashes` de la misma fuente contiene el fotograma del fuego apagado. Las cenizas ocupan los 6 px inferiores de la celda. La tile 112 de [park_props](../design/game/themes/park/park_props.png) conserva el mismo dibujo como decoración independiente.
 
-Los [cristales](../design/art/actors/trap/glass.aseprite) tienen tres variantes estáticas de 32×32 px en las capas `variant_1`, `variant_2` y `variant_3`. El render se desplaza 2 px hacia abajo respecto a la caja de contacto. `make compile-assets` exporta las tres variantes al atlas y la primera como vista previa de Tiled.
+Los [cristales](../design/art/actors/trap/glass.aseprite) tienen tres variantes estáticas de 32×32 px en las capas `glass_variant_1`, `glass_variant_2` y `glass_variant_3`. El render se desplaza 2 px hacia abajo respecto a la caja de contacto. La primera variante sirve de vista previa de Tiled.
 
-El [panel electrificado](../design/art/actors/trap/electric_panel.aseprite) usa un lienzo de 36×36 px, centrado sobre una tile de 32×32. Las capas separan la base, los pilotos verde y rojo y tres poses de electricidad. `make compile-assets` exporta las capas al atlas y genera una vista previa de 32×32 para Tiled.
+El [panel electrificado](../design/art/actors/trap/electric_panel.aseprite) usa un lienzo de 36×36 px, centrado sobre una tile de 32×32. Las capas `electric_panel_panel`, `electric_panel_green`, `electric_panel_red` y `electric_panel_electricity_1` a `electric_panel_electricity_3` separan la base, los pilotos y las chispas. La vista previa de Tiled combina la base y el piloto verde.
 
-`make compile-assets` ejecuta `tools/export_fire.py` para generar `FIRE_FLAME` y `FIRE_ASHES` en `game.atlas`. Las vistas previas de Tiled recortan la primera pose de cada tag a 32×32 px, centrada y alineada por abajo. Ver [colocación en Tiled](REMAKE_DIRECTION.md#fuego).
+La capa `fire` reúne las cuatro poses y sus tags generan `FIRE_FLAME` y `FIRE_ASHES` en `game.atlas`. Las vistas previas de Tiled recortan la primera pose de cada tag a 32×32 px, centrada y alineada por abajo. Ver [colocación en Tiled](REMAKE_DIRECTION.md#fuego).
 
 ## Paneles destruibles
 
 Cada entorno puede aportar `design/art/themes/<tema>/breakables/breakable_blocks.aseprite`. La fuente de Park contiene las variantes `light` y `dark` en un único documento de 48×48 px. Cada tag empieza por el bloque intacto de 32×32 centrado en (8,8), seguido de tres frames de rotura de 90 ms (fragmentos en todo el canvas). La caja física permanece en 32×32. Pueden añadirse más frames de rotura al tag; el runtime los reproduce en orden a 90 ms por frame.
 
-`make compile-assets` exporta los tags al atlas de entorno con regiones indexadas `ENV_BREAKABLE_LIGHT` y `ENV_BREAKABLE_DARK`. El runtime elige una variante con la seed visual y posición, utiliza el arte del entorno del piso y recurre a Park si no encuentra la variante. El primer frame de `light` en Park produce `design/game/rooms/tools/breakable_block.png` de 32×32 para Tiled. Ver [autoría de bloques](REMAKE_DIRECTION.md#bloques-destruibles).
+`python3 tools/export_environment.py` exporta los tags al atlas de entorno con regiones indexadas `ENV_BREAKABLE_LIGHT` y `ENV_BREAKABLE_DARK`. El runtime elige una variante con la seed visual y posición, utiliza el arte del entorno del piso y recurre a Park si no encuentra la variante. El primer frame de `light` en Park produce `design/game/rooms/tools/breakable_block.png` de 32×32 para Tiled. Ver [autoría de bloques](REMAKE_DIRECTION.md#bloques-destruibles).

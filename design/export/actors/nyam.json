@@ -1,6 +1,6 @@
 { "frames": [
    {
-    "filename": "nyam (Nyam feline) 0.aseprite",
+    "filename": "nyam (player_nyam) 0.aseprite",
     "frame": { "x": 0, "y": 0, "w": 72, "h": 72 },
     "rotated": false,
     "trimmed": false,
@@ -9,7 +9,7 @@
     "duration": 100
    },
    {
-    "filename": "nyam (Nyam feline) 1.aseprite",
+    "filename": "nyam (player_nyam) 1.aseprite",
     "frame": { "x": 72, "y": 0, "w": 72, "h": 72 },
     "rotated": false,
     "trimmed": false,
@@ -18,7 +18,7 @@
     "duration": 100
    },
    {
-    "filename": "nyam (Nyam feline) 2.aseprite",
+    "filename": "nyam (player_nyam) 2.aseprite",
     "frame": { "x": 144, "y": 0, "w": 72, "h": 72 },
     "rotated": false,
     "trimmed": false,
@@ -27,7 +27,7 @@
     "duration": 100
    },
    {
-    "filename": "nyam (Nyam feline) 3.aseprite",
+    "filename": "nyam (player_nyam) 3.aseprite",
     "frame": { "x": 216, "y": 0, "w": 72, "h": 72 },
     "rotated": false,
     "trimmed": false,
@@ -36,7 +36,7 @@
     "duration": 100
    },
    {
-    "filename": "nyam (Nyam feline) 4.aseprite",
+    "filename": "nyam (player_nyam) 4.aseprite",
     "frame": { "x": 288, "y": 0, "w": 72, "h": 72 },
     "rotated": false,
     "trimmed": false,
@@ -45,7 +45,7 @@
     "duration": 100
    },
    {
-    "filename": "nyam (Nyam feline) 5.aseprite",
+    "filename": "nyam (player_nyam) 5.aseprite",
     "frame": { "x": 360, "y": 0, "w": 72, "h": 72 },
     "rotated": false,
     "trimmed": false,
@@ -54,7 +54,7 @@
     "duration": 100
    },
    {
-    "filename": "nyam (Nyam feline) 6.aseprite",
+    "filename": "nyam (player_nyam) 6.aseprite",
     "frame": { "x": 432, "y": 0, "w": 72, "h": 72 },
     "rotated": false,
     "trimmed": false,
@@ -63,7 +63,7 @@
     "duration": 100
    },
    {
-    "filename": "nyam (Nyam feline) 7.aseprite",
+    "filename": "nyam (player_nyam) 7.aseprite",
     "frame": { "x": 504, "y": 0, "w": 72, "h": 72 },
     "rotated": false,
     "trimmed": false,
@@ -72,7 +72,7 @@
     "duration": 100
    },
    {
-    "filename": "nyam (Nyam feline) 8.aseprite",
+    "filename": "nyam (player_nyam) 8.aseprite",
     "frame": { "x": 576, "y": 0, "w": 72, "h": 72 },
     "rotated": false,
     "trimmed": false,
@@ -81,7 +81,7 @@
     "duration": 100
    },
    {
-    "filename": "nyam (Nyam feline) 9.aseprite",
+    "filename": "nyam (player_nyam) 9.aseprite",
     "frame": { "x": 648, "y": 0, "w": 72, "h": 72 },
     "rotated": false,
     "trimmed": false,
@@ -90,7 +90,7 @@
     "duration": 100
    },
    {
-    "filename": "nyam (Nyam feline) 10.aseprite",
+    "filename": "nyam (player_nyam) 10.aseprite",
     "frame": { "x": 720, "y": 0, "w": 72, "h": 72 },
     "rotated": false,
     "trimmed": false,
@@ -99,7 +99,7 @@
     "duration": 100
    },
    {
-    "filename": "nyam (Nyam feline) 11.aseprite",
+    "filename": "nyam (player_nyam) 11.aseprite",
     "frame": { "x": 792, "y": 0, "w": 72, "h": 72 },
     "rotated": false,
     "trimmed": false,
@@ -108,7 +108,7 @@
     "duration": 100
    },
    {
-    "filename": "nyam (Nyam feline) 12.aseprite",
+    "filename": "nyam (player_nyam) 12.aseprite",
     "frame": { "x": 864, "y": 0, "w": 72, "h": 72 },
     "rotated": false,
     "trimmed": false,
@@ -117,7 +117,7 @@
     "duration": 100
    },
    {
-    "filename": "nyam (Nyam feline) 13.aseprite",
+    "filename": "nyam (player_nyam) 13.aseprite",
     "frame": { "x": 936, "y": 0, "w": 72, "h": 72 },
     "rotated": false,
     "trimmed": false,
@@ -126,7 +126,7 @@
     "duration": 100
    },
    {
-    "filename": "nyam (Nyam feline) 14.aseprite",
+    "filename": "nyam (player_nyam) 14.aseprite",
     "frame": { "x": 1008, "y": 0, "w": 72, "h": 72 },
     "rotated": false,
     "trimmed": false,
@@ -135,7 +135,7 @@
     "duration": 100
    },
    {
-    "filename": "nyam (Nyam feline) 15.aseprite",
+    "filename": "nyam (player_nyam) 15.aseprite",
     "frame": { "x": 1080, "y": 0, "w": 72, "h": 72 },
     "rotated": false,
     "trimmed": false,
@@ -144,7 +144,7 @@
     "duration": 100
    },
    {
-    "filename": "nyam (Nyam feline) 16.aseprite",
+    "filename": "nyam (player_nyam) 16.aseprite",
     "frame": { "x": 1152, "y": 0, "w": 72, "h": 72 },
     "rotated": false,
     "trimmed": false,
@@ -153,7 +153,7 @@
     "duration": 100
    },
    {
-    "filename": "nyam (Nyam feline) 17.aseprite",
+    "filename": "nyam (player_nyam) 17.aseprite",
     "frame": { "x": 1224, "y": 0, "w": 72, "h": 72 },
     "rotated": false,
     "trimmed": false,
@@ -162,7 +162,7 @@
     "duration": 100
    },
    {
-    "filename": "nyam (Nyam feline) 18.aseprite",
+    "filename": "nyam (player_nyam) 18.aseprite",
     "frame": { "x": 1296, "y": 0, "w": 72, "h": 72 },
     "rotated": false,
     "trimmed": false,
@@ -171,7 +171,7 @@
     "duration": 100
    },
    {
-    "filename": "nyam (Nyam feline) 19.aseprite",
+    "filename": "nyam (player_nyam) 19.aseprite",
     "frame": { "x": 1368, "y": 0, "w": 72, "h": 72 },
     "rotated": false,
     "trimmed": false,
@@ -180,7 +180,7 @@
     "duration": 100
    },
    {
-    "filename": "nyam (Nyam feline) 20.aseprite",
+    "filename": "nyam (player_nyam) 20.aseprite",
     "frame": { "x": 1440, "y": 0, "w": 72, "h": 72 },
     "rotated": false,
     "trimmed": false,
@@ -189,7 +189,7 @@
     "duration": 100
    },
    {
-    "filename": "nyam (Nyam feline) 21.aseprite",
+    "filename": "nyam (player_nyam) 21.aseprite",
     "frame": { "x": 1512, "y": 0, "w": 72, "h": 72 },
     "rotated": false,
     "trimmed": false,
@@ -198,7 +198,7 @@
     "duration": 100
    },
    {
-    "filename": "nyam (Nyam feline) 22.aseprite",
+    "filename": "nyam (player_nyam) 22.aseprite",
     "frame": { "x": 1584, "y": 0, "w": 72, "h": 72 },
     "rotated": false,
     "trimmed": false,
@@ -207,7 +207,7 @@
     "duration": 100
    },
    {
-    "filename": "nyam (Nyam feline) 23.aseprite",
+    "filename": "nyam (player_nyam) 23.aseprite",
     "frame": { "x": 1656, "y": 0, "w": 72, "h": 72 },
     "rotated": false,
     "trimmed": false,
@@ -216,7 +216,7 @@
     "duration": 100
    },
    {
-    "filename": "nyam (Nyam feline) 24.aseprite",
+    "filename": "nyam (player_nyam) 24.aseprite",
     "frame": { "x": 1728, "y": 0, "w": 72, "h": 72 },
     "rotated": false,
     "trimmed": false,
@@ -225,7 +225,7 @@
     "duration": 100
    },
    {
-    "filename": "nyam (Nyam feline) 25.aseprite",
+    "filename": "nyam (player_nyam) 25.aseprite",
     "frame": { "x": 1800, "y": 0, "w": 72, "h": 72 },
     "rotated": false,
     "trimmed": false,
@@ -234,7 +234,7 @@
     "duration": 100
    },
    {
-    "filename": "nyam (Nyam feline) 26.aseprite",
+    "filename": "nyam (player_nyam) 26.aseprite",
     "frame": { "x": 1872, "y": 0, "w": 72, "h": 72 },
     "rotated": false,
     "trimmed": false,
@@ -243,7 +243,7 @@
     "duration": 100
    },
    {
-    "filename": "nyam (Nyam feline) 27.aseprite",
+    "filename": "nyam (player_nyam) 27.aseprite",
     "frame": { "x": 1944, "y": 0, "w": 72, "h": 72 },
     "rotated": false,
     "trimmed": false,
@@ -252,7 +252,7 @@
     "duration": 100
    },
    {
-    "filename": "nyam (Nyam feline) 28.aseprite",
+    "filename": "nyam (player_nyam) 28.aseprite",
     "frame": { "x": 2016, "y": 0, "w": 72, "h": 72 },
     "rotated": false,
     "trimmed": false,
@@ -261,7 +261,7 @@
     "duration": 100
    },
    {
-    "filename": "nyam (Nyam feline) 29.aseprite",
+    "filename": "nyam (player_nyam) 29.aseprite",
     "frame": { "x": 2088, "y": 0, "w": 72, "h": 72 },
     "rotated": false,
     "trimmed": false,
@@ -270,7 +270,7 @@
     "duration": 100
    },
    {
-    "filename": "nyam (Nyam feline) 30.aseprite",
+    "filename": "nyam (player_nyam) 30.aseprite",
     "frame": { "x": 2160, "y": 0, "w": 72, "h": 72 },
     "rotated": false,
     "trimmed": false,
@@ -279,7 +279,7 @@
     "duration": 100
    },
    {
-    "filename": "nyam (Nyam feline) 31.aseprite",
+    "filename": "nyam (player_nyam) 31.aseprite",
     "frame": { "x": 2232, "y": 0, "w": 72, "h": 72 },
     "rotated": false,
     "trimmed": false,
@@ -311,7 +311,7 @@
    { "name": "bottom", "from": 31, "to": 31, "direction": "forward", "color": "#000000ff" }
   ],
   "layers": [
-   { "name": "Nyam feline", "opacity": 255, "blendMode": "normal" }
+   { "name": "player_nyam", "opacity": 255, "blendMode": "normal" }
   ],
   "slices": [
   ]

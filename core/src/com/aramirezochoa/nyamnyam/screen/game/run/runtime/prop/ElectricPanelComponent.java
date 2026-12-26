@@ -29,8 +29,8 @@ final class ElectricPanelComponent implements ActorComponent, Renderer {
             case DOUBLE_DISCHARGE -> new State[] {State.GREEN, State.GREEN, State.RED, State.RED};
         };
         panel = atlas.findRegion("ELECTRIC_PANEL_PANEL");
-        green = atlas.findRegion("ELECTRIC_PANEL_LED_GREEN");
-        red = atlas.findRegion("ELECTRIC_PANEL_LED_RED");
+        green = atlas.findRegion("ELECTRIC_PANEL_GREEN");
+        red = atlas.findRegion("ELECTRIC_PANEL_RED");
         for (int i = 0; i < sparks.length; i++) {
             sparks[i] = atlas.findRegion("ELECTRIC_PANEL_ELECTRICITY_" + (i + 1));
             if (sparks[i] == null) throw new IllegalStateException("Missing electric panel spark " + (i + 1));

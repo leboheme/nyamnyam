@@ -1,6 +1,6 @@
 { "frames": [
    {
-    "filename": "fly_black (Fly) 0.aseprite",
+    "filename": "fly_black (creature_fly_black) 0.aseprite",
     "frame": { "x": 0, "y": 0, "w": 24, "h": 24 },
     "rotated": false,
     "trimmed": false,
@@ -9,7 +9,7 @@
     "duration": 50
    },
    {
-    "filename": "fly_black (Fly) 1.aseprite",
+    "filename": "fly_black (creature_fly_black) 1.aseprite",
     "frame": { "x": 24, "y": 0, "w": 24, "h": 24 },
     "rotated": false,
     "trimmed": false,
@@ -18,7 +18,7 @@
     "duration": 50
    },
    {
-    "filename": "fly_black (Fly) 2.aseprite",
+    "filename": "fly_black (creature_fly_black) 2.aseprite",
     "frame": { "x": 48, "y": 0, "w": 24, "h": 24 },
     "rotated": false,
     "trimmed": false,
@@ -27,7 +27,7 @@
     "duration": 50
    },
    {
-    "filename": "fly_black (Fly) 3.aseprite",
+    "filename": "fly_black (creature_fly_black) 3.aseprite",
     "frame": { "x": 72, "y": 0, "w": 24, "h": 24 },
     "rotated": false,
     "trimmed": false,
@@ -36,7 +36,7 @@
     "duration": 50
    },
    {
-    "filename": "fly_black (Fly) 4.aseprite",
+    "filename": "fly_black (creature_fly_black) 4.aseprite",
     "frame": { "x": 96, "y": 0, "w": 24, "h": 24 },
     "rotated": false,
     "trimmed": false,
@@ -45,7 +45,7 @@
     "duration": 50
    },
    {
-    "filename": "fly_black (Fly) 5.aseprite",
+    "filename": "fly_black (creature_fly_black) 5.aseprite",
     "frame": { "x": 120, "y": 0, "w": 24, "h": 24 },
     "rotated": false,
     "trimmed": false,
@@ -54,7 +54,7 @@
     "duration": 50
    },
    {
-    "filename": "fly_black (Fly) 6.aseprite",
+    "filename": "fly_black (creature_fly_black) 6.aseprite",
     "frame": { "x": 144, "y": 0, "w": 24, "h": 24 },
     "rotated": false,
     "trimmed": false,
@@ -63,7 +63,7 @@
     "duration": 50
    },
    {
-    "filename": "fly_black (Fly) 7.aseprite",
+    "filename": "fly_black (creature_fly_black) 7.aseprite",
     "frame": { "x": 168, "y": 0, "w": 24, "h": 24 },
     "rotated": false,
     "trimmed": false,
@@ -86,7 +86,7 @@
    { "name": "trapped", "from": 6, "to": 7, "direction": "forward", "color": "#000000ff" }
   ],
   "layers": [
-   { "name": "Fly", "opacity": 255, "blendMode": "normal" }
+   { "name": "creature_fly_black", "opacity": 255, "blendMode": "normal" }
   ],
   "slices": [
   ]

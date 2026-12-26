@@ -74,8 +74,8 @@ use the same layout and output settings for all sheets.
 Before exporting an actor, make every layer needed by the renderer visible.
 For static actors, use one named layer per piece. For animations, name each
 sequence with a tag. Aseprite writes all frames of one layer before the next.
-Tag ranges refer to the original timeline. For example, `fire` has four frames
-per layer, so frame 3 of its second layer is entry 7 in the exported array.
+Tag ranges refer to the original timeline. For example, with four frames
+per layer, frame 3 of the second layer is entry 7 in the exported array.
 Theme sheets composite visible layers, preserving the Tiled grid.
 
 From the repository root, export an actor and a theme with
@@ -106,25 +106,36 @@ Keep basenames unique across actors and within each theme. The collector skips
 output are skipped. A missing partner or invalid sheet stops collection before
 any files move. This step requires the local art folder and works without Aseprite.
 
+### Preview actor atlas
+
+Run the [actor key preview](docs/REMAKE_DIRECTION.md#claves-del-atlas-de-actores)
+with Java 17 and the Gradle dependencies cached locally. It reads the versioned
+exports and writes `desktop/build/actor-atlas/actors.atlas` and its PNG pages.
+
+```bash
+./gradlew --offline :desktop:previewActorAtlas -Pactors=fire,electric_panel,glass
+```
+
+Omit `-Pactors` to check all actor sheets for duplicate keys. The full asset
+build uses this same task with all sheets.
+
 ### Build runtime assets
 
-With `aseprite` on PATH, export editable game art without opening the export dialog:
+After exporting sheets in Aseprite or editing rooms in Tiled, run
 
 ```bash
 make compile-assets
-make compile-tiles
-make compile-tiles THEME=rd
-make compile-tilesets
-make compile-tilesets TILESET=green_hill
 ```
 
-`compile-assets` runs the existing character, creature, bubble and environment
-exporters sequentially, discovers static actor sheets, then exports the layered tile themes and the manual Tiled sheets. The existing
-exporters update the runtime files in `assets/data/game/`.
+This collects pending exports when `design/art/` is available, builds the actor
+atlas, refreshes the images of existing Tiled catalogs and backgrounds, and
+compiles all areas. It publishes the validated results to `assets/` and
+`design/game/`. A clone with the versioned exports can run this command with
+Python 3, Java 17 and a local Gradle cache. See the [compilation contract](docs/REMAKE_DIRECTION.md#organización-de-fuentes-y-entorno-del-área).
 
-New static sprite families are discovered under `design/art/actors/<family>/*.aseprite`.
-See the [static sprite authoring contract](docs/ART_GUIDE.md#sprites-estáticos-por-capas)
-for layer names and generated atlas regions.
+The specialized environment and Tiled preview exporters remain available
+individually. The historical batch target is `make compile-legacy-assets` and
+expects the original art layout.
 
 `compile-tiles` exports all `design/art/legacy/themes/<theme>/<theme>.aseprite`
 sources, or just `THEME`. Each source has one 32×32 frame and piece layers grouped
@@ -157,13 +168,6 @@ rooms use the shared manual art tileset. To isolate one room temporarily, use
 Start new rooms from `design/game/rooms/templates/template_1x1.tmx` or
 `template_1x2.tmx`; see the [room authoring steps](docs/REMAKE_DIRECTION.md#crear-una-room-desde-plantilla)
 for destination paths, layers, objects and door slots.
-
-The two authoring steps are independent:
-
-1. `make compile-assets`: art in `design/art/` → PNG/TSX in `design/game/` and
-   runtime atlases in `assets/`. It does not import Krita documents automatically.
-2. `make compile-room`: TMX/TSX/PNG in `design/game/` → area packages and referenced
-   textures in `assets/`, without accessing `design/art/`.
 
 Room templates are in `design/game/rooms/templates/`. The versioned game tree
 also preserves historical maps/tools in `design/game/legacy/`. The external art

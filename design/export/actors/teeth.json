@@ -1,6 +1,6 @@
 { "frames": [
    {
-    "filename": "teeth (empty).aseprite",
+    "filename": "teeth (teeth_empty).aseprite",
     "frame": { "x": 0, "y": 0, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
@@ -9,7 +9,7 @@
     "duration": 100
    },
    {
-    "filename": "teeth (normal_full).aseprite",
+    "filename": "teeth (teeth_normal_full).aseprite",
     "frame": { "x": 32, "y": 0, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
@@ -18,7 +18,7 @@
     "duration": 100
    },
    {
-    "filename": "teeth (normal_half).aseprite",
+    "filename": "teeth (teeth_normal_half).aseprite",
     "frame": { "x": 64, "y": 0, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
@@ -27,7 +27,7 @@
     "duration": 100
    },
    {
-    "filename": "teeth (caries_full).aseprite",
+    "filename": "teeth (teeth_caries_full).aseprite",
     "frame": { "x": 96, "y": 0, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
@@ -36,7 +36,7 @@
     "duration": 100
    },
    {
-    "filename": "teeth (caries_half).aseprite",
+    "filename": "teeth (teeth_caries_half).aseprite",
     "frame": { "x": 128, "y": 0, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
@@ -55,11 +55,11 @@
   "frameTags": [
   ],
   "layers": [
-   { "name": "empty", "opacity": 255, "blendMode": "normal" },
-   { "name": "normal_full", "opacity": 255, "blendMode": "normal" },
-   { "name": "normal_half", "opacity": 255, "blendMode": "normal" },
-   { "name": "caries_full", "opacity": 255, "blendMode": "normal" },
-   { "name": "caries_half", "opacity": 255, "blendMode": "normal" }
+   { "name": "teeth_empty", "opacity": 255, "blendMode": "normal" },
+   { "name": "teeth_normal_full", "opacity": 255, "blendMode": "normal" },
+   { "name": "teeth_normal_half", "opacity": 255, "blendMode": "normal" },
+   { "name": "teeth_caries_full", "opacity": 255, "blendMode": "normal" },
+   { "name": "teeth_caries_half", "opacity": 255, "blendMode": "normal" }
   ],
   "slices": [
   ]

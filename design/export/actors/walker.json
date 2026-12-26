@@ -1,6 +1,6 @@
 { "frames": [
    {
-    "filename": "walker (walker) 0.aseprite",
+    "filename": "walker (creature_walker) 0.aseprite",
     "frame": { "x": 0, "y": 0, "w": 64, "h": 64 },
     "rotated": false,
     "trimmed": false,
@@ -9,7 +9,7 @@
     "duration": 100
    },
    {
-    "filename": "walker (walker) 1.aseprite",
+    "filename": "walker (creature_walker) 1.aseprite",
     "frame": { "x": 64, "y": 0, "w": 64, "h": 64 },
     "rotated": false,
     "trimmed": false,
@@ -18,7 +18,7 @@
     "duration": 100
    },
    {
-    "filename": "walker (walker) 2.aseprite",
+    "filename": "walker (creature_walker) 2.aseprite",
     "frame": { "x": 128, "y": 0, "w": 64, "h": 64 },
     "rotated": false,
     "trimmed": false,
@@ -27,7 +27,7 @@
     "duration": 100
    },
    {
-    "filename": "walker (walker) 3.aseprite",
+    "filename": "walker (creature_walker) 3.aseprite",
     "frame": { "x": 192, "y": 0, "w": 64, "h": 64 },
     "rotated": false,
     "trimmed": false,
@@ -36,7 +36,7 @@
     "duration": 100
    },
    {
-    "filename": "walker (walker) 4.aseprite",
+    "filename": "walker (creature_walker) 4.aseprite",
     "frame": { "x": 256, "y": 0, "w": 64, "h": 64 },
     "rotated": false,
     "trimmed": false,
@@ -45,7 +45,7 @@
     "duration": 160
    },
    {
-    "filename": "walker (walker) 5.aseprite",
+    "filename": "walker (creature_walker) 5.aseprite",
     "frame": { "x": 320, "y": 0, "w": 64, "h": 64 },
     "rotated": false,
     "trimmed": false,
@@ -54,7 +54,7 @@
     "duration": 160
    },
    {
-    "filename": "walker (walker) 6.aseprite",
+    "filename": "walker (creature_walker) 6.aseprite",
     "frame": { "x": 384, "y": 0, "w": 64, "h": 64 },
     "rotated": false,
     "trimmed": false,
@@ -63,7 +63,7 @@
     "duration": 160
    },
    {
-    "filename": "walker (walker) 7.aseprite",
+    "filename": "walker (creature_walker) 7.aseprite",
     "frame": { "x": 448, "y": 0, "w": 64, "h": 64 },
     "rotated": false,
     "trimmed": false,
@@ -72,7 +72,7 @@
     "duration": 160
    },
    {
-    "filename": "walker (walker) 8.aseprite",
+    "filename": "walker (creature_walker) 8.aseprite",
     "frame": { "x": 512, "y": 0, "w": 64, "h": 64 },
     "rotated": false,
     "trimmed": false,
@@ -81,7 +81,7 @@
     "duration": 50
    },
    {
-    "filename": "walker (walker) 9.aseprite",
+    "filename": "walker (creature_walker) 9.aseprite",
     "frame": { "x": 576, "y": 0, "w": 64, "h": 64 },
     "rotated": false,
     "trimmed": false,
@@ -90,7 +90,7 @@
     "duration": 50
    },
    {
-    "filename": "walker (walker) 10.aseprite",
+    "filename": "walker (creature_walker) 10.aseprite",
     "frame": { "x": 640, "y": 0, "w": 64, "h": 64 },
     "rotated": false,
     "trimmed": false,
@@ -99,7 +99,7 @@
     "duration": 50
    },
    {
-    "filename": "walker (walker) 11.aseprite",
+    "filename": "walker (creature_walker) 11.aseprite",
     "frame": { "x": 704, "y": 0, "w": 64, "h": 64 },
     "rotated": false,
     "trimmed": false,
@@ -108,7 +108,7 @@
     "duration": 50
    },
    {
-    "filename": "walker (walker) 12.aseprite",
+    "filename": "walker (creature_walker) 12.aseprite",
     "frame": { "x": 768, "y": 0, "w": 64, "h": 64 },
     "rotated": false,
     "trimmed": false,
@@ -117,7 +117,7 @@
     "duration": 100
    },
    {
-    "filename": "walker (walker) 13.aseprite",
+    "filename": "walker (creature_walker) 13.aseprite",
     "frame": { "x": 832, "y": 0, "w": 64, "h": 64 },
     "rotated": false,
     "trimmed": false,
@@ -126,7 +126,7 @@
     "duration": 100
    },
    {
-    "filename": "walker (walker) 14.aseprite",
+    "filename": "walker (creature_walker) 14.aseprite",
     "frame": { "x": 896, "y": 0, "w": 64, "h": 64 },
     "rotated": false,
     "trimmed": false,
@@ -135,7 +135,7 @@
     "duration": 100
    },
    {
-    "filename": "walker (walker) 15.aseprite",
+    "filename": "walker (creature_walker) 15.aseprite",
     "frame": { "x": 960, "y": 0, "w": 64, "h": 64 },
     "rotated": false,
     "trimmed": false,
@@ -160,7 +160,7 @@
    { "name": "trapped", "from": 14, "to": 15, "direction": "forward", "color": "#000000ff" }
   ],
   "layers": [
-   { "name": "walker", "opacity": 255, "blendMode": "normal" }
+   { "name": "creature_walker", "opacity": 255, "blendMode": "normal" }
   ],
   "slices": [
   ]
