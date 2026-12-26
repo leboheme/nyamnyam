@@ -337,13 +337,15 @@ La presentación añade una sombra negra suave a partir del alpha de los módulo
 
 ## Trampas del parque
 
-La [lámina de exploración](../design/art/references/environment/traps/reference/park-traps-concept.png) muestra la puerta de cierre lateral y las averías en las [pantallas de fondo](#proyección-de-área-y-paneles-por-defecto). Ver [diseño de trampas](GAME_DESIGN.md#p7e--trampas-e-infraestructura-del-parque).
+Ver [diseño de trampas](GAME_DESIGN.md#p7e--trampas-e-infraestructura-del-parque).
 
 La [llama](../design/art/actors/fire/fire.aseprite) usa tres poses de 120 ms en el tag `flame`. El canvas de 36×36 px se centra sobre una tile de 32×32 px y se alinea por abajo. Las puntas pueden sobresalir 2 px por lado y 4 px por arriba.
 
 El tag `ashes` de la misma fuente contiene el fotograma del fuego apagado. Las cenizas ocupan los 6 px inferiores de la celda. La tile 112 de [park_props](../design/game/themes/park/park_props.png) conserva el mismo dibujo como decoración independiente.
 
 Los [cristales](../design/art/actors/glass/glass.aseprite) tienen tres variantes estáticas de 32×32 px en las capas `variant_1`, `variant_2` y `variant_3`. El render se desplaza 2 px hacia abajo respecto a la caja de contacto. `make compile-assets` exporta las tres variantes al atlas y la primera como vista previa de Tiled.
+
+El [panel electrificado](../design/art/actors/electric_panel/electric_panel.aseprite) usa un lienzo de 36×36 px, centrado sobre una tile de 32×32. Las capas separan la base, los pilotos verde y rojo y tres poses de electricidad. `make compile-assets` exporta las capas al atlas y genera una vista previa de 32×32 para Tiled.
 
 `make compile-assets` ejecuta `tools/export_fire.py` para generar `FIRE_FLAME` y `FIRE_ASHES` en `game.atlas`. Las vistas previas de Tiled recortan la primera pose de cada tag a 32×32 px, centrada y alineada por abajo. Ver [colocación en Tiled](REMAKE_DIRECTION.md#fuego).
 

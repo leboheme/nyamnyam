@@ -132,6 +132,9 @@ final class RoomRuntime {
                         room, block, visualSeed, environment, park, () -> placement.markBlockDestroyed(block.id())));
             }
         }
+        for (var panel : room.getElectricPanels()) {
+            world.add(PropFactory.electricPanel(room, panel, textureAtlas));
+        }
         for (var glass : room.getGlass()) {
             world.add(PropFactory.glass(room, glass, visualSeed, textureAtlas));
         }

@@ -175,6 +175,13 @@ public class RoomLoader {
                 room.getBreakableBlocks().add(new BreakableBlockSpawn(block.id, block.x, block.y));
             }
         }
+        if (config.electricPanels != null) {
+            for (ElectricPanelConfig panel : config.electricPanels) {
+                if (panel == null || panel.pattern == null) throw new IllegalArgumentException("Invalid electric panel: " + internalPath);
+                validateCellObject(room, config.tileMeters, panel.id, panel.x, panel.y, ids, cells, "Electric panel", internalPath);
+                room.getElectricPanels().add(new ElectricPanelSpawn(panel.id, panel.x, panel.y, panel.pattern));
+            }
+        }
         if (config.glass != null) {
             for (GlassConfig glass : config.glass) {
                 if (glass == null) throw new IllegalArgumentException("Invalid glass: " + internalPath);

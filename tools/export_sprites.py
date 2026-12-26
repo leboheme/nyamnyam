@@ -64,6 +64,14 @@ def main():
             subprocess.run([aseprite, '-b', '--layer', 'variant_1', str(glass),
                             '--save-as', str(preview)], check=True)
             (ROOT / 'design/game/rooms/tools/glass.png').write_bytes(preview.read_bytes())
+    electric_panel = SOURCE / 'electric_panel/electric_panel.aseprite'
+    if electric_panel.is_file():
+        with tempfile.TemporaryDirectory(prefix='nyam-electric-panel-preview-') as temporary:
+            preview = Path(temporary) / 'electric_panel.png'
+            subprocess.run([aseprite, '-b', '--script-param', 'source=' + str(electric_panel),
+                            '--script-param', 'output=' + str(preview), '--script',
+                            str(ROOT / 'tools/export_electric_panel_preview.lua')], check=True)
+            (ROOT / 'design/game/rooms/tools/electric_panel.png').write_bytes(preview.read_bytes())
     # Validate all sources before updating runtime assets.
     for name, image in exports:
         (TARGET / name).write_bytes(image)

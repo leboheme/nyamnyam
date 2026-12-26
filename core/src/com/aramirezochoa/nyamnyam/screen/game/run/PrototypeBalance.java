@@ -45,6 +45,10 @@ public final class PrototypeBalance {
     public static final float SODA_BODY_HEIGHT = 0.40625f;
     public static final float SODA_SPRITE_SIZE = 0.5f;
 
+    public static final int ELECTRIC_PANEL_DAMAGE_HALVES = 1;
+    public static final float ELECTRIC_PANEL_CREATURE_WEAR = 3f;
+    public static final float ELECTRIC_PANEL_CONTACT_COOLDOWN_SECONDS = 1f;
+
     public static final int GLASS_DAMAGE_HALVES = 1;
     public static final float GLASS_CREATURE_WEAR = 3f;
     public static final float GLASS_CONTACT_COOLDOWN_SECONDS = 1f;

@@ -218,11 +218,9 @@ Las trampas forman parte de la infraestructura común del parque. Pueden aparece
 
 - Cristales en el suelo que obligan a saltar.
 - Fuego que se apaga al tercer impacto de proyectil. Las cenizas se pueden pisar sin daño.
-- Panel electrificado que se esquiva saltando o agachándose según su altura.
-- Puerta automática que golpea al cerrarse y bloquea el paso.
-- Pasarela automática que arrastra a quien se apoya en ella.
+- Intercom electrificado que alterna pulsos verdes seguros y rojos peligrosos, con el piloto apagado entre pulsos. Se esquiva saltando o agachándose según su altura.
 
-Una explosión que alcance el fuego o la electricidad neutraliza el peligro. Al regresar a la sala, el fuego apagado sigue apagado y el que continúa encendido vuelve a necesitar tres impactos.
+Una explosión que alcance el fuego lo apaga. Al regresar a la sala, el fuego apagado sigue apagado y el que continúa encendido vuelve a necesitar tres impactos.
 
 Las trampas pueden dañar a protagonistas y criaturas. Nyam conserva su [invulnerabilidad general](#p7c--supervivencia-cuatro-dientes) y las criaturas tienen un intervalo entre golpes por fuente.
 

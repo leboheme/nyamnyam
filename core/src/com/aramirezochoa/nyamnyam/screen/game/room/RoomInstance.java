@@ -31,6 +31,7 @@ public class RoomInstance {
     private final Array<BreakableBlockSpawn> breakableBlocks = new Array<>();
     private final Array<FireSpawn> fires = new Array<>();
     private final Array<GlassSpawn> glass = new Array<>();
+    private final Array<ElectricPanelSpawn> electricPanels = new Array<>();
     private boolean combatCleared;
     private final Array<RoomAttractor> attractors;
     private final Array<RoomModule> footprint;
@@ -99,6 +100,7 @@ public class RoomInstance {
     public Array<BreakableBlockSpawn> getBreakableBlocks() { return breakableBlocks; }
     public Array<FireSpawn> getFires() { return fires; }
     public Array<GlassSpawn> getGlass() { return glass; }
+    public Array<ElectricPanelSpawn> getElectricPanels() { return electricPanels; }
 
     public RoomLayout getLayout() {
         return layout;

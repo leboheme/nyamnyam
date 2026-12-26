@@ -26,6 +26,7 @@ public class RoomConfig {
     public BreakableBlockConfig[] breakableBlocks;
     public FireConfig[] fires;
     public GlassConfig[] glass;
+    public ElectricPanelConfig[] electricPanels;
 
     public RoomConfig() {
     }

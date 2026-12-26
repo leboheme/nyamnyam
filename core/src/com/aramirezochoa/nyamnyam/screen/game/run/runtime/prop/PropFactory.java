@@ -2,6 +2,7 @@ package com.aramirezochoa.nyamnyam.screen.game.run.runtime.prop;
 
 import com.aramirezochoa.nyamnyam.screen.game.room.BreakableBlockSpawn;
 import com.aramirezochoa.nyamnyam.screen.game.room.FireSpawn;
+import com.aramirezochoa.nyamnyam.screen.game.room.ElectricPanelSpawn;
 import com.aramirezochoa.nyamnyam.screen.game.room.GlassSpawn;
 import com.aramirezochoa.nyamnyam.screen.game.room.RoomInstance;
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.Actor;
@@ -39,6 +40,20 @@ public final class PropFactory {
         ContactDamageComponent.attach(actor, FIRE_DAMAGE_HALVES, FIRE_CREATURE_WEAR,
                 FIRE_CONTACT_COOLDOWN_SECONDS, owner -> fire.isLit());
         actor.setRenderer(actor.addComponent(new FireRenderer(fire, atlas)));
+        actor.syncCollisionBounds();
+        return actor;
+    }
+
+    public static Actor electricPanel(RoomInstance room, ElectricPanelSpawn spawn, TextureAtlas atlas) {
+        float tile = room.getTileSize();
+        Actor actor = new Actor();
+        actor.getTransform().set((spawn.x() + 1) * tile, (spawn.y() + 1) * tile, tile, tile);
+        actor.getCollision().terrainOnly = true;
+        actor.addComponent(DamageLayer.TRAP);
+        ElectricPanelComponent panel = actor.addComponent(new ElectricPanelComponent(atlas, spawn.pattern()));
+        ContactDamageComponent.attach(actor, ELECTRIC_PANEL_DAMAGE_HALVES, ELECTRIC_PANEL_CREATURE_WEAR,
+                ELECTRIC_PANEL_CONTACT_COOLDOWN_SECONDS, owner -> panel.isRed());
+        actor.setRenderer(panel);
         actor.syncCollisionBounds();
         return actor;
     }

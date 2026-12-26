@@ -20,6 +20,12 @@ En `objects`, colocar un objeto `fire` de [room-objects.tsx](../design/game/room
 
 Los valores provisionales de `PrototypeBalance` son medio diente para Nyam y 3 puntos de desgaste para las criaturas, con un intervalo de 1 s por llama y criatura. Ver [prueba en Intro](PROTOTYPE.md#fuego-y-cenizas).
 
+### Panel electrificado
+
+En `objects`, colocar `electric_panel` de [room-objects.tsx](../design/game/rooms/tools/room-objects.tsx) en una celda jugable libre, alineada a la rejilla y sin rotación. El compilador exporta `electricPanels` con `id`, `x`, `y` y `pattern`. La propiedad `pattern` del objeto admite `ALTERNATING` (verde, rojo), `TWO_SAFE` (verde, verde, rojo) y `DOUBLE_DISCHARGE` (verde, verde, rojo, rojo). Por defecto se usa `TWO_SAFE`.
+
+`PropFactory.electricPanel()` crea un actor de una tile con daño por contacto en el pulso rojo. Los patrones usan pulsos de 0,5 s separados por 0,1 s con el piloto apagado. La descarga anima tres poses durante el rojo. Los valores provisionales de daño coinciden con los del fuego y se configuran por separado en `PrototypeBalance`. Ver [arte del panel](ART_GUIDE.md#trampas-del-parque).
+
 ### Cristales
 
 En `objects`, colocar `glass` de [room-objects.tsx](../design/game/rooms/tools/room-objects.tsx) en una celda jugable libre, alineada a la rejilla y sin rotación. El compilador exporta `glass` con `id`, `x` e `y`. Las tres variantes visuales se eligen con la semilla del piso y la posición.

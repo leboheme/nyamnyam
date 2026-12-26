@@ -5213,3 +5213,51 @@ GLASS_VARIANT_3
   orig: 32, 32
   offset: 0, 0
   index: -1
+
+sprites-electric_panel.png
+size: 216,36
+format: RGBA8888
+filter: Nearest,Nearest
+repeat: none
+ELECTRIC_PANEL_PANEL
+  rotate: false
+  xy: 0, 0
+  size: 36, 36
+  orig: 36, 36
+  offset: 0, 0
+  index: -1
+ELECTRIC_PANEL_LED_GREEN
+  rotate: false
+  xy: 36, 0
+  size: 36, 36
+  orig: 36, 36
+  offset: 0, 0
+  index: -1
+ELECTRIC_PANEL_LED_RED
+  rotate: false
+  xy: 72, 0
+  size: 36, 36
+  orig: 36, 36
+  offset: 0, 0
+  index: -1
+ELECTRIC_PANEL_ELECTRICITY_1
+  rotate: false
+  xy: 108, 0
+  size: 36, 36
+  orig: 36, 36
+  offset: 0, 0
+  index: -1
+ELECTRIC_PANEL_ELECTRICITY_2
+  rotate: false
+  xy: 144, 0
+  size: 36, 36
+  orig: 36, 36
+  offset: 0, 0
+  index: -1
+ELECTRIC_PANEL_ELECTRICITY_3
+  rotate: false
+  xy: 180, 0
+  size: 36, 36
+  orig: 36, 36
+  offset: 0, 0
+  index: -1

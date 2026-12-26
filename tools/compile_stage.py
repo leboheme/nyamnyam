@@ -338,6 +338,7 @@ def read_room_objects(map_root, source_path):
     objects["breakable_block"] = []
     objects["fire"] = []
     objects["glass"] = []
+    objects["electric_panel"] = []
     objects["door"] = []
     groups = map_root.findall("objectgroup[@name='objects']")
     if len(groups) > 1:
@@ -358,7 +359,7 @@ def read_room_objects(map_root, source_path):
             kind = obj.get("type", obj.get("class", ""))
             if obj.get("gid") is not None:
                 tool = tool_tiles.get(int(obj.get("gid")) & GID_MASK, {})
-                if tool.get("kind") in ("breakable_block", "door", "bubbleEmitter", "fire", "glass"):
+                if tool.get("kind") in ("breakable_block", "door", "bubbleEmitter", "fire", "glass", "electric_panel"):
                     kind = tool["kind"]
             if kind not in objects:
                 raise ValueError(f"Unknown class {kind!r} in objects for object ID {obj.get('id')}")
@@ -369,7 +370,7 @@ def read_room_objects(map_root, source_path):
 def read_cell_objects(kind, objects, tools, width, height, tile_size, tile_meters, faces, playable):
     if not objects:
         return []
-    label = {"breakable_block": "Breakable block", "fire": "Fire", "glass": "Glass"}[kind]
+    label = {"breakable_block": "Breakable block", "fire": "Fire", "glass": "Glass", "electric_panel": "Electric panel"}[kind]
     cells = set()
     ids = set()
     result = []
@@ -399,6 +400,11 @@ def read_cell_objects(kind, objects, tools, width, height, tile_size, tile_meter
             if state not in ("LIT", "EXTINGUISHED"):
                 raise ValueError(f"Invalid fire state for object {object_id}: {state}")
             placement["initialState"] = state
+        if kind == "electric_panel":
+            pattern = read_properties(obj).get("pattern", tools[gid].get("pattern", "TWO_SAFE"))
+            if pattern not in ("ALTERNATING", "TWO_SAFE", "DOUBLE_DISCHARGE"):
+                raise ValueError(f"Invalid electric panel pattern for object {object_id}: {pattern}")
+            placement["pattern"] = pattern
         result.append(placement)
     return result
 
@@ -646,8 +652,8 @@ def read_visual_layers(root, source, width, height):
                         continue
                     if gid not in ids:
                         kind = technical_tiles.get(gid, {}).get("kind")
-                        if kind in ("breakable_block", "fire", "glass"):
-                            label = {"breakable_block": "Breakable block", "fire": "Fire", "glass": "Glass"}[kind]
+                        if kind in ("breakable_block", "fire", "glass", "electric_panel"):
+                            label = {"breakable_block": "Breakable block", "fire": "Fire", "glass": "Glass", "electric_panel": "Electric panel"}[kind]
                             raise ValueError(f"{label} at ({column}, {row_index}) in {name}/{layer.get('name')} "
                                              "must be placed as a tile object in the objects layer")
                         if gid not in definitions:
@@ -905,8 +911,10 @@ def read_room(room_id):
                               tile_width, tile_meters, faces, playable_cells)
     glass = read_cell_objects("glass", objects["glass"], tools, width, height,
                               tile_width, tile_meters, faces, playable_cells)
+    electric_panels = read_cell_objects("electric_panel", objects["electric_panel"], tools, width, height,
+                                        tile_width, tile_meters, faces, playable_cells)
     occupied_ids, occupied_cells = set(), set()
-    for item in blocks + fires + glass:
+    for item in blocks + fires + glass + electric_panels:
         cell = (item["x"], item["y"])
         if item["id"] in occupied_ids or cell in occupied_cells:
             raise ValueError("Cell objects must have unique IDs and cells")
@@ -916,6 +924,8 @@ def read_room(room_id):
         result["fires"] = fires
     if glass:
         result["glass"] = glass
+    if electric_panels:
+        result["electricPanels"] = electric_panels
     validate_room_object_clearance(objects, tools, connectors, blocks, faces,
                                    playable_cells, width, height, tile_width)
     if blocks:
