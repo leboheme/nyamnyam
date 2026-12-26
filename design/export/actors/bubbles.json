@@ -1,6 +1,6 @@
 { "frames": [
    {
-    "filename": "bubbles 0.aseprite",
+    "filename": "bubbles (Iridiscence) 0.aseprite",
     "frame": { "x": 0, "y": 0, "w": 96, "h": 96 },
     "rotated": false,
     "trimmed": false,
@@ -9,7 +9,7 @@
     "duration": 100
    },
    {
-    "filename": "bubbles 1.aseprite",
+    "filename": "bubbles (Iridiscence) 1.aseprite",
     "frame": { "x": 96, "y": 0, "w": 96, "h": 96 },
     "rotated": false,
     "trimmed": false,
@@ -18,7 +18,7 @@
     "duration": 100
    },
    {
-    "filename": "bubbles 2.aseprite",
+    "filename": "bubbles (Iridiscence) 2.aseprite",
     "frame": { "x": 192, "y": 0, "w": 96, "h": 96 },
     "rotated": false,
     "trimmed": false,
@@ -27,7 +27,7 @@
     "duration": 100
    },
    {
-    "filename": "bubbles 3.aseprite",
+    "filename": "bubbles (Iridiscence) 3.aseprite",
     "frame": { "x": 288, "y": 0, "w": 96, "h": 96 },
     "rotated": false,
     "trimmed": false,
@@ -36,7 +36,7 @@
     "duration": 100
    },
    {
-    "filename": "bubbles 4.aseprite",
+    "filename": "bubbles (Iridiscence) 4.aseprite",
     "frame": { "x": 384, "y": 0, "w": 96, "h": 96 },
     "rotated": false,
     "trimmed": false,
@@ -45,7 +45,7 @@
     "duration": 100
    },
    {
-    "filename": "bubbles 5.aseprite",
+    "filename": "bubbles (Iridiscence) 5.aseprite",
     "frame": { "x": 480, "y": 0, "w": 96, "h": 96 },
     "rotated": false,
     "trimmed": false,
@@ -54,7 +54,7 @@
     "duration": 100
    },
    {
-    "filename": "bubbles 6.aseprite",
+    "filename": "bubbles (Iridiscence) 6.aseprite",
     "frame": { "x": 576, "y": 0, "w": 96, "h": 96 },
     "rotated": false,
     "trimmed": false,
@@ -63,7 +63,7 @@
     "duration": 100
    },
    {
-    "filename": "bubbles 7.aseprite",
+    "filename": "bubbles (Iridiscence) 7.aseprite",
     "frame": { "x": 672, "y": 0, "w": 96, "h": 96 },
     "rotated": false,
     "trimmed": false,
@@ -72,7 +72,7 @@
     "duration": 100
    },
    {
-    "filename": "bubbles 8.aseprite",
+    "filename": "bubbles (Iridiscence) 8.aseprite",
     "frame": { "x": 768, "y": 0, "w": 96, "h": 96 },
     "rotated": false,
     "trimmed": false,
@@ -81,7 +81,7 @@
     "duration": 100
    },
    {
-    "filename": "bubbles 9.aseprite",
+    "filename": "bubbles (Iridiscence) 9.aseprite",
     "frame": { "x": 864, "y": 0, "w": 96, "h": 96 },
     "rotated": false,
     "trimmed": false,
@@ -90,7 +90,7 @@
     "duration": 100
    },
    {
-    "filename": "bubbles 10.aseprite",
+    "filename": "bubbles (Iridiscence) 10.aseprite",
     "frame": { "x": 960, "y": 0, "w": 96, "h": 96 },
     "rotated": false,
     "trimmed": false,
@@ -99,7 +99,7 @@
     "duration": 100
    },
    {
-    "filename": "bubbles 11.aseprite",
+    "filename": "bubbles (Iridiscence) 11.aseprite",
     "frame": { "x": 1056, "y": 0, "w": 96, "h": 96 },
     "rotated": false,
     "trimmed": false,
@@ -108,7 +108,7 @@
     "duration": 100
    },
    {
-    "filename": "bubbles 12.aseprite",
+    "filename": "bubbles (Iridiscence) 12.aseprite",
     "frame": { "x": 1152, "y": 0, "w": 96, "h": 96 },
     "rotated": false,
     "trimmed": false,
@@ -117,7 +117,7 @@
     "duration": 100
    },
    {
-    "filename": "bubbles 13.aseprite",
+    "filename": "bubbles (Iridiscence) 13.aseprite",
     "frame": { "x": 1248, "y": 0, "w": 96, "h": 96 },
     "rotated": false,
     "trimmed": false,
@@ -126,7 +126,7 @@
     "duration": 100
    },
    {
-    "filename": "bubbles 14.aseprite",
+    "filename": "bubbles (Iridiscence) 14.aseprite",
     "frame": { "x": 1344, "y": 0, "w": 96, "h": 96 },
     "rotated": false,
     "trimmed": false,
@@ -135,7 +135,7 @@
     "duration": 100
    },
    {
-    "filename": "bubbles 15.aseprite",
+    "filename": "bubbles (Iridiscence) 15.aseprite",
     "frame": { "x": 1440, "y": 0, "w": 96, "h": 96 },
     "rotated": false,
     "trimmed": false,
@@ -144,7 +144,7 @@
     "duration": 100
    },
    {
-    "filename": "bubbles 16.aseprite",
+    "filename": "bubbles (Iridiscence) 16.aseprite",
     "frame": { "x": 1536, "y": 0, "w": 96, "h": 96 },
     "rotated": false,
     "trimmed": false,
@@ -153,7 +153,7 @@
     "duration": 100
    },
    {
-    "filename": "bubbles 17.aseprite",
+    "filename": "bubbles (Iridiscence) 17.aseprite",
     "frame": { "x": 1632, "y": 0, "w": 96, "h": 96 },
     "rotated": false,
     "trimmed": false,
@@ -162,7 +162,7 @@
     "duration": 100
    },
    {
-    "filename": "bubbles 18.aseprite",
+    "filename": "bubbles (Iridiscence) 18.aseprite",
     "frame": { "x": 1728, "y": 0, "w": 96, "h": 96 },
     "rotated": false,
     "trimmed": false,
@@ -171,7 +171,7 @@
     "duration": 100
    },
    {
-    "filename": "bubbles 19.aseprite",
+    "filename": "bubbles (Iridiscence) 19.aseprite",
     "frame": { "x": 1824, "y": 0, "w": 96, "h": 96 },
     "rotated": false,
     "trimmed": false,
@@ -180,7 +180,7 @@
     "duration": 100
    },
    {
-    "filename": "bubbles 20.aseprite",
+    "filename": "bubbles (Iridiscence) 20.aseprite",
     "frame": { "x": 1920, "y": 0, "w": 96, "h": 96 },
     "rotated": false,
     "trimmed": false,
@@ -189,7 +189,7 @@
     "duration": 100
    },
    {
-    "filename": "bubbles 21.aseprite",
+    "filename": "bubbles (Iridiscence) 21.aseprite",
     "frame": { "x": 2016, "y": 0, "w": 96, "h": 96 },
     "rotated": false,
     "trimmed": false,
@@ -198,7 +198,7 @@
     "duration": 100
    },
    {
-    "filename": "bubbles 22.aseprite",
+    "filename": "bubbles (Iridiscence) 22.aseprite",
     "frame": { "x": 2112, "y": 0, "w": 96, "h": 96 },
     "rotated": false,
     "trimmed": false,
@@ -207,7 +207,7 @@
     "duration": 100
    },
    {
-    "filename": "bubbles 23.aseprite",
+    "filename": "bubbles (Iridiscence) 23.aseprite",
     "frame": { "x": 2208, "y": 0, "w": 96, "h": 96 },
     "rotated": false,
     "trimmed": false,
@@ -216,7 +216,7 @@
     "duration": 100
    },
    {
-    "filename": "bubbles 24.aseprite",
+    "filename": "bubbles (Iridiscence) 24.aseprite",
     "frame": { "x": 2304, "y": 0, "w": 96, "h": 96 },
     "rotated": false,
     "trimmed": false,
@@ -225,7 +225,7 @@
     "duration": 100
    },
    {
-    "filename": "bubbles 25.aseprite",
+    "filename": "bubbles (Iridiscence) 25.aseprite",
     "frame": { "x": 2400, "y": 0, "w": 96, "h": 96 },
     "rotated": false,
     "trimmed": false,
@@ -234,7 +234,7 @@
     "duration": 100
    },
    {
-    "filename": "bubbles 26.aseprite",
+    "filename": "bubbles (Iridiscence) 26.aseprite",
     "frame": { "x": 2496, "y": 0, "w": 96, "h": 96 },
     "rotated": false,
     "trimmed": false,
@@ -243,7 +243,7 @@
     "duration": 100
    },
    {
-    "filename": "bubbles 27.aseprite",
+    "filename": "bubbles (Iridiscence) 27.aseprite",
     "frame": { "x": 2592, "y": 0, "w": 96, "h": 96 },
     "rotated": false,
     "trimmed": false,
@@ -252,7 +252,7 @@
     "duration": 100
    },
    {
-    "filename": "bubbles 28.aseprite",
+    "filename": "bubbles (Iridiscence) 28.aseprite",
     "frame": { "x": 2688, "y": 0, "w": 96, "h": 96 },
     "rotated": false,
     "trimmed": false,
@@ -261,7 +261,7 @@
     "duration": 100
    },
    {
-    "filename": "bubbles 29.aseprite",
+    "filename": "bubbles (Iridiscence) 29.aseprite",
     "frame": { "x": 2784, "y": 0, "w": 96, "h": 96 },
     "rotated": false,
     "trimmed": false,
@@ -270,7 +270,7 @@
     "duration": 100
    },
    {
-    "filename": "bubbles 30.aseprite",
+    "filename": "bubbles (Iridiscence) 30.aseprite",
     "frame": { "x": 2880, "y": 0, "w": 96, "h": 96 },
     "rotated": false,
     "trimmed": false,
@@ -279,7 +279,7 @@
     "duration": 100
    },
    {
-    "filename": "bubbles 31.aseprite",
+    "filename": "bubbles (Iridiscence) 31.aseprite",
     "frame": { "x": 2976, "y": 0, "w": 96, "h": 96 },
     "rotated": false,
     "trimmed": false,
@@ -288,7 +288,7 @@
     "duration": 100
    },
    {
-    "filename": "bubbles 32.aseprite",
+    "filename": "bubbles (Iridiscence) 32.aseprite",
     "frame": { "x": 3072, "y": 0, "w": 96, "h": 96 },
     "rotated": false,
     "trimmed": false,
@@ -297,7 +297,7 @@
     "duration": 75
    },
    {
-    "filename": "bubbles 33.aseprite",
+    "filename": "bubbles (Iridiscence) 33.aseprite",
     "frame": { "x": 3168, "y": 0, "w": 96, "h": 96 },
     "rotated": false,
     "trimmed": false,
@@ -306,7 +306,7 @@
     "duration": 75
    },
    {
-    "filename": "bubbles 34.aseprite",
+    "filename": "bubbles (Iridiscence) 34.aseprite",
     "frame": { "x": 3264, "y": 0, "w": 96, "h": 96 },
     "rotated": false,
     "trimmed": false,
@@ -315,7 +315,7 @@
     "duration": 75
    },
    {
-    "filename": "bubbles 35.aseprite",
+    "filename": "bubbles (Iridiscence) 35.aseprite",
     "frame": { "x": 3360, "y": 0, "w": 96, "h": 96 },
     "rotated": false,
     "trimmed": false,
@@ -324,7 +324,7 @@
     "duration": 75
    },
    {
-    "filename": "bubbles 36.aseprite",
+    "filename": "bubbles (Iridiscence) 36.aseprite",
     "frame": { "x": 3456, "y": 0, "w": 96, "h": 96 },
     "rotated": false,
     "trimmed": false,
@@ -333,7 +333,7 @@
     "duration": 75
    },
    {
-    "filename": "bubbles 37.aseprite",
+    "filename": "bubbles (Iridiscence) 37.aseprite",
     "frame": { "x": 3552, "y": 0, "w": 96, "h": 96 },
     "rotated": false,
     "trimmed": false,
@@ -342,7 +342,7 @@
     "duration": 75
    },
    {
-    "filename": "bubbles 38.aseprite",
+    "filename": "bubbles (Iridiscence) 38.aseprite",
     "frame": { "x": 3648, "y": 0, "w": 96, "h": 96 },
     "rotated": false,
     "trimmed": false,
@@ -351,7 +351,7 @@
     "duration": 75
    },
    {
-    "filename": "bubbles 39.aseprite",
+    "filename": "bubbles (Iridiscence) 39.aseprite",
     "frame": { "x": 3744, "y": 0, "w": 96, "h": 96 },
     "rotated": false,
     "trimmed": false,

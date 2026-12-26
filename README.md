@@ -62,24 +62,37 @@ keeps font rendering independent of native FreeType in the browser build.
 
 Save the PNG and JSON next to the original `.aseprite` in `design/art/actors/` or
 `design/art/themes/`, using the same basename. In **File → Export Sprite Sheet**,
-use these settings for both static sheets and animations.
+use the same layout and output settings for all sheets.
 
 - **Layout** — Horizontal, no constraints. Disable Merge Duplicates, Ignore Empty and Size=x2.
-- **Sprite** — Sprite, Visible Layers, All Frames. Disable Split Layers and Split Tags.
+- **Sprite** — Sprite, Visible Layers, All Frames. Disable Split Tags.
+  Enable Split Layers for `actors/` and disable it for `themes/`.
 - **Borders** — Set all padding and spacing to zero. Disable Trim Sprite, Trim Cels and Extrude.
 - **Output** — Enable PNG and JSON Data, choose Array and include Layers, Tags and Slices.
   Keep the default item filename and tag name.
 
-For static sheets, place the visible pieces side by side in one frame and name
-each slice. For animations, name each sequence with a tag. The equivalent CLI
-export for Nyam, from the repository root, is
+Before exporting an actor, make every layer needed by the renderer visible.
+For static actors, use one named layer per piece. For animations, name each
+sequence with a tag. Aseprite writes all frames of one layer before the next.
+Tag ranges refer to the original timeline. For example, `fire` has four frames
+per layer, so frame 3 of its second layer is entry 7 in the exported array.
+Theme sheets composite visible layers, preserving the Tiled grid.
+
+From the repository root, export an actor and a theme with
 
 ```bash
-aseprite -b design/art/actors/player/nyam.aseprite \
+aseprite -b --split-layers design/art/actors/player/nyam.aseprite \
   --sheet design/art/actors/player/nyam.png \
   --data design/art/actors/player/nyam.json \
   --sheet-type horizontal --format json-array \
   --list-layers --list-tags --list-slices
+
+aseprite -b design/art/themes/park/props.aseprite \
+  --sheet design/art/themes/park/props.png \
+  --data design/art/themes/park/props.json \
+  --sheet-type horizontal --format json-array \
+  --list-layers --list-tags --list-slices
+
 make export-assets
 ```
 

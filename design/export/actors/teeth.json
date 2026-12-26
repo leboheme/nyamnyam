@@ -1,7 +1,43 @@
 { "frames": [
    {
-    "filename": "teeth.aseprite",
+    "filename": "teeth (empty).aseprite",
     "frame": { "x": 0, "y": 0, "w": 32, "h": 32 },
+    "rotated": false,
+    "trimmed": false,
+    "spriteSourceSize": { "x": 0, "y": 0, "w": 32, "h": 32 },
+    "sourceSize": { "w": 32, "h": 32 },
+    "duration": 100
+   },
+   {
+    "filename": "teeth (normal_full).aseprite",
+    "frame": { "x": 32, "y": 0, "w": 32, "h": 32 },
+    "rotated": false,
+    "trimmed": false,
+    "spriteSourceSize": { "x": 0, "y": 0, "w": 32, "h": 32 },
+    "sourceSize": { "w": 32, "h": 32 },
+    "duration": 100
+   },
+   {
+    "filename": "teeth (normal_half).aseprite",
+    "frame": { "x": 64, "y": 0, "w": 32, "h": 32 },
+    "rotated": false,
+    "trimmed": false,
+    "spriteSourceSize": { "x": 0, "y": 0, "w": 32, "h": 32 },
+    "sourceSize": { "w": 32, "h": 32 },
+    "duration": 100
+   },
+   {
+    "filename": "teeth (caries_full).aseprite",
+    "frame": { "x": 96, "y": 0, "w": 32, "h": 32 },
+    "rotated": false,
+    "trimmed": false,
+    "spriteSourceSize": { "x": 0, "y": 0, "w": 32, "h": 32 },
+    "sourceSize": { "w": 32, "h": 32 },
+    "duration": 100
+   },
+   {
+    "filename": "teeth (caries_half).aseprite",
+    "frame": { "x": 128, "y": 0, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
     "spriteSourceSize": { "x": 0, "y": 0, "w": 32, "h": 32 },
@@ -14,11 +50,14 @@
   "version": "1.3.18.6-arm64",
   "image": "teeth.png",
   "format": "RGBA8888",
-  "size": { "w": 32, "h": 32 },
+  "size": { "w": 160, "h": 32 },
   "scale": "1",
   "frameTags": [
   ],
   "layers": [
+   { "name": "empty", "opacity": 255, "blendMode": "normal" },
+   { "name": "normal_full", "opacity": 255, "blendMode": "normal" },
+   { "name": "normal_half", "opacity": 255, "blendMode": "normal" },
    { "name": "caries_full", "opacity": 255, "blendMode": "normal" },
    { "name": "caries_half", "opacity": 255, "blendMode": "normal" }
   ],
