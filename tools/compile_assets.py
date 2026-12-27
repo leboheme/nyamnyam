@@ -8,7 +8,9 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import xml.etree.ElementTree as ET
 
+from compile_stage import tileset_image
 from export_assets import validate_sheet
 
 
@@ -46,7 +48,8 @@ def theme_regions(sheet, data):
 
 def stage_themes(stage):
     output = stage / GAME / "themes"
-    catalogs = stage / "design/game/themes"
+    catalogs = {tileset_image(tsx, ET.parse(tsx).getroot())
+                for tsx in sorted((ROOT / "design/game/themes").rglob("*.tsx"))}
     backgrounds = {}
     for theme in sorted((EXPORT / "themes").iterdir()):
         if not theme.is_dir():
@@ -55,12 +58,10 @@ def stage_themes(stage):
         origins = {}
         for sheet in sorted(theme.rglob("*.json")):
             image = sheet.with_suffix(".png")
+            if image in catalogs:
+                continue
             data = validate_sheet(image, sheet)
             relative = image.relative_to(theme)
-            catalog = catalogs / theme.name / (theme.name + "_" + sheet.stem + ".tsx")
-            if relative.parts[0] == "tileset" and catalog.is_file():
-                shutil.copyfile(image, catalog.with_suffix(".png"))
-                continue
             if relative.parts[0] == "background":
                 key = sheet.stem
                 if not re.fullmatch(r"bg_[a-z0-9_]+", key):
@@ -70,10 +71,12 @@ def stage_themes(stage):
                 if len(data["frames"]) != 1:
                     raise ValueError(f"{sheet}: expected a single background frame")
                 backgrounds[key] = sheet
-                for destination in (catalogs / theme.name / relative, stage / GAME / "backgrounds" / image.name):
-                    destination.parent.mkdir(parents=True, exist_ok=True)
-                    shutil.copyfile(image, destination)
+                destination = stage / GAME / "backgrounds" / image.name
+                destination.parent.mkdir(parents=True, exist_ok=True)
+                shutil.copyfile(image, destination)
                 continue
+            if relative.parts[0] != "tileset":
+                raise ValueError(f"{sheet}: expected a sheet in tileset/ or background/")
             size = data["meta"]["size"]
             page = [image.relative_to(EXPORT / "themes").as_posix(), f"size: {size['w']},{size['h']}",
                     "format: RGBA8888", "filter: Nearest,Nearest", "repeat: none"]
@@ -97,21 +100,19 @@ def stage_themes(stage):
 
 
 def stage_areas(stage):
-    for path in ("design/game", "core/src"):
+    for path in ("design/game", "design/export/themes", "core/src"):
         shutil.copytree(ROOT / path, stage / path)
     (stage / "tools").mkdir()
-    for script in ("compile_area.py", "compile_stage.py"):
+    for script in ("compile_area.py", "compile_stage.py", "export_assets.py"):
         shutil.copyfile(ROOT / "tools" / script, stage / "tools" / script)
-    stage_themes(stage)
     subprocess.run([sys.executable, "tools/compile_area.py", "--all", "--force"], cwd=stage, check=True)
+    stage_themes(stage)
 
 
 def publish(stage):
-    outputs = [
-        *(stage / "design/game/themes").rglob("*.png"),
-        *(p for p in (stage / "assets").rglob("*") if p.is_file()),
-    ]
-    for source in outputs:
+    for source in (stage / "assets").rglob("*"):
+        if not source.is_file():
+            continue
         target = ROOT / source.relative_to(stage)
         if target.is_file() and target.read_bytes() == source.read_bytes():
             continue

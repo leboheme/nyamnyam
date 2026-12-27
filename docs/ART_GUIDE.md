@@ -74,8 +74,8 @@ La siguiente dirección visual usa hojas de terreno y props colocados manualment
 con grupos `bg_props` y `fg_props` y una capa `collision`. El estudio de arte está en
 [tilesets](../design/art/references/tilesets/README.md): cada tileset tiene un Aseprite
 con capas y grupos libres que se componen en una única hoja PNG y un TSX de
-32×32; las fuentes están en `design/art/themes/<tema>/tileset/` y el PNG/TSX generado
-en `design/game/themes/<tema>/<tema>_<archivo>.{png,tsx}`. Solo se componen las
+32×32. Las fuentes están en `design/art/themes/<tema>/tileset/`. El [catálogo de Tiled](REMAKE_DIRECTION.md#tilesets-pintados-en-tiled)
+apunta directamente a la hoja exportada. Solo se componen las
 capas visibles, respetando opacidad y mezcla; las ocultas sirven para guías.
 No se asigna colisión
 al arte. Los props de 64×64 se colocan como bloques de 2×2 tiles.
@@ -221,9 +221,8 @@ Las fuentes `design/art/themes/<tema>/background/bg_room_<tema>_MxN.aseprite` us
 frame estático y canvas de `768*M × 384*N` px (64 px/m; room base de 12×6 m).
 Se permiten sufijos para variantes, como `bg_room_park_1x1_worn.aseprite`. Los nombres de
 capas y tags son libres: se compone el frame con sus capas visibles y alpha,
-sin recorte. La compilación de assets copia cada fondo exportado a `design/game/themes/<tema>/background/<nombre>.png`, sin TSX.
-La carpeta pertenece al tema; la room elige una imagen de
-`design/game/` mediante la [capa de imagen de Tiled](REMAKE_DIRECTION.md#tilesets-pintados-en-tiled).
+sin recorte. La room elige el PNG exportado mediante la
+[capa de imagen de Tiled](REMAKE_DIRECTION.md#tilesets-pintados-en-tiled).
 Estos fondos no se incluyen en el atlas de entorno ni se seleccionan por tamaño
 automáticamente. Sin capa visible se usa la proyección de área con los paneles
 de cristal por defecto. Los fondos custom se reservan para interiores especiales,
@@ -316,7 +315,7 @@ Ver [diseño de trampas](GAME_DESIGN.md#p7e--trampas-e-infraestructura-del-parqu
 
 La [llama](../design/art/actors/trap/fire.aseprite) usa tres poses de 120 ms en el tag `flame`. El canvas de 36×36 px se centra sobre una tile de 32×32 px y se alinea por abajo. Las puntas pueden sobresalir 2 px por lado y 4 px por arriba.
 
-El tag `ashes` de la misma fuente contiene el fotograma del fuego apagado. Las cenizas ocupan los 6 px inferiores de la celda. La tile 112 de [park_props](../design/game/themes/park/park_props.png) conserva el mismo dibujo como decoración independiente.
+El tag `ashes` de la misma fuente contiene el fotograma del fuego apagado. Las cenizas ocupan los 6 px inferiores de la celda. La tile 112 de [park_props](../design/export/themes/park/tileset/props.png) conserva el mismo dibujo como decoración independiente.
 
 Los [cristales](../design/art/actors/trap/glass.aseprite) tienen tres variantes estáticas de 32×32 px en las capas `glass_variant_1`, `glass_variant_2` y `glass_variant_3`. El render se desplaza 2 px hacia abajo respecto a la caja de contacto. La primera variante sirve de vista previa de Tiled.
 

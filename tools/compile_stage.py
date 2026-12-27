@@ -13,9 +13,12 @@ import zlib
 import xml.etree.ElementTree as ET
 from pathlib import Path
 
+from export_assets import validate_sheet
+
 
 ROOT = Path(__file__).resolve().parents[1]
 GAME_ROOT = (ROOT / "design" / "game").resolve()
+THEME_EXPORTS = ROOT / "design/export/themes"
 DESIGN_DIR = GAME_ROOT / "rooms"
 OUTPUT_DIR = ROOT / "assets" / "data" / "rooms"
 GID_MASK = 0x1FFFFFFF
@@ -561,11 +564,37 @@ def read_tileset_materials(map_root, source_path):
     return materials
 
 
-def visual_source_path(path):
-    """Visual dependencies must be available in the versioned game design tree."""
-    if not path.is_relative_to(GAME_ROOT):
-        raise ValueError("Visual source must be inside design/game: " + str(path))
-    return path.relative_to(ROOT).as_posix()
+def theme_image(source, image, folder):
+    if image is None or not image.get("source"):
+        raise ValueError(f"{source}: missing {folder} image source")
+    path = (source.parent / image.get("source")).resolve()
+    parts = path.relative_to(THEME_EXPORTS).parts if path.is_relative_to(THEME_EXPORTS) else ()
+    if len(parts) < 3 or parts[1] != folder or path.suffix != ".png":
+        raise ValueError(f"{source}: expected PNG in design/export/themes/<theme>/{folder}/: {path}")
+    for file in (path, path.with_suffix(".json")):
+        if not file.is_file():
+            raise ValueError(f"{source}: missing export {file.relative_to(ROOT)}")
+    sheet = validate_sheet(path, path.with_suffix(".json"))
+    if len(sheet["frames"]) != 1:
+        raise ValueError(f"{source}: expected one frame in {path}")
+    return path, sheet["meta"]["size"]
+
+
+def tileset_image(source, tileset):
+    image = tileset.find("image")
+    path, size = theme_image(source, image, "tileset")
+    if (size["w"], size["h"]) != (int(image.get("width", "0")), int(image.get("height", "0"))):
+        raise ValueError(f"{source}: invalid tileset PNG dimensions: {path}")
+    if (int(tileset.get("tilewidth")), int(tileset.get("tileheight"))) != (WORLD_TILE_PIXELS, WORLD_TILE_PIXELS):
+        raise ValueError(f"{source}: visual tilesets require 32x32 cells")
+    if int(tileset.get("spacing", "0")) or int(tileset.get("margin", "0")):
+        raise ValueError(f"{source}: visual tilesets require zero margin and spacing")
+    columns = int(tileset.get("columns"))
+    count = int(tileset.get("tilecount"))
+    if (columns < 1 or columns * WORLD_TILE_PIXELS > size["w"]
+            or count > columns * (size["h"] // WORLD_TILE_PIXELS)):
+        raise ValueError(f"{source}: visual tiles outside {path}")
+    return path
 
 
 def read_visual_layers(root, source, width, height):
@@ -604,15 +633,21 @@ def read_visual_layers(root, source, width, height):
     technical_tiles = read_tool_tiles(root, source)
     for reference in root.findall("tileset"):
         path = (source.parent / reference.get("source")).resolve() if reference.get("source") else source
-        visual_source_path(path)
+        if not path.is_relative_to(GAME_ROOT):
+            raise ValueError(f"Tileset must be inside design/game: {path}")
         tileset = ET.parse(path).getroot() if reference.get("source") else reference
-        image = tileset.find("image")
-        if image is None:
+        if tileset.find("image") is None:
+            for image in tileset.findall("tile/image"):
+                preview = (path.parent / image.get("source", "")).resolve()
+                if not preview.is_relative_to(GAME_ROOT) or not preview.is_file():
+                    raise ValueError(f"{path}: missing tool image {preview}")
             continue
+        image_path = tileset_image(path, tileset)
+        relative = image_path.relative_to(ROOT).as_posix()
         first = int(reference.get("firstgid"))
         count, columns = int(tileset.get("tilecount")), int(tileset.get("columns"))
         for local in range(count):
-            definitions[first + local] = (path, tileset, image, local, columns)
+            definitions[first + local] = (relative, local, columns)
     images, palette, ids = [], [], {}
     background = {}
     if backgrounds:
@@ -620,20 +655,14 @@ def read_visual_layers(root, source, width, height):
         if (any(float(layer.get(key, '0')) != 0 for key in ('x', 'y', 'offsetx', 'offsety', 'repeatx', 'repeaty'))
                 or any(float(layer.get(key, '1')) != 1 for key in ('opacity', 'parallaxx', 'parallaxy'))):
             raise ValueError('Background must be opaque, non-repeating and aligned to the room origin')
+        image = layer.find('image')
+        image_path, size = theme_image(source, image, "background")
+        if image.get('trans') or not re.fullmatch(r"bg_[a-z0-9_]+", image_path.stem):
+            raise ValueError(f"Background requires a bg_ PNG with native alpha: {image_path}")
+        if (size["w"], size["h"]) != (width * WORLD_TILE_PIXELS, height * WORLD_TILE_PIXELS):
+            raise ValueError('Background PNG must match room dimensions in pixels: ' + str(image_path))
         if layer.get('visible', '1') != '0':
-            image = layer.find('image')
-            if image is None or not image.get('source') or image.get('trans'):
-                raise ValueError('Background requires a PNG with native alpha transparency')
-            image_path = (source.parent / image.get('source')).resolve()
-            relative = visual_source_path(image_path)
-            data = image_path.read_bytes()
-            if data[:8] != b'\x89PNG\r\n\x1a\n' or struct.unpack('>II', data[16:24]) != (width * WORLD_TILE_PIXELS, height * WORLD_TILE_PIXELS):
-                raise ValueError('Background PNG must match room dimensions in pixels: ' + str(image_path))
-            if image_path.suffix == ".png" and re.fullmatch(r"bg_[a-z0-9_]+", image_path.stem):
-                background = {"backgroundKey": image_path.stem, "backgroundSource": relative}
-            else:
-                images.append(relative)
-                background = {"background": 0}
+            background = {"backgroundKey": image_path.stem, "backgroundSource": image_path.relative_to(ROOT).as_posix()}
     result = {}
     for name, entries in layers.items():
         result[name] = []
@@ -661,20 +690,7 @@ def read_visual_layers(root, source, width, height):
                                              "must be placed as a tile object in the objects layer")
                         if gid not in definitions:
                             raise ValueError("Unknown visual tile GID: " + str(gid))
-                        path, tileset, image, local, columns = definitions[gid]
-                        if (int(tileset.get("tilewidth")), int(tileset.get("tileheight"))) != (WORLD_TILE_PIXELS, WORLD_TILE_PIXELS) or columns < 1:
-                            raise ValueError("Visual tilesets require 32x32 cells")
-                        if int(tileset.get("spacing", "0")) or int(tileset.get("margin", "0")):
-                            raise ValueError("Visual tilesets require zero margin and spacing")
-                        image_path = (path.parent / image.get("source")).resolve()
-                        relative = visual_source_path(image_path)
-                        if not image_path.is_file():
-                            raise ValueError("Tileset image must exist: " + str(image_path))
-                        data = image_path.read_bytes()
-                        if data[:8] != b"\x89PNG\r\n\x1a\n" or struct.unpack(">II", data[16:24]) != (int(image.get("width")), int(image.get("height"))):
-                            raise ValueError("Invalid visual PNG dimensions: " + str(image_path))
-                        if (local % columns + 1) * WORLD_TILE_PIXELS > int(image.get("width")) or (local // columns + 1) * WORLD_TILE_PIXELS > int(image.get("height")):
-                            raise ValueError("Visual tile is outside its image")
+                        relative, local, columns = definitions[gid]
                         if relative not in images:
                             images.append(relative)
                         palette.append({"image": images.index(relative), "x": local % columns * WORLD_TILE_PIXELS, "y": local // columns * WORLD_TILE_PIXELS})
@@ -945,7 +961,7 @@ def read_room(room_id):
                         raise ValueError("Terrain/collision outside playable area")
     if visual is not None:
         result["version"] = 4 if "bgProps" in visual else 3
-        if "background" in visual or "backgroundKey" in visual:
+        if "backgroundKey" in visual:
             result["version"] = 5
         result["visual"] = visual
     if footprint is None and connectors:

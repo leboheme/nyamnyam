@@ -78,7 +78,7 @@ de arte de compatibilidad. Contiene Krita y Aseprite; los exportadores leen los
 Aseprite nativos, no reducen Krita automáticamente.
 
 `design/game/` está versionado y contiene `rooms/` (áreas, plantillas y herramientas
-Tiled en `tools/`), `themes/` (PNG y TSX de props y miniaturas) y `legacy/` (mapas y
+Tiled en `tools/`), `themes/` (TSX de props y miniaturas) y `legacy/` (mapas y
 herramientas históricos). Los originales `.aseprite` y `.kra` no se copian aquí.
 La metadata de especies de `<tema>_creatures.tsx` se edita en este árbol.
 Los IDs y las dimensiones del TSX deben coincidir con la imagen.
@@ -86,14 +86,15 @@ Los IDs y las dimensiones del TSX deben coincidir con la imagen.
 [La compilación](../README.md#build-runtime-assets) parte de `design/export/` y
 de los mapas de `design/game/`. Cada hoja de actor aporta una página a
 `game.atlas`, junto con las páginas compartidas de `design/export/data/game/`.
-Los catálogos TSX y los fondos de sala se actualizan antes de compilar las áreas.
+Tiled y el compilador leen las mismas imágenes de `design/export/themes/`.
 Las vistas previas de objetos de Tiled se conservan en `design/game/rooms/tools/`.
 
 `make compile-room` y
-`make compile-area` leen exclusivamente `design/game/` y producen paquetes de área
+`make compile-area` leen los mapas de `design/game/` y sus exports y producen paquetes de área
 y texturas en `assets/`. Compilar áreas no necesita el symlink de arte ni Aseprite.
-Las referencias visuales deben resolver dentro de `design/game/`; el compilador
-rechaza dependencias del arte externo para mantener ese contrato.
+El compilador comprueba cada referencia de la sala, incluidas las capas ocultas
+y los tilesets sin celdas pintadas. Cada hoja de tema requiere el par PNG y JSON
+de Aseprite. Las vistas previas de las herramientas se validan en `design/game/`.
 
 Cada tema agrupa los fondos en `background/` y las hojas de piezas en `tileset/`.
 Los TSX identifican las hojas de Tiled. Las demás hojas de piezas generan
@@ -128,17 +129,20 @@ capas raíz `tiles` y `props`. Las capas y grupos deben estar visibles, opacos y
 desplazamientos; no se admiten flips/rotaciones. Son límites actuales del importador.
 
 La capa raíz de imagen opcional `background` selecciona la pared de room y debe
-aparecer antes de `bg_props`. Su PNG debe resolver dentro de `design/game/`, medir
+aparecer antes de `bg_props`. Su PNG debe estar en `design/export/themes/<tema>/background/`,
+tener una clave `bg_` y medir
 exactamente lo mismo que la room en píxeles y usar alpha nativo. Se dibuja sin
 escalar, después del panorama de área y antes de `bg_props`. No se admiten
 repetición, desplazamiento, parallax ni opacidad de capa distinta de 1. Una capa
 oculta se omite; si no existe o está oculta, se usan los paneles por defecto
 sobre la proyección del área, sin seleccionar una ilustración de pared.
 El compilador rechaza múltiples capas de imagen raíz o nombres distintos.
+Desde una sala de `the_lobby/1x1/`, la ruta relativa de ejemplo es
+`../../../../export/themes/park/background/bg_room_park_1x1_cracked.png`.
 
-Cada catálogo de Tiled está en `design/game/themes/<tema>/`. El TSX determina
-qué hoja se usa de `tileset/`. Por ejemplo, `park_tiles.tsx` selecciona
-`park/tileset/tiles.aseprite` para [actualizar el catálogo](../README.md#build-runtime-assets).
+Cada catálogo de Tiled está en `design/game/themes/<tema>/`. El atributo
+`image source` del TSX identifica la hoja exportada en `design/export/themes/<tema>/tileset/`.
+Por ejemplo, `park_tiles.tsx` apunta a `../../../export/themes/park/tileset/tiles.png`.
 Las puertas, el perímetro y los bloques comparten la carpeta de autoría. Sus
 regiones proceden del atlas de entorno versionado.
 
@@ -149,8 +153,7 @@ exportado. El recorte es el canvas completo, sin trim ni desplazamiento del dibu
 
 Los TSX existentes conservan propiedades y metadata por tile, incluyendo `kind` y
 `enemyType` de las miniaturas. Al modificar la hoja, conservar las columnas y los IDs de las piezas con metadata.
-Cualquier área puede usar cualquier catálogo mediante referencias relativas dentro
-de `design/game/`; la carpeta no restringe qué rooms pueden utilizarlo.
+Cualquier área puede usar cualquier catálogo mediante una ruta relativa del TMX al TSX.
 
 El compilador exporta `nyam-room` versión 5 cuando hay fondo de room y versión 4
 en los demás mapas con grupos, con `visual.images`, una paleta común

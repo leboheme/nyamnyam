@@ -133,9 +133,9 @@ make compile-assets
 ```
 
 This collects pending exports when `design/art/` is available. It builds the
-actor and theme atlases, refreshes the images of existing Tiled catalogs and
-backgrounds, and compiles all areas. The build stages the outputs before
-publishing to `assets/` and `design/game/`. It can start with an empty
+actor and theme atlases, publishes backgrounds and compiles all areas. Tiled
+and the compiler read the same images from `design/export/`. The build stages
+the outputs before publishing to `assets/`. It can start with an empty
 `assets/` directory using Python 3, Java 17 and a local Gradle cache.
 See the [compilation contract](docs/REMAKE_DIRECTION.md#organización-de-fuentes-y-entorno-del-área).
 
@@ -143,10 +143,9 @@ The ready-to-use screens, sounds, fonts, translations, shared atlas pages
 and terrain compatibility catalog live in `design/export/data/`. The build
 copies them to `assets/data/` unchanged before adding generated content.
 
-For a new Tiled catalog, create the TSX
-in `design/game/themes/<theme>/` and name it `<theme>_<filename>.tsx`. Its
-image must reference `<theme>_<filename>.png`. The matching export comes from
-`design/export/themes/<theme>/tileset/<filename>.png`.
+For a new Tiled catalog, save the TSX in `design/game/themes/<theme>/` and
+select the PNG in `design/export/themes/<theme>/tileset/`. The compiler uses
+the TSX image reference to identify the sheet. See the [Tiled authoring contract](docs/REMAKE_DIRECTION.md#tilesets-pintados-en-tiled).
 
 Sheets have one frame and a canvas aligned to 32px cells. Layer names, groups,
 opacity and blending are unrestricted: Aseprite composes the visible document,
