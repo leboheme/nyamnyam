@@ -155,7 +155,7 @@ The room compiler resolves the versioned TSX images and packages them for
 
 `make compile-room` compiles all authored areas again. All 12 `the_lobby`
 rooms use the shared manual art tileset. To isolate one room temporarily, use
-`make compile-room ROOM=1x1/intro`; rerun without `ROOM` to restore the full area.
+`make compile-room ROOM=intro/1x1/intro`; rerun without `ROOM` to restore the full area.
 `make compile-area AREA=the_lobby FORCE=1` recompiles one complete area.
 
 Start new rooms from `design/game/rooms/templates/template_1x1.tmx` or

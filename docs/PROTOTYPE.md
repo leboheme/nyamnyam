@@ -330,7 +330,7 @@ La paleta pasó posteriormente a `room-objects.tsx`, con SOLID, puertas y emisor
 
 ## Fuego y cenizas
 
-[Intro](../design/game/rooms/the_lobby/1x1/intro.tmx) tiene dos fuegos encendidos en las celdas (6, 8) y (6, 4), medidas desde abajo. Cada actor muestra sus propias cenizas al apagarse. Ver [autoría y valores de prueba](REMAKE_DIRECTION.md#fuego).
+[Intro](../design/game/rooms/the_lobby/intro/1x1/intro.tmx) tiene dos fuegos encendidos en las celdas (6, 8) y (6, 4), medidas desde abajo. Cada actor muestra sus propias cenizas al apagarse. Ver [autoría y valores de prueba](REMAKE_DIRECTION.md#fuego).
 
 - Abrir `room intro` y activar F10. Comprobar que la caja de ataque y la zona vulnerable ocupan la misma tile durante toda la animación. Cruzar la llama y comprobar el daño y la invulnerabilidad de Nyam.
 - Disparar dos veces a una llama y comprobar que sigue encendida. El tercer impacto debe apagarla. Apagar la otra con una lata de refresco. En ambos casos deben quedar las cenizas y poder cruzar la celda sin daño.

@@ -19,7 +19,6 @@ import static com.aramirezochoa.nyamnyam.screen.game.run.PrototypeBalance.NYAM_L
 
 /** Grows a seeded floor by fitting authored rooms to available doors on the map grid. */
 final class RoomGenerator {
-    private static final String INTRO_PATH = "1x1/intro";
     private static final int MIN_ROOMS = 5;
     private static final int MAX_ROOMS = 7;
     private static final int MAX_ATTEMPTS = 64;
@@ -28,12 +27,10 @@ final class RoomGenerator {
     private final AreaConfig area;
     private final List<PlacedRoom> catalog = new ArrayList<PlacedRoom>();
     private final List<PlacedRoom> roots = new ArrayList<PlacedRoom>();
-    private final boolean hasIntro;
 
     RoomGenerator(RoomLoader loader, AreaConfig area) {
         this.loader = loader;
         this.area = area;
-        hasIntro = area.rooms.containsKey(INTRO_PATH);
         List<String> paths = new ArrayList<String>(area.rooms.keySet());
         Collections.sort(paths);
         for (String path : paths) {
@@ -53,14 +50,15 @@ final class RoomGenerator {
                 }
             }
             PlacedRoom template = new PlacedRoom(path, preview, 0, 0);
-            if (INTRO_PATH.equals(path)) {
-                if (preview.getHeight() != baseHeight) throw new IllegalArgumentException("Intro must be a 1x1 room");
-                continue;
+            if (path.startsWith("intro/")) {
+                roots.add(template);
+            } else if (path.startsWith("common/")) {
+                catalog.add(template);
+            } else {
+                throw new IllegalArgumentException("Unknown room type: " + path);
             }
-            catalog.add(template);
-            if (!hasIntro && preview.getHeight() == baseHeight) roots.add(template);
         }
-        if (area.previewRoom == null && !hasIntro && roots.isEmpty()) throw new IllegalArgumentException("Area needs a 1x1 starting room");
+        if (area.previewRoom == null && roots.isEmpty()) throw new IllegalArgumentException("Area needs an intro room");
     }
 
     FloorState generate(long seed) {
@@ -73,7 +71,8 @@ final class RoomGenerator {
         int roomCount = MIN_ROOMS + random.nextInt(MAX_ROOMS - MIN_ROOMS + 1);
         for (int attempt = 0; attempt < MAX_ATTEMPTS; attempt++) {
             FloorState floor = new FloorState(seed);
-            String rootPath = hasIntro ? INTRO_PATH : roots.get(random.nextInt(roots.size())).getTemplatePath();
+            String rootPath = roots.size() == 1 ? roots.get(0).getTemplatePath()
+                    : roots.get(random.nextInt(roots.size())).getTemplatePath();
             floor.addPlacement(createRoom(rootPath, 0, 0, random));
             while (floor.getRooms().size < roomCount) {
                 List<Placement> choices = candidates(floor);

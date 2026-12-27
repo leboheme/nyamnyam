@@ -140,8 +140,8 @@ repetición, desplazamiento, parallax ni opacidad de capa distinta de 1. Una cap
 oculta se omite; si no existe o está oculta, se usan los paneles por defecto
 sobre la proyección del área, sin seleccionar una ilustración de pared.
 El compilador rechaza múltiples capas de imagen raíz o nombres distintos.
-Desde una sala de `the_lobby/1x1/`, la ruta relativa de ejemplo es
-`../../../../export/background/park/room_1x1_cracked.png`.
+Desde una sala de `the_lobby/common/1x1/`, la ruta relativa de ejemplo es
+`../../../../../export/background/park/room_1x1_cracked.png`.
 
 Los catálogos de Tiled se guardan en `design/game/themes/<tema>_<nombre>.tsx`. El atributo
 `image source` del TSX identifica la hoja exportada en `design/export/tilesets/<tema>/`.
@@ -187,6 +187,8 @@ de física, percepción o apoyo de salto, ni añade bordes o sombras al arte man
 
 ### Catálogos de área y compilación
 
+El compilador descubre piezas en `<área>/<tipo>/<ancho>x<alto>/<nombre>.tmx`. Lee las dimensiones del TMX y comprueba que coincidan con los módulos de 24×12 tiles indicados por la carpeta. Las dimensiones compiladas proceden del TMX. El generador actual selecciona tipos `intro` y `common` y solo admite rooms de 1×1 y 1×2 módulos.
+
 #### Crear una room desde plantilla
 
 Las plantillas actuales están fuera de los catálogos de área:
@@ -200,11 +202,11 @@ vacío y `collision` también está sin pintar;
 el perímetro se añade en runtime y no hay que pintarlo en el mapa.
 
 Abrir la plantilla en Tiled y usar **Guardar como** dentro de
-`design/game/rooms/the_lobby/1x1/<nombre>.tmx` o `1x2/<nombre>.tmx`,
+`design/game/rooms/the_lobby/common/1x1/<nombre>.tmx` o `common/1x2/<nombre>.tmx`, y en `intro/1x1/<nombre>.tmx` o `intro/1x2/<nombre>.tmx` para el inicio,
 con un nombre nuevo. Conservar las referencias externas relativas al guardar.
 Si se copia el archivo desde terminal, hay que recalcular las referencias TSX
-relativas al destino. Desde `rooms/the_lobby/1x1/`, las herramientas están en
-`../../tools/` y las paletas de tema en `../../../themes/`; desde `rooms/templates/`,
+relativas al destino. Desde `rooms/the_lobby/common/1x1/`, las herramientas están en
+`../../../tools/` y las paletas de tema en `../../../../themes/`; desde `rooms/templates/`,
 se usan `../tools/` y `../../themes/`, respectivamente.
 
 Añadir capas de arte dentro de `bg_props` o `fg_props`, y pintar las caras físicas en `collision`:
@@ -225,16 +227,16 @@ W1/E1 al superior. Los slots identifican conexiones; no obligan a situar las pue
 en una altura concreta dentro de su módulo. Las plantillas son un lienzo vacío,
 no un recorrido validado: dar apoyo y acceso a las puertas frontales al diseñar.
 
-Probar con `make compile-room ROOM=1x1/<nombre>` (o `1x2/<nombre>`) y después
+Probar con `make compile-room ROOM=common/1x1/<nombre>` (o `common/1x2/<nombre>`) y después
 ejecutar `make compile-room` para restaurar el catálogo completo. Los nuevos TMX
 en esas carpetas se descubren automáticamente. La plantilla de
 `design/game/legacy/originals/template.tmx` pertenece al legacy y no se usa aquí.
 
-Los TMX de diseño de `the_lobby` están en `design/game/rooms/the_lobby/1x1/` y `1x2/`, según [P6.C](GAME_DESIGN.md#p6c--mapa-modular-y-salas-artesanales). Cada pieza describe una room completa. Los conectores se insertan como objetos de tile en `objects` desde la paleta técnica, con la propiedad `slot` heredada. Las frontales (N/S) tienen huella de 4×4 tiles; las laterales (W/E) tienen huella interior de 1×4 tiles que el compilador convierte en un segmento de 0×4 en el borde occidental u oriental de la huella, respectivamente. Ambos usan alineación inferior izquierda, tamaño nativo y rejilla de 32 px. La comprobación de obstáculos se limita a las tres filas inferiores de la huella de cada puerta; la fila superior puede solaparse con terreno o bloques. En las frontales las tres filas comprobadas deben estar libres de colisiones y bloques destruibles; en las laterales se comprueban también esas tres filas de la columna interior contigua, con solo la cara exterior del marco y el apoyo TOP de la fila inferior permitidos. El compilador identifica la celda conflictiva. Incluyen sus marcos visuales: media tile arriba y abajo. El umbral físico empieza al nivel del suelo del conector, sin escalón por el marco inferior; solo se descuenta media tile superior. Las frontales también descuentan media tile a cada lado para la interacción. Los previews son herramientas de autoría y no se renderizan en runtime. Las puertas laterales enlazadas permiten cruzar con el centro del cuerpo hacia W/E tras limpiar el combate. `NavigationCollisionWorld.allowsPlayerDoorCellOverlap` exime las caras de terreno dentro del hueco abierto para Nyam; `PhysicsSystem` aplica la misma excepción al apoyo TOP. Al llegar se conserva una excepción local de salida del hueco de entrada, aunque la nueva sala tenga combate; se retira al abandonar el entorno inmediato de esa puerta y no habilita transiciones con combate pendiente. El terreno y la física de las criaturas permanecen intactos. El slot determina la conexión en el mapa con independencia de la posición física. Las dos alturas de una room `1×2` conservan los slots laterales numerados por orden ascendente.
+Los TMX de diseño de `the_lobby` están en `design/game/rooms/the_lobby/common/1x1/` y sus equivalentes en `common/1x2/`, `intro/1x1/` e `intro/1x2/`, según [P6.C](GAME_DESIGN.md#p6c--mapa-modular-y-salas-artesanales). Cada pieza describe una room completa. Los conectores se insertan como objetos de tile en `objects` desde la paleta técnica, con la propiedad `slot` heredada. Las frontales (N/S) tienen huella de 4×4 tiles; las laterales (W/E) tienen huella interior de 1×4 tiles que el compilador convierte en un segmento de 0×4 en el borde occidental u oriental de la huella, respectivamente. Ambos usan alineación inferior izquierda, tamaño nativo y rejilla de 32 px. La comprobación de obstáculos se limita a las tres filas inferiores de la huella de cada puerta; la fila superior puede solaparse con terreno o bloques. En las frontales las tres filas comprobadas deben estar libres de colisiones y bloques destruibles; en las laterales se comprueban también esas tres filas de la columna interior contigua, con solo la cara exterior del marco y el apoyo TOP de la fila inferior permitidos. El compilador identifica la celda conflictiva. Incluyen sus marcos visuales: media tile arriba y abajo. El umbral físico empieza al nivel del suelo del conector, sin escalón por el marco inferior; solo se descuenta media tile superior. Las frontales también descuentan media tile a cada lado para la interacción. Los previews son herramientas de autoría y no se renderizan en runtime. Las puertas laterales enlazadas permiten cruzar con el centro del cuerpo hacia W/E tras limpiar el combate. `NavigationCollisionWorld.allowsPlayerDoorCellOverlap` exime las caras de terreno dentro del hueco abierto para Nyam; `PhysicsSystem` aplica la misma excepción al apoyo TOP. Al llegar se conserva una excepción local de salida del hueco de entrada, aunque la nueva sala tenga combate; se retira al abandonar el entorno inmediato de esa puerta y no habilita transiciones con combate pendiente. El terreno y la física de las criaturas permanecen intactos. El slot determina la conexión en el mapa con independencia de la posición física. Las dos alturas de una room `1×2` conservan los slots laterales numerados por orden ascendente.
 
 En `the_lobby`, `objects` reúne puertas, portales, emisores, atractores, bloques destruibles y fuego. Las puertas y emisores heredan su tipo y orientación del tile de `tools/room-objects.tsx`; los atractores conservan su clase `attractor` y los portales su rectángulo de clase `portal`. El compilador indica el ID si la clase falta o es desconocida. Los mapas anteriores pueden seguir usando `connectors`, `portals`, `bubbleEmitters` y `attractors` por separado, con sus formatos originales.
 
-`make compile-room` vuelve a compilar todas las áreas de `rooms/` con carpetas `1x1` o `1x2`; las siete rooms de `the_lobby` usan `bg_props`, `fg_props` y `collision` con el mismo catálogo de arte. La migración de las seis rooms anteriores conserva exactamente las caras expuestas de los materiales antiguos, además de objetos y conexiones. `intro` conserva el pintado del usuario. La opción `make compile-room ROOM=1x1/intro` permite aislar temporalmente una pieza: exporta `previewRoom` y el runtime genera una sola sala sin conexiones, sin validar llegadas a puertas que no estarán enlazadas. Ejecutar el comando sin `ROOM` restaura el catálogo completo. `make compile-area AREA=the_lobby FORCE=1` recompila una sola área. El paquete `nyam-area` (versión 2) incluye el tema y el objeto `rooms` con geometría, conectores, portales y layouts completos por ruta de pieza. `tools/compile_stage.py` permite compilar laboratorios independientes.
+`make compile-room` vuelve a compilar todas las áreas de `rooms/` con carpetas `intro/<tamaño>` o `common/<tamaño>`; las siete rooms de `the_lobby` usan `bg_props`, `fg_props` y `collision` con el mismo catálogo de arte. La migración de las seis rooms anteriores conserva exactamente las caras expuestas de los materiales antiguos, además de objetos y conexiones. `intro` conserva el pintado del usuario. La opción `make compile-room ROOM=intro/1x1/intro` permite aislar temporalmente una pieza: exporta `previewRoom` y el runtime genera una sola sala sin conexiones, sin validar llegadas a puertas que no estarán enlazadas. Ejecutar el comando sin `ROOM` restaura el catálogo completo. `make compile-area AREA=the_lobby FORCE=1` recompila una sola área. El paquete `nyam-area` (versión 2) incluye el tema y el objeto `rooms` con geometría, conectores, portales y layouts completos por ruta de pieza. `tools/compile_stage.py` permite compilar laboratorios independientes.
 
 ### Unidades de la simulación
 
@@ -246,7 +248,7 @@ El margen implícito ocupa una tile de 0,5 m. La migración conserva las dimensi
 
 ### Generación reproducible
 
-El generador valida dimensiones y llegadas de puertas. Una seed elige una room base inicial, emplazamientos disponibles y un layout por colocación. El perfil actual busca de cinco a siete rooms, una bifurcación, un callejón sin salida, conexiones en ambos ejes y al menos una room alta. Cada pieza reserva toda su huella. Antes de colocarla, `RoomGenerator` comprueba todos sus vecinos laterales y exige una pareja de puertas compatibles y disponibles con cada room adyacente, según [P6.C](GAME_DESIGN.md#p6c--mapa-modular-y-salas-artesanales). Una posición incompatible se descarta sin retirar la pieza del catálogo. Se conservan los reintentos completos actuales; no se añade retroceso de colocaciones. Dos puertas compatibles conectan cuando sus módulos son vecinos y los lados se oponen. El enlace bidireccional guarda room y slot. Los accesos potenciales sin enlace no aparecen en la room colocada y conservan la pared física. Si el catálogo incluye `1x1/intro`, esa pieza se usa como inicio fijo y se excluye de las colocaciones posteriores.
+El generador valida dimensiones y llegadas de puertas. Una seed elige una room inicial, emplazamientos disponibles y un layout por colocación. El perfil actual busca de cinco a siete rooms, una bifurcación, un callejón sin salida, conexiones en ambos ejes y al menos una room alta. Cada pieza reserva toda su huella. Antes de colocarla, `RoomGenerator` comprueba todos sus vecinos laterales y exige una pareja de puertas compatibles y disponibles con cada room adyacente, según [P6.C](GAME_DESIGN.md#p6c--mapa-modular-y-salas-artesanales). Una posición incompatible se descarta sin retirar la pieza del catálogo. Se conservan los reintentos completos actuales; no se añade retroceso de colocaciones. Dos puertas compatibles conectan cuando sus módulos son vecinos y los lados se oponen. El enlace bidireccional guarda room y slot. Los accesos potenciales sin enlace no aparecen en la room colocada y conservan la pared física. La seed elige una pieza de `intro` como inicio y las colocaciones posteriores usan exclusivamente piezas de `common`. Cada área debe incluir al menos una intro.
 
 Se valida la conectividad del recorrido completo. La misma seed, catálogo y versión del algoritmo reproducen el recorrido y su población inicial. Cada colocación tiene su propia instancia mutable. La validación no comprueba que sea posible completar a pie todos los encuentros o saltos.
 
@@ -266,7 +268,7 @@ Los layouts de contenido declaran enemigos con los nombres de `CreatureType`. El
 
 ### Cámara
 
-La cámara encaja el marco completo de la [room base](GAME_DESIGN.md#p6c--mapa-modular-y-salas-artesanales): 26×14 celdas (13×7 m), mediante `FitViewport` y sin margen vertical adicional. Aprovecha el ancho o el alto de la ventana según su proporción, manteniendo la escala uniforme. Las rooms altas conservan este mismo encuadre y tienen desplazamiento vertical. La compilación normal incluye de nuevo las siete rooms; `ROOM=1x1/intro` sigue disponible como preview opcional.
+La cámara encaja el marco completo de la [room base](GAME_DESIGN.md#p6c--mapa-modular-y-salas-artesanales): 26×14 celdas (13×7 m), mediante `FitViewport` y sin margen vertical adicional. Aprovecha el ancho o el alto de la ventana según su proporción, manteniendo la escala uniforme. Las rooms altas conservan este mismo encuadre y tienen desplazamiento vertical. La compilación normal incluye de nuevo las siete rooms; `ROOM=intro/1x1/intro` sigue disponible como preview opcional.
 
 La cámara sigue al protagonista dentro de los límites de la sala. Limita la velocidad de seguimiento a partir de su velocidad física y recupera distancia de forma proporcional. Usa el tiempo del frame y toma la posición inicial directamente al entrar. Al redimensionar, conserva la posición. En un tránsito por portal, interpola desde el encuadre actual hasta el de salida y mantiene ese encuadre durante la espera.
 
@@ -357,7 +359,7 @@ Durante la partida, TAB se reserva al mapa y no alterna pantalla completa; con l
 
 Las flechas apuntan y disparan. Si se mantienen ambas, Nyam dispara en la última dirección. A/D mueven a Nyam y pueden volver a orientarlo 1 s después de soltar ambas flechas. El botón táctil de ataque dispara hacia donde mira Nyam. Las acciones de juego mantenidas se procesan por separado de las acciones puntuales del menú. `GamePad` envía las cuatro acciones táctiles de movimiento, ataque y salto a `RunRuntime`. En Desktop, `DebugConsole` ofrece `seed`, `restart`, `killall`, `destroyblocks`, `spawn`, `soda` y `stats`. `killall` pide la derrota de las criaturas activas y el estallido normal de las burbujas de la sala. `destroyblocks` dispara la reacción de destrucción de todos los bloques activos de la sala. `spawn list` muestra los IDs disponibles; `spawn 10` lanza un pickup de refresco. `soda <n>` fija la cantidad de refrescos de la run (entero no negativo, limitado por `PrototypeBalance.MAX_SODA_COUNT`) y `soda` consulta el contador. `stats` muestra los stats activos de Nyam. `stats <damage|range|cadence|power|speed> <valor>` modifica el stat durante la run y conserva el cambio al cambiar de sala. Las pruebas están en [PROTOTYPE.md](PROTOTYPE.md).
 
-`room <nombre>` busca una pieza en todas las áreas compiladas y abre una run de una sola sala con el primer layout del catálogo. Por ejemplo, `room hoppers`. Si el nombre coincide con varias piezas, usa la ruta completa, como `room the_lobby/1x1/hoppers`. `restart` recarga la misma pieza y `seed <número>` vuelve al recorrido generado.
+`room <nombre>` busca una pieza en todas las áreas compiladas y abre una run de una sola sala con el primer layout del catálogo. Por ejemplo, `room hoppers`. Si el nombre coincide con varias piezas, usa la ruta completa, como `room the_lobby/common/1x1/hoppers`. `restart` recarga la misma pieza y `seed <número>` vuelve al recorrido generado.
 
 ### Emisores de burbujas
 
