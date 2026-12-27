@@ -94,7 +94,7 @@ ENV_DOOR_SIDE_OPEN
   index: 0
 ENV_DOOR_SIDE_CLOSED
   rotate: false
-  xy: 128, 0
+  xy: 48, 0
   size: 48, 128
   orig: 48, 128
   offset: 0, 0
