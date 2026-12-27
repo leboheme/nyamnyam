@@ -291,6 +291,15 @@ public enum MediaManager {
         return new EnvironmentTheme(get(path), park);
     }
 
+    public Texture getBackground(String key) {
+        String path = "data/game/backgrounds/" + key + ".png";
+        if (!manager.isLoaded(path)) {
+            manager.load(path, Texture.class);
+            manager.finishLoadingAsset(path);
+        }
+        return manager.get(path, Texture.class);
+    }
+
     public void interactionStarted() {
         interactionStarted = true;
     }

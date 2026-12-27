@@ -217,32 +217,32 @@ por las rooms del mismo formato y tema. Las pantallas son huecos transparentes
 en esa pared: todas dejan ver una misma escena continua. La pared evita puertas,
 mobiliario y salientes que puedan confundirse con geometría interactuable.
 
-Las fuentes `design/art/themes/<tema>/background/room_MxN.aseprite` usan un
+Las fuentes `design/art/themes/<tema>/background/bg_room_<tema>_MxN.aseprite` usan un
 frame estático y canvas de `768*M × 384*N` px (64 px/m; room base de 12×6 m).
-Se permiten sufijos para variantes, como `room_1x1_worn.aseprite`. Los nombres de
+Se permiten sufijos para variantes, como `bg_room_park_1x1_worn.aseprite`. Los nombres de
 capas y tags son libres: se compone el frame con sus capas visibles y alpha,
 sin recorte. La compilación de assets copia cada fondo exportado a `design/game/themes/<tema>/background/<nombre>.png`, sin TSX.
-La carpeta pertenece al tema; la room elige cualquier imagen válida de
+La carpeta pertenece al tema; la room elige una imagen de
 `design/game/` mediante la [capa de imagen de Tiled](REMAKE_DIRECTION.md#tilesets-pintados-en-tiled).
 Estos fondos no se incluyen en el atlas de entorno ni se seleccionan por tamaño
 automáticamente. Sin capa visible se usa la proyección de área con los paneles
 de cristal por defecto. Los fondos custom se reservan para interiores especiales,
 como tiendas o salas secretas.
 
-El prototipo Park aporta `room_1x1.aseprite`. Su referencia está en
+El prototipo Park aporta `bg_room_park_1x1.aseprite`. Su referencia está en
 `design/art/references/environment/background/reference/park-room-1x1-concept.png`;
 la versión con huecos procede de ImageGen y se redujo una vez en Aseprite.
 
 ### Proyección de área y paneles por defecto
 
-La [fuente de las pantallas](../design/art/themes/park/background/displays.aseprite)
+La [fuente de las pantallas](../design/art/themes/park/tileset/displays.aseprite)
 conserva los tags `env_display_off` y `env_display_glass` de 64×64 px. Sin fondo custom, `env_display_glass` se repite
 cada dos tiles (un metro) sobre el panorama continuo. Con fondo custom no se
 superponen estos paneles: los huecos pertenecen a la ilustración elegida en Tiled.
 
-El [paisaje de prueba](../design/art/themes/park/background/forest.aseprite) es un frame editable de 1152×512 px. Su [referencia generada](../design/art/references/environment/background/reference/forest-panorama.png) y el [prompt](../design/art/references/environment/background/reference/forest-panorama.prompt.txt) conservan la procedencia de ImageGen. Se adaptó en Aseprite a la escala nativa. El bosque y el parque lejano son material de prueba visual, sin fijar una temática definitiva de área. El borde superior contiene cielo uniforme para poder prolongarlo en rooms altas.
+El [paisaje de prueba](../design/art/themes/park/background/bg_park_forest.aseprite) es un frame editable de 1152×512 px. Su [referencia generada](../design/art/references/environment/background/reference/forest-panorama.png) y el [prompt](../design/art/references/environment/background/reference/forest-panorama.prompt.txt) conservan la procedencia de ImageGen. Se adaptó en Aseprite a la escala nativa. El bosque y el parque lejano son material de prueba visual, sin fijar una temática definitiva de área. El borde superior contiene cielo uniforme para poder prolongarlo en rooms altas.
 
-El entorno de Park usa `displays.png` y `forest.png`, con regiones `ENV_DISPLAY_OFF`, `ENV_DISPLAY_GLASS` y `ENV_LANDSCAPE`.
+El paisaje usa el nombre del archivo como clave. Ver [selección de fondos](REMAKE_DIRECTION.md#organización-de-fuentes-y-entorno-del-área).
 
 ### Marco modular y puertas del Park
 

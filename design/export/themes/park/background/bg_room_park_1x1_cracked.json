@@ -1,6 +1,6 @@
 { "frames": [
    {
-    "filename": "room_1x1_overgrown.aseprite",
+    "filename": "bg_room_park_1x1_cracked.aseprite",
     "frame": { "x": 0, "y": 0, "w": 768, "h": 384 },
     "rotated": false,
     "trimmed": false,
@@ -12,7 +12,7 @@
  "meta": {
   "app": "https://www.aseprite.org/",
   "version": "1.3.18.6-arm64",
-  "image": "room_1x1_overgrown.png",
+  "image": "bg_room_park_1x1_cracked.png",
   "format": "RGBA8888",
   "size": { "w": 768, "h": 384 },
   "scale": "1",

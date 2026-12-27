@@ -3,6 +3,7 @@
 
 import os
 from pathlib import Path
+import re
 import shutil
 import subprocess
 import sys
@@ -46,6 +47,7 @@ def theme_regions(sheet, data):
 def stage_themes(stage):
     output = stage / GAME / "themes"
     catalogs = stage / "design/game/themes"
+    backgrounds = {}
     for theme in sorted((EXPORT / "themes").iterdir()):
         if not theme.is_dir():
             continue
@@ -59,10 +61,18 @@ def stage_themes(stage):
             if relative.parts[0] == "tileset" and catalog.is_file():
                 shutil.copyfile(image, catalog.with_suffix(".png"))
                 continue
-            wall = catalogs / theme.name / relative
-            if relative.parts[0] == "background" and (wall.is_file() or sheet.stem.startswith("room_")):
-                wall.parent.mkdir(parents=True, exist_ok=True)
-                shutil.copyfile(image, wall)
+            if relative.parts[0] == "background":
+                key = sheet.stem
+                if not re.fullmatch(r"bg_[a-z0-9_]+", key):
+                    raise ValueError(f"{sheet}: expected a background name starting with bg_ in snake_case")
+                if key in backgrounds:
+                    raise ValueError(f"Duplicate background {key}: {backgrounds[key]} and {sheet}")
+                if len(data["frames"]) != 1:
+                    raise ValueError(f"{sheet}: expected a single background frame")
+                backgrounds[key] = sheet
+                for destination in (catalogs / theme.name / relative, stage / GAME / "backgrounds" / image.name):
+                    destination.parent.mkdir(parents=True, exist_ok=True)
+                    shutil.copyfile(image, destination)
                 continue
             size = data["meta"]["size"]
             page = [image.relative_to(EXPORT / "themes").as_posix(), f"size: {size['w']},{size['h']}",

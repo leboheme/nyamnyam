@@ -96,22 +96,26 @@ Las referencias visuales deben resolver dentro de `design/game/`; el compilador
 rechaza dependencias del arte externo para mantener ese contrato.
 
 Cada tema agrupa los fondos en `background/` y las hojas de piezas en `tileset/`.
-Los TSX identifican las hojas de Tiled. Los fondos `room_*` se distribuyen como
-texturas individuales. El resto de hojas genera `data/game/themes/<tema>.atlas`.
-Cada slice estático define una región, cada tag una secuencia y una hoja sin
-ambos aporta su imagen completa. Los nombres se convierten a mayúsculas.
+Los TSX identifican las hojas de Tiled. Las demás hojas de piezas generan
+`data/game/themes/<tema>.atlas`. Cada slice estático define una región, cada tag
+una secuencia y una hoja sin ambos aporta su imagen completa. Los nombres se
+convierten a mayúsculas.
 
 `RunFactory` conserva el nombre del área en `FloorState` para partidas y salas
-de depuración. `MediaManager.GAME` carga `park.atlas` y, al entrar en un área,
-busca el atlas con su nombre. `the_lobby` usa Park por defecto. El panorama, los
-paneles, las puertas, el perímetro y los bloques se resuelven por separado.
-Cuando el tema aporta un conjunto, se usan sus piezas. Los conjuntos ausentes
-se toman de Park. Los tilesets de las salas se eligen en Tiled y pueden
-combinar varios temas sin cambiar el tema principal.
+de depuración. `MediaManager.GAME` carga `park.atlas` y busca el atlas del área
+por nombre. Los paneles, las puertas, el perímetro y los bloques se resuelven
+por separado. Los conjuntos ausentes se toman de Park. Los tilesets de las salas
+se eligen en Tiled y pueden combinar varios temas.
 
-`RoomBackgroundRenderer` dibuja el panorama y superpone los paneles de cristal
-por defecto cuando falta `visual.background`. La pared de sala sustituye esos
-paneles. Ver [guía de arte](ART_GUIDE.md#fondo-de-área-y-pared-de-room).
+Cada fondo se publica como textura independiente en `data/game/backgrounds/`.
+La clave es el nombre del PNG sin extensión y debe ser única entre temas.
+`AreaDefinition` asigna a `the_lobby` el paisaje `bg_park_forest`. Las áreas sin
+entrada propia usan el mismo paisaje. `MediaManager` carga cada fondo por clave
+al abrir la sala y lo reutiliza mientras dure el grupo GAME.
+
+`RoomBackgroundRenderer` dibuja el paisaje de área y superpone los paneles de
+cristal por defecto. Una pared de sala sustituye esos paneles y deja ver el
+paisaje a través de sus huecos. Ver [guía de arte](ART_GUIDE.md#fondo-de-área-y-pared-de-room).
 
 ### Tilesets pintados en Tiled
 
@@ -151,14 +155,14 @@ de `design/game/`; la carpeta no restringe qué rooms pueden utilizarlo.
 El compilador exporta `nyam-room` versión 5 cuando hay fondo de room y versión 4
 en los demás mapas con grupos, con `visual.images`, una paleta común
 de rectángulos de 32×32 y los arrays ordenados de capas `visual.bgProps` y
-`visual.fgProps`. El campo opcional `visual.background` es un índice en
-`visual.images`; se empaqueta y deduplica como las imágenes de tiles. Cero representa una celda vacía; los demás valores son índices de
+`visual.fgProps`. El campo opcional `visual.backgroundKey` contiene la clave
+del fondo seleccionado en Tiled, por ejemplo `bg_room_park_1x1_cracked`. Las salas
+anteriores con `visual.background` conservan su índice en `visual.images`. Cero representa una celda vacía; los demás valores son índices de
 paleta empezando en uno. Mantiene `terrain` vacío y `collision` independiente del
 arte. `RoomLoader` conserva la lectura de la versión 3, convirtiendo `tiles` y
 `props` en dos capas de fondo y dejando vacío el primer plano.
 
-Solo se empaquetan imágenes referenciadas por celdas visuales pintadas o por el
-fondo visible de la room. Los PNG se
+Las imágenes referenciadas por celdas visuales pintadas se
 copian a `assets/data/areas/tilesets/` con nombres derivados de su contenido,
 deduplicados entre capas, rooms y catálogos. Tras compilar rooms o áreas, se eliminan
 los PNG con nombre hash que ya no estén referenciados por ningún JSON de
@@ -433,7 +437,7 @@ Los temas de terreno versionados se encuentran en `assets/data/game/themes/<them
 
 `RoomBackgroundRenderer` dibuja el panorama continuo a 64 px por metro, anclado a la esquina inferior izquierda del interior de la room. Recorta UV y dimensiones visibles cuando la sala es menor, prolonga el cielo uniforme cuando es más alta y superpone la máscara transparente en paneles de 1×1 m. Conserva una región parcial de medio panel para laboratorios antiguos con dimensiones impares, sin imponer nuevas restricciones al cargador de mapas. La retícula queda anclada a la room durante el movimiento de cámara.
 
-Esta integración usa un único paisaje de prueba común y el mismo origen local en cada room. La selección de paisaje por área, el encuadre relacionado entre rooms vecinas, el parallax y el contenido animado quedan pendientes. En salas más anchas que los 18 m del panorama, el espacio adicional también muestra el cielo de relleno. No se repite ni se estira la imagen. Las fuentes y dimensiones pertenecen a la [guía de arte](ART_GUIDE.md#pantallas-de-fondo-de-un-metro).
+El paisaje del área usa el mismo origen local en cada room. El encuadre relacionado entre rooms vecinas, el parallax y el contenido animado quedan pendientes. En salas más anchas que los 18 m del panorama, el espacio adicional también muestra el cielo de relleno. No se repite ni se estira la imagen. Las fuentes y dimensiones pertenecen a la [guía de arte](ART_GUIDE.md#pantallas-de-fondo-de-un-metro).
 
 #### Composición del perímetro
 

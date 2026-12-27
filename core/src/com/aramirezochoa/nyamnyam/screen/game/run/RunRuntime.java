@@ -39,12 +39,13 @@ public class RunRuntime {
         debugResistanceFont = mediaManager.get("data/game/font-14.fnt");
         placement = runState.getCurrentFloor().getCurrentPlacement();
         camera = new GameplayCamera(Constant.GAMEPLAY_VIEWPORT_WIDTH, Constant.GAMEPLAY_VIEWPORT_HEIGHT);
-        EnvironmentTheme environment = mediaManager.getAreaTheme(runState.getCurrentFloor().getAreaName());
+        String areaName = runState.getCurrentFloor().getAreaName();
+        EnvironmentTheme environment = mediaManager.getAreaTheme(areaName);
         long visualSeed = runState.getCurrentFloor().getSeed();
         visualSeed = visualSeed * 31 + (placement.getTemplatePath() == null ? 0 : placement.getTemplatePath().hashCode());
         visualSeed = visualSeed * 31 + placement.getModuleX();
         visualSeed = visualSeed * 31 + placement.getModuleY();
-        roomRenderer = new RoomRenderer(environment,
+        roomRenderer = new RoomRenderer(environment, mediaManager.getBackground(AreaDefinition.backgroundFor(areaName)),
                 new RoomTileCatalog(mediaManager.get("data/game/themes/" + placement.getRoom().getTerrainTheme() + "/tiles.atlas"),
                         Gdx.files.internal("data/game/themes/" + placement.getRoom().getTerrainTheme() + "/tiles.json")),
                 visualSeed, placement.getLinks().keySet(), placement.getRoom().getVisual(), mediaManager);

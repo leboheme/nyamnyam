@@ -614,7 +614,7 @@ def read_visual_layers(root, source, width, height):
         for local in range(count):
             definitions[first + local] = (path, tileset, image, local, columns)
     images, palette, ids = [], [], {}
-    background = None
+    background = {}
     if backgrounds:
         layer = backgrounds[0]
         if (any(float(layer.get(key, '0')) != 0 for key in ('x', 'y', 'offsetx', 'offsety', 'repeatx', 'repeaty'))
@@ -629,8 +629,11 @@ def read_visual_layers(root, source, width, height):
             data = image_path.read_bytes()
             if data[:8] != b'\x89PNG\r\n\x1a\n' or struct.unpack('>II', data[16:24]) != (width * WORLD_TILE_PIXELS, height * WORLD_TILE_PIXELS):
                 raise ValueError('Background PNG must match room dimensions in pixels: ' + str(image_path))
-            images.append(relative)
-            background = 0
+            if image_path.suffix == ".png" and re.fullmatch(r"bg_[a-z0-9_]+", image_path.stem):
+                background = {"backgroundKey": image_path.stem, "backgroundSource": relative}
+            else:
+                images.append(relative)
+                background = {"background": 0}
     result = {}
     for name, entries in layers.items():
         result[name] = []
@@ -683,8 +686,7 @@ def read_visual_layers(root, source, width, height):
         result = {"bgProps": result["bg_props"], "fgProps": result["fg_props"]}
     else:
         result = {name: entries[0] for name, entries in result.items()}
-    return {"images": images, "palette": palette, **result,
-            **({"background": background} if background is not None else {})}
+    return {"images": images, "palette": palette, **result, **background}
 
 
 def read_face_layers(root, source, width, height):
@@ -943,7 +945,7 @@ def read_room(room_id):
                         raise ValueError("Terrain/collision outside playable area")
     if visual is not None:
         result["version"] = 4 if "bgProps" in visual else 3
-        if "background" in visual:
+        if "background" in visual or "backgroundKey" in visual:
             result["version"] = 5
         result["visual"] = visual
     if footprint is None and connectors:
@@ -963,6 +965,14 @@ def package_visual_images(rooms):
         visual = room.get("visual")
         if visual is None:
             continue
+        background = visual.pop("backgroundSource", None)
+        if background is not None:
+            source = ROOT / background
+            path = "data/game/backgrounds/" + source.name
+            data = source.read_bytes()
+            if path in images and images[path] != data:
+                raise ValueError("Duplicate room background key: " + source.stem)
+            images[path] = data
         for index, source in enumerate(visual["images"]):
             data = (ROOT / source).read_bytes()
             path = "data/areas/tilesets/" + hashlib.sha256(data).hexdigest() + ".png"

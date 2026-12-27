@@ -1,9 +1,10 @@
 package com.aramirezochoa.nyamnyam.screen.game.room;
 
+import com.aramirezochoa.nyamnyam.screen.game.run.EnvironmentTheme;
+import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.graphics.g2d.TextureAtlas;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
-import com.aramirezochoa.nyamnyam.screen.game.run.EnvironmentTheme;
 
 import static com.aramirezochoa.nyamnyam.Constant.WORLD_PIXELS_PER_METER;
 
@@ -14,8 +15,8 @@ public final class RoomBackgroundRenderer {
     private final TextureRegion sky;
     private final TextureRegion[][] glass = new TextureRegion[2][2];
 
-    public RoomBackgroundRenderer(EnvironmentTheme environment) {
-        landscape = required(environment.atlasFor("ENV_LANDSCAPE"), "ENV_LANDSCAPE");
+    public RoomBackgroundRenderer(Texture landscape, EnvironmentTheme environment) {
+        this.landscape = new TextureRegion(landscape);
         sky = new TextureRegion(landscape, 0, 0, 1, 1);
         TextureRegion mask = required(environment.atlasFor("ENV_DISPLAY_"), "ENV_DISPLAY_GLASS");
         if (mask.getRegionWidth() != PANEL_PIXELS || mask.getRegionHeight() != PANEL_PIXELS) {
@@ -53,7 +54,7 @@ public final class RoomBackgroundRenderer {
         batch.draw(landscape.getTexture(), tile, tile, visibleWidth, visibleHeight,
                 landscape.getU(), landscape.getV2(), u2, v);
         RoomVisualConfig visual = room.getVisual();
-        if (visual != null && visual.background >= 0) return;
+        if (visual != null && visual.hasBackground()) return;
         for (int row = 0; row < room.getHeight(); row += 2) {
             for (int col = 0; col < room.getWidth(); col += 2) {
                 int rows = Math.min(2, room.getHeight() - row);

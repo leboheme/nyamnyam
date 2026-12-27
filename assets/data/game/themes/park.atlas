@@ -1,36 +1,3 @@
-park/background/displays.png
-size: 128,64
-format: RGBA8888
-filter: Nearest,Nearest
-repeat: none
-ENV_DISPLAY_OFF
-  rotate: false
-  xy: 0, 0
-  size: 64, 64
-  orig: 64, 64
-  offset: 0, 0
-  index: 0
-ENV_DISPLAY_GLASS
-  rotate: false
-  xy: 64, 0
-  size: 64, 64
-  orig: 64, 64
-  offset: 0, 0
-  index: 0
-
-park/background/forest.png
-size: 1152,512
-format: RGBA8888
-filter: Nearest,Nearest
-repeat: none
-ENV_LANDSCAPE
-  rotate: false
-  xy: 0, 0
-  size: 1152, 512
-  orig: 1152, 512
-  offset: 0, 0
-  index: 0
-
 park/tileset/breakable_blocks.png
 size: 384,48
 format: RGBA8888
@@ -92,6 +59,26 @@ ENV_BREAKABLE_DARK
   orig: 48, 48
   offset: 0, 0
   index: 3
+
+park/tileset/displays.png
+size: 128,64
+format: RGBA8888
+filter: Nearest,Nearest
+repeat: none
+ENV_DISPLAY_OFF
+  rotate: false
+  xy: 0, 0
+  size: 64, 64
+  orig: 64, 64
+  offset: 0, 0
+  index: 0
+ENV_DISPLAY_GLASS
+  rotate: false
+  xy: 64, 0
+  size: 64, 64
+  orig: 64, 64
+  offset: 0, 0
+  index: 0
 
 park/tileset/doors.png
 size: 512,128

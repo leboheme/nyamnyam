@@ -2,6 +2,7 @@ package com.aramirezochoa.nyamnyam.screen.game.room;
 
 import com.aramirezochoa.nyamnyam.screen.game.run.EnvironmentTheme;
 import com.aramirezochoa.nyamnyam.media.MediaManager;
+import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import java.util.Set;
@@ -16,11 +17,11 @@ public final class RoomRenderer {
     private final long seed;
     private final RoomVisualRenderer visual;
 
-    public RoomRenderer(EnvironmentTheme environment, RoomTileCatalog catalog, long seed, Set<String> linkedSlots,
-                        RoomVisualConfig visual, MediaManager media) {
+    public RoomRenderer(EnvironmentTheme environment, Texture landscape, RoomTileCatalog catalog,
+                        long seed, Set<String> linkedSlots, RoomVisualConfig visual, MediaManager media) {
         this.visual = visual == null ? null : new RoomVisualRenderer(visual, media);
         this.catalog=catalog; this.seed=seed;
-        background = new RoomBackgroundRenderer(environment);
+        background = new RoomBackgroundRenderer(landscape, environment);
         perimeter = new RoomPerimeterRenderer(environment.atlasFor("ENV_PERIMETER_"),
                 seed ^ 0x5041524bL, linkedSlots);
     }

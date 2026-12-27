@@ -16,7 +16,11 @@ final class RoomVisualRenderer {
 
     RoomVisualRenderer(RoomVisualConfig visual, MediaManager media) {
         this.visual = visual;
-        background = visual.background < 0 ? null : media.get(visual.images[visual.background]);
+        if (visual.backgroundKey != null) {
+            background = media.getBackground(visual.backgroundKey);
+        } else {
+            background = visual.background < 0 ? null : media.get(visual.images[visual.background]);
+        }
         palette = new TextureRegion[visual.palette.length];
         for (int i = 0; i < palette.length; i++) {
             RoomVisualConfig.Tile tile = visual.palette[i];

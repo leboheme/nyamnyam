@@ -27,7 +27,7 @@ public class RunFactory {
     }
 
     public FloorState createGeneratedFloor(long seed) {
-        return createGeneratedFloor(seed, "the_lobby");
+        return createGeneratedFloor(seed, AreaDefinition.THE_LOBBY.id());
     }
 
     public FloorState createDebugFloor(String query) {

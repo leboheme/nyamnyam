@@ -1,5 +1,7 @@
 package com.aramirezochoa.nyamnyam.screen.game.debug;
 
+import com.aramirezochoa.nyamnyam.screen.game.run.AreaDefinition;
+
 import java.util.function.LongConsumer;
 import java.util.function.Supplier;
 
@@ -24,7 +26,7 @@ public final class SeedCommand implements DebugCommand {
         try {
             long seed = Long.parseLong(arguments[0]);
             loader.accept(seed);
-            return "Started the_lobby with seed " + seed;
+            return "Started " + AreaDefinition.THE_LOBBY.id() + " with seed " + seed;
         } catch (NumberFormatException exception) {
             return "Invalid seed: " + arguments[0];
         } catch (RuntimeException exception) {

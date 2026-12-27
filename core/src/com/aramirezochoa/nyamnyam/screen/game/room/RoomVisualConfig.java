@@ -5,6 +5,8 @@ import static com.aramirezochoa.nyamnyam.Constant.WORLD_TILE_PIXELS;
 /** Authored visual cells, independent of terrain and collision queries. Zero cells are empty. */
 public class RoomVisualConfig {
     public String[] images;
+    public String backgroundKey;
+    // Older version 5 rooms store a background index in images.
     public int background = -1;
     public Tile[] palette;
     public int[][][] bgProps;
@@ -18,10 +20,16 @@ public class RoomVisualConfig {
         public int y;
     }
 
+    boolean hasBackground() {
+        return backgroundKey != null || background >= 0;
+    }
+
     void validate(int width, int height) {
         if (images == null || palette == null) throw new IllegalArgumentException("Missing room visual palette");
         if (background < -1 || background >= images.length)
             throw new IllegalArgumentException("Invalid room background image index");
+        if (backgroundKey != null && (background >= 0 || !backgroundKey.matches("bg_[a-z0-9_]+")))
+            throw new IllegalArgumentException("Invalid room background key: " + backgroundKey);
         for (String image : images) {
             if (image == null || !image.matches("data/areas/tilesets/[a-f0-9]{64}\\.png"))
                 throw new IllegalArgumentException("Invalid room visual image path");

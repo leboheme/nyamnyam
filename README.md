@@ -78,7 +78,9 @@ For static actors, use one named layer per piece. For animations, name each
 sequence with a tag. Aseprite writes all frames of one layer before the next.
 Tag ranges refer to the original timeline. For example, with four frames
 per layer, frame 3 of the second layer is entry 7 in the exported array.
-Theme sheets composite visible layers, preserving the Tiled grid.
+Theme sheets composite visible layers, preserving the Tiled grid. Name each
+background in `background/` with a unique `bg_` key, such as `bg_park_forest`
+or `bg_room_park_1x1_cracked`. See [background selection](docs/REMAKE_DIRECTION.md#organización-de-fuentes-y-entorno-del-área).
 
 From the repository root, export an actor and a theme with
 
