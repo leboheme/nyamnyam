@@ -580,6 +580,13 @@ def exported_image(source, image, folder):
     return path, sheet["meta"]["size"]
 
 
+def background_key(image):
+    parts = image.relative_to(EXPORT / "background").parts
+    if len(parts) != 2 or not all(re.fullmatch(r"[a-z0-9_]+", name) for name in (parts[0], image.stem)):
+        raise ValueError(f"{image}: expected background/<theme>/<name>.png in snake_case")
+    return f"bg_{parts[0]}_{image.stem}"
+
+
 def tileset_image(source, tileset):
     image = tileset.find("image")
     path, size = exported_image(source, image, "tilesets")
@@ -658,15 +665,14 @@ def read_visual_layers(root, source, width, height):
                 or any(float(layer.get(key, '1')) != 1 for key in ('opacity', 'parallaxx', 'parallaxy'))):
             raise ValueError('Background must be opaque, non-repeating and aligned to the room origin')
         image = layer.find('image')
-        image_path, size = exported_image(source, image, "backgrounds")
-        if image_path.parent != EXPORT / "backgrounds":
-            raise ValueError(f"{source}: expected a flat background path: {image_path}")
-        if image.get('trans') or not re.fullmatch(r"bg_[a-z0-9_]+", image_path.stem):
-            raise ValueError(f"Background requires a bg_ PNG with native alpha: {image_path}")
+        image_path, size = exported_image(source, image, "background")
+        key = background_key(image_path)
+        if image.get('trans'):
+            raise ValueError(f"Background requires a PNG with native alpha: {image_path}")
         if (size["w"], size["h"]) != (width * WORLD_TILE_PIXELS, height * WORLD_TILE_PIXELS):
             raise ValueError('Background PNG must match room dimensions in pixels: ' + str(image_path))
         if layer.get('visible', '1') != '0':
-            background = {"backgroundKey": image_path.stem, "backgroundSource": image_path.relative_to(ROOT).as_posix()}
+            background = {"backgroundKey": key, "backgroundSource": image_path.relative_to(ROOT).as_posix()}
     result = {}
     for name, entries in layers.items():
         result[name] = []
@@ -988,10 +994,10 @@ def package_visual_images(rooms):
         background = visual.pop("backgroundSource", None)
         if background is not None:
             source = ROOT / background
-            path = "data/game/backgrounds/" + source.name
+            path = "data/game/backgrounds/" + visual["backgroundKey"] + ".png"
             data = source.read_bytes()
             if path in images and images[path] != data:
-                raise ValueError("Duplicate room background key: " + source.stem)
+                raise ValueError("Duplicate room background key: " + visual["backgroundKey"])
             images[path] = data
         for index, source in enumerate(visual["images"]):
             data = (ROOT / source).read_bytes()

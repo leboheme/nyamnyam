@@ -63,12 +63,12 @@ keeps font rendering independent of native FreeType in the browser build.
 ### Collect Aseprite sheets
 
 Save the PNG and JSON next to the original `.aseprite` under
-`design/art/actors/`, `design/art/tilesets/` or `design/art/backgrounds/`, using the same basename. In **File → Export Sprite Sheet**,
+`design/art/actors/`, `design/art/tilesets/` or `design/art/background/`, using the same basename. In **File → Export Sprite Sheet**,
 use the same layout and output settings for all sheets.
 
 - **Layout** — Horizontal, no constraints. Disable Merge Duplicates, Ignore Empty and Size=x2.
 - **Sprite** — Sprite, Visible Layers, All Frames. Disable Split Tags.
-  Enable Split Layers for `actors/` and disable it for `tilesets/` and `backgrounds/`.
+  Enable Split Layers for `actors/` and disable it for `tilesets/` and `background/`.
 - **Borders** — Set all padding and spacing to zero. Disable Trim Sprite, Trim Cels and Extrude.
 - **Output** — Enable PNG and JSON Data, choose Array and include Layers, Tags and Slices.
   Keep the default item filename and tag name.
@@ -78,9 +78,8 @@ For static actors, use one named layer per piece. For animations, name each
 sequence with a tag. Aseprite writes all frames of one layer before the next.
 Tag ranges refer to the original timeline. For example, with four frames
 per layer, frame 3 of the second layer is entry 7 in the exported array.
-Theme sheets composite visible layers, preserving the Tiled grid. Name each
-background in `backgrounds/` with a unique `bg_` key, such as `bg_park_forest`
-or `bg_room_park_1x1_cracked`. See [background selection](docs/REMAKE_DIRECTION.md#organización-de-fuentes-y-entorno-del-área).
+Tilesets preserve the Tiled grid. Save each background under
+`design/art/background/<theme>/`, for example `park/forest.aseprite`. See [background selection](docs/REMAKE_DIRECTION.md#organización-de-fuentes-y-entorno-del-área).
 
 From the repository root, export an actor and a tileset with
 
@@ -104,7 +103,7 @@ make export-assets
 It validates the sheets, replaces the matching files under `design/export/` and
 removes the collected copies beside the originals. Actor sheets go directly into
 `design/export/actors/`. Tilesets retain their paths under `design/export/tilesets/`.
-Backgrounds go directly into `design/export/backgrounds/`.
+Backgrounds retain their paths under `design/export/background/`.
 For example, Nyam produces `design/export/actors/nyam.png` and `nyam.json`.
 Keep basenames unique across actors. The collector skips `files/`, `backups/`
 and sources ending in `_old.aseprite`. Track both files in Git. Sources with neither
@@ -165,5 +164,5 @@ for destination paths, layers, objects and door slots.
 
 Room templates are in `design/game/rooms/templates/`. The versioned game tree
 also preserves historical maps/tools in `design/game/legacy/`. The external art
-folder contains actors, tilesets, backgrounds, references and compatibility art sources.
+folder contains actors, tilesets, background, references and compatibility art sources.
 See [theme selection and fallback](docs/REMAKE_DIRECTION.md#organización-de-fuentes-y-entorno-del-área).

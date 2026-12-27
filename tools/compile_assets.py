@@ -3,14 +3,13 @@
 
 import os
 from pathlib import Path
-import re
 import shutil
 import subprocess
 import sys
 import tempfile
 import xml.etree.ElementTree as ET
 
-from compile_stage import tileset_image
+from compile_stage import background_key, tileset_image
 from export_assets import validate_sheet
 
 
@@ -49,13 +48,16 @@ def theme_regions(sheet, data):
 def stage_backgrounds(stage):
     output = stage / GAME / "backgrounds"
     output.mkdir(parents=True, exist_ok=True)
-    for sheet in sorted((EXPORT / "backgrounds").glob("*.json")):
+    origins = {}
+    for sheet in sorted((EXPORT / "background").rglob("*.json")):
         image = sheet.with_suffix(".png")
-        if not re.fullmatch(r"bg_[a-z0-9_]+", sheet.stem):
-            raise ValueError(f"{sheet}: expected a background name starting with bg_ in snake_case")
+        key = background_key(image)
+        if key in origins:
+            raise ValueError(f"Duplicate background key {key}: {origins[key]} and {sheet}")
+        origins[key] = sheet
         if len(validate_sheet(image, sheet)["frames"]) != 1:
             raise ValueError(f"{sheet}: expected a single background frame")
-        shutil.copyfile(image, output / image.name)
+        shutil.copyfile(image, output / (key + ".png"))
 
 
 def stage_tilesets(stage):
@@ -96,7 +98,7 @@ def stage_tilesets(stage):
 
 
 def stage_areas(stage):
-    for path in ("design/game", "design/export/tilesets", "design/export/backgrounds", "core/src"):
+    for path in ("design/game", "design/export/tilesets", "design/export/background", "core/src"):
         shutil.copytree(ROOT / path, stage / path)
     (stage / "tools").mkdir()
     for script in ("compile_area.py", "compile_stage.py", "export_assets.py"):

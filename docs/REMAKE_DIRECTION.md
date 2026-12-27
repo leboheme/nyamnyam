@@ -96,7 +96,7 @@ El compilador comprueba cada referencia de la sala, incluidas las capas ocultas
 y los tilesets sin celdas pintadas. Cada hoja de tileset o fondo requiere el par PNG y JSON
 de Aseprite. Las vistas previas de las herramientas se validan en `design/game/`.
 
-Los fondos se guardan por clave en `design/export/backgrounds/`. Las hojas de
+Los fondos se agrupan por tema en `design/export/background/<tema>/`. Las hojas de
 piezas se agrupan por tema en `design/export/tilesets/<tema>/`.
 Los TSX identifican las hojas de Tiled. Las demás hojas de piezas generan
 `data/game/themes/<tema>.atlas`. Cada slice estático define una región, cada tag
@@ -110,7 +110,9 @@ por separado. Los conjuntos ausentes se toman de Park. Los tilesets de las salas
 se eligen en Tiled y pueden combinar varios temas.
 
 Cada fondo se publica como textura independiente en `data/game/backgrounds/`.
-La clave es el nombre del PNG sin extensión y debe ser única entre temas.
+El compilador forma la clave `bg_<tema>_<nombre>` a partir de la carpeta y el
+nombre del PNG. Por ejemplo, `background/park/forest.png` se publica como
+`data/game/backgrounds/bg_park_forest.png`. La clave resultante debe ser única.
 `AreaDefinition` asigna a `the_lobby` el paisaje `bg_park_forest`. Las áreas sin
 entrada propia usan el mismo paisaje. `MediaManager` carga cada fondo por clave
 al abrir la sala y lo reutiliza mientras dure el grupo GAME.
@@ -130,8 +132,8 @@ capas raíz `tiles` y `props`. Las capas y grupos deben estar visibles, opacos y
 desplazamientos; no se admiten flips/rotaciones. Son límites actuales del importador.
 
 La capa raíz de imagen opcional `background` selecciona la pared de room y debe
-aparecer antes de `bg_props`. Su PNG debe estar en `design/export/backgrounds/`,
-tener una clave `bg_` y medir
+aparecer antes de `bg_props`. Su PNG debe estar en `design/export/background/<tema>/`,
+usar un nombre en snake_case y medir
 exactamente lo mismo que la room en píxeles y usar alpha nativo. Se dibuja sin
 escalar, después del panorama de área y antes de `bg_props`. No se admiten
 repetición, desplazamiento, parallax ni opacidad de capa distinta de 1. Una capa
@@ -139,7 +141,7 @@ oculta se omite; si no existe o está oculta, se usan los paneles por defecto
 sobre la proyección del área, sin seleccionar una ilustración de pared.
 El compilador rechaza múltiples capas de imagen raíz o nombres distintos.
 Desde una sala de `the_lobby/1x1/`, la ruta relativa de ejemplo es
-`../../../../export/backgrounds/bg_room_park_1x1_cracked.png`.
+`../../../../export/background/park/room_1x1_cracked.png`.
 
 Los catálogos de Tiled se guardan en `design/game/themes/<tema>_<nombre>.tsx`. El atributo
 `image source` del TSX identifica la hoja exportada en `design/export/tilesets/<tema>/`.
@@ -160,7 +162,7 @@ El compilador exporta `nyam-room` versión 5 cuando hay fondo de room y versión
 en los demás mapas con grupos, con `visual.images`, una paleta común
 de rectángulos de 32×32 y los arrays ordenados de capas `visual.bgProps` y
 `visual.fgProps`. El campo opcional `visual.backgroundKey` contiene la clave
-del fondo seleccionado en Tiled, por ejemplo `bg_room_park_1x1_cracked`. Las salas
+del fondo seleccionado en Tiled, por ejemplo `bg_park_room_1x1_cracked`. Las salas
 anteriores con `visual.background` conservan su índice en `visual.images`. Cero representa una celda vacía; los demás valores son índices de
 paleta empezando en uno. Mantiene `terrain` vacío y `collision` independiente del
 arte. `RoomLoader` conserva la lectura de la versión 3, convirtiendo `tiles` y

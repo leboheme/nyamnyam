@@ -1,6 +1,6 @@
 { "frames": [
    {
-    "filename": "bg_park_forest.aseprite",
+    "filename": "forest.aseprite",
     "frame": { "x": 0, "y": 0, "w": 1152, "h": 512 },
     "rotated": false,
     "trimmed": false,
@@ -12,7 +12,7 @@
  "meta": {
   "app": "https://www.aseprite.org/",
   "version": "1.3.18.6-arm64",
-  "image": "bg_park_forest.png",
+  "image": "forest.png",
   "format": "RGBA8888",
   "size": { "w": 1152, "h": 512 },
   "scale": "1",
