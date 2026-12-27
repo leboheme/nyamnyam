@@ -168,12 +168,14 @@ paleta empezando en uno. Mantiene `terrain` vacío y `collision` independiente d
 arte. `RoomLoader` conserva la lectura de la versión 3, convirtiendo `tiles` y
 `props` en dos capas de fondo y dejando vacío el primer plano.
 
-Las imágenes referenciadas por celdas visuales pintadas se
-copian a `assets/data/areas/tilesets/` con nombres derivados de su contenido,
-deduplicados entre capas, rooms y catálogos. Tras compilar rooms o áreas, se eliminan
-los PNG con nombre hash que ya no estén referenciados por ningún JSON de
-`assets/data/`, conservando también las dependencias de áreas no recompiladas.
-Si algún JSON no puede leerse, la limpieza se interrumpe antes de borrar archivos.
+Las imágenes referenciadas por celdas visuales pintadas se copian a
+`assets/data/areas/tilesets/` conservando su ruta relativa bajo
+`design/export/tilesets/`. Por ejemplo, `park/tiles.png` mantiene ese nombre
+entre compilaciones y se comparte entre las rooms que lo usan. Tras compilar
+rooms, áreas o assets, se eliminan los PNG de ese directorio que no estén
+referenciados por ningún JSON de `assets/data/`, incluidos los antiguos nombres
+hash. Se conservan las dependencias de áreas no recompiladas. Si algún JSON no
+puede leerse, la limpieza se interrumpe antes de borrar archivos.
 Las miniaturas usadas como objetos de
 criatura no se cargan como texturas de gameplay. `MediaManager.GAME` descubre las
 imágenes declaradas por los paquetes de área disponibles y las carga una sola vez

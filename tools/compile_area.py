@@ -76,7 +76,7 @@ def main():
         except (ValueError, OSError) as error:
             parser.exit(1, f"Error: {error}\n")
         compiled.append((area, target, result))
-    # Resolve visual images by content, so cross-area references cannot collide.
+    # Preserve the exported tileset paths across areas.
     visual_images = package_visual_images(room for _, _, result in compiled for room in result["rooms"].values())
     for path, data in visual_images.items():
         target = ROOT / "assets" / path

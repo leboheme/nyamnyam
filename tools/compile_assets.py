@@ -9,7 +9,7 @@ import sys
 import tempfile
 import xml.etree.ElementTree as ET
 
-from compile_stage import background_key, tileset_image
+from compile_stage import background_key, prune_visual_images, tileset_image
 from export_assets import validate_sheet
 
 
@@ -128,6 +128,7 @@ def main():
         stage_atlas(stage)
         stage_areas(stage)
         publish(stage)
+    prune_visual_images()
     print("Compiled game.atlas and all areas")
 
 

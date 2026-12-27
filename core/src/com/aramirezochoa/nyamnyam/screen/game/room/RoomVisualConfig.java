@@ -31,8 +31,13 @@ public class RoomVisualConfig {
         if (backgroundKey != null && (background >= 0 || !backgroundKey.matches("bg_[a-z0-9_]+")))
             throw new IllegalArgumentException("Invalid room background key: " + backgroundKey);
         for (String image : images) {
-            if (image == null || !image.matches("data/areas/tilesets/[a-f0-9]{64}\\.png"))
+            if (image == null || !image.startsWith("data/areas/tilesets/") || !image.endsWith(".png")
+                    || image.contains("\\") || image.contains("//"))
                 throw new IllegalArgumentException("Invalid room visual image path");
+            for (String segment : image.split("/")) {
+                if (segment.equals(".") || segment.equals(".."))
+                    throw new IllegalArgumentException("Invalid room visual image path");
+            }
         }
         for (Tile tile : palette) {
             if (tile == null || tile.image < 0 || tile.image >= images.length

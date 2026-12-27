@@ -5,7 +5,6 @@ import argparse
 import math
 import base64
 import gzip
-import hashlib
 import json
 import re
 import struct
@@ -1000,8 +999,10 @@ def package_visual_images(rooms):
                 raise ValueError("Duplicate room background key: " + visual["backgroundKey"])
             images[path] = data
         for index, source in enumerate(visual["images"]):
-            data = (ROOT / source).read_bytes()
-            path = "data/areas/tilesets/" + hashlib.sha256(data).hexdigest() + ".png"
+            source_path = ROOT / source
+            data = source_path.read_bytes()
+            relative = source_path.relative_to(EXPORT / "tilesets")
+            path = "data/areas/tilesets/" + relative.as_posix()
             images[path] = data
             visual["images"][index] = path
     return images
@@ -1027,9 +1028,8 @@ def prune_visual_images():
     for source in sorted(data_dir.rglob("*.json")):
         collect(json.loads(source.read_text(encoding="utf-8")))
     removed = 0
-    for image in sorted(image_dir.glob("*.png")):
-        if (re.fullmatch(r"[0-9a-f]{64}\.png", image.name)
-                and image.relative_to(ROOT / "assets").as_posix() not in referenced):
+    for image in sorted(image_dir.rglob("*.png")):
+        if image.relative_to(ROOT / "assets").as_posix() not in referenced:
             image.unlink()
             removed += 1
     if removed:
