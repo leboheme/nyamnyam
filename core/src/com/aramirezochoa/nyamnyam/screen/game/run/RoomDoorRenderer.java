@@ -6,7 +6,7 @@ import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.graphics.g2d.TextureAtlas;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
 
-/** Park gate presentation over authored connector mouths; navigation keeps its own geometry. */
+/** Draws the area's doors over authored connector mouths. */
 final class RoomDoorRenderer {
     private final TextureRegion sideOpen, sideClosed, frontOpen, frontClosed;
     private final TextureRegion sideOpenEast, sideClosedEast;
@@ -23,7 +23,7 @@ final class RoomDoorRenderer {
     private static TextureRegion require(TextureAtlas atlas, String name, int width, int height) {
         TextureRegion region = atlas.findRegion(name);
         if (region == null || region.getRegionWidth() != width || region.getRegionHeight() != height) {
-            throw new IllegalArgumentException("Missing or incorrectly sized park door: " + name);
+            throw new IllegalArgumentException("Missing or incorrectly sized door: " + name);
         }
         return region;
     }

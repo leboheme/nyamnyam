@@ -62,9 +62,7 @@ public enum MediaManager {
         @Override
         public void loadAssets(AssetManager manager) {
             manager.load("data/game/game.atlas", TextureAtlas.class);
-            for (EnvironmentTheme environment : EnvironmentTheme.values()) {
-                manager.load(environment.getAtlasPath(), TextureAtlas.class);
-            }
+            manager.load(EnvironmentTheme.DEFAULT_ATLAS, TextureAtlas.class);
             for (com.badlogic.gdx.utils.JsonValue theme : new com.badlogic.gdx.utils.JsonReader()
                     .parse(Gdx.files.internal("data/game/themes/catalog.json")).require("themes")) {
                 manager.load("data/game/themes/" + theme.asString() + "/tiles.atlas", TextureAtlas.class);
@@ -80,7 +78,6 @@ public enum MediaManager {
                     }
                 }
             }
-            manager.load("data/game/background.atlas", TextureAtlas.class);
             manager.load("data/game/gui.atlas", TextureAtlas.class);
             manager.load("data/game/font-24.fnt", BitmapFont.class);
             manager.load("data/game/font-14.fnt", BitmapFont.class);
@@ -279,6 +276,19 @@ public enum MediaManager {
 
     public <T> T get(String s) {
         return manager.get(s);
+    }
+
+    public EnvironmentTheme getAreaTheme(String areaName) {
+        TextureAtlas park = get(EnvironmentTheme.DEFAULT_ATLAS);
+        String path = "data/game/themes/" + areaName + ".atlas";
+        if (path.equals(EnvironmentTheme.DEFAULT_ATLAS) || !Gdx.files.internal(path).exists()) {
+            return new EnvironmentTheme(park, park);
+        }
+        if (!manager.isLoaded(path)) {
+            manager.load(path, TextureAtlas.class);
+            manager.finishLoadingAsset(path);
+        }
+        return new EnvironmentTheme(get(path), park);
     }
 
     public void interactionStarted() {

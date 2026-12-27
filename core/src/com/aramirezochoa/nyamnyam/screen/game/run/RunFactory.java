@@ -22,7 +22,7 @@ public class RunFactory {
     public FloorState createGeneratedFloor(long seed, String areaName) {
         AreaConfig area = new AreaLoader().load(areaName);
         FloorState floor = new RoomGenerator(roomLoader, area).generate(seed);
-        floor.setEnvironment(AreaDefinition.environmentFor(areaName));
+        floor.setAreaName(areaName);
         return floor;
     }
 
@@ -40,8 +40,7 @@ public class RunFactory {
                 String name = path.substring(path.lastIndexOf('/') + 1);
                 String qualifiedPath = areaName + "/" + path;
                 if (query.equals(name) || query.equals(path) || query.equals(qualifiedPath)) {
-                    matches.put(qualifiedPath, new DebugRoom(entry.getValue(), area.theme,
-                            AreaDefinition.environmentFor(areaName)));
+                    matches.put(qualifiedPath, new DebugRoom(entry.getValue(), area.theme, areaName));
                 }
             }
         }
@@ -58,10 +57,10 @@ public class RunFactory {
         RoomInstance room = roomLoader.create(definition.config(), path, null);
         room.setAppearance(RoomMaterial.SOLID, definition.theme());
         FloorState floor = new FloorState();
-        floor.setEnvironment(definition.environment());
+        floor.setAreaName(definition.areaName());
         floor.addRoom(path, room, 0, 0);
         return floor;
     }
 
-    private record DebugRoom(RoomConfig config, RoomAppearance theme, EnvironmentTheme environment) { }
+    private record DebugRoom(RoomConfig config, RoomAppearance theme, String areaName) { }
 }

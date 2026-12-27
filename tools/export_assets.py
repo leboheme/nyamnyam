@@ -39,6 +39,7 @@ def validate_sheet(png, metadata):
             raise ValueError("expected slices and layers arrays")
     except (KeyError, TypeError, ValueError) as error:
         raise ValueError(f"{metadata}: {error}") from error
+    return sheet
 
 
 def sheet_sources():
@@ -48,11 +49,11 @@ def sheet_sources():
     for folder in ("actors", "themes"):
         for source in sorted((ART / folder).rglob("*.aseprite")):
             relative = source.relative_to(ART)
-            if "backups" in relative.parts or source.stem.endswith("_old"):
+            if "backups" in relative.parts or "files" in relative.parts or source.stem.endswith("_old"):
                 continue
             directory = EXPORT / folder
             if folder == "themes":
-                directory /= relative.parts[1]
+                directory /= relative.parent.relative_to(folder)
             target = directory / source.name
             key = str(target).casefold()
             if key in sources:

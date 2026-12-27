@@ -8,26 +8,82 @@ import subprocess
 import sys
 import tempfile
 
+from export_assets import validate_sheet
+
 
 ROOT = Path(__file__).resolve().parents[1]
 GAME = Path("assets/data/game")
+EXPORT = ROOT / "design/export"
 PREVIEW = ROOT / "desktop/build/actor-atlas"
 
 
 def stage_atlas(stage):
-    # These pages contain the existing food, effects and compatibility sprites.
-    original = (ROOT / GAME / "game.atlas").read_text(encoding="utf-8")
-    pages = original.strip().split("\n\n")
-    base = [page for page in pages if page.splitlines()[0] in {"game.png", "walker.png", "hopper.png"}]
-    if len(base) != 3:
-        raise ValueError("Missing shared pages in game.atlas")
+    target = stage / GAME / "game.atlas"
+    base = [target.read_text(encoding="utf-8").strip()]
     for page in (PREVIEW / "actors.atlas").read_text(encoding="utf-8").strip().split("\n\n"):
         image, regions = page.split("\n", 1)
         destination = stage / GAME / "actors" / image
         destination.parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(PREVIEW / image, destination)
         base.append("actors/" + image + "\n" + regions)
-    (stage / GAME / "game.atlas").write_text("\n\n".join(base) + "\n", encoding="utf-8")
+    target.write_text("\n\n".join(base) + "\n", encoding="utf-8")
+
+
+def theme_regions(sheet, data):
+    meta = data["meta"]
+    frames = data["frames"]
+    for item in meta["slices"]:
+        keys = item["keys"]
+        if len(keys) != 1 or keys[0]["frame"] != 0:
+            raise ValueError(f"{sheet}: expected a static slice for {item['name']}")
+        yield item["name"], [keys[0]["bounds"]]
+    for tag in meta["frameTags"]:
+        yield tag["name"], [frame["frame"] for frame in frames[tag["from"]:tag["to"] + 1]]
+    if not meta["slices"] and not meta["frameTags"]:
+        yield sheet.stem, [frame["frame"] for frame in frames]
+
+
+def stage_themes(stage):
+    output = stage / GAME / "themes"
+    catalogs = stage / "design/game/themes"
+    for theme in sorted((EXPORT / "themes").iterdir()):
+        if not theme.is_dir():
+            continue
+        pages = []
+        origins = {}
+        for sheet in sorted(theme.rglob("*.json")):
+            image = sheet.with_suffix(".png")
+            data = validate_sheet(image, sheet)
+            relative = image.relative_to(theme)
+            catalog = catalogs / theme.name / (theme.name + "_" + sheet.stem + ".tsx")
+            if relative.parts[0] == "tileset" and catalog.is_file():
+                shutil.copyfile(image, catalog.with_suffix(".png"))
+                continue
+            wall = catalogs / theme.name / relative
+            if relative.parts[0] == "background" and (wall.is_file() or sheet.stem.startswith("room_")):
+                wall.parent.mkdir(parents=True, exist_ok=True)
+                shutil.copyfile(image, wall)
+                continue
+            size = data["meta"]["size"]
+            page = [image.relative_to(EXPORT / "themes").as_posix(), f"size: {size['w']},{size['h']}",
+                    "format: RGBA8888", "filter: Nearest,Nearest", "repeat: none"]
+            for name, frames in theme_regions(sheet, data):
+                key = name.upper().replace(" ", "_")
+                if key in origins:
+                    raise ValueError(f"Duplicate key {key}: {origins[key]} and {sheet}")
+                origins[key] = sheet
+                for index, rect in enumerate(frames):
+                    x, y, w, h = (rect[k] for k in ("x", "y", "w", "h"))
+                    if min(x, y) < 0 or min(w, h) <= 0 or x + w > size["w"] or y + h > size["h"]:
+                        raise ValueError(f"{sheet}: region {key} outside the PNG")
+                    page.extend([key, "  rotate: false", f"  xy: {x}, {y}", f"  size: {w}, {h}",
+                                 f"  orig: {w}, {h}", "  offset: 0, 0", f"  index: {index}"])
+            destination = output / theme.name / relative
+            destination.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(image, destination)
+            pages.append("\n".join(page))
+        if pages:
+            (output / (theme.name + ".atlas")).write_text("\n\n".join(pages) + "\n", encoding="utf-8")
 
 
 def stage_areas(stage):
@@ -36,28 +92,14 @@ def stage_areas(stage):
     (stage / "tools").mkdir()
     for script in ("compile_area.py", "compile_stage.py"):
         shutil.copyfile(ROOT / "tools" / script, stage / "tools" / script)
-    # Existing TSX files own the tile IDs. Refresh the matching images before reading the rooms.
-    themes = stage / "design/game/themes"
-    for tileset in themes.glob("*/*.tsx"):
-        theme = tileset.parent.name
-        sheet = tileset.stem.removeprefix(theme + "_")
-        source = ROOT / "design/export/themes" / theme / (sheet + ".png")
-        if source.is_file():
-            shutil.copyfile(source, tileset.with_suffix(".png"))
-    for background in themes.glob("*/background/*.png"):
-        source = ROOT / "design/export/themes" / background.parent.parent.name / background.name
-        if source.is_file():
-            shutil.copyfile(source, background)
+    stage_themes(stage)
     subprocess.run([sys.executable, "tools/compile_area.py", "--all", "--force"], cwd=stage, check=True)
 
 
 def publish(stage):
     outputs = [
-        *(stage / GAME / "actors").glob("*.png"),
         *(stage / "design/game/themes").rglob("*.png"),
-        *(stage / "assets/data/areas/tilesets").glob("*.png"),
-        *(stage / "assets/data/areas").glob("*.json"),
-        stage / GAME / "game.atlas",
+        *(p for p in (stage / "assets").rglob("*") if p.is_file()),
     ]
     for source in outputs:
         target = ROOT / source.relative_to(stage)
@@ -72,6 +114,7 @@ def main():
     build.mkdir(exist_ok=True)
     with tempfile.TemporaryDirectory(prefix="compile-assets-", dir=build) as temporary:
         stage = Path(temporary)
+        shutil.copytree(EXPORT / "data", stage / "assets/data")
         stage_atlas(stage)
         stage_areas(stage)
         publish(stage)

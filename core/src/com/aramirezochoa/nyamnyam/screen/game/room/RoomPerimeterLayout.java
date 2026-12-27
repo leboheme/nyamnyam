@@ -2,9 +2,7 @@ package com.aramirezochoa.nyamnyam.screen.game.room;
 
 import static com.aramirezochoa.nyamnyam.Constant.WORLD_TILE_PIXELS;
 
-import com.badlogic.gdx.files.FileHandle;
-import com.badlogic.gdx.utils.JsonReader;
-import com.badlogic.gdx.utils.JsonValue;
+import com.badlogic.gdx.graphics.g2d.TextureAtlas;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -25,30 +23,34 @@ public final class RoomPerimeterLayout {
     private final long seed;
     private final Set<String> linkedSlots;
 
-    public RoomPerimeterLayout(FileHandle catalog, long seed, Set<String> linkedSlots) {
-        JsonValue root = new JsonReader().parse(catalog);
-        if (root.getInt("version") != 1 || root.getInt("tilePixels") != WORLD_TILE_PIXELS) {
-            throw new IllegalArgumentException("Unsupported perimeter catalog: " + catalog);
+    public RoomPerimeterLayout(TextureAtlas atlas, long seed, Set<String> linkedSlots) {
+        corner = "ENV_PERIMETER_CORNER";
+        TextureAtlas.AtlasRegion cornerRegion = atlas.findRegion(corner);
+        if (cornerRegion == null || cornerRegion.getRegionWidth() != WORLD_TILE_PIXELS
+                || cornerRegion.getRegionHeight() != WORLD_TILE_PIXELS) {
+            throw new IllegalArgumentException("Missing or incorrectly sized perimeter corner: " + corner);
         }
-        horizontal = segments(root.require("horizontal"));
-        vertical = segments(root.require("vertical"));
-        corner = root.require("corner").getString("region");
+        horizontal = segments(atlas, "ENV_PERIMETER_HORIZONTAL_", true);
+        vertical = segments(atlas, "ENV_PERIMETER_VERTICAL_", false);
         this.seed = seed;
         this.linkedSlots = Set.copyOf(linkedSlots);
     }
 
-    private List<Segment> segments(JsonValue entries) {
+    private List<Segment> segments(TextureAtlas atlas, String prefix, boolean alongX) {
         List<Segment> result = new ArrayList<>();
         boolean fallback = false;
-        for (JsonValue item : entries) {
-            Segment segment = new Segment(item.getString("region"), item.getInt("length"), item.getFloat("weight"));
-            if (segment.length() < 1 || !Float.isFinite(segment.weight()) || segment.weight() <= 0) {
-                throw new IllegalArgumentException("Invalid perimeter segment: " + segment.region());
+        for (TextureAtlas.AtlasRegion region : atlas.getRegions()) {
+            if (!region.name.startsWith(prefix)) continue;
+            int length = alongX ? region.getRegionWidth() : region.getRegionHeight();
+            int thickness = alongX ? region.getRegionHeight() : region.getRegionWidth();
+            if (thickness != WORLD_TILE_PIXELS || length < WORLD_TILE_PIXELS || length % WORLD_TILE_PIXELS != 0) {
+                throw new IllegalArgumentException("Invalid perimeter segment: " + region.name);
             }
+            Segment segment = new Segment(region.name, length / WORLD_TILE_PIXELS, 1);
             result.add(segment);
             fallback |= segment.length() == 1;
         }
-        if (!fallback) throw new IllegalArgumentException("Perimeter strips require a one-cell fallback");
+        if (!fallback) throw new IllegalArgumentException("Missing one-cell perimeter strip: " + prefix);
         return result;
     }
 

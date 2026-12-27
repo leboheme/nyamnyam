@@ -66,7 +66,7 @@ final class RoomRuntime {
     private float previousPlayerCenterX;
     private RoomLink requestedFrontTransition;
 
-    RoomRuntime(MediaManager mediaManager, GameStatus gameStatus, RunState runState,
+    RoomRuntime(MediaManager mediaManager, EnvironmentTheme theme, GameStatus gameStatus, RunState runState,
                 PlacedRoom placement,
                 float spawnX, float spawnY, PlayerInput playerInput) {
         this.health = runState.getToothHealth();
@@ -122,14 +122,13 @@ final class RoomRuntime {
         for (RoomBubbleEmitter emitter : room.getBubbleEmitters()) {
             BubbleFactory.addEmitter(world, emitter, bubbleTerrain, textureAtlas);
         }
-        TextureAtlas environment = mediaManager.get(runState.getCurrentFloor().getEnvironment().getAtlasPath());
-        TextureAtlas park = mediaManager.get(EnvironmentTheme.PARK.getAtlasPath());
+        TextureAtlas environment = theme.atlasFor("ENV_BREAKABLE_");
         long visualSeed = runState.getCurrentFloor().getSeed() * 31 + placement.getModuleX();
         visualSeed = visualSeed * 31 + placement.getModuleY();
         for (var block : room.getBreakableBlocks()) {
             if (!placement.isBlockDestroyed(block.id())) {
                 world.add(PropFactory.breakableBlock(
-                        room, block, visualSeed, environment, park, () -> placement.markBlockDestroyed(block.id())));
+                        room, block, visualSeed, environment, () -> placement.markBlockDestroyed(block.id())));
             }
         }
         for (var panel : room.getElectricPanels()) {

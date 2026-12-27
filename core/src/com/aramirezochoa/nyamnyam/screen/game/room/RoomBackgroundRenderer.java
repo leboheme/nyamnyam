@@ -3,6 +3,7 @@ package com.aramirezochoa.nyamnyam.screen.game.room;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.graphics.g2d.TextureAtlas;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
+import com.aramirezochoa.nyamnyam.screen.game.run.EnvironmentTheme;
 
 import static com.aramirezochoa.nyamnyam.Constant.WORLD_PIXELS_PER_METER;
 
@@ -13,10 +14,10 @@ public final class RoomBackgroundRenderer {
     private final TextureRegion sky;
     private final TextureRegion[][] glass = new TextureRegion[2][2];
 
-    public RoomBackgroundRenderer(TextureAtlas atlas) {
-        landscape = required(atlas, "ENV_LANDSCAPE");
+    public RoomBackgroundRenderer(EnvironmentTheme environment) {
+        landscape = required(environment.atlasFor("ENV_LANDSCAPE"), "ENV_LANDSCAPE");
         sky = new TextureRegion(landscape, 0, 0, 1, 1);
-        TextureRegion mask = required(atlas, "ENV_DISPLAY_GLASS");
+        TextureRegion mask = required(environment.atlasFor("ENV_DISPLAY_"), "ENV_DISPLAY_GLASS");
         if (mask.getRegionWidth() != PANEL_PIXELS || mask.getRegionHeight() != PANEL_PIXELS) {
             throw new IllegalArgumentException("Display mask must be 64x64 pixels");
         }

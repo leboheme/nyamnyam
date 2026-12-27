@@ -14,7 +14,6 @@ import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Input;
 import com.badlogic.gdx.graphics.g2d.BitmapFont;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
-import com.badlogic.gdx.graphics.g2d.TextureAtlas;
 import com.badlogic.gdx.math.Matrix4;
 import com.badlogic.gdx.math.Vector2;
 
@@ -40,8 +39,7 @@ public class RunRuntime {
         debugResistanceFont = mediaManager.get("data/game/font-14.fnt");
         placement = runState.getCurrentFloor().getCurrentPlacement();
         camera = new GameplayCamera(Constant.GAMEPLAY_VIEWPORT_WIDTH, Constant.GAMEPLAY_VIEWPORT_HEIGHT);
-        EnvironmentTheme environmentTheme = runState.getCurrentFloor().getEnvironment();
-        TextureAtlas environment = mediaManager.get(environmentTheme.getAtlasPath());
+        EnvironmentTheme environment = mediaManager.getAreaTheme(runState.getCurrentFloor().getAreaName());
         long visualSeed = runState.getCurrentFloor().getSeed();
         visualSeed = visualSeed * 31 + (placement.getTemplatePath() == null ? 0 : placement.getTemplatePath().hashCode());
         visualSeed = visualSeed * 31 + placement.getModuleX();
@@ -49,10 +47,9 @@ public class RunRuntime {
         roomRenderer = new RoomRenderer(environment,
                 new RoomTileCatalog(mediaManager.get("data/game/themes/" + placement.getRoom().getTerrainTheme() + "/tiles.atlas"),
                         Gdx.files.internal("data/game/themes/" + placement.getRoom().getTerrainTheme() + "/tiles.json")),
-                visualSeed, placement.getLinks().keySet(), placement.getRoom().getVisual(), mediaManager,
-                Gdx.files.internal(environmentTheme.getPerimeterPath()));
-        doorRenderer = new RoomDoorRenderer(environment);
-        roomRuntime = new RoomRuntime(mediaManager, gameStatus, runState,
+                visualSeed, placement.getLinks().keySet(), placement.getRoom().getVisual(), mediaManager);
+        doorRenderer = new RoomDoorRenderer(environment.atlasFor("ENV_DOOR_"));
+        roomRuntime = new RoomRuntime(mediaManager, environment, gameStatus, runState,
                 placement, spawnX, spawnY, playerInput);
     }
 

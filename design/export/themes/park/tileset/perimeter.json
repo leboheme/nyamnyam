@@ -1,0 +1,40 @@
+{ "frames": [
+   {
+    "filename": "perimeter.aseprite",
+    "frame": { "x": 0, "y": 0, "w": 192, "h": 96 },
+    "rotated": false,
+    "trimmed": false,
+    "spriteSourceSize": { "x": 0, "y": 0, "w": 192, "h": 96 },
+    "sourceSize": { "w": 192, "h": 96 },
+    "duration": 100
+   }
+ ],
+ "meta": {
+  "app": "https://www.aseprite.org/",
+  "version": "1.3.18.6-arm64",
+  "image": "perimeter.png",
+  "format": "RGBA8888",
+  "size": { "w": 192, "h": 96 },
+  "scale": "1",
+  "frameTags": [
+  ],
+  "layers": [
+   { "name": "env_perimeter_horizontal_1", "opacity": 255, "blendMode": "normal" },
+   { "name": "env_perimeter_horizontal_2", "opacity": 255, "blendMode": "normal" },
+   { "name": "env_perimeter_horizontal_3", "opacity": 255, "blendMode": "normal" },
+   { "name": "env_perimeter_vertical_1", "opacity": 255, "blendMode": "normal" },
+   { "name": "env_perimeter_vertical_2", "opacity": 255, "blendMode": "normal" },
+   { "name": "env_perimeter_vertical_3", "opacity": 255, "blendMode": "normal" },
+   { "name": "env_perimeter_corner", "opacity": 255, "blendMode": "normal" }
+  ],
+  "slices": [
+   { "name": "env_perimeter_horizontal_1", "keys": [{ "frame": 0, "bounds": {"x": 32, "y": 32, "w": 32, "h": 32 } }] },
+   { "name": "env_perimeter_horizontal_2", "keys": [{ "frame": 0, "bounds": {"x": 128, "y": 0, "w": 64, "h": 32 } }] },
+   { "name": "env_perimeter_horizontal_3", "keys": [{ "frame": 0, "bounds": {"x": 0, "y": 0, "w": 96, "h": 32 } }] },
+   { "name": "env_perimeter_vertical_1", "keys": [{ "frame": 0, "bounds": {"x": 64, "y": 32, "w": 32, "h": 32 } }] },
+   { "name": "env_perimeter_vertical_2", "keys": [{ "frame": 0, "bounds": {"x": 0, "y": 32, "w": 32, "h": 64 } }] },
+   { "name": "env_perimeter_vertical_3", "keys": [{ "frame": 0, "bounds": {"x": 96, "y": 0, "w": 32, "h": 96 } }] },
+   { "name": "env_perimeter_corner", "keys": [{ "frame": 0, "bounds": {"x": 128, "y": 32, "w": 32, "h": 32 } }] }
+  ]
+ }
+}

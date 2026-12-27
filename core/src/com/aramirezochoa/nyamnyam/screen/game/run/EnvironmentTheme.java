@@ -1,13 +1,15 @@
 package com.aramirezochoa.nyamnyam.screen.game.run;
 
-/** Shared environment assets, independent of room-authored props tilesets. */
-public enum EnvironmentTheme {
-    PARK("park");
+import com.badlogic.gdx.graphics.g2d.TextureAtlas;
 
-    private final String id;
+/** Theme overrides are selected as a group so a partial set cannot mix two styles. */
+public record EnvironmentTheme(TextureAtlas primary, TextureAtlas park) {
+    public static final String DEFAULT_ATLAS = "data/game/themes/park.atlas";
 
-    EnvironmentTheme(String id) { this.id = id; }
-
-    public String getAtlasPath() { return "data/game/environments/" + id + "/environment.atlas"; }
-    public String getPerimeterPath() { return "data/game/environments/" + id + "/environment-perimeter.json"; }
+    public TextureAtlas atlasFor(String prefix) {
+        for (TextureAtlas.AtlasRegion region : primary.getRegions()) {
+            if (region.name.startsWith(prefix)) return primary;
+        }
+        return park;
+    }
 }

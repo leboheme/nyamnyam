@@ -74,7 +74,7 @@ La siguiente dirección visual usa hojas de terreno y props colocados manualment
 con grupos `bg_props` y `fg_props` y una capa `collision`. El estudio de arte está en
 [tilesets](../design/art/references/tilesets/README.md): cada tileset tiene un Aseprite
 con capas y grupos libres que se componen en una única hoja PNG y un TSX de
-32×32; las fuentes están en `design/art/themes/<tema>/` y el PNG/TSX generado
+32×32; las fuentes están en `design/art/themes/<tema>/tileset/` y el PNG/TSX generado
 en `design/game/themes/<tema>/<tema>_<archivo>.{png,tsx}`. Solo se componen las
 capas visibles, respetando opacidad y mezcla; las ocultas sirven para guías.
 No se asigna colisión
@@ -105,7 +105,7 @@ La prueba histórica de autoría añadió las paletas técnicas
 ninguno y los cuatro lados; `collision` contiene siete combinaciones rojas de
 superior, izquierda y derecha sobre transparencia. Borrar una celda de colisión
 equivale a ninguna cara. Las propiedades `borderMask` (T=1, R=2, B=4, L=8) y
-`collisionMask` (T=1, L=2, R=4) definen las piezas de autoría que lee el compilador. Las paletas históricas de 16 px se regeneran con `python3 tools/create_terrain_palettes.py`. La autoría actual usa las mismas máscaras en imágenes de 32 px dentro de la [paleta técnica compartida](REMAKE_DIRECTION.md#crear-una-room-desde-plantilla).
+`collisionMask` (T=1, L=2, R=4) definen las piezas de autoría que lee el compilador. La autoría actual usa las mismas máscaras en imágenes de 32 px dentro de la [paleta técnica compartida](REMAKE_DIRECTION.md#crear-una-room-desde-plantilla).
 
 El mapa conserva su capa `room` oculta y bloqueada; las capas nuevas reproducen
 la silueta que había pintada, con contorno exterior fino y colisión superior
@@ -202,17 +202,13 @@ Después de editar burbujas o cautivos, seguir el [flujo de exportación](../REA
 ### Puertas peatonales
 
 El diseño y las fuentes actuales están en [marco y puertas del Park](#marco-modular-y-puertas-del-park).
-Las referencias anteriores se conservan como histórico. El exportador incluye
-las capas ocultas sin mezclarlas mediante `tools/export_door_layers.lua`.
-
-`tools/export_environment.py` valida los cuatro canvas y los incorpora a `environment-doors.png` y `environment.atlas`. La lateral E refleja horizontalmente la fuente W. La frontal es una primera propuesta que debe revisarse jugando.
+Las cuatro puertas de Park están en `doors.png`, con sus regiones en `park.atlas`. La lateral E refleja horizontalmente la fuente W. La frontal es una primera propuesta que debe revisarse jugando.
 
 El terreno actual usa los temas de tiles por capas descritos arriba. El catálogo
 industrial anterior y sus paneles iniciales se han retirado de las fuentes y del
 atlas. Las referencias generadas originales de los módulos se conservan en
 [legacy-modules](../design/art/legacy/themes/rd/reference/legacy-modules/).
-El exportador de entorno mantiene únicamente fondo, perímetro y puertas;
-los temas de terreno se exportan con `make compile-tiles`.
+El juego usa el catálogo de terreno versionado de R&D.
 
 ### Fondo de área y pared de room
 
@@ -240,13 +236,13 @@ la versión con huecos procede de ImageGen y se redujo una vez en Aseprite.
 ### Proyección de área y paneles por defecto
 
 La [fuente de las pantallas](../design/art/themes/park/background/displays.aseprite)
-conserva los tags `off` y `glass` de 64×64 px. Sin fondo custom, `glass` se repite
+conserva los tags `env_display_off` y `env_display_glass` de 64×64 px. Sin fondo custom, `env_display_glass` se repite
 cada dos tiles (un metro) sobre el panorama continuo. Con fondo custom no se
 superponen estos paneles: los huecos pertenecen a la ilustración elegida en Tiled.
 
 El [paisaje de prueba](../design/art/themes/park/background/forest.aseprite) es un frame editable de 1152×512 px. Su [referencia generada](../design/art/references/environment/background/reference/forest-panorama.png) y el [prompt](../design/art/references/environment/background/reference/forest-panorama.prompt.txt) conservan la procedencia de ImageGen. Se adaptó en Aseprite a la escala nativa. El bosque y el parque lejano son material de prueba visual, sin fijar una temática definitiva de área. El borde superior contiene cielo uniforme para poder prolongarlo en rooms altas.
 
-El exportador de entorno también genera `environment-displays.png` y `environment-landscape.png`, con regiones `ENV_DISPLAY_OFF`, `ENV_DISPLAY_GLASS` y `ENV_LANDSCAPE`. Editar sus fuentes y ejecutar `python3 tools/export_environment.py`.
+El entorno de Park usa `displays.png` y `forest.png`, con regiones `ENV_DISPLAY_OFF`, `ENV_DISPLAY_GLASS` y `ENV_LANDSCAPE`.
 
 ### Marco modular y puertas del Park
 
@@ -262,21 +258,15 @@ se conservan como histórico. La revisión de proporciones y tramos está en
 `frame-b-refined-source.png` y `frame-b-refined-source.import.json`; la fuente
 Aseprite actual incorpora el recorte manual posterior de la banda oscura.
 
-La fuente única [perimeter.aseprite](../design/art/themes/park/perimeter/perimeter.aseprite)
-usa canvas de 128×128, un frame y ningún tag. Los grupos raíz son `horizontal`,
-`vertical` y `corner`. Cada uno contiene grupos `MxN`, donde cada unidad son
-32 px, y cada capa hija es una pieza o variante con nombre único en `snake_case`.
-El exportador corta desde `(0,0)` hasta `M×32,N×32`, conserva la transparencia y
-rechaza píxeles visibles fuera del rectángulo. Incluye las capas ocultas sin
-mezclarlas entre sí. Las capas usan Normal y opacidad completa; no se centra ni
-recoloca el dibujo.
+La fuente única [perimeter.aseprite](../design/art/themes/park/tileset/perimeter.aseprite)
+usa un lienzo de 192×96 px con las siete piezas visibles en un solo fotograma.
+Cada pieza tiene un slice con el tamaño real del tramo. Los nombres empiezan por
+`env_perimeter_horizontal_` o `env_perimeter_vertical_` según la orientación.
 
 El Park aporta horizontales `Nx1` y verticales `1xN` de 1, 2 y 3 celdas, además
 de la esquina `1x1`, para reducir la frecuencia de juntas. Las variantes tienen peso 1;
-cada eje requiere una pieza `1x1` de fallback. `corner/1x1` contiene una única
-esquina. Esquinas y tramos se reflejan para orientar la banda crema al interior.
-Para añadir variantes basta con crear capas en el grupo de tamaño correspondiente
-y ejecutar `python3 tools/export_environment.py`, sin registrar IDs en Java.
+cada eje requiere una pieza `1x1` de fallback. El slice `env_perimeter_corner` identifica la única esquina. Esquinas y tramos se reflejan para orientar la banda crema al interior.
+El juego obtiene las variantes del atlas del tema.
 
 La puerta lateral usa la familia A de entrada de parque: carcasa azul grisácea más
 estrecha y redondeada, indicador ámbar horizontal, doble flecha naranja y una
@@ -287,9 +277,9 @@ El cuerpo se encastra en los 32 px de la franja del perímetro y solo el cabezal
 de 40 px, sobresale 8 px hacia la room. La región sigue siendo de 48×128 px y
 conserva el anclaje y los reflejos de la [presentación de puertas](REMAKE_DIRECTION.md#composición-del-perímetro).
 La copia anterior al encastre está en
-`design/art/themes/park/doors/backups/doors-before-inset.aseprite`.
-La variante crema encastrada se conserva en `backups/doors-before-blue-grey.aseprite`,
-junto a la fuente actual. La prueba azul grisácea toma el material de los soportes
+`design/art/themes/park/tileset/files/backups/doors-before-inset.aseprite`.
+La variante crema encastrada se conserva en `files/backups/doors-before-blue-grey.aseprite`,
+junto a las demás copias de la puerta. La prueba azul grisácea toma el material de los soportes
 y el zócalo del tileset; conserva silueta, naranja, lámparas, hueco y persiana.
 La frontal comparte la familia A y el azul grisáceo: dintel redondeado con
 piloto ámbar grande integrado en su cara frontal, dobles flechas ascendentes y
@@ -297,11 +287,12 @@ bandas naranjas en las jambas. Una única guía luminosa está centrada abajo de
 de la abertura, sin pilotos inferiores en las jambas ni en las esquinas. Abierta
 enciende piloto superior y guía inferior; cerrada muestra el piloto apagado y
 oculta la guía tras la persiana. No lleva luz bajo el dintel, estrellas ni halo
-exterior. La fuente previa a la familia A está en `backups/doors-before-front-a.aseprite`.
+exterior. La fuente previa a la familia A está en `files/backups/doors-before-front-a.aseprite`.
 
-La fuente [doors.aseprite](../design/art/themes/park/doors/doors.aseprite) conserva
-cuatro capas: `side_open`, `side_closed` (48×128 px) y `front_open`, `front_closed`
-(128×128 px), en canvas de 128×128 y un frame sin tags. El dintel lateral se
+La fuente [doors.aseprite](../design/art/themes/park/tileset/doors.aseprite) conserva
+cuatro piezas visibles en un lienzo de 512×128 px con un fotograma sin tags.
+Los slices `env_door_side_open` y `env_door_side_closed` miden 48×128 px.
+Los slices `env_door_front_open` y `env_door_front_closed` miden 128×128 px. El dintel lateral se
 adapta a 16 px y el paso llega hasta abajo, sin escalón. Las jambas y el dintel
 frontales conservan bandas de 16 px. La referencia lateral actual y sus recortes
 están en `design/art/references/environment/doors/reference/park-doors-a-source.png`
@@ -311,7 +302,7 @@ en `park-doors-a-inset.import.json`. La variante de color está en
 La referencia base de la frontal A es `park-doors-front-a-source.png`, con
 recortes en `park-doors-front-a-source.import.json`. La guía inferior procede de
 `park-doors-front-centered-guide-source.png`. La composición final restaura el
-dintel original desde `backups/doors-before-front-guide-light.aseprite`, según
+dintel original desde `files/backups/doors-before-front-guide-light.aseprite`, según
 `park-doors-front-final.import.json`, y se muestra a escala nativa en
 `park-doors-front-final-native.png`. Las otras pruebas quedan como histórico.
 
@@ -335,6 +326,6 @@ La capa `fire` reúne las cuatro poses y sus tags generan `FIRE_FLAME` y `FIRE_A
 
 ## Paneles destruibles
 
-Cada entorno puede aportar `design/art/themes/<tema>/breakables/breakable_blocks.aseprite`. La fuente de Park contiene las variantes `light` y `dark` en un único documento de 48×48 px. Cada tag empieza por el bloque intacto de 32×32 centrado en (8,8), seguido de tres frames de rotura de 90 ms (fragmentos en todo el canvas). La caja física permanece en 32×32. Pueden añadirse más frames de rotura al tag; el runtime los reproduce en orden a 90 ms por frame.
+Cada entorno puede aportar `design/art/themes/<tema>/tileset/breakable_blocks.aseprite`. La fuente de Park contiene las tags `env_breakable_light` y `env_breakable_dark` en un único documento de 48×48 px. Cada tag empieza por el bloque intacto de 32×32 centrado en (8,8), seguido de tres frames de rotura de 90 ms (fragmentos en todo el canvas). La caja física permanece en 32×32. Pueden añadirse más frames de rotura al tag; el runtime los reproduce en orden a 90 ms por frame.
 
-`python3 tools/export_environment.py` exporta los tags al atlas de entorno con regiones indexadas `ENV_BREAKABLE_LIGHT` y `ENV_BREAKABLE_DARK`. El runtime elige una variante con la seed visual y posición, utiliza el arte del entorno del piso y recurre a Park si no encuentra la variante. El primer frame de `light` en Park produce `design/game/rooms/tools/breakable_block.png` de 32×32 para Tiled. Ver [autoría de bloques](REMAKE_DIRECTION.md#bloques-destruibles).
+El atlas de entorno contiene las regiones indexadas `ENV_BREAKABLE_LIGHT` y `ENV_BREAKABLE_DARK`. El runtime elige una variante con la seed visual y posición y usa las piezas del tema del área o las de Park si el tema carece de bloques. El primer frame de `env_breakable_light` en Park produce `design/game/rooms/tools/breakable_block.png` de 32×32 para Tiled. Ver [autoría de bloques](REMAKE_DIRECTION.md#bloques-destruibles).

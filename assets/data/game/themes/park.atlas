@@ -1,0 +1,183 @@
+park/background/displays.png
+size: 128,64
+format: RGBA8888
+filter: Nearest,Nearest
+repeat: none
+ENV_DISPLAY_OFF
+  rotate: false
+  xy: 0, 0
+  size: 64, 64
+  orig: 64, 64
+  offset: 0, 0
+  index: 0
+ENV_DISPLAY_GLASS
+  rotate: false
+  xy: 64, 0
+  size: 64, 64
+  orig: 64, 64
+  offset: 0, 0
+  index: 0
+
+park/background/forest.png
+size: 1152,512
+format: RGBA8888
+filter: Nearest,Nearest
+repeat: none
+ENV_LANDSCAPE
+  rotate: false
+  xy: 0, 0
+  size: 1152, 512
+  orig: 1152, 512
+  offset: 0, 0
+  index: 0
+
+park/tileset/breakable_blocks.png
+size: 384,48
+format: RGBA8888
+filter: Nearest,Nearest
+repeat: none
+ENV_BREAKABLE_LIGHT
+  rotate: false
+  xy: 0, 0
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 0
+ENV_BREAKABLE_LIGHT
+  rotate: false
+  xy: 48, 0
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 1
+ENV_BREAKABLE_LIGHT
+  rotate: false
+  xy: 96, 0
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 2
+ENV_BREAKABLE_LIGHT
+  rotate: false
+  xy: 144, 0
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 3
+ENV_BREAKABLE_DARK
+  rotate: false
+  xy: 192, 0
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 0
+ENV_BREAKABLE_DARK
+  rotate: false
+  xy: 240, 0
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 1
+ENV_BREAKABLE_DARK
+  rotate: false
+  xy: 288, 0
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 2
+ENV_BREAKABLE_DARK
+  rotate: false
+  xy: 336, 0
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 3
+
+park/tileset/doors.png
+size: 512,128
+format: RGBA8888
+filter: Nearest,Nearest
+repeat: none
+ENV_DOOR_SIDE_OPEN
+  rotate: false
+  xy: 0, 0
+  size: 48, 128
+  orig: 48, 128
+  offset: 0, 0
+  index: 0
+ENV_DOOR_SIDE_CLOSED
+  rotate: false
+  xy: 128, 0
+  size: 48, 128
+  orig: 48, 128
+  offset: 0, 0
+  index: 0
+ENV_DOOR_FRONT_OPEN
+  rotate: false
+  xy: 256, 0
+  size: 128, 128
+  orig: 128, 128
+  offset: 0, 0
+  index: 0
+ENV_DOOR_FRONT_CLOSED
+  rotate: false
+  xy: 384, 0
+  size: 128, 128
+  orig: 128, 128
+  offset: 0, 0
+  index: 0
+
+park/tileset/perimeter.png
+size: 192,96
+format: RGBA8888
+filter: Nearest,Nearest
+repeat: none
+ENV_PERIMETER_HORIZONTAL_1
+  rotate: false
+  xy: 32, 32
+  size: 32, 32
+  orig: 32, 32
+  offset: 0, 0
+  index: 0
+ENV_PERIMETER_HORIZONTAL_2
+  rotate: false
+  xy: 128, 0
+  size: 64, 32
+  orig: 64, 32
+  offset: 0, 0
+  index: 0
+ENV_PERIMETER_HORIZONTAL_3
+  rotate: false
+  xy: 0, 0
+  size: 96, 32
+  orig: 96, 32
+  offset: 0, 0
+  index: 0
+ENV_PERIMETER_VERTICAL_1
+  rotate: false
+  xy: 64, 32
+  size: 32, 32
+  orig: 32, 32
+  offset: 0, 0
+  index: 0
+ENV_PERIMETER_VERTICAL_2
+  rotate: false
+  xy: 0, 32
+  size: 32, 64
+  orig: 32, 64
+  offset: 0, 0
+  index: 0
+ENV_PERIMETER_VERTICAL_3
+  rotate: false
+  xy: 96, 0
+  size: 32, 96
+  orig: 32, 96
+  offset: 0, 0
+  index: 0
+ENV_PERIMETER_CORNER
+  rotate: false
+  xy: 128, 32
+  size: 32, 32
+  orig: 32, 32
+  offset: 0, 0
+  index: 0

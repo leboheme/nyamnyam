@@ -52,7 +52,7 @@ tasks.register('generateBitmapFonts', JavaExec) {
     dependsOn classes
     classpath = sourceSets.main.runtimeClasspath
     mainClass = 'com.aramirezochoa.nyamnyam.tools.BitmapFontGeneratorTool'
-    args project.ext.assetsDir.absolutePath
+    args rootProject.file("design/export").absolutePath
     workingDir rootProject.projectDir
 }
 

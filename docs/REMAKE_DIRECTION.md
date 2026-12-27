@@ -80,16 +80,14 @@ Aseprite nativos, no reducen Krita automáticamente.
 `design/game/` está versionado y contiene `rooms/` (áreas, plantillas y herramientas
 Tiled en `tools/`), `themes/` (PNG y TSX de props y miniaturas) y `legacy/` (mapas y
 herramientas históricos). Los originales `.aseprite` y `.kra` no se copian aquí.
-La metadata de especies de `<tema>_creatures.tsx` se edita en este árbol; el exportador
-conserva sus propiedades por ID y valida las dimensiones antes de actualizar la imagen.
+La metadata de especies de `<tema>_creatures.tsx` se edita en este árbol.
+Los IDs y las dimensiones del TSX deben coincidir con la imagen.
 
-[El flujo de compilación](../README.md#build-runtime-assets) usa las hojas
-versionadas de `design/export/`. El atlas `assets/data/game/game.atlas` conserva
-las páginas compartidas de comida, efectos y compatibilidad y referencia una
-página por hoja de actor en `assets/data/game/actors/`. Las imágenes de los
-catálogos TSX y fondos de sala existentes se actualizan antes de compilar las
-áreas. El atlas de entorno y las vistas previas de objetos de Tiled se generan
-con sus exportadores específicos.
+[La compilación](../README.md#build-runtime-assets) parte de `design/export/` y
+de los mapas de `design/game/`. Cada hoja de actor aporta una página a
+`game.atlas`, junto con las páginas compartidas de `design/export/data/game/`.
+Los catálogos TSX y los fondos de sala se actualizan antes de compilar las áreas.
+Las vistas previas de objetos de Tiled se conservan en `design/game/rooms/tools/`.
 
 `make compile-room` y
 `make compile-area` leen exclusivamente `design/game/` y producen paquetes de área
@@ -97,25 +95,23 @@ y texturas en `assets/`. Compilar áreas no necesita el symlink de arte ni Asepr
 Las referencias visuales deben resolver dentro de `design/game/`; el compilador
 rechaza dependencias del arte externo para mantener ese contrato.
 
-Cada carpeta `design/art/themes/<tema>/` puede aportar fuentes `props.aseprite`,
-`creatures.aseprite` y/o un entorno
-con `background/`, `perimeter/` y `doors/`. El entorno se selecciona por área en
-`AreaDefinition`; `THE_LOBBY` usa `EnvironmentTheme.PARK`, también el valor por
-defecto para áreas nuevas. `RunFactory` conserva esa selección en `FloorState`,
-tanto al generar pisos como al abrir una room desde consola. No depende del
-TSX elegido por cada room. Cambiar de área puede cambiar fondo, paneles, marco,
-luces y puertas sin modificar sus tilesets de props.
+Cada tema agrupa los fondos en `background/` y las hojas de piezas en `tileset/`.
+Los TSX identifican las hojas de Tiled. Los fondos `room_*` se distribuyen como
+texturas individuales. El resto de hojas genera `data/game/themes/<tema>.atlas`.
+Cada slice estático define una región, cada tag una secuencia y una hoja sin
+ambos aporta su imagen completa. Los nombres se convierten a mayúsculas.
 
-`tools/export_environment.py` descubre los temas con fuentes de entorno y exporta
-a `assets/data/game/environments/<tema>/`. `EnvironmentTheme` declara las rutas
-runtime; `MediaManager.GAME` carga esos atlas compartidos. `RunRuntime` entrega el
-atlas seleccionado a los renderers y el catálogo de perímetro a `RoomRenderer`.
-`RoomBackgroundRenderer` dibuja el panorama de área y superpone los paneles de
-cristal por defecto cuando no hay un `visual.background` seleccionado. La pared
-de room es opcional y la selecciona Tiled; cuando existe sustituye esos paneles.
-La producción se describe en la [guía de arte](ART_GUIDE.md#fondo-de-área-y-pared-de-room).
-Añadir otro entorno requiere sus fuentes y su entrada en el enum; asignarlo a un
-área se hace en `AreaDefinition`. No se añade una propiedad de autoría al TMX.
+`RunFactory` conserva el nombre del área en `FloorState` para partidas y salas
+de depuración. `MediaManager.GAME` carga `park.atlas` y, al entrar en un área,
+busca el atlas con su nombre. `the_lobby` usa Park por defecto. El panorama, los
+paneles, las puertas, el perímetro y los bloques se resuelven por separado.
+Cuando el tema aporta un conjunto, se usan sus piezas. Los conjuntos ausentes
+se toman de Park. Los tilesets de las salas se eligen en Tiled y pueden
+combinar varios temas sin cambiar el tema principal.
+
+`RoomBackgroundRenderer` dibuja el panorama y superpone los paneles de cristal
+por defecto cuando falta `visual.background`. La pared de sala sustituye esos
+paneles. Ver [guía de arte](ART_GUIDE.md#fondo-de-área-y-pared-de-room).
 
 ### Tilesets pintados en Tiled
 
@@ -136,11 +132,11 @@ oculta se omite; si no existe o está oculta, se usan los paneles por defecto
 sobre la proyección del área, sin seleccionar una ilustración de pared.
 El compilador rechaza múltiples capas de imagen raíz o nombres distintos.
 
-Cada catálogo de Tiled está en `design/game/themes/<tema>/`. El exportador
-encuentra cualquier `.aseprite` directamente dentro de `design/art/themes/<tema>/`
-y genera `<tema>_<archivo>.png` y `<tema>_<archivo>.tsx` en el catálogo versionado.
-Por ejemplo, `park/tiles.aseprite` produce `park_tiles.png` y `park_tiles.tsx`.
-El descubrimiento no es recursivo: background/perimeter/doors conservan su pipeline.
+Cada catálogo de Tiled está en `design/game/themes/<tema>/`. El TSX determina
+qué hoja se usa de `tileset/`. Por ejemplo, `park_tiles.tsx` selecciona
+`park/tileset/tiles.aseprite` para [actualizar el catálogo](../README.md#build-runtime-assets).
+Las puertas, el perímetro y los bloques comparten la carpeta de autoría. Sus
+regiones proceden del atlas de entorno versionado.
 
 Cada hoja estática requiere un frame y canvas múltiplo de 32 px. La composición
 usa todas las capas y grupos visibles, en orden, con su opacidad y modo de mezcla;
@@ -148,8 +144,7 @@ no exige nombres de capas ni incluye capas ocultas. Los tags no cambian el frame
 exportado. El recorte es el canvas completo, sin trim ni desplazamiento del dibujo.
 
 Los TSX existentes conservan propiedades y metadata por tile, incluyendo `kind` y
-`enemyType` de las miniaturas. El exportador actualiza nombre, imagen y dimensiones;
-rechaza cambios de columnas con metadata por tile o un recorte que elimine sus IDs.
+`enemyType` de las miniaturas. Al modificar la hoja, conservar las columnas y los IDs de las piezas con metadata.
 Cualquier área puede usar cualquier catálogo mediante referencias relativas dentro
 de `design/game/`; la carpeta no restringe qué rooms pueden utilizarlo.
 
@@ -432,7 +427,7 @@ Las regiones `BUBBLE_COLD`, `BUBBLE_WARM` y `BUBBLE_HOT` siguen las fases de vid
 
 `RoomRenderer` compone base, borde fino y caras físicas, todas de 32×32. `RoomTileCatalog` valida las regiones y pesos del tema exportado. La selección de base usa un hash estable de seed visual y coordenadas, sin consumir azar de gameplay; una variante se añade editando el Aseprite y su peso en el catálogo, sin lista Java de bases. El contorno fino respeta exactamente `borderMask`, incluidos los bordes internos entre celdas ocupadas. Los remates físicos se eligen por `collisionMask`; los extremos de TOP se conectan consultando continuidad horizontal. Se retira la composición de rectángulos grandes por material.
 
-`make compile-tiles` exporta los temas a `assets/data/game/themes/<theme>/` y genera el índice `themes/catalog.json`. `MediaManager.GAME` carga sus atlas. Cada room elige su tema mediante `terrainTheme`. Fondo y perímetro conservan sus renderers independientes. Las convenciones de capas pertenecen a la [guía de arte](ART_GUIDE.md#estudio-de-terreno-temático-de-32×32).
+Los temas de terreno versionados se encuentran en `assets/data/game/themes/<theme>/` y se enumeran en `themes/catalog.json`. `MediaManager.GAME` carga sus atlas. Cada room elige su tema mediante `terrainTheme`. Fondo y perímetro conservan sus renderers independientes. Las convenciones de capas pertenecen a la [guía de arte](ART_GUIDE.md#estudio-de-terreno-temático-de-32×32).
 
 #### Proyección inicial y retícula de fondo
 
@@ -442,11 +437,11 @@ Esta integración usa un único paisaje de prueba común y el mismo origen local
 
 #### Composición del perímetro
 
-`RoomRenderer` delega el marco en `RoomPerimeterRenderer`, que recibe el atlas, el catálogo compilado `environment-perimeter.json`, los slots enlazados de `PlacedRoom` y una seed visual independiente de la composición de tiles. `RoomPerimeterLayout.compose(RoomInstance)` recorre cada lado del margen implícito, reserva huecos solo para puertas laterales con enlace y cubre los tramos libres con piezas ponderadas que caben. Coloca una esquina por vértice. No se generan lámparas ni halos; la composición mantiene la franja crema del marco simplificado.
+`RoomRenderer` delega el marco en `RoomPerimeterRenderer`, que recibe el atlas seleccionado, los slots enlazados de `PlacedRoom` y una seed visual independiente de la composición de tiles. `RoomPerimeterLayout.compose(RoomInstance)` recorre cada lado del margen implícito, reserva huecos solo para puertas laterales con enlace y cubre los tramos libres con piezas ponderadas que caben. Coloca una esquina por vértice. No se generan lámparas ni halos; la composición mantiene la franja crema del marco simplificado.
 
 `RunRuntime` dibuja `RoomDoorRenderer` después del escenario y antes de los actores. Solo aparecen conectores enlazados. El estado visual depende del combate. Las laterales de 48×128 px se anclan a la línea del conector: 32 px hacia el exterior y 16 hacia el interior, reflejadas para E. Las frontales de 128×128 px coinciden con el rectángulo de Tiled. El dibujo no añade una caja física al marco que sobresale.
 
-El renderer guarda las colocaciones y regiones reflejadas para su room. Mantiene el grosor de una celda del perímetro y no modifica colisiones ni conectores. El exportador incorpora `environment-perimeter.png` al atlas cargado por `MediaManager.GAME` y genera su catálogo de runtime. Las fuentes y dimensiones pertenecen a la [guía de arte](ART_GUIDE.md#marco-modular-y-puertas-del-park).
+El renderer guarda las colocaciones y regiones reflejadas para su room. Mantiene el grosor de una celda del perímetro y no modifica colisiones ni conectores. La longitud de cada tramo se deduce de su tamaño en tiles. Cada variante pesa 1.
 
 #### Sombras del terreno y halos
 

@@ -2,7 +2,6 @@ package com.aramirezochoa.nyamnyam.screen.game.room;
 
 import static com.aramirezochoa.nyamnyam.Constant.WORLD_TILE_PIXELS;
 
-import com.badlogic.gdx.files.FileHandle;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.graphics.g2d.TextureAtlas;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
@@ -11,7 +10,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
 
-/** Draws the park's cream and slate perimeter using media-owned textures. */
+/** Draws the selected theme's perimeter using media-owned textures. */
 public final class RoomPerimeterRenderer {
     private record Draw(TextureRegion region, RoomPerimeterLayout.Placement placement) { }
     private final TextureAtlas atlas;
@@ -19,9 +18,9 @@ public final class RoomPerimeterRenderer {
     private final List<Draw> draws = new ArrayList<>();
     private RoomInstance cachedRoom;
 
-    public RoomPerimeterRenderer(TextureAtlas atlas, FileHandle catalog, long seed, Set<String> linkedSlots) {
+    public RoomPerimeterRenderer(TextureAtlas atlas, long seed, Set<String> linkedSlots) {
         this.atlas = atlas;
-        layout = new RoomPerimeterLayout(catalog, seed, linkedSlots);
+        layout = new RoomPerimeterLayout(atlas, seed, linkedSlots);
     }
 
     public void render(RoomInstance room, SpriteBatch batch) {

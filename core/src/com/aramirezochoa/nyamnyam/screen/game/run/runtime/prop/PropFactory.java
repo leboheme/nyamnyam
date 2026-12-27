@@ -81,12 +81,11 @@ public final class PropFactory {
     }
 
     public static Actor breakableBlock(RoomInstance room, BreakableBlockSpawn spawn, long visualSeed,
-                                      TextureAtlas theme, TextureAtlas park, Runnable onDestroyed) {
+                                      TextureAtlas theme, Runnable onDestroyed) {
         long seed = visualSeed ^ (spawn.x() * 73856093L) ^ (spawn.y() * 19349663L);
         String variant = new Random(seed).nextBoolean()
                 ? "ENV_BREAKABLE_LIGHT" : "ENV_BREAKABLE_DARK";
         Array<AtlasRegion> frames = theme.findRegions(variant);
-        if (frames.size < 2) frames = park.findRegions(variant);
         if (frames.size < 2) throw new IllegalStateException("Missing breakable block artwork: " + variant);
         float tile = room.getTileSize();
         Actor actor = new Actor();

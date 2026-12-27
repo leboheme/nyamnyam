@@ -14,8 +14,9 @@ See the [legacy campaign reference](docs/LEGACY_GAME_DESIGN.md) and the [revamp 
 
 ## Build
 
-Runtime assets in `assets/` and game authoring data in `design/game/` are
-versioned. Editable art originals live outside Git, linked at `design/art/`:
+The game builds its runtime assets from the versioned exports in `design/export/`
+and the Tiled sources in `design/game/`. Editable originals live outside Git,
+linked at `design/art/`:
 
 ```bash
 ln -s "/path/to/Art/NyamNyam" design/art
@@ -23,7 +24,7 @@ ln -s "/path/to/Art/NyamNyam" design/art
 
 Keep the iCloud folder downloaded when editing or exporting art. Cloning the
 repository is enough to edit maps, compile areas and build the game from existing
-art exports; these operations do not require the external art folder.
+art exports. Run `make compile-assets` to recreate a missing `assets/` directory.
 
 ```bash
 ./gradlew :desktop:run
@@ -53,7 +54,8 @@ Bitmap fonts are generated from the original screen TTF assets with:
 ./gradlew :desktop:generateBitmapFonts
 ```
 
-The generated `.fnt` and `.png` files are checked in as runtime assets. This
+The generator reads the TTF files and writes the `.fnt` and `.png` files in
+`design/export/data/`. Run `make compile-assets` to publish them. This
 keeps font rendering independent of native FreeType in the browser build.
 
 ## Aseprite exports
@@ -87,9 +89,9 @@ aseprite -b --split-layers design/art/actors/player/nyam.aseprite \
   --sheet-type horizontal --format json-array \
   --list-layers --list-tags --list-slices
 
-aseprite -b design/art/themes/park/props.aseprite \
-  --sheet design/art/themes/park/props.png \
-  --data design/art/themes/park/props.json \
+aseprite -b design/art/themes/park/tileset/props.aseprite \
+  --sheet design/art/themes/park/tileset/props.png \
+  --data design/art/themes/park/tileset/props.json \
   --sheet-type horizontal --format json-array \
   --list-layers --list-tags --list-slices
 
@@ -99,10 +101,11 @@ make export-assets
 `make export-assets` uses Python 3 to collect every complete pair recursively.
 It validates the sheets, replaces the matching files under `design/export/` and
 removes the collected copies beside the originals. Actor sheets go directly into
-`design/export/actors/` and theme sheets into `design/export/themes/<theme>/`.
+`design/export/actors/`. Theme sheets retain their paths under `design/export/themes/`,
+including `background/` and `tileset/`.
 For example, Nyam produces `design/export/actors/nyam.png` and `nyam.json`.
-Keep basenames unique across actors and within each theme. The collector skips
-`backups/` and sources ending in `_old.aseprite`. Track both files in Git. Sources with neither
+Keep basenames unique across actors. The collector skips `files/`, `backups/`
+and sources ending in `_old.aseprite`. Track both files in Git. Sources with neither
 output are skipped. A missing partner or invalid sheet stops collection before
 any files move. This step requires the local art folder and works without Aseprite.
 
@@ -127,40 +130,30 @@ After exporting sheets in Aseprite or editing rooms in Tiled, run
 make compile-assets
 ```
 
-This collects pending exports when `design/art/` is available, builds the actor
-atlas, refreshes the images of existing Tiled catalogs and backgrounds, and
-compiles all areas. It publishes the validated results to `assets/` and
-`design/game/`. A clone with the versioned exports can run this command with
-Python 3, Java 17 and a local Gradle cache. See the [compilation contract](docs/REMAKE_DIRECTION.md#organización-de-fuentes-y-entorno-del-área).
+This collects pending exports when `design/art/` is available. It builds the
+actor and theme atlases, refreshes the images of existing Tiled catalogs and
+backgrounds, and compiles all areas. The build stages the outputs before
+publishing to `assets/` and `design/game/`. It can start with an empty
+`assets/` directory using Python 3, Java 17 and a local Gradle cache.
+See the [compilation contract](docs/REMAKE_DIRECTION.md#organización-de-fuentes-y-entorno-del-área).
 
-The specialized environment and Tiled preview exporters remain available
-individually. The historical batch target is `make compile-legacy-assets` and
-expects the original art layout.
+The ready-to-use screens, sounds, fonts, translations, shared atlas pages
+and terrain compatibility catalog live in `design/export/data/`. The build
+copies them to `assets/data/` unchanged before adding generated content.
 
-`compile-tiles` exports all `design/art/legacy/themes/<theme>/<theme>.aseprite`
-sources, or just `THEME`. Each source has one 32×32 frame and piece layers grouped
-under `base`, `border` and `collision`. Hidden piece layers are exported too.
-It generates `tiles.png`, a LibGDX `tiles.atlas` and `tiles.json` with piece IDs,
-families and coordinates in `assets/data/game/themes/<theme>/`. The generated theme index is loaded by
-`MediaManager.GAME`; rooms choose their visual theme with `terrainTheme` (default `rd`).
-Optional `catalog.json` beside the Aseprite defines `baseWeights` by layer ID.
-See the [R&D art study](design/art/legacy/themes/rd/README.md).
-
-`compile-tilesets` discovers every `*.aseprite` directly inside each
-`design/art/themes/<theme>/` folder, or only `TILESET` when specified. Each file
-exports to `design/game/themes/<theme>/<theme>_<filename>.png` and `.tsx`.
-For example, `park/tiles.aseprite` produces `park/park_tiles.{png,tsx}`.
-Environment subfolders keep their specialized export pipeline.
+For a new Tiled catalog, create the TSX
+in `design/game/themes/<theme>/` and name it `<theme>_<filename>.tsx`. Its
+image must reference `<theme>_<filename>.png`. The matching export comes from
+`design/export/themes/<theme>/tileset/<filename>.png`.
 
 Sheets have one frame and a canvas aligned to 32px cells. Layer names, groups,
 opacity and blending are unrestricted: Aseprite composes the visible document,
-excluding hidden guides/references. Export preserves the full canvas. Existing
-TSX properties and per-tile metadata are retained, including species associations
-in `green_hill_creatures.tsx`; dimensions that invalidate those IDs are rejected.
+excluding hidden guides/references. Export preserves the full canvas. Keep the image dimensions and tile IDs in sync with the TSX, including species
+associations in `green_hill_creatures.tsx`.
 The room compiler resolves the versioned TSX images and packages them for
-`bg_props` and `fg_props`; `collision` remains independent.
+`bg_props` and `fg_props`. Collision is independent.
 
-`make compile-room` compiles all authored areas again. All seven `the_lobby`
+`make compile-room` compiles all authored areas again. All 12 `the_lobby`
 rooms use the shared manual art tileset. To isolate one room temporarily, use
 `make compile-room ROOM=1x1/intro`; rerun without `ROOM` to restore the full area.
 `make compile-area AREA=the_lobby FORCE=1` recompiles one complete area.
@@ -172,5 +165,4 @@ for destination paths, layers, objects and door slots.
 Room templates are in `design/game/rooms/templates/`. The versioned game tree
 also preserves historical maps/tools in `design/game/legacy/`. The external art
 folder contains actors, themes, references and compatibility art sources.
-Environment themes export to `assets/data/game/environments/<theme>/` and are
-selected per area in `AreaDefinition` (default `PARK`).
+See [theme selection and fallback](docs/REMAKE_DIRECTION.md#organización-de-fuentes-y-entorno-del-área).
