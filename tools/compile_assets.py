@@ -46,12 +46,23 @@ def theme_regions(sheet, data):
         yield sheet.stem, [frame["frame"] for frame in frames]
 
 
-def stage_themes(stage):
+def stage_backgrounds(stage):
+    output = stage / GAME / "backgrounds"
+    output.mkdir(parents=True, exist_ok=True)
+    for sheet in sorted((EXPORT / "backgrounds").glob("*.json")):
+        image = sheet.with_suffix(".png")
+        if not re.fullmatch(r"bg_[a-z0-9_]+", sheet.stem):
+            raise ValueError(f"{sheet}: expected a background name starting with bg_ in snake_case")
+        if len(validate_sheet(image, sheet)["frames"]) != 1:
+            raise ValueError(f"{sheet}: expected a single background frame")
+        shutil.copyfile(image, output / image.name)
+
+
+def stage_tilesets(stage):
     output = stage / GAME / "themes"
     catalogs = {tileset_image(tsx, ET.parse(tsx).getroot())
-                for tsx in sorted((ROOT / "design/game/themes").rglob("*.tsx"))}
-    backgrounds = {}
-    for theme in sorted((EXPORT / "themes").iterdir()):
+                for tsx in sorted((ROOT / "design/game/themes").glob("*.tsx"))}
+    for theme in sorted((EXPORT / "tilesets").iterdir()):
         if not theme.is_dir():
             continue
         pages = []
@@ -61,24 +72,9 @@ def stage_themes(stage):
             if image in catalogs:
                 continue
             data = validate_sheet(image, sheet)
-            relative = image.relative_to(theme)
-            if relative.parts[0] == "background":
-                key = sheet.stem
-                if not re.fullmatch(r"bg_[a-z0-9_]+", key):
-                    raise ValueError(f"{sheet}: expected a background name starting with bg_ in snake_case")
-                if key in backgrounds:
-                    raise ValueError(f"Duplicate background {key}: {backgrounds[key]} and {sheet}")
-                if len(data["frames"]) != 1:
-                    raise ValueError(f"{sheet}: expected a single background frame")
-                backgrounds[key] = sheet
-                destination = stage / GAME / "backgrounds" / image.name
-                destination.parent.mkdir(parents=True, exist_ok=True)
-                shutil.copyfile(image, destination)
-                continue
-            if relative.parts[0] != "tileset":
-                raise ValueError(f"{sheet}: expected a sheet in tileset/ or background/")
+            relative = Path(theme.name) / "tileset" / image.relative_to(theme)
             size = data["meta"]["size"]
-            page = [image.relative_to(EXPORT / "themes").as_posix(), f"size: {size['w']},{size['h']}",
+            page = [relative.as_posix(), f"size: {size['w']},{size['h']}",
                     "format: RGBA8888", "filter: Nearest,Nearest", "repeat: none"]
             for name, frames in theme_regions(sheet, data):
                 key = name.upper().replace(" ", "_")
@@ -91,7 +87,7 @@ def stage_themes(stage):
                         raise ValueError(f"{sheet}: region {key} outside the PNG")
                     page.extend([key, "  rotate: false", f"  xy: {x}, {y}", f"  size: {w}, {h}",
                                  f"  orig: {w}, {h}", "  offset: 0, 0", f"  index: {index}"])
-            destination = output / theme.name / relative
+            destination = output / relative
             destination.parent.mkdir(parents=True, exist_ok=True)
             shutil.copyfile(image, destination)
             pages.append("\n".join(page))
@@ -100,13 +96,14 @@ def stage_themes(stage):
 
 
 def stage_areas(stage):
-    for path in ("design/game", "design/export/themes", "core/src"):
+    for path in ("design/game", "design/export/tilesets", "design/export/backgrounds", "core/src"):
         shutil.copytree(ROOT / path, stage / path)
     (stage / "tools").mkdir()
     for script in ("compile_area.py", "compile_stage.py", "export_assets.py"):
         shutil.copyfile(ROOT / "tools" / script, stage / "tools" / script)
     subprocess.run([sys.executable, "tools/compile_area.py", "--all", "--force"], cwd=stage, check=True)
-    stage_themes(stage)
+    stage_tilesets(stage)
+    stage_backgrounds(stage)
 
 
 def publish(stage):

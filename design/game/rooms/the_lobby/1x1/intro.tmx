@@ -3,12 +3,12 @@
  <properties>
   <property name="tileMeters" type="float" value="0.5"/>
  </properties>
- <tileset firstgid="1" source="../../../themes/green_hill/green_hill_creatures.tsx"/>
- <tileset firstgid="65" source="../../../themes/park/park_props.tsx"/>
- <tileset firstgid="257" source="../../../themes/park/park_tiles.tsx"/>
+ <tileset firstgid="1" source="../../../themes/green_hill_creatures.tsx"/>
+ <tileset firstgid="65" source="../../../themes/park_props.tsx"/>
+ <tileset firstgid="257" source="../../../themes/park_tiles.tsx"/>
  <tileset firstgid="449" source="../../tools/room-objects.tsx"/>
  <imagelayer id="19" name="background">
-  <image source="../../../../export/themes/park/background/bg_room_park_1x1_cracked.png" width="768" height="384"/>
+  <image source="../../../../export/backgrounds/bg_room_park_1x1_cracked.png" width="768" height="384"/>
  </imagelayer>
  <group id="11" name="bg_props">
   <layer id="18" name="tiles" width="24" height="12">

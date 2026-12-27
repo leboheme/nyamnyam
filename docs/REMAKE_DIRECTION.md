@@ -86,17 +86,18 @@ Los IDs y las dimensiones del TSX deben coincidir con la imagen.
 [La compilación](../README.md#build-runtime-assets) parte de `design/export/` y
 de los mapas de `design/game/`. Cada hoja de actor aporta una página a
 `game.atlas`, junto con las páginas compartidas de `design/export/data/game/`.
-Tiled y el compilador leen las mismas imágenes de `design/export/themes/`.
+Tiled y el compilador leen las mismas imágenes de `design/export/`.
 Las vistas previas de objetos de Tiled se conservan en `design/game/rooms/tools/`.
 
 `make compile-room` y
 `make compile-area` leen los mapas de `design/game/` y sus exports y producen paquetes de área
 y texturas en `assets/`. Compilar áreas no necesita el symlink de arte ni Aseprite.
 El compilador comprueba cada referencia de la sala, incluidas las capas ocultas
-y los tilesets sin celdas pintadas. Cada hoja de tema requiere el par PNG y JSON
+y los tilesets sin celdas pintadas. Cada hoja de tileset o fondo requiere el par PNG y JSON
 de Aseprite. Las vistas previas de las herramientas se validan en `design/game/`.
 
-Cada tema agrupa los fondos en `background/` y las hojas de piezas en `tileset/`.
+Los fondos se guardan por clave en `design/export/backgrounds/`. Las hojas de
+piezas se agrupan por tema en `design/export/tilesets/<tema>/`.
 Los TSX identifican las hojas de Tiled. Las demás hojas de piezas generan
 `data/game/themes/<tema>.atlas`. Cada slice estático define una región, cada tag
 una secuencia y una hoja sin ambos aporta su imagen completa. Los nombres se
@@ -129,7 +130,7 @@ capas raíz `tiles` y `props`. Las capas y grupos deben estar visibles, opacos y
 desplazamientos; no se admiten flips/rotaciones. Son límites actuales del importador.
 
 La capa raíz de imagen opcional `background` selecciona la pared de room y debe
-aparecer antes de `bg_props`. Su PNG debe estar en `design/export/themes/<tema>/background/`,
+aparecer antes de `bg_props`. Su PNG debe estar en `design/export/backgrounds/`,
 tener una clave `bg_` y medir
 exactamente lo mismo que la room en píxeles y usar alpha nativo. Se dibuja sin
 escalar, después del panorama de área y antes de `bg_props`. No se admiten
@@ -138,11 +139,11 @@ oculta se omite; si no existe o está oculta, se usan los paneles por defecto
 sobre la proyección del área, sin seleccionar una ilustración de pared.
 El compilador rechaza múltiples capas de imagen raíz o nombres distintos.
 Desde una sala de `the_lobby/1x1/`, la ruta relativa de ejemplo es
-`../../../../export/themes/park/background/bg_room_park_1x1_cracked.png`.
+`../../../../export/backgrounds/bg_room_park_1x1_cracked.png`.
 
-Cada catálogo de Tiled está en `design/game/themes/<tema>/`. El atributo
-`image source` del TSX identifica la hoja exportada en `design/export/themes/<tema>/tileset/`.
-Por ejemplo, `park_tiles.tsx` apunta a `../../../export/themes/park/tileset/tiles.png`.
+Los catálogos de Tiled se guardan en `design/game/themes/<tema>_<nombre>.tsx`. El atributo
+`image source` del TSX identifica la hoja exportada en `design/export/tilesets/<tema>/`.
+Por ejemplo, `park_tiles.tsx` apunta a `../../export/tilesets/park/tiles.png`.
 Las puertas, el perímetro y los bloques comparten la carpeta de autoría. Sus
 regiones proceden del atlas de entorno versionado.
 
@@ -210,7 +211,7 @@ lado indicado. No hay colisión inferior. El arte no añade colisión por sí so
 No usar flips ni rotaciones en las capas visuales por el límite actual del importador.
 
 El grupo `content` incluye un layout vacío `0`. Insertar las criaturas como
-objetos tile de `themes/<tema>/<tema>_creatures.tsx`, con el punto de apoyo inferior izquierdo ajustado
+objetos tile de `themes/<tema>_creatures.tsx`, con el punto de apoyo inferior izquierdo ajustado
 al grid de 32 px. Se pueden duplicar los layouts como capas de objetos hermanas
 dentro de `content` para crear variantes. `objects` queda preparado para objetos
 de clase `portal`, `bubbleEmitter` o `attractor`; no es una capa de decoración.

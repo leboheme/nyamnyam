@@ -46,13 +46,13 @@ def sheet_sources():
     if not ART.is_dir():
         raise ValueError(f"Missing art folder: {ART}")
     sources = {}
-    for folder in ("actors", "themes"):
+    for folder in ("actors", "tilesets", "backgrounds"):
         for source in sorted((ART / folder).rglob("*.aseprite")):
             relative = source.relative_to(ART)
             if "backups" in relative.parts or "files" in relative.parts or source.stem.endswith("_old"):
                 continue
             directory = EXPORT / folder
-            if folder == "themes":
+            if folder == "tilesets":
                 directory /= relative.parent.relative_to(folder)
             target = directory / source.name
             key = str(target).casefold()

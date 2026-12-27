@@ -18,7 +18,7 @@ from export_assets import validate_sheet
 
 ROOT = Path(__file__).resolve().parents[1]
 GAME_ROOT = (ROOT / "design" / "game").resolve()
-THEME_EXPORTS = ROOT / "design/export/themes"
+EXPORT = ROOT / "design/export"
 DESIGN_DIR = GAME_ROOT / "rooms"
 OUTPUT_DIR = ROOT / "assets" / "data" / "rooms"
 GID_MASK = 0x1FFFFFFF
@@ -564,13 +564,13 @@ def read_tileset_materials(map_root, source_path):
     return materials
 
 
-def theme_image(source, image, folder):
+def exported_image(source, image, folder):
     if image is None or not image.get("source"):
         raise ValueError(f"{source}: missing {folder} image source")
     path = (source.parent / image.get("source")).resolve()
-    parts = path.relative_to(THEME_EXPORTS).parts if path.is_relative_to(THEME_EXPORTS) else ()
-    if len(parts) < 3 or parts[1] != folder or path.suffix != ".png":
-        raise ValueError(f"{source}: expected PNG in design/export/themes/<theme>/{folder}/: {path}")
+    directory = EXPORT / folder
+    if not path.is_relative_to(directory) or path.suffix != ".png":
+        raise ValueError(f"{source}: expected PNG in design/export/{folder}/: {path}")
     for file in (path, path.with_suffix(".json")):
         if not file.is_file():
             raise ValueError(f"{source}: missing export {file.relative_to(ROOT)}")
@@ -582,7 +582,9 @@ def theme_image(source, image, folder):
 
 def tileset_image(source, tileset):
     image = tileset.find("image")
-    path, size = theme_image(source, image, "tileset")
+    path, size = exported_image(source, image, "tilesets")
+    if path.parent == EXPORT / "tilesets":
+        raise ValueError(f"{source}: expected a theme folder under design/export/tilesets/: {path}")
     if (size["w"], size["h"]) != (int(image.get("width", "0")), int(image.get("height", "0"))):
         raise ValueError(f"{source}: invalid tileset PNG dimensions: {path}")
     if (int(tileset.get("tilewidth")), int(tileset.get("tileheight"))) != (WORLD_TILE_PIXELS, WORLD_TILE_PIXELS):
@@ -656,7 +658,9 @@ def read_visual_layers(root, source, width, height):
                 or any(float(layer.get(key, '1')) != 1 for key in ('opacity', 'parallaxx', 'parallaxy'))):
             raise ValueError('Background must be opaque, non-repeating and aligned to the room origin')
         image = layer.find('image')
-        image_path, size = theme_image(source, image, "background")
+        image_path, size = exported_image(source, image, "backgrounds")
+        if image_path.parent != EXPORT / "backgrounds":
+            raise ValueError(f"{source}: expected a flat background path: {image_path}")
         if image.get('trans') or not re.fullmatch(r"bg_[a-z0-9_]+", image_path.stem):
             raise ValueError(f"Background requires a bg_ PNG with native alpha: {image_path}")
         if (size["w"], size["h"]) != (width * WORLD_TILE_PIXELS, height * WORLD_TILE_PIXELS):

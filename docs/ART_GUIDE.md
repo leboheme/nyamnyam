@@ -74,7 +74,7 @@ La siguiente dirección visual usa hojas de terreno y props colocados manualment
 con grupos `bg_props` y `fg_props` y una capa `collision`. El estudio de arte está en
 [tilesets](../design/art/references/tilesets/README.md): cada tileset tiene un Aseprite
 con capas y grupos libres que se componen en una única hoja PNG y un TSX de
-32×32. Las fuentes están en `design/art/themes/<tema>/tileset/`. El [catálogo de Tiled](REMAKE_DIRECTION.md#tilesets-pintados-en-tiled)
+32×32. Las fuentes están en `design/art/tilesets/<tema>/`. El [catálogo de Tiled](REMAKE_DIRECTION.md#tilesets-pintados-en-tiled)
 apunta directamente a la hoja exportada. Solo se componen las
 capas visibles, respetando opacidad y mezcla; las ocultas sirven para guías.
 No se asigna colisión
@@ -217,7 +217,7 @@ por las rooms del mismo formato y tema. Las pantallas son huecos transparentes
 en esa pared: todas dejan ver una misma escena continua. La pared evita puertas,
 mobiliario y salientes que puedan confundirse con geometría interactuable.
 
-Las fuentes `design/art/themes/<tema>/background/bg_room_<tema>_MxN.aseprite` usan un
+Las fuentes `design/art/backgrounds/bg_room_<tema>_MxN.aseprite` usan un
 frame estático y canvas de `768*M × 384*N` px (64 px/m; room base de 12×6 m).
 Se permiten sufijos para variantes, como `bg_room_park_1x1_worn.aseprite`. Los nombres de
 capas y tags son libres: se compone el frame con sus capas visibles y alpha,
@@ -234,12 +234,12 @@ la versión con huecos procede de ImageGen y se redujo una vez en Aseprite.
 
 ### Proyección de área y paneles por defecto
 
-La [fuente de las pantallas](../design/art/themes/park/tileset/displays.aseprite)
+La [fuente de las pantallas](../design/art/tilesets/park/displays.aseprite)
 conserva los tags `env_display_off` y `env_display_glass` de 64×64 px. Sin fondo custom, `env_display_glass` se repite
 cada dos tiles (un metro) sobre el panorama continuo. Con fondo custom no se
 superponen estos paneles: los huecos pertenecen a la ilustración elegida en Tiled.
 
-El [paisaje de prueba](../design/art/themes/park/background/bg_park_forest.aseprite) es un frame editable de 1152×512 px. Su [referencia generada](../design/art/references/environment/background/reference/forest-panorama.png) y el [prompt](../design/art/references/environment/background/reference/forest-panorama.prompt.txt) conservan la procedencia de ImageGen. Se adaptó en Aseprite a la escala nativa. El bosque y el parque lejano son material de prueba visual, sin fijar una temática definitiva de área. El borde superior contiene cielo uniforme para poder prolongarlo en rooms altas.
+El [paisaje de prueba](../design/art/backgrounds/bg_park_forest.aseprite) es un frame editable de 1152×512 px. Su [referencia generada](../design/art/references/environment/background/reference/forest-panorama.png) y el [prompt](../design/art/references/environment/background/reference/forest-panorama.prompt.txt) conservan la procedencia de ImageGen. Se adaptó en Aseprite a la escala nativa. El bosque y el parque lejano son material de prueba visual, sin fijar una temática definitiva de área. El borde superior contiene cielo uniforme para poder prolongarlo en rooms altas.
 
 El paisaje usa el nombre del archivo como clave. Ver [selección de fondos](REMAKE_DIRECTION.md#organización-de-fuentes-y-entorno-del-área).
 
@@ -257,7 +257,7 @@ se conservan como histórico. La revisión de proporciones y tramos está en
 `frame-b-refined-source.png` y `frame-b-refined-source.import.json`; la fuente
 Aseprite actual incorpora el recorte manual posterior de la banda oscura.
 
-La fuente única [perimeter.aseprite](../design/art/themes/park/tileset/perimeter.aseprite)
+La fuente única [perimeter.aseprite](../design/art/tilesets/park/perimeter.aseprite)
 usa un lienzo de 192×96 px con las siete piezas visibles en un solo fotograma.
 Cada pieza tiene un slice con el tamaño real del tramo. Los nombres empiezan por
 `env_perimeter_horizontal_` o `env_perimeter_vertical_` según la orientación.
@@ -276,7 +276,7 @@ El cuerpo se encastra en los 32 px de la franja del perímetro y solo el cabezal
 de 40 px, sobresale 8 px hacia la room. La región sigue siendo de 48×128 px y
 conserva el anclaje y los reflejos de la [presentación de puertas](REMAKE_DIRECTION.md#composición-del-perímetro).
 La copia anterior al encastre está en
-`design/art/themes/park/tileset/files/backups/doors-before-inset.aseprite`.
+`design/art/tilesets/park/files/backups/doors-before-inset.aseprite`.
 La variante crema encastrada se conserva en `files/backups/doors-before-blue-grey.aseprite`,
 junto a las demás copias de la puerta. La prueba azul grisácea toma el material de los soportes
 y el zócalo del tileset; conserva silueta, naranja, lámparas, hueco y persiana.
@@ -288,7 +288,7 @@ enciende piloto superior y guía inferior; cerrada muestra el piloto apagado y
 oculta la guía tras la persiana. No lleva luz bajo el dintel, estrellas ni halo
 exterior. La fuente previa a la familia A está en `files/backups/doors-before-front-a.aseprite`.
 
-La fuente [doors.aseprite](../design/art/themes/park/tileset/doors.aseprite) conserva
+La fuente [doors.aseprite](../design/art/tilesets/park/doors.aseprite) conserva
 cuatro piezas visibles en un lienzo de 512×128 px con un fotograma sin tags.
 Los slices `env_door_side_open` y `env_door_side_closed` miden 48×128 px.
 Los slices `env_door_front_open` y `env_door_front_closed` miden 128×128 px. El dintel lateral se
@@ -315,7 +315,7 @@ Ver [diseño de trampas](GAME_DESIGN.md#p7e--trampas-e-infraestructura-del-parqu
 
 La [llama](../design/art/actors/trap/fire.aseprite) usa tres poses de 120 ms en el tag `flame`. El canvas de 36×36 px se centra sobre una tile de 32×32 px y se alinea por abajo. Las puntas pueden sobresalir 2 px por lado y 4 px por arriba.
 
-El tag `ashes` de la misma fuente contiene el fotograma del fuego apagado. Las cenizas ocupan los 6 px inferiores de la celda. La tile 112 de [park_props](../design/export/themes/park/tileset/props.png) conserva el mismo dibujo como decoración independiente.
+El tag `ashes` de la misma fuente contiene el fotograma del fuego apagado. Las cenizas ocupan los 6 px inferiores de la celda. La tile 112 de [park_props](../design/export/tilesets/park/props.png) conserva el mismo dibujo como decoración independiente.
 
 Los [cristales](../design/art/actors/trap/glass.aseprite) tienen tres variantes estáticas de 32×32 px en las capas `glass_variant_1`, `glass_variant_2` y `glass_variant_3`. El render se desplaza 2 px hacia abajo respecto a la caja de contacto. La primera variante sirve de vista previa de Tiled.
 
@@ -325,6 +325,6 @@ La capa `fire` reúne las cuatro poses y sus tags generan `FIRE_FLAME` y `FIRE_A
 
 ## Paneles destruibles
 
-Cada entorno puede aportar `design/art/themes/<tema>/tileset/breakable_blocks.aseprite`. La fuente de Park contiene las tags `env_breakable_light` y `env_breakable_dark` en un único documento de 48×48 px. Cada tag empieza por el bloque intacto de 32×32 centrado en (8,8), seguido de tres frames de rotura de 90 ms (fragmentos en todo el canvas). La caja física permanece en 32×32. Pueden añadirse más frames de rotura al tag; el runtime los reproduce en orden a 90 ms por frame.
+Cada entorno puede aportar `design/art/tilesets/<tema>/breakable_blocks.aseprite`. La fuente de Park contiene las tags `env_breakable_light` y `env_breakable_dark` en un único documento de 48×48 px. Cada tag empieza por el bloque intacto de 32×32 centrado en (8,8), seguido de tres frames de rotura de 90 ms (fragmentos en todo el canvas). La caja física permanece en 32×32. Pueden añadirse más frames de rotura al tag; el runtime los reproduce en orden a 90 ms por frame.
 
 El atlas de entorno contiene las regiones indexadas `ENV_BREAKABLE_LIGHT` y `ENV_BREAKABLE_DARK`. El runtime elige una variante con la seed visual y posición y usa las piezas del tema del área o las de Park si el tema carece de bloques. El primer frame de `env_breakable_light` en Park produce `design/game/rooms/tools/breakable_block.png` de 32×32 para Tiled. Ver [autoría de bloques](REMAKE_DIRECTION.md#bloques-destruibles).
