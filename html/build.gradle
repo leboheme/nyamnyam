@@ -2,7 +2,9 @@ plugins {
     id 'com.github.xpenatan.gdx-teavm' version '1.6.2'
 }
 
-sourceCompatibility = JavaVersion.VERSION_17
+java {
+    sourceCompatibility = JavaVersion.VERSION_17
+}
 sourceSets.main.java.srcDirs = ["src/"]
 sourceSets.main.resources.srcDirs = ["src/main/resources"]
 
