@@ -806,18 +806,14 @@ def read_layer(layer, width, height):
 def validate_room_object_clearance(objects, tools, connectors, blocks, faces, playable,
                                    width, height, tile_size):
     """Validate the reserved interior cells described by the new authoring previews."""
-    if not any(obj.get("gid") is not None for kind in ("door", "bubbleEmitter") for obj in objects[kind]):
-        return
     if faces is None:
-        raise ValueError("Door and bubble emitter tiles require a collision layer")
+        return
     occupied = {(block["x"], height - 1 - block["y"]) for block in blocks}
 
-    def check(col, row, allowed, label, *, aerial=False):
+    def check(col, row, label, *, check_blocks=False):
         if not (0 <= col < width and 0 <= row < height) or (playable is not None and playable[row][col] != "1"):
             raise ValueError(f"{label} reserved cell ({col}, {row}) is outside the playable room")
-        mask = faces["collision"][row][col]
-        mask = 0 if aerial and mask & 16 else mask & 15
-        if (col, row) in occupied or mask & ~allowed:
+        if faces["collision"][row][col] != 0 or (check_blocks and (col, row) in occupied):
             raise ValueError(f"{label} reserved cell ({col}, {row}) is obstructed")
 
     typed_slots = {tools[int(obj.get("gid")) & GID_MASK]["slot"] for obj in objects["door"] if obj.get("gid") is not None}
@@ -827,32 +823,31 @@ def validate_room_object_clearance(objects, tools, connectors, blocks, faces, pl
             continue
         col, bottom, w, h = (round(door[key] / tile_size) for key in ("x", "y", "width", "height"))
         row = height - bottom - h
-        # The upper row belongs to the door frame and may overlap terrain.
-        access_rows = range(row + 1, row + h) if slot[0] in "EW" else range(row, row + h)
         if slot[0] in "EW":
-            west = slot[0] == "W"
-            preview = col if west else col - 1
-            access = preview + (1 if west else -1)
-            for cy in access_rows:
-                floor = 1 if cy == row + h - 1 else 0
-                check(preview, cy, (2 if west else 4) | floor, "Door " + slot)
-                check(access, cy, floor, "Door " + slot + " access")
+            preview = col if slot[0] == "W" else col - 1
+            access = preview + (1 if slot[0] == "W" else -1)
+            for cy in range(row + h - 3, row + h):
+                check(preview, cy, "Door " + slot, check_blocks=True)
+                check(access, cy, "Door " + slot + " access", check_blocks=True)
         else:
-            for cy in access_rows:
+            for cy in range(row, row + h):
                 for cx in range(col, col + w):
-                    check(cx, cy, 0, "Door " + slot)
+                    check(cx, cy, "Door " + slot, check_blocks=True)
 
-    for obj in objects["bubbleEmitter"]:
-        if obj.get("gid") is None:
-            continue
-        # Already validated size, alignment and direction in read_bubble_emitters.
-        col = round(float(obj.get("x")) / tile_size)
-        w = round(float(obj.get("width")) / tile_size)
-        h = round(float(obj.get("height")) / tile_size)
-        row = round(float(obj.get("y")) / tile_size) - h
-        for cy in range(row, row + h):
-            for cx in range(col, col + w):
-                check(cx, cy, 0, "Bubble emitter " + str(obj.get("id")), aerial=True)
+    # Technical tile objects and rectangular objects occupy their visible authoring footprint.
+    # Historical line emitters are not rectangular and retain their legacy validation.
+    for kind in ("portal", "bubbleEmitter", "attractor"):
+        for obj in objects[kind]:
+            if obj.find("polyline") is not None:
+                continue
+            x, y, w, h = (float(obj.get(key, "0")) for key in ("x", "y", "width", "height"))
+            if obj.get("gid") is not None:
+                y -= h
+            if not all(math.isfinite(v) for v in (x, y, w, h)) or w <= 0 or h <= 0:
+                raise ValueError(f"Invalid {kind} object footprint: {obj.get('id')}")
+            for row in range(math.floor(y / tile_size), math.ceil((y + h) / tile_size)):
+                for col in range(math.floor(x / tile_size), math.ceil((x + w) / tile_size)):
+                    check(col, row, f"{kind} object {obj.get('id')}", check_blocks=kind == "bubbleEmitter")
 
 
 def read_room(room_id):
