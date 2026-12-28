@@ -16,10 +16,12 @@ public final class RoomRenderer {
     private final RoomTileCatalog catalog;
     private final long seed;
     private final RoomVisualRenderer visual;
+    private final RoomAutotileRenderer autotiles;
 
     public RoomRenderer(EnvironmentTheme environment, Texture landscape, RoomTileCatalog catalog,
                         long seed, Set<String> linkedSlots, RoomVisualConfig visual, MediaManager media) {
         this.visual = visual == null ? null : new RoomVisualRenderer(visual, media);
+        autotiles = visual == null ? null : new RoomAutotileRenderer(environment.atlasFor("ENV_ROOM_"), seed);
         this.catalog=catalog; this.seed=seed;
         background = new RoomBackgroundRenderer(landscape, environment);
         perimeter = new RoomPerimeterRenderer(environment.atlasFor("ENV_PERIMETER_"),
@@ -34,6 +36,7 @@ public final class RoomRenderer {
         background.render(room,batch);
         if (visual != null) {
             visual.render(room, batch);
+            autotiles.render(room, batch);
             perimeter.render(room, batch);
             return;
         }

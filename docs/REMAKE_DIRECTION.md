@@ -187,6 +187,12 @@ las puertas y los actores. `RoomRenderer.renderForeground`, llamado por
 `RunRuntime.render` tras los actores, dibuja `fg_props`. No cambia ninguna consulta
 de física, percepción o apoyo de salto, ni añade bordes o sombras al arte manual.
 
+### Terreno automático de las rooms
+
+`room-tiles.tsx` define el contrato de autoría: `SOLID`, `TOP` y `BROKEN`. El compilador conserva las máscaras físicas antiguas para los mapas existentes; `BROKEN` se exporta como bloque destruible y deja libre la colisión base para que el actor registre y libere su ocupación. Su ID se deriva de la posición en la room.
+
+La hoja `tiles.png` del tema se incorpora al atlas de entorno con 16 piezas `SOLID` (cuatro vecinos, orden N/S/E/W de mayor a menor bit), cuatro bases, cuatro piezas `TOP` (single, left, middle, right) y un overlay de esquina interior superior izquierda. Si el tema no aporta ese catálogo se usa Park; un catálogo parcial produce error. Para `SOLID`, el render elige la base con pesos 70/10/10/10 usando seed visual y posición, dibuja encima la pieza y añade un overlay girado por cada esquina interior. `TOP` se dibuja sin base. Solo `SOLID` conecta con `SOLID`; `TOP` conecta horizontalmente con `TOP` o `SOLID`, sin cambiar la selección de `SOLID`. En ambos casos los laterales de la room cuentan como una continuación. Los bloques destruibles mantienen su atlas y animación propios.
+
 ### Catálogos de área y compilación
 
 El compilador descubre piezas en `<área>/<tipo>/<ancho>x<alto>/<nombre>.tmx`. Lee las dimensiones del TMX y comprueba que coincidan con los módulos de 24×12 tiles indicados por la carpeta. Las dimensiones compiladas proceden del TMX. El generador actual selecciona tipos `intro` y `common` y solo admite rooms de 1×1 y 1×2 módulos.
@@ -198,8 +204,7 @@ Las plantillas actuales están fuera de los catálogos de área:
 - `design/game/rooms/templates/template_1x1.tmx`: interior de 24×12 tiles (12×6 m).
 - `design/game/rooms/templates/template_1x2.tmx`: interior de 24×24 tiles (12×12 m).
 
-Ambas usan celdas de 32×32 px, `tileMeters=0.5`, el tileset compartido
-`themes/green_hill/green_hill_props.tsx`, la paleta técnica `rooms/tools/room-objects.tsx` y las herramientas de criaturas. La paleta técnica es una colección de imágenes organizada en ocho columnas: las siete máscaras de colisión y SOLID, sus ocho variantes SOFT en naranja, las ocho puertas identificadas por slot, el portal E0, los atractores y emisores, el bloque destruible y los dos estados del fuego. Los tiles técnicos se pintan en `collision` o se insertan como objetos en `objects` según su función. Los mapas legacy que referencian `objects.tsx` conservan esa paleta histórica. `bg_props` incluye dos capas sin pintar (`tiles` y `props`), `fg_props` empieza
+La autoría usa celdas de 32×32 px y `tileMeters=0.5`. Para terreno, añadir `rooms/tools/room-tiles.tsx` y pintar `SOLID`, `TOP` o `BROKEN` en `collision`. Las puertas, portales y otros objetos se colocan en `objects` con `rooms/tools/room-objects.tsx`. Las plantillas y rooms antiguas conservan referencias históricas que pueden necesitar adaptación manual. `bg_props` incluye dos capas sin pintar (`tiles` y `props`), `fg_props` empieza
 vacío y `collision` también está sin pintar;
 el perímetro se añade en runtime y no hay que pintarlo en el mapa.
 

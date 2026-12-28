@@ -71,14 +71,22 @@ def stage_tilesets(stage):
         origins = {}
         for sheet in sorted(theme.rglob("*.json")):
             image = sheet.with_suffix(".png")
-            if image in catalogs:
+            is_room_tiles = image.name == "tiles.png" and image.parent == theme
+            if image in catalogs and not is_room_tiles:
                 continue
             data = validate_sheet(image, sheet)
             relative = Path(theme.name) / "tileset" / image.relative_to(theme)
             size = data["meta"]["size"]
             page = [relative.as_posix(), f"size: {size['w']},{size['h']}",
                     "format: RGBA8888", "filter: Nearest,Nearest", "repeat: none"]
-            for name, frames in theme_regions(sheet, data):
+            regions = theme_regions(sheet, data)
+            if is_room_tiles:
+                regions = ((name, [rect]) for name, rect in (
+                    [(f"ENV_ROOM_SOLID_{i}", {"x": (i % 4) * 32, "y": (i // 4) * 32, "w": 32, "h": 32}) for i in range(16)]
+                    + [(f"ENV_ROOM_BASE_{i}", {"x": (4 + i) * 32, "y": 0, "w": 32, "h": 32}) for i in range(4)]
+                    + [(f"ENV_ROOM_TOP_{name}", {"x": (4 + i) * 32, "y": 32, "w": 32, "h": 32}) for i, name in enumerate(("SINGLE", "LEFT", "MIDDLE", "RIGHT"))]
+                    + [("ENV_ROOM_INNER_CORNER", {"x": 128, "y": 64, "w": 32, "h": 32})]))
+            for name, frames in regions:
                 key = name.upper().replace(" ", "_")
                 if key in origins:
                     raise ValueError(f"Duplicate key {key}: {origins[key]} and {sheet}")

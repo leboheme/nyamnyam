@@ -544,6 +544,9 @@ def read_tool_tiles(map_root, source_path):
             properties = read_properties(tile)
             if "kind" in properties:
                 result[first_gid + int(tile.get("id"))] = properties
+        # Existing rooms can still compile after the authoring palette moves to room-tiles.
+        if source and Path(source).name == "room-objects.tsx":
+            result[first_gid + 24] = {"kind": "breakable_block"}
     return result
 
 
@@ -735,7 +738,12 @@ def read_face_layers(root, source, width, height):
         first = int(reference.get("firstgid"))
         for tile in tileset.findall("tile"):
             definitions[first + int(tile.get("id"))] = read_properties(tile)
+        if reference.get("source") and Path(reference.get("source")).name == "room-objects.tsx":
+            legacy = {0: 1, 1: 2, 2: 3, 3: 4, 4: 5, 5: 6, 6: 7, 7: 15,
+                      21: 17, 22: 18, 23: 19, 25: 20, 26: 21, 27: 22, 28: 23, 29: 31}
+            definitions.update({first + key: {"collisionMask": str(value)} for key, value in legacy.items()})
     result = {}
+    broken_cells = []
     collision_masks = {*range(8), 15, *range(17, 24), 31}
     for name, empty, prop, valid_masks in (("terrain", -1, "borderMask", range(16)),
                                            ("collision", 0, "collisionMask", collision_masks)):
@@ -756,13 +764,19 @@ def read_face_layers(root, source, width, height):
                 if not gid:
                     cells.append(empty)
                     continue
-                value = definitions.get(gid, {}).get(prop)
+                definition = definitions.get(gid, {})
+                if name == "collision" and definition.get("roomTile") == "BROKEN":
+                    broken_cells.append({"id": 1000000000 + y * width + x, "x": x, "y": height - 1 - y})
+                    cells.append(0)
+                    continue
+                value = definition.get(prop)
                 if (value is None or not re.fullmatch(r"\d+", value)
                         or int(value) not in valid_masks):
                     raise ValueError("Invalid {} at {},{}".format(prop,x,y))
                 cells.append(int(value))
             rows.append(cells)
         result[name] = rows
+    result["brokenCells"] = broken_cells
     return result
 
 
@@ -933,6 +947,11 @@ def read_room(room_id):
     }
     blocks = read_cell_objects("breakable_block", objects["breakable_block"], tools, width, height,
                                tile_width, tile_meters, faces, playable_cells)
+    if faces is not None:
+        for block in faces.pop("brokenCells"):
+            if playable_cells is not None and playable_cells[height - 1 - block["y"]][block["x"]] != "1":
+                raise ValueError(f"Breakable block needs an empty playable cell: {block['id']}")
+            blocks.append(block)
     fires = read_cell_objects("fire", objects["fire"], tools, width, height,
                               tile_width, tile_meters, faces, playable_cells)
     glass = read_cell_objects("glass", objects["glass"], tools, width, height,

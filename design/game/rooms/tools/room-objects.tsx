@@ -1,62 +1,6 @@
 <?xml version='1.0' encoding='utf-8'?>
-<tileset version="1.10" tiledversion="1.12.0" name="room-objects" tilewidth="128" tileheight="128" tilecount="35" columns="8" objectalignment="bottomleft">
+<tileset version="1.10" tiledversion="1.12.0" name="room-objects" tilewidth="128" tileheight="128" tilecount="18" columns="8" objectalignment="bottomleft">
  <grid orientation="orthogonal" width="32" height="32" />
- <tile id="0" type="collision">
-  <properties>
-   <property name="collisionMask" type="int" value="1" />
-   <property name="faces" value="top" />
-  </properties>
-  <image source="collision/1.png" width="32" height="32" />
- </tile>
- <tile id="1" type="collision">
-  <properties>
-   <property name="collisionMask" type="int" value="2" />
-   <property name="faces" value="left" />
-  </properties>
-  <image source="collision/2.png" width="32" height="32" />
- </tile>
- <tile id="2" type="collision">
-  <properties>
-   <property name="collisionMask" type="int" value="3" />
-   <property name="faces" value="top,left" />
-  </properties>
-  <image source="collision/3.png" width="32" height="32" />
- </tile>
- <tile id="3" type="collision">
-  <properties>
-   <property name="collisionMask" type="int" value="4" />
-   <property name="faces" value="right" />
-  </properties>
-  <image source="collision/4.png" width="32" height="32" />
- </tile>
- <tile id="4" type="collision">
-  <properties>
-   <property name="collisionMask" type="int" value="5" />
-   <property name="faces" value="top,right" />
-  </properties>
-  <image source="collision/5.png" width="32" height="32" />
- </tile>
- <tile id="5" type="collision">
-  <properties>
-   <property name="collisionMask" type="int" value="6" />
-   <property name="faces" value="right,left" />
-  </properties>
-  <image source="collision/6.png" width="32" height="32" />
- </tile>
- <tile id="6" type="collision">
-  <properties>
-   <property name="collisionMask" type="int" value="7" />
-   <property name="faces" value="top,right,left" />
-  </properties>
-  <image source="collision/7.png" width="32" height="32" />
- </tile>
- <tile id="7" type="collision">
-  <properties>
-   <property name="collisionMask" value="15" type="int" />
-   <property name="faces" value="solid" />
-  </properties>
-  <image source="collision/solid.png" width="32" height="32" />
- </tile>
  <tile id="8" type="door">
   <properties>
    <property name="kind" value="door" />
@@ -150,68 +94,6 @@
    <property name="bubbleType" value="EMPTY" />
   </properties>
   <image source="bubbles/emitter_e.svg" width="32" height="64" />
- </tile>
- <tile id="24" type="breakable_block">
-  <properties>
-   <property name="kind" value="breakable_block" />
-  </properties>
-  <image source="breakable_block.png" width="32" height="32" />
- </tile>
- <tile id="21" type="collision">
-  <properties>
-   <property name="collisionMask" type="int" value="17" />
-   <property name="faces" value="top" />
-  </properties>
-  <image source="collision/soft_top.png" width="32" height="32" />
- </tile>
- <tile id="22" type="collision">
-  <properties>
-   <property name="collisionMask" type="int" value="18" />
-   <property name="faces" value="left" />
-  </properties>
-  <image source="collision/soft_left.png" width="32" height="32" />
- </tile>
- <tile id="23" type="collision">
-  <properties>
-   <property name="collisionMask" type="int" value="19" />
-   <property name="faces" value="top,left" />
-  </properties>
-  <image source="collision/soft_top_left.png" width="32" height="32" />
- </tile>
- <tile id="25" type="collision">
-  <properties>
-   <property name="collisionMask" type="int" value="20" />
-   <property name="faces" value="right" />
-  </properties>
-  <image source="collision/soft_right.png" width="32" height="32" />
- </tile>
- <tile id="26" type="collision">
-  <properties>
-   <property name="collisionMask" type="int" value="21" />
-   <property name="faces" value="top,right" />
-  </properties>
-  <image source="collision/soft_top_right.png" width="32" height="32" />
- </tile>
- <tile id="27" type="collision">
-  <properties>
-   <property name="collisionMask" type="int" value="22" />
-   <property name="faces" value="right,left" />
-  </properties>
-  <image source="collision/soft_right_left.png" width="32" height="32" />
- </tile>
- <tile id="28" type="collision">
-  <properties>
-   <property name="collisionMask" type="int" value="23" />
-   <property name="faces" value="top,right,left" />
-  </properties>
-  <image source="collision/soft_top_right_left.png" width="32" height="32" />
- </tile>
- <tile id="29" type="collision">
-  <properties>
-   <property name="collisionMask" type="int" value="31" />
-   <property name="faces" value="solid" />
-  </properties>
-  <image source="collision/soft_solid.png" width="32" height="32" />
  </tile>
  <tile id="30" type="fire">
   <properties>
