@@ -19,8 +19,7 @@
   "frameTags": [
   ],
   "layers": [
-   { "name": "Layer 1 Copy", "opacity": 255, "blendMode": "normal" },
-   { "name": "tiles_v2", "opacity": 255, "blendMode": "normal" }
+   { "name": "tiles_v2 Copy", "opacity": 255, "blendMode": "normal" }
   ],
   "slices": [
   ]
