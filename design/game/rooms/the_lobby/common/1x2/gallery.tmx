@@ -98,8 +98,8 @@
  <objectgroup id="8" name="objects">
   <object id="28" type="attractor" gid="188" x="160" y="448" width="128" height="128" />
   <object id="37" type="attractor" gid="188" x="544" y="448" width="128" height="128" />
-  <object id="35" name="E0" type="portal" x="96" y="576" width="64" height="64" />
-  <object id="36" name="E0" type="portal" x="672" y="448" width="64" height="64" />
+  <object id="35" name="E0" type="portal" gid="206" x="96" y="640" width="64" height="64" />
+  <object id="36" name="E0" type="portal" gid="206" x="672" y="512" width="64" height="64" />
   <object id="41" name="Bubble_Empty_North" type="bubbleEmitter" x="224" y="768" gid="189" width="64" height="32">
    </object>
   <object id="42" name="Bubble_Empty_North" type="bubbleEmitter" x="544" y="768" gid="189" width="64" height="32">
@@ -108,8 +108,8 @@
   <object id="30" name="E0" type="door" x="736" y="672" gid="186" width="32" height="128" />
   <object id="31" name="W1" type="door" x="0" y="384" gid="185" width="32" height="128" />
   <object id="32" name="E1" type="door" x="736" y="384" gid="187" width="32" height="128" />
-  <object id="33" name="N0" type="door" x="288" y="256" width="128" height="128" gid="180" />
-  <object id="34" name="S0" type="door" x="320" y="768" width="128" height="128" gid="182" />
+  <object id="33" name="N0" type="door" x="320" y="256" width="64" height="64" gid="180" />
+  <object id="34" name="S0" type="door" x="352" y="768" width="64" height="64" gid="182" />
  </objectgroup>
  <group id="47" name="fg_props" />
 </map>

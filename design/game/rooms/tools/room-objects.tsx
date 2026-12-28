@@ -1,5 +1,5 @@
 <?xml version='1.0' encoding='utf-8'?>
-<tileset version="1.10" tiledversion="1.12.0" name="room-objects" tilewidth="128" tileheight="128" tilecount="34" columns="8" objectalignment="bottomleft">
+<tileset version="1.10" tiledversion="1.12.0" name="room-objects" tilewidth="128" tileheight="128" tilecount="35" columns="8" objectalignment="bottomleft">
  <grid orientation="orthogonal" width="32" height="32" />
  <tile id="0" type="collision">
   <properties>
@@ -62,28 +62,28 @@
    <property name="kind" value="door" />
    <property name="slot" value="N0" />
   </properties>
-  <image source="doors/n0.svg" width="128" height="128" />
+  <image source="doors/n0.svg" width="64" height="64" />
  </tile>
  <tile id="9" type="door">
   <properties>
    <property name="kind" value="door" />
    <property name="slot" value="N1" />
   </properties>
-  <image source="doors/n1.svg" width="128" height="128" />
+  <image source="doors/n1.svg" width="64" height="64" />
  </tile>
  <tile id="10" type="door">
   <properties>
    <property name="kind" value="door" />
    <property name="slot" value="S0" />
   </properties>
-  <image source="doors/s0.svg" width="128" height="128" />
+  <image source="doors/s0.svg" width="64" height="64" />
  </tile>
  <tile id="11" type="door">
   <properties>
    <property name="kind" value="door" />
    <property name="slot" value="S1" />
   </properties>
-  <image source="doors/s1.svg" width="128" height="128" />
+  <image source="doors/s1.svg" width="64" height="64" />
  </tile>
  <tile id="12" type="door">
   <properties>
@@ -239,5 +239,11 @@
    <property name="pattern" value="TWO_SAFE" />
   </properties>
   <image source="electric_panel.png" width="32" height="32" />
+ </tile>
+ <tile id="34" type="portal">
+  <properties>
+   <property name="kind" value="portal" />
+  </properties>
+  <image source="portals/e0.svg" width="64" height="64" />
  </tile>
 </tileset>

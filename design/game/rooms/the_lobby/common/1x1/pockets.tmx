@@ -62,7 +62,7 @@
  <objectgroup id="6" name="objects">
   <object id="11" name="W0" type="door" x="0" y="384" gid="184" width="32" height="128" />
   <object id="12" name="E0" type="door" x="736" y="384" gid="186" width="32" height="128" />
-  <object id="13" name="S0" type="door" x="192" y="384" width="128" height="128" gid="182" />
+  <object id="13" name="S0" type="door" x="224" y="384" width="64" height="64" gid="182" />
  </objectgroup>
  <group id="18" name="fg_props" />
 </map>

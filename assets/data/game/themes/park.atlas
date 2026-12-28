@@ -85,6 +85,20 @@ size: 512,128
 format: RGBA8888
 filter: Nearest,Nearest
 repeat: none
+ENV_PORTAL_1
+  rotate: false
+  xy: 160, 64
+  size: 64, 64
+  orig: 64, 64
+  offset: 0, 0
+  index: 0
+ENV_PORTAL_0
+  rotate: false
+  xy: 160, 0
+  size: 64, 64
+  orig: 64, 64
+  offset: 0, 0
+  index: 0
 ENV_DOOR_SIDE_OPEN
   rotate: false
   xy: 0, 0
@@ -101,16 +115,16 @@ ENV_DOOR_SIDE_CLOSED
   index: 0
 ENV_DOOR_FRONT_OPEN
   rotate: false
-  xy: 256, 0
-  size: 128, 128
-  orig: 128, 128
+  xy: 96, 0
+  size: 64, 64
+  orig: 64, 64
   offset: 0, 0
   index: 0
 ENV_DOOR_FRONT_CLOSED
   rotate: false
-  xy: 384, 0
-  size: 128, 128
-  orig: 128, 128
+  xy: 96, 64
+  size: 64, 64
+  orig: 64, 64
   offset: 0, 0
   index: 0
 

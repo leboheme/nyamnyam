@@ -22,13 +22,17 @@
    { "name": "env_door_side_open", "opacity": 255, "blendMode": "normal" },
    { "name": "env_door_side_closed", "opacity": 255, "blendMode": "normal" },
    { "name": "env_door_front_open", "opacity": 255, "blendMode": "normal" },
-   { "name": "env_door_front_closed", "opacity": 255, "blendMode": "normal" }
+   { "name": "env_door_front_closed", "opacity": 255, "blendMode": "normal" },
+   { "name": "portal_0", "opacity": 255, "blendMode": "normal" },
+   { "name": "portal_1", "opacity": 255, "blendMode": "normal" }
   ],
   "slices": [
+   { "name": "env_portal_1", "keys": [{ "frame": 0, "bounds": {"x": 160, "y": 64, "w": 64, "h": 64 } }] },
+   { "name": "env_portal_0", "keys": [{ "frame": 0, "bounds": {"x": 160, "y": 0, "w": 64, "h": 64 } }] },
    { "name": "env_door_side_open", "keys": [{ "frame": 0, "bounds": {"x": 0, "y": 0, "w": 48, "h": 128 } }] },
    { "name": "env_door_side_closed", "keys": [{ "frame": 0, "bounds": {"x": 48, "y": 0, "w": 48, "h": 128 } }] },
-   { "name": "env_door_front_open", "keys": [{ "frame": 0, "bounds": {"x": 256, "y": 0, "w": 128, "h": 128 } }] },
-   { "name": "env_door_front_closed", "keys": [{ "frame": 0, "bounds": {"x": 384, "y": 0, "w": 128, "h": 128 } }] }
+   { "name": "env_door_front_open", "keys": [{ "frame": 0, "bounds": {"x": 96, "y": 0, "w": 64, "h": 64 } }] },
+   { "name": "env_door_front_closed", "keys": [{ "frame": 0, "bounds": {"x": 96, "y": 64, "w": 64, "h": 64 } }] }
   ]
  }
 }

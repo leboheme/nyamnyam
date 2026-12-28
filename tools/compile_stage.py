@@ -220,8 +220,8 @@ def read_connectors(map_root, footprint, width, height, tile_size, rows, playabl
         footprint = [{"x": 0, "y": module} for module in range(height // module_height)]
     slots = connector_slots(footprint)
     lateral_height = round(2 / tile_meters) if area_room else 3
-    front_width = round(2 / tile_meters) if area_room else 2
-    front_height = round(2 / tile_meters) if area_room else 2 if standalone_room else 3
+    front_width = 2 if area_room else 2
+    front_height = 2 if area_room else 2 if standalone_room else 3
     def door_module(col, row):
         if standalone_room:
             return 0, (height - 1 - row) // module_height
@@ -238,8 +238,8 @@ def read_connectors(map_root, footprint, width, height, tile_size, rows, playabl
             if name in doors:
                 raise ValueError("Duplicate connector " + name)
             lateral = name.startswith(("W", "E"))
-            x, y, w, h = tile_object_rect(obj, tool, "door", tile_size if lateral else 4 * tile_size,
-                                           4 * tile_size, tile_size)
+            x, y, w, h = tile_object_rect(obj, tool, "door", tile_size if lateral else 2 * tile_size,
+                                           (4 if lateral else 2) * tile_size, tile_size)
             if lateral:
                 doors[name] = (x + (w if name.startswith("E") else 0), y, 0, h)
             else:
@@ -361,7 +361,7 @@ def read_room_objects(map_root, source_path):
             kind = obj.get("type", obj.get("class", ""))
             if obj.get("gid") is not None:
                 tool = tool_tiles.get(int(obj.get("gid")) & GID_MASK, {})
-                if tool.get("kind") in ("breakable_block", "door", "bubbleEmitter", "fire", "glass", "electric_panel"):
+                if tool.get("kind") in ("breakable_block", "door", "bubbleEmitter", "fire", "glass", "electric_panel", "portal"):
                     kind = tool["kind"]
             if kind not in objects:
                 raise ValueError(f"Unknown class {kind!r} in objects for object ID {obj.get('id')}")
@@ -411,14 +411,18 @@ def read_cell_objects(kind, objects, tools, width, height, tile_size, tile_meter
     return result
 
 
-def read_portals(objects, width, height, tile_size, tile_meters=1):
+def read_portals(objects, width, height, tile_size, tile_meters=1, tools=None):
     result = []
     pairs = {}
     size = max(32, round(tile_size / tile_meters))
     for obj in objects:
         name = obj.get("name", "")
-        if (obj.get("type", obj.get("class")) != "portal"
-                or obj.get("gid") is not None or float(obj.get("rotation", "0")) != 0
+        is_tile = obj.get("gid") is not None
+        if is_tile:
+            tool = (tools or {}).get(int(obj.get("gid")) & GID_MASK, {})
+            tile_object_rect(obj, tool, "portal", size, size, tile_size)
+        if ((not is_tile and obj.get("type", obj.get("class")) != "portal")
+                or float(obj.get("rotation", "0")) != 0
                 or any(obj.find(shape) is not None for shape in ("polyline", "ellipse", "point", "polygon"))
                 or any(float(obj.get(key, "0")) != size for key in ("width", "height"))):
             raise ValueError("Portal must be an unrotated square of the required size: " + name)
@@ -429,7 +433,7 @@ def read_portals(objects, width, height, tile_size, tile_meters=1):
         pair = pair_number.lstrip("0") or "0"
         direction = {"N": "UP", "S": "DOWN", "E": "RIGHT", "W": "LEFT"}[side]
         x = float(obj.get("x", "0"))
-        y = height * tile_size - float(obj.get("y", "0")) - size
+        y = height * tile_size - float(obj.get("y", "0")) - (0 if is_tile else size)
         if (any(not math.isfinite(v) or abs(v / tile_size - round(v / tile_size)) > 0.001 for v in (x, y))
                 or x < 0 or y < 0 or x + size > width * tile_size or y + size > height * tile_size):
             raise ValueError("Portal must fit and align to the room grid: " + name)
@@ -824,7 +828,7 @@ def validate_room_object_clearance(objects, tools, connectors, blocks, faces, pl
         col, bottom, w, h = (round(door[key] / tile_size) for key in ("x", "y", "width", "height"))
         row = height - bottom - h
         # The upper row belongs to the door frame and may overlap terrain.
-        access_rows = range(row + 1, row + h)
+        access_rows = range(row + 1, row + h) if slot[0] in "EW" else range(row, row + h)
         if slot[0] in "EW":
             west = slot[0] == "W"
             preview = col if west else col - 1
@@ -929,7 +933,7 @@ def read_room(room_id):
         "cells": rows,
         "layoutDefinitions": read_content_layouts(root, width, height, tile_width, tile_height, source),
         "attractors": read_attractors(objects["attractor"], root, width, height, tile_width, tile_height, source),
-        "portals": read_portals(objects["portal"], width, height, tile_width, tile_meters),
+        "portals": read_portals(objects["portal"], width, height, tile_width, tile_meters, tools),
         "bubbleEmitters": read_bubble_emitters(objects["bubbleEmitter"], width, height, tile_width, tile_meters, tools),
     }
     blocks = read_cell_objects("breakable_block", objects["breakable_block"], tools, width, height,

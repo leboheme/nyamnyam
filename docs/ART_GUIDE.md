@@ -202,7 +202,7 @@ Después de editar burbujas o cautivos, seguir el [flujo de exportación](../REA
 ### Puertas peatonales
 
 El diseño y las fuentes actuales están en [marco y puertas del Park](#marco-modular-y-puertas-del-park).
-Las cuatro puertas de Park están en `doors.png`, con sus regiones en `park.atlas`. La lateral E refleja horizontalmente la fuente W. La frontal es una primera propuesta que debe revisarse jugando.
+Las puertas y portales de Park están en `doors.png`, con sus regiones en `park.atlas`. La lateral E refleja horizontalmente la fuente W. La frontal es una primera propuesta que debe revisarse jugando.
 
 El terreno actual usa los temas de tiles por capas descritos arriba. El catálogo
 industrial anterior y sus paneles iniciales se han retirado de las fuentes y del
@@ -289,9 +289,9 @@ oculta la guía tras la persiana. No lleva luz bajo el dintel, estrellas ni halo
 exterior. La fuente previa a la familia A está en `files/backups/doors-before-front-a.aseprite`.
 
 La fuente [doors.aseprite](../design/art/tilesets/park/doors.aseprite) conserva
-cuatro piezas visibles en un lienzo de 512×128 px con un fotograma sin tags.
+seis piezas visibles en un lienzo de 512×128 px con un fotograma sin tags.
 Los slices `env_door_side_open` y `env_door_side_closed` miden 48×128 px.
-Los slices `env_door_front_open` y `env_door_front_closed` miden 128×128 px. El dintel lateral se
+Los slices `env_door_front_open` y `env_door_front_closed` miden 64×64 px, al igual que `env_portal_0` y `env_portal_1`. El dintel lateral se
 adapta a 16 px y el paso llega hasta abajo, sin escalón. Las jambas y el dintel
 frontales conservan bandas de 16 px. La referencia lateral actual y sus recortes
 están en `design/art/references/environment/doors/reference/park-doors-a-source.png`

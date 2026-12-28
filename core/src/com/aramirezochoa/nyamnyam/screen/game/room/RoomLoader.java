@@ -411,8 +411,8 @@ public class RoomLoader {
             boolean areaRoom = config.width * config.tileMeters == Constant.AREA_ROOM_TILES_WIDTH * Constant.TILE_SIZE
                     && config.tileSize / config.tileMeters == Constant.WORLD_PIXELS_PER_METER;
             boolean compactFrontDoor = config.width == 26 || config.width == 30;
-            float expectedWidth = (lateral ? 0 : 2) * config.tileSize / config.tileMeters;
-            float expectedHeight = (areaRoom ? 2
+            float expectedWidth = (lateral ? 0 : areaRoom ? 1 : 2) * config.tileSize / config.tileMeters;
+            float expectedHeight = (areaRoom ? (lateral ? 2 : 1)
                     : !lateral && compactFrontDoor ? 2 : 3) * config.tileSize / config.tileMeters;
             if (!Float.isFinite(connector.x) || !Float.isFinite(connector.y)
                     || !Float.isFinite(connector.width) || !Float.isFinite(connector.height)

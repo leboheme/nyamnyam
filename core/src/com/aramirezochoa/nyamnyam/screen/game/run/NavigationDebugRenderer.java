@@ -4,7 +4,6 @@ import com.aramirezochoa.nyamnyam.screen.game.room.RoomBubbleEmitter;
 import com.aramirezochoa.nyamnyam.screen.game.room.RoomConnector;
 import com.aramirezochoa.nyamnyam.screen.game.room.RoomInstance;
 import com.aramirezochoa.nyamnyam.screen.game.room.RoomLedge;
-import com.aramirezochoa.nyamnyam.screen.game.room.RoomPortal;
 import com.aramirezochoa.nyamnyam.screen.game.room.terrain.RoomPlatformMap;
 import com.aramirezochoa.nyamnyam.screen.game.run.actor.DirectionType;
 import com.aramirezochoa.nyamnyam.screen.game.run.actor.VisionField;
@@ -69,7 +68,7 @@ final class NavigationDebugRenderer {
     }
 
     void renderPortals(RoomInstance room, Matrix4 projection) {
-        if (room.getPortals().size == 0 && room.getBubbleEmitters().size == 0) return;
+        if (room.getBubbleEmitters().size == 0) return;
         renderer.setProjectionMatrix(projection);
         renderer.begin(ShapeRenderer.ShapeType.Line);
         renderer.setColor(0.15f, 0.4f, 1f, 1f);
@@ -83,19 +82,6 @@ final class NavigationDebugRenderer {
             renderer.line(cx, cy, cx + dx * 0.5f, cy + dy * 0.5f);
             renderer.line(cx + dx * 0.5f, cy + dy * 0.5f, cx + dx * 0.25f + dy * 0.1875f, cy + dy * 0.25f - dx * 0.1875f);
             renderer.line(cx + dx * 0.5f, cy + dy * 0.5f, cx + dx * 0.25f - dy * 0.1875f, cy + dy * 0.25f + dx * 0.1875f);
-        }
-        for (RoomPortal portal : room.getPortals()) {
-            if (portal.getDestination() == null) continue;
-            if (room.getPortals().indexOf(portal, true) % 2 == 0) renderer.setColor(1f, 0.55f, 0.15f, 1f);
-            else renderer.setColor(0.2f, 0.85f, 1f, 1f);
-            float x = portal.getX(), y = portal.getY();
-            float size = portal.getLength();
-            renderer.rect(x, y, size, size);
-            float cx = x + size / 2f, cy = y + size / 2f;
-            int dx = portal.getDirection().x, dy = portal.getDirection().y;
-            renderer.line(cx - dx * 0.3125f, cy - dy * 0.3125f, cx + dx * 0.3125f, cy + dy * 0.3125f);
-            renderer.line(cx + dx * 0.3125f, cy + dy * 0.3125f, cx + dy * 0.1875f, cy - dx * 0.1875f);
-            renderer.line(cx + dx * 0.3125f, cy + dy * 0.3125f, cx - dy * 0.1875f, cy + dx * 0.1875f);
         }
         renderer.end();
     }

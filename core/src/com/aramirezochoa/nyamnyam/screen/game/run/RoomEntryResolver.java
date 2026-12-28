@@ -51,7 +51,7 @@ public final class RoomEntryResolver {
         }
         if (connector.getWidth() > 0) {
             float x = left + (connector.getWidth() - width) / 2f;
-            if (width <= connector.getWidth() - tile && height <= connector.getHeight() - tile / 2f
+            if (width <= connector.getWidth() && height <= connector.getHeight()
                     && world.containsBounds(x, bottom, width, height)
                     && avoidsSolid(world, x, bottom, width, height)) return new Vector2(x, bottom);
         }
