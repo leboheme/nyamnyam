@@ -8,7 +8,7 @@ import com.aramirezochoa.nyamnyam.screen.game.run.runtime.AirRecoveryComponent;
 final class RedFlySwarmMember implements ActorComponent {
     private final RedFlySwarm swarm;
     private final Actor member;
-    private final AirRecoveryComponent recovery = new AirRecoveryComponent(false);
+    private final AirRecoveryComponent recovery = new AirRecoveryComponent();
 
     RedFlySwarmMember(RedFlySwarm swarm, Actor member) {
         this.swarm = swarm;

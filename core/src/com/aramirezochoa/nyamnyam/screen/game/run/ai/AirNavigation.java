@@ -37,7 +37,6 @@ public final class AirNavigation {
 
     private final OpenTileGraph graph;
     private final CollisionWorld clearance;
-    private final CollisionWorld physicalClearance;
     private final Map<Actor, Pursuit> pursuits = new WeakHashMap<>();
     private final Vector2 lastTarget = new Vector2();
     private final int[] distance, next, queue;
@@ -46,8 +45,7 @@ public final class AirNavigation {
 
     public AirNavigation(CollisionWorld terrain, OpenTileGraph graph) {
         this.graph = graph;
-        clearance = TerrainCollisionProfile.FULL_CELL.view(terrain);
-        physicalClearance = terrain;
+        clearance = TerrainCollisionProfile.SOLID_ONLY.view(terrain);
         distance = new int[graph.size()];
         next = new int[graph.size()];
         queue = new int[graph.size()];
@@ -214,7 +212,7 @@ public final class AirNavigation {
         return TerrainQueries.isAreaClear(clearance, body.x, body.y, body.width, body.height);
     }
 
-    /** Finds a graph point the body fits, optionally requiring travel through the original faces. */
+    /** Finds a graph point the body fits, optionally requiring a clear flight path. */
     public boolean findRecoveryPoint(Rectangle body, boolean requireTravel, Vector2 output) {
         graph.refresh();
         BodySize size = new BodySize(body.width, body.height);
@@ -226,7 +224,7 @@ public final class AirNavigation {
             float dx = x - fromX, dy = y - fromY;
             float distance = dx * dx + dy * dy;
             if (distance >= best || !canOccupy(size, x, y)) continue;
-            if (requireTravel && !TerrainQueries.canTravel(physicalClearance, body.x, body.y, body.width, body.height, dx, dy)) continue;
+            if (requireTravel && !TerrainQueries.canTravel(clearance, body.x, body.y, body.width, body.height, dx, dy)) continue;
             best = distance;
             output.set(x, y);
         }

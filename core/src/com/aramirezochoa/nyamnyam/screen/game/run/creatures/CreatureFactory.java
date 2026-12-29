@@ -62,9 +62,9 @@ public final class CreatureFactory {
                 addContactDamage(actor, BOOF_CONTACT_DAMAGE_HALVES);
             }
             case FLY_BLACK, FLY_GREEN, FLY_RED -> {
-                actor.getCollision().terrainProfile = TerrainCollisionProfile.FULL_CELL;
+                actor.getCollision().terrainProfile = TerrainCollisionProfile.SOLID_ONLY;
                 if (type != CreatureType.FLY_RED) {
-                    actor.addComponent(new AirRecoveryComponent(type != CreatureType.FLY_BLACK));
+                    actor.addComponent(new AirRecoveryComponent());
                 }
                 actor.addComponent(Hurtboxes.body());
                 actor.getIntentComponent().getIntent().facing = facing;

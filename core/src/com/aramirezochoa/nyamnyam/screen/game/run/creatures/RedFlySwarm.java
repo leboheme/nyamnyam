@@ -42,7 +42,7 @@ final class RedFlySwarm {
         }
         for (Actor member : members) {
             member.getCollision().terrainProfile = member == leader
-                    ? TerrainCollisionProfile.FULL_CELL : TerrainCollisionProfile.ROOM_BOUNDS;
+                    ? TerrainCollisionProfile.SOLID_ONLY : TerrainCollisionProfile.ROOM_BOUNDS;
         }
     }
 

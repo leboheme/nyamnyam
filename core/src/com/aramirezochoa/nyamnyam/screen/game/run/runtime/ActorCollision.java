@@ -9,17 +9,10 @@ public final class ActorCollision {
     public final Rectangle bounds = new Rectangle();
     public RoomMaterial material = RoomMaterial.DEFAULT;
     public TerrainCollisionProfile terrainProfile = TerrainCollisionProfile.FACES;
-    boolean recoveringTerrain;
     public CollisionLayer layer = CollisionLayer.NONE;
     public boolean active = true;
     public boolean displaceable;
     public boolean terrainOnly;
-
-    public boolean isRecoveringTerrain() { return recoveringTerrain; }
-
-    TerrainCollisionProfile movementTerrainProfile() {
-        return recoveringTerrain ? TerrainCollisionProfile.FACES : terrainProfile;
-    }
 
     public boolean participatesInActorContacts() {
         return active && !terrainOnly;

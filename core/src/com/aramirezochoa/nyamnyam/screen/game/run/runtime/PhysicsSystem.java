@@ -50,7 +50,7 @@ public final class PhysicsSystem {
     RoomInstance room() { return collisionWorld.getRoom(); }
 
     private CollisionWorld terrainFor(Actor actor) {
-        return terrainViews.get(actor.getCollision().movementTerrainProfile());
+        return terrainViews.get(actor.getCollision().terrainProfile);
     }
 
     public void update(float deltaTime) {
