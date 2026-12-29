@@ -164,6 +164,7 @@ public final class PrototypeBalance {
     public static final float NYAM_SHOT_FORWARD_FRACTION = 0.8f;
 
     public static final float NYAM_SHOT_FACING_GRACE_SECONDS = 1f;
+    public static final float NYAM_SHOT_DIAGONAL_GRACE_SECONDS = 0.06f;
 
     public static final float NYAM_BEAM_MIN_RANGE_METERS = 2f;
     public static final float NYAM_BEAM_BASE_SPEED = 7f;

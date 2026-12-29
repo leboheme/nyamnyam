@@ -36,7 +36,8 @@ public final class PlayerController implements ActorController<Actor> {
     private void updateFacing(float deltaTime, PlayerInput input) {
         if (input.shotAimHeld) {
             shotFacingGrace = NYAM_SHOT_FACING_GRACE_SECONDS;
-            if (input.shotDirection != null) intent.facing = input.shotDirection;
+            if (input.shotDirection != null && input.shotDirection.x != 0)
+                intent.facing = input.shotDirection.x < 0 ? DirectionType.LEFT : DirectionType.RIGHT;
             return;
         }
         shotFacingGrace = Math.max(0, shotFacingGrace - deltaTime);

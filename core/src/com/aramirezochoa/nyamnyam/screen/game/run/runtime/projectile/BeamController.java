@@ -6,6 +6,7 @@ import com.aramirezochoa.nyamnyam.screen.game.room.TerrainCollisionProfile;
 import com.aramirezochoa.nyamnyam.screen.game.run.BubbleTerrain;
 import com.aramirezochoa.nyamnyam.screen.game.run.actor.ActorController;
 import com.aramirezochoa.nyamnyam.screen.game.run.actor.DirectionType;
+import com.aramirezochoa.nyamnyam.screen.game.run.actor.ShotDirection;
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.Actor;
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.ActorWorld;
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.AttackComponent;
@@ -26,7 +27,7 @@ public final class BeamController implements ActorController<Actor> {
     private final BubbleTerrain terrain;
     private final TextureAtlas atlas;
     private final MediaManager media;
-    private final int direction;
+    private final ShotDirection direction;
     private final float range;
     private final float speed;
     private final BeamRenderer renderer;
@@ -40,7 +41,7 @@ public final class BeamController implements ActorController<Actor> {
     private float explosionTime;
 
     public BeamController(ActorWorld world, BubbleTerrain terrain,
-                          TextureAtlas atlas, MediaManager media, int direction,
+                          TextureAtlas atlas, MediaManager media, ShotDirection direction,
                           float range, float speed, BeamRenderer renderer) {
         this.world = world;
         this.terrain = terrain;
@@ -56,7 +57,7 @@ public final class BeamController implements ActorController<Actor> {
         this.actor = actor;
         projectile = actor.getComponent(ProjectileComponent.class);
         contact = actor.addComponent(new AttackComponent());
-        contact.activateProjectile(direction < 0 ? DirectionType.LEFT : DirectionType.RIGHT);
+        contact.activateProjectile(direction.x < 0 ? DirectionType.LEFT : DirectionType.RIGHT);
         if (!terrain.canOccupy(actor.getTransform().position.x, actor.getTransform().position.y,
                 actor.getTransform().size.x, actor.getTransform().size.y)) explode();
     }
@@ -75,20 +76,23 @@ public final class BeamController implements ActorController<Actor> {
         }
 
         float remaining = Math.max(0, range - projectile.getTravelledDistance());
-        float dx = direction * Math.min(remaining, speed * deltaTime);
-        int steps = Math.max(1, (int) Math.ceil(Math.abs(dx) / ROOM_PHYSICS_MAX_MOVEMENT_STEP));
-        float stepX = dx / steps;
+        float distance = Math.min(remaining, speed * deltaTime);
+        int steps = Math.max(1, (int) Math.ceil(distance / ROOM_PHYSICS_MAX_MOVEMENT_STEP));
+        float stepX = direction.x * distance / steps, stepY = direction.y * distance / steps;
         for (int i = 0; i < steps; i++) {
             if (contactTarget()) return;
             Rectangle bounds = actor.getCollision().bounds;
             float edgeX = stepX > 0 ? bounds.x + bounds.width - BEAM_TERRAIN_PROBE_WIDTH : bounds.x;
-            if (!terrain.canTravel(edgeX, bounds.y, BEAM_TERRAIN_PROBE_WIDTH, bounds.height, stepX, 0)) {
+            boolean clear = stepY == 0
+                    ? terrain.canTravel(edgeX, bounds.y, BEAM_TERRAIN_PROBE_WIDTH, bounds.height, stepX, 0)
+                    : terrain.canTravel(bounds.x, bounds.y, bounds.width, bounds.height, stepX, stepY);
+            if (!clear) {
                 startTransform();
                 return;
             }
-            actor.getTransform().position.add(stepX, 0);
+            actor.getTransform().position.add(stepX, stepY);
             actor.syncCollisionBounds();
-            projectile.advance(Math.abs(stepX), deltaTime / steps);
+            projectile.advance(distance / steps, deltaTime / steps);
             if (contactTarget()) return;
             if (projectile.getTravelledDistance() >= range - 0.0001f) {
                 startTransform();

@@ -33,7 +33,7 @@ En las consultas `sense` de las criaturas, Luck añade `0,10 × (1 − Luck)` a 
 
 ### Ataque principal
 
-Nyam dispara el Beam en la dirección del ataque. Mantener el control repite el disparo.
+Nyam dispara el Beam en una de ocho direcciones, independientemente de su movimiento. Mantener el control repite el disparo; la velocidad y el alcance son iguales en las diagonales.
 
 | Magnitud | Regla | Con los stats iniciales |
 | --- | --- | --- |

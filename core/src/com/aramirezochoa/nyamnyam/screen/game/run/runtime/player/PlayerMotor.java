@@ -42,7 +42,6 @@ public final class PlayerMotor implements Rebound {
     private RoomInstance edgeJumpRoom;
     private RoomInstance.AirJumpSupport recentEdgeSupport;
     private float edgeJumpBuffer, edgeJumpCoyote;
-    private boolean dropJumpHeld;
 
     PlayerMotor(MediaManager media) {
         this.media = media;
@@ -84,17 +83,15 @@ public final class PlayerMotor implements Rebound {
         }
         edgeJumpRoom = room;
         if (grounded) airJumpReady = true;
-        if (!intent.jump) dropJumpHeld = false;
         updatePosture(actor, motion.grounded && intent.crouch && !intent.jump);
-        if (intent.crouch && intent.jump && !jumpHeld && actor.tryDropThroughPlatform()) {
-            dropJumpHeld = true;
+        if (RoomSimulationContext.currentPlayerInput().drop && actor.tryDropThroughPlatform()) {
             airJumpReady = false;
-        } else if (!crouched && intent.jump && !dropJumpHeld) {
+        } else if (!crouched && intent.jump) {
             if (motion.grounded) {
                 jump(motion, GROUND_JUMP_SPEED);
             }
         }
-        if (!grounded && !crouched && airJumpReady && !dropJumpHeld) {
+        if (!grounded && !crouched && airJumpReady) {
             updateEdgeJump(deltaTime, room, actor, intent);
         }
 

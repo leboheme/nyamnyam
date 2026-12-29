@@ -349,20 +349,19 @@ El HUD muestra el sprite `SODA_HUD` y la cantidad de refrescos debajo de los die
 | Acción | Teclado |
 | --- | --- |
 | Moverse | A / D |
-| Agacharse | S (mantener) |
-| Interactuar con puertas frontales y portales | W |
+| Agacharse | Shift izquierdo (mantener) |
+| Interactuar con puertas frontales y portales | W (tiene prioridad sobre el salto) |
 | Colocar un refresco | E (pulsar) |
-| Saltar y rebotar | ↑ |
-| Bajar por una plataforma fina | S (mantener) + ↑ (pulsar) |
-| Disparar a la izquierda | ← (mantener para repetir) |
-| Disparar a la derecha | → (mantener para repetir) |
+| Saltar y rebotar | W |
+| Bajar por una plataforma fina | S (pulsar) |
+| Apuntar y disparar | Flechas; combinar dos para diagonales (mantener para repetir) |
 | Ampliar el minimapa al centro de la pantalla | TAB (mantener) |
 | Overlay de terreno, percepción y cajas de actores | F10 |
 | Tramos caminables y proyecciones de subida por perfil de 0,5, 1, 2 y 3 m, grafo aéreo y apagado | F11 (cíclico) |
 
 Durante la partida, TAB se reserva al mapa y no alterna pantalla completa; con la consola abierta no amplía el mapa. Fuera de `GameScreen`, TAB sigue alternando pantalla completa con una pulsación nueva.
 
-Las flechas apuntan y disparan. Si se mantienen ambas, Nyam dispara en la última dirección. A/D mueven a Nyam y pueden volver a orientarlo 1 s después de soltar ambas flechas. El botón táctil de ataque dispara hacia donde mira Nyam. Las acciones de juego mantenidas se procesan por separado de las acciones puntuales del menú. `GamePad` envía las cuatro acciones táctiles de movimiento, ataque y salto a `RunRuntime`. En Desktop, `DebugConsole` ofrece `seed`, `restart`, `killall`, `destroyblocks`, `spawn`, `soda` y `stats`. `killall` pide la derrota de las criaturas activas y el estallido normal de las burbujas de la sala. `destroyblocks` dispara la reacción de destrucción de todos los bloques activos de la sala. `spawn list` muestra los IDs disponibles; `spawn 10` lanza un pickup de refresco. `soda <n>` fija la cantidad de refrescos de la run (entero no negativo, limitado por `PrototypeBalance.MAX_SODA_COUNT`) y `soda` consulta el contador. `stats` muestra los stats activos de Nyam. `stats <damage|range|cadence|power|speed> <valor>` modifica el stat durante la run y conserva el cambio al cambiar de sala. Las pruebas están en [PROTOTYPE.md](PROTOTYPE.md).
+Las flechas apuntan y disparan en ocho direcciones; las teclas opuestas se cancelan por eje y, si no queda dirección, se conserva la última. El primer disparo disponible espera hasta 60 ms para permitir añadir la segunda flecha; una diagonal dispara inmediatamente. A/D mueven a Nyam y pueden volver a orientarlo 1 s después de soltar las flechas. El botón táctil de ataque dispara hacia donde mira Nyam. Las acciones de juego mantenidas se procesan por separado de las acciones puntuales del menú. `GamePad` envía las cuatro acciones táctiles de movimiento, ataque y salto a `RunRuntime`. En Desktop, `DebugConsole` ofrece `seed`, `restart`, `killall`, `destroyblocks`, `spawn`, `soda` y `stats`. `killall` pide la derrota de las criaturas activas y el estallido normal de las burbujas de la sala. `destroyblocks` dispara la reacción de destrucción de todos los bloques activos de la sala. `spawn list` muestra los IDs disponibles; `spawn 10` lanza un pickup de refresco. `soda <n>` fija la cantidad de refrescos de la run (entero no negativo, limitado por `PrototypeBalance.MAX_SODA_COUNT`) y `soda` consulta el contador. `stats` muestra los stats activos de Nyam. `stats <damage|range|cadence|power|speed> <valor>` modifica el stat durante la run y conserva el cambio al cambiar de sala. Las pruebas están en [PROTOTYPE.md](PROTOTYPE.md).
 
 `room <nombre>` busca una pieza en todas las áreas compiladas y abre una run de una sola sala con el primer layout del catálogo. Todas sus puertas aparecen conectadas consigo mismas: al usarlas se vuelve a entrar por la misma puerta, conservando el estado de la sala. Nyam aparece inicialmente en la primera puerta con llegada válida; si no existe ninguna, usa el spawn inicial habitual. Por ejemplo, `room hoppers`. Si el nombre coincide con varias piezas, usa la ruta completa, como `room the_lobby/common/1x1/hoppers`. `restart` recarga la misma pieza y `seed <número>` vuelve al recorrido generado.
 

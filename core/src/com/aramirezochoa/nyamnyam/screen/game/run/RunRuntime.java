@@ -6,7 +6,7 @@ import com.aramirezochoa.nyamnyam.screen.game.room.RoomInstance;
 import com.aramirezochoa.nyamnyam.screen.game.room.RoomRenderer;
 import com.aramirezochoa.nyamnyam.screen.game.room.RoomTileCatalog;
 import com.aramirezochoa.nyamnyam.screen.game.room.terrain.RoomPlatformMap.Profile;
-import com.aramirezochoa.nyamnyam.screen.game.run.actor.DirectionType;
+import com.aramirezochoa.nyamnyam.screen.game.run.actor.ShotDirection;
 import com.aramirezochoa.nyamnyam.screen.game.run.actor.PlayerInput;
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.Actor;
 import com.aramirezochoa.nyamnyam.screen.game.status.GameStatus;
@@ -30,12 +30,14 @@ public class RunRuntime {
     private final PlayerInput playerInput = new PlayerInput();
     private final PlayerInput touchInput = new PlayerInput();
     private boolean actorDebug;
+    private boolean jumpBlockedByInteraction;
     private final Profile[] platformProfiles = Profile.values();
     private int platformProfileIndex = -1;
     private final BitmapFont debugResistanceFont;
 
     public RunRuntime(MediaManager mediaManager, RunState runState, GameStatus gameStatus,
                       float spawnX, float spawnY) {
+        jumpBlockedByInteraction = Gdx.input.isKeyPressed(Input.Keys.W);
         debugResistanceFont = mediaManager.get("data/game/font-14.fnt");
         placement = runState.getCurrentFloor().getCurrentPlacement();
         camera = new GameplayCamera(Constant.GAMEPLAY_VIEWPORT_WIDTH, Constant.GAMEPLAY_VIEWPORT_HEIGHT);
@@ -64,14 +66,21 @@ public class RunRuntime {
         PlayerInput input = playerInput;
         input.left = touchInput.left || keyboardEnabled && Gdx.input.isKeyPressed(Input.Keys.A);
         input.right = touchInput.right || keyboardEnabled && Gdx.input.isKeyPressed(Input.Keys.D);
-        input.crouch = keyboardEnabled && Gdx.input.isKeyPressed(Input.Keys.S);
-        input.jump = touchInput.jump || keyboardEnabled && Gdx.input.isKeyPressed(Input.Keys.UP);
+        input.crouch = keyboardEnabled && Gdx.input.isKeyPressed(Input.Keys.SHIFT_LEFT);
+        input.drop = keyboardEnabled && Gdx.input.isKeyJustPressed(Input.Keys.S);
+        boolean jumpKey = keyboardEnabled && Gdx.input.isKeyPressed(Input.Keys.W);
+        if (!jumpKey) jumpBlockedByInteraction = false;
+        if (keyboardEnabled && Gdx.input.isKeyJustPressed(Input.Keys.W))
+            jumpBlockedByInteraction = roomRuntime.interact();
+        input.jump = touchInput.jump || jumpKey && !jumpBlockedByInteraction;
         input.action = touchInput.action;
         boolean shotLeft = keyboardEnabled && Gdx.input.isKeyPressed(Input.Keys.LEFT);
         boolean shotRight = keyboardEnabled && Gdx.input.isKeyPressed(Input.Keys.RIGHT);
-        input.shotAimHeld = shotLeft || shotRight;
-        input.shotDirection = shotLeft == shotRight ? null : shotLeft ? DirectionType.LEFT : DirectionType.RIGHT;
-        if (keyboardEnabled && Gdx.input.isKeyJustPressed(Input.Keys.W)) roomRuntime.interact();
+        boolean shotUp = keyboardEnabled && Gdx.input.isKeyPressed(Input.Keys.UP);
+        boolean shotDown = keyboardEnabled && Gdx.input.isKeyPressed(Input.Keys.DOWN);
+        input.shotAimHeld = shotLeft || shotRight || shotUp || shotDown;
+        input.shotDirection = ShotDirection.fromAxes((shotRight ? 1 : 0) - (shotLeft ? 1 : 0),
+                (shotUp ? 1 : 0) - (shotDown ? 1 : 0));
         input.placeSoda = keyboardEnabled && Gdx.input.isKeyJustPressed(Input.Keys.E);
         if (!roomRuntime.getPlayer().getCollision().active) input.clear();
         roomRuntime.update(deltaTime);

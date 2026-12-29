@@ -277,12 +277,14 @@ final class RoomRuntime {
         placement.setState(dropRewards.snapshot());
     }
 
-    void interact() {
-        if (health.isDefeated() || !player.getCollision().active) return;
-        if (physicsSystem.getPortals().tryInteract(player)) return;
+    boolean interact() {
+        if (health.isDefeated() || !player.getCollision().active) return false;
+        if (physicsSystem.getPortals().tryInteract(player)) return true;
         if (navigation != null) {
             requestedFrontTransition = navigation.findFrontTransition(player.getCollision().bounds);
+            return requestedFrontTransition != null;
         }
+        return false;
     }
 
     public RoomLink findNavigationTransition() {

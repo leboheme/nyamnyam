@@ -6,13 +6,14 @@ public final class PlayerInput {
     public boolean right;
     public boolean jump;
     public boolean crouch;
+    public boolean drop;
     public boolean action;
     public boolean placeSoda;
     public boolean shotAimHeld;
-    public DirectionType shotDirection;
+    public ShotDirection shotDirection;
 
     public void clear() {
-        left = right = jump = crouch = action = placeSoda = false;
+        left = right = jump = crouch = drop = action = placeSoda = false;
         shotAimHeld = false;
         shotDirection = null;
     }
