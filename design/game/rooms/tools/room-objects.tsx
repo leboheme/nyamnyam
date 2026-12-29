@@ -57,7 +57,7 @@
   </properties>
   <image source="doors/e1.svg" width="32" height="128" />
  </tile>
- <tile id="16">
+ <tile id="16" type="attractor">
   <properties>
    <property name="kind" value="bubbleAttractor" />
   </properties>

@@ -3,6 +3,7 @@ package com.aramirezochoa.nyamnyam.screen.game.run;
 import com.aramirezochoa.nyamnyam.i18n.LanguageManager;
 import com.aramirezochoa.nyamnyam.screen.game.room.RoomAppearance;
 import com.aramirezochoa.nyamnyam.screen.game.room.RoomConfig;
+import com.aramirezochoa.nyamnyam.screen.game.room.RoomConnector;
 import com.aramirezochoa.nyamnyam.screen.game.room.RoomInstance;
 import com.aramirezochoa.nyamnyam.screen.game.room.RoomLoader;
 import com.aramirezochoa.nyamnyam.screen.game.room.RoomMaterial;
@@ -59,6 +60,10 @@ public class RunFactory {
         FloorState floor = new FloorState();
         floor.setAreaName(definition.areaName());
         floor.addRoom(path, room, 0, 0);
+        PlacedRoom placement = floor.getCurrentPlacement();
+        for (RoomConnector door : room.getConnectors()) {
+            placement.link(door.getSlot(), new RoomLink(0, door.getSlot()));
+        }
         return floor;
     }
 

@@ -120,20 +120,31 @@ public class GameScreen extends AbstractScreen {
     }
 
     private void startGeneratedRun(long seed) {
-        startRun(runFactory.createGeneratedFloor(seed));
+        startRun(runFactory.createGeneratedFloor(seed), false);
         debugRoomPath = null;
     }
 
     private String startDebugRoom(String query) {
         FloorState floor = runFactory.createDebugFloor(query);
-        startRun(floor);
+        startRun(floor, true);
         debugRoomPath = floor.getCurrentPlacement().getTemplatePath();
         return debugRoomPath;
     }
 
-    private void startRun(FloorState floor) {
-        Vector2 spawn = RoomEntryResolver.initial(floor.getCurrentPlacement(),
-                NYAM_LOGICAL_WIDTH, NYAM_LOGICAL_HEIGHT);
+    private void startRun(FloorState floor, boolean debugRoom) {
+        PlacedRoom placement = floor.getCurrentPlacement();
+        Vector2 spawn = null;
+        if (debugRoom) {
+            for (RoomConnector connector : placement.getRoom().getConnectors()) {
+                try {
+                    spawn = RoomEntryResolver.atConnector(placement, connector, NYAM_LOGICAL_WIDTH, NYAM_LOGICAL_HEIGHT);
+                    break;
+                } catch (IllegalStateException ignored) {
+                    // A room under construction may not have a usable arrival at every door yet.
+                }
+            }
+        }
+        if (spawn == null) spawn = RoomEntryResolver.initial(placement, NYAM_LOGICAL_WIDTH, NYAM_LOGICAL_HEIGHT);
         disposeRunRuntime();
         runState = new RunState();
         runState.addFloor(floor);

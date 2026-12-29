@@ -364,6 +364,8 @@ def read_room_objects(map_root, source_path):
                 tool = tool_tiles.get(int(obj.get("gid")) & GID_MASK, {})
                 if tool.get("kind") in ("breakable_block", "door", "bubbleEmitter", "fire", "glass", "electric_panel", "portal"):
                     kind = tool["kind"]
+                elif tool.get("kind") == "bubbleAttractor":
+                    kind = "attractor"
             if kind not in objects:
                 raise ValueError(f"Unknown class {kind!r} in objects for object ID {obj.get('id')}")
             objects[kind].append(obj)
