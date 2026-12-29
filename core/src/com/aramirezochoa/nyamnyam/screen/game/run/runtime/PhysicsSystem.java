@@ -299,8 +299,9 @@ public final class PhysicsSystem {
         CollisionWorld terrain = terrainFor(actor);
         float tile = terrain.getTileSize();
         float nextBottom = bounds.y + dy;
-        int firstColumn = (int) Math.floor((bounds.x + COLLISION_EPSILON) / tile);
-        int lastColumn = (int) Math.floor((bounds.x + bounds.width - COLLISION_EPSILON) / tile);
+        float right = bounds.x + bounds.width;
+        int firstColumn = (int) Math.floor(bounds.x / tile);
+        int lastColumn = (int) Math.floor(right / tile);
         int firstRow = Math.max(0, (int) Math.floor(nextBottom / tile) - 1);
         int lastRow = (int) Math.floor(bounds.y / tile);
         float floor = nextBottom < tile ? tile : Float.NaN;
@@ -310,13 +311,19 @@ public final class PhysicsSystem {
             float top = (row + 1) * tile;
             if (!Float.isNaN(floor) && top <= floor) continue;
             for (int column = firstColumn; column <= lastColumn; column++) {
+                // A lateral contact within tolerance must not support the actor at a tile seam.
+                float tileLeft = column * tile;
+                if (right <= tileLeft + COLLISION_EPSILON || bounds.x >= tileLeft + tile - COLLISION_EPSILON) {
+                    continue;
+                }
+
                 TileType type = terrain.getTileType(column, row);
                 boolean platform = type.supportsTop() && !type.blocksFromBelow();
                 if (!type.supportsTop() || (platform && motion.droppedPlatformTop == top)
                         || (!type.blocksFromBelow() && containment.allowsBlockingCellOverlap(actor, bounds.x, top, bounds.width, bounds.height, column, row))) {
                     continue;
                 }
-                tileBounds.set(column * tile, row * tile, tile, tile);
+                tileBounds.set(tileLeft, row * tile, tile, tile);
                 if (topCrossing(bounds, nextBounds, tileBounds, tileBounds) < Float.POSITIVE_INFINITY) {
                     floor = top;
                     platformSupport = platform;
@@ -399,6 +406,11 @@ public final class PhysicsSystem {
         for (int row = bottom; row <= top; row++) for (int col = left; col <= right; col++) {
             TileType type = terrain.getTileType(col,row);
             TileType sides = type.blocksFromBelow() ? type : TileType.fromMask(type.getMask() & 6);
+            // The swept edge and the final bounds can round differently at a wall.
+            if (dx != 0 && type.blocksFromBelow()
+                    && type.overlaps(x, y, bounds.width, bounds.height, col * tile, row * tile, tile)) {
+                return false;
+            }
             if (sides.crosses(bounds.x,bounds.y,bounds.width,bounds.height,dx,dy,col*tile,row*tile,tile)
                     && (type.blocksFromBelow() || !containment.allowsBlockingCellOverlap(actor,x,y,bounds.width,bounds.height,col,row))) return false;
         }
