@@ -356,9 +356,30 @@ ENV_ROOM_TOP_RIGHT
   orig: 32, 32
   offset: 0, 0
   index: 0
-ENV_ROOM_INNER_CORNER
+ENV_ROOM_INNER_CORNER_TL
   rotate: false
   xy: 128, 64
+  size: 32, 32
+  orig: 32, 32
+  offset: 0, 0
+  index: 0
+ENV_ROOM_INNER_CORNER_TR
+  rotate: false
+  xy: 160, 64
+  size: 32, 32
+  orig: 32, 32
+  offset: 0, 0
+  index: 0
+ENV_ROOM_INNER_CORNER_BL
+  rotate: false
+  xy: 192, 64
+  size: 32, 32
+  orig: 32, 32
+  offset: 0, 0
+  index: 0
+ENV_ROOM_INNER_CORNER_BR
+  rotate: false
+  xy: 224, 64
   size: 32, 32
   orig: 32, 32
   offset: 0, 0

@@ -85,7 +85,8 @@ def stage_tilesets(stage):
                     [(f"ENV_ROOM_SOLID_{i}", {"x": (i % 4) * 32, "y": (i // 4) * 32, "w": 32, "h": 32}) for i in range(16)]
                     + [(f"ENV_ROOM_BASE_{i}", {"x": (4 + i) * 32, "y": 0, "w": 32, "h": 32}) for i in range(4)]
                     + [(f"ENV_ROOM_TOP_{name}", {"x": (4 + i) * 32, "y": 32, "w": 32, "h": 32}) for i, name in enumerate(("SINGLE", "LEFT", "MIDDLE", "RIGHT"))]
-                    + [("ENV_ROOM_INNER_CORNER", {"x": 128, "y": 64, "w": 32, "h": 32})]))
+                    + [(f"ENV_ROOM_INNER_CORNER_{name}", {"x": (4 + i) * 32, "y": 64, "w": 32, "h": 32})
+                       for i, name in enumerate(("TL", "TR", "BL", "BR"))]))
             for name, frames in regions:
                 key = name.upper().replace(" ", "_")
                 if key in origins:

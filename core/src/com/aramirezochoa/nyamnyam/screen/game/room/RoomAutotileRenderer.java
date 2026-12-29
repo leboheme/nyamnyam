@@ -9,7 +9,7 @@ final class RoomAutotileRenderer {
     private final TextureRegion[] solid = new TextureRegion[16];
     private final TextureRegion[] base = new TextureRegion[4];
     private final TextureRegion[] top = new TextureRegion[4];
-    private final TextureRegion corner;
+    private final TextureRegion cornerTL, cornerTR, cornerBL, cornerBR;
     private final long seed;
 
     RoomAutotileRenderer(TextureAtlas atlas, long seed) {
@@ -18,7 +18,10 @@ final class RoomAutotileRenderer {
         for (int i = 0; i < base.length; i++) base[i] = require(atlas, "ENV_ROOM_BASE_" + i);
         String[] names = {"SINGLE", "LEFT", "MIDDLE", "RIGHT"};
         for (int i = 0; i < top.length; i++) top[i] = require(atlas, "ENV_ROOM_TOP_" + names[i]);
-        corner = require(atlas, "ENV_ROOM_INNER_CORNER");
+        cornerTL = require(atlas, "ENV_ROOM_INNER_CORNER_TL");
+        cornerTR = require(atlas, "ENV_ROOM_INNER_CORNER_TR");
+        cornerBL = require(atlas, "ENV_ROOM_INNER_CORNER_BL");
+        cornerBR = require(atlas, "ENV_ROOM_INNER_CORNER_BR");
     }
 
     private static TextureRegion require(TextureAtlas atlas, String name) {
@@ -49,16 +52,12 @@ final class RoomAutotileRenderer {
                 boolean n = isSolid(room, col, row - 1), e = isSolid(room, col + 1, row);
                 boolean s = isSolid(room, col, row + 1), w = isSolid(room, col - 1, row);
                 batch.draw(solid[(n ? 8 : 0) | (s ? 4 : 0) | (e ? 2 : 0) | (w ? 1 : 0)], x, y, tile, tile);
-                if (n && w && !isSolid(room, col - 1, row - 1)) drawCorner(batch, x, y, tile, 0);
-                if (n && e && !isSolid(room, col + 1, row - 1)) drawCorner(batch, x, y, tile, 270);
-                if (s && e && !isSolid(room, col + 1, row + 1)) drawCorner(batch, x, y, tile, 180);
-                if (s && w && !isSolid(room, col - 1, row + 1)) drawCorner(batch, x, y, tile, 90);
+                if (n && w && !isSolid(room, col - 1, row - 1)) batch.draw(cornerTL, x, y, tile, tile);
+                if (n && e && !isSolid(room, col + 1, row - 1)) batch.draw(cornerTR, x, y, tile, tile);
+                if (s && e && !isSolid(room, col + 1, row + 1)) batch.draw(cornerBR, x, y, tile, tile);
+                if (s && w && !isSolid(room, col - 1, row + 1)) batch.draw(cornerBL, x, y, tile, tile);
             }
         }
-    }
-
-    private void drawCorner(SpriteBatch batch, float x, float y, float tile, float rotation) {
-        batch.draw(corner, x, y, tile / 2, tile / 2, tile, tile, 1, 1, rotation);
     }
 
     private boolean isBreakable(RoomInstance room, int x, int y) {
