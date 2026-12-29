@@ -4,6 +4,7 @@ import com.aramirezochoa.nyamnyam.Constant;
 import com.aramirezochoa.nyamnyam.media.MediaManager;
 import com.aramirezochoa.nyamnyam.screen.game.gui.ToothSprites;
 import com.aramirezochoa.nyamnyam.screen.game.room.CollisionWorld;
+import com.aramirezochoa.nyamnyam.screen.game.room.TerrainQueries;
 import com.aramirezochoa.nyamnyam.screen.game.run.actor.DirectionType;
 import com.aramirezochoa.nyamnyam.screen.game.run.creatures.CreatureComponent;
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.Actor;
@@ -25,7 +26,6 @@ final class DropRewards {
     private final PlacedRoom placement;
     private final ActorWorld world;
     private final CollisionWorld terrain;
-    private final BubbleTerrain clearance;
     private final RunState runState;
     private final MediaManager media;
     private final TextureAtlas atlas;
@@ -36,11 +36,10 @@ final class DropRewards {
     private final Vector2 spawn = new Vector2();
 
     DropRewards(PlacedRoom placement, ActorWorld world, CollisionWorld terrain,
-                       BubbleTerrain clearance, RunState runState, MediaManager media, TextureAtlas atlas) {
+                       RunState runState, MediaManager media, TextureAtlas atlas) {
         this.placement = placement;
         this.world = world;
         this.terrain = terrain;
-        this.clearance = clearance;
         this.runState = runState;
         this.media = media;
         this.atlas = atlas;
@@ -122,7 +121,7 @@ final class DropRewards {
         float y = MathUtils.clamp(source.position.y + (pickup == null ? (source.size.y - size) / 2 : 0),
                 tile, terrain.getHeight() - tile - size);
         if (!terrain.containsBounds(x, y, size, size)) {
-            if (clearance.findFreePosition(x, y, size, size, tile, tile, spawn)) {
+            if (TerrainQueries.findFreePosition(terrain, x, y, size, size, tile, tile, spawn)) {
                 x = spawn.x;
                 y = spawn.y;
             } else {

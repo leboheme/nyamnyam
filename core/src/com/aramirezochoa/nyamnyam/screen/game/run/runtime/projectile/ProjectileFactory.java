@@ -1,6 +1,7 @@
 package com.aramirezochoa.nyamnyam.screen.game.run.runtime.projectile;
 
 import com.aramirezochoa.nyamnyam.Constant;
+import com.aramirezochoa.nyamnyam.screen.game.room.TerrainCollisionProfile;
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.Actor;
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.bubble.BubbleCapture;
 import com.badlogic.gdx.graphics.g2d.TextureAtlas;
@@ -20,6 +21,8 @@ public final class ProjectileFactory {
                                    Actor source, int damageHalves, float wear,
                                    BiPredicate<Actor, Actor> onDepleted) {
         Actor actor = new Actor();
+        actor.getCollision().terrainProfile = TerrainCollisionProfile.SOLID_ONLY;
+        actor.getCollision().terrainOnly = true;
         actor.getTransform().set(x, y, width, height);
         actor.addComponent(new ProjectileComponent(type, source, damageHalves, wear, onDepleted));
         actor.syncCollisionBounds();

@@ -2,15 +2,13 @@ package com.aramirezochoa.nyamnyam.screen.game.run.runtime.projectile;
 
 import com.aramirezochoa.nyamnyam.Constant;
 import com.aramirezochoa.nyamnyam.media.MediaManager;
+import com.aramirezochoa.nyamnyam.screen.game.room.CollisionWorld;
 import com.aramirezochoa.nyamnyam.screen.game.room.TerrainCollisionProfile;
-import com.aramirezochoa.nyamnyam.screen.game.run.BubbleTerrain;
+import com.aramirezochoa.nyamnyam.screen.game.room.TerrainQueries;
 import com.aramirezochoa.nyamnyam.screen.game.run.actor.ActorController;
-import com.aramirezochoa.nyamnyam.screen.game.run.actor.DirectionType;
 import com.aramirezochoa.nyamnyam.screen.game.run.actor.ShotDirection;
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.Actor;
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.ActorWorld;
-import com.aramirezochoa.nyamnyam.screen.game.run.runtime.AttackComponent;
-import com.aramirezochoa.nyamnyam.screen.game.run.runtime.RoomSimulationContext;
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.bubble.BubbleComponent;
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.bubble.BubbleFactory;
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.bubble.BubbleMotor;
@@ -24,7 +22,7 @@ import static com.aramirezochoa.nyamnyam.screen.game.run.PrototypeBalance.*;
 /** One Beam's flight, impact and conversion into a physical empty bubble. */
 public final class BeamController implements ActorController<Actor> {
     private final ActorWorld world;
-    private final BubbleTerrain terrain;
+    private final CollisionWorld terrain;
     private final TextureAtlas atlas;
     private final MediaManager media;
     private final ShotDirection direction;
@@ -33,14 +31,12 @@ public final class BeamController implements ActorController<Actor> {
     private final BeamRenderer renderer;
     private final Vector2 bubblePosition = new Vector2();
     private Actor actor;
-    private ProjectileComponent projectile;
-    private AttackComponent contact;
     private float pendingTime;
     private boolean pending;
     private boolean exploding;
     private float explosionTime;
 
-    public BeamController(ActorWorld world, BubbleTerrain terrain,
+    public BeamController(ActorWorld world, CollisionWorld terrain,
                           TextureAtlas atlas, MediaManager media, ShotDirection direction,
                           float range, float speed, BeamRenderer renderer) {
         this.world = world;
@@ -55,11 +51,14 @@ public final class BeamController implements ActorController<Actor> {
 
     @Override public void init(Actor actor) {
         this.actor = actor;
-        projectile = actor.getComponent(ProjectileComponent.class);
-        contact = actor.addComponent(new AttackComponent());
-        contact.activateProjectile(direction.x < 0 ? DirectionType.LEFT : DirectionType.RIGHT);
-        if (!terrain.canOccupy(actor.getTransform().position.x, actor.getTransform().position.y,
-                actor.getTransform().size.x, actor.getTransform().size.y)) explode();
+        ProjectileComponent projectile = actor.getComponent(ProjectileComponent.class);
+        projectile.launch(actor, direction.x * speed, direction.y * speed, range,
+                Float.POSITIVE_INFINITY, 1, this::onFlightEnd);
+        CollisionWorld flight = actor.getCollision().terrainProfile.view(terrain);
+        Rectangle body = actor.getCollision().bounds;
+        if (!TerrainQueries.isAreaClear(flight, body.x, body.y, body.width, body.height)) {
+            projectile.finish(actor, ProjectileComponent.FlightEnd.INVALID_ORIGIN);
+        }
     }
 
     @Override public void update(float deltaTime) {
@@ -72,57 +71,27 @@ public final class BeamController implements ActorController<Actor> {
         if (pending) {
             pendingTime += deltaTime;
             if (pendingTime >= BEAM_TO_BUBBLE_DELAY_SECONDS) transform();
-            return;
-        }
-
-        float remaining = Math.max(0, range - projectile.getTravelledDistance());
-        float distance = Math.min(remaining, speed * deltaTime);
-        int steps = Math.max(1, (int) Math.ceil(distance / ROOM_PHYSICS_MAX_MOVEMENT_STEP));
-        float stepX = direction.x * distance / steps, stepY = direction.y * distance / steps;
-        for (int i = 0; i < steps; i++) {
-            if (contactTarget()) return;
-            Rectangle bounds = actor.getCollision().bounds;
-            float edgeX = stepX > 0 ? bounds.x + bounds.width - BEAM_TERRAIN_PROBE_WIDTH : bounds.x;
-            boolean clear = stepY == 0
-                    ? terrain.canTravel(edgeX, bounds.y, BEAM_TERRAIN_PROBE_WIDTH, bounds.height, stepX, 0)
-                    : terrain.canTravel(bounds.x, bounds.y, bounds.width, bounds.height, stepX, stepY);
-            if (!clear) {
-                startTransform();
-                return;
-            }
-            actor.getTransform().position.add(stepX, stepY);
-            actor.syncCollisionBounds();
-            projectile.advance(distance / steps, deltaTime / steps);
-            if (contactTarget()) return;
-            if (projectile.getTravelledDistance() >= range - 0.0001f) {
-                startTransform();
-                return;
-            }
         }
     }
 
-    private boolean contactTarget() {
-        RoomSimulationContext.currentCombat().resolveAttack(actor, contact);
-        if (contact.contactCount() == 0) return false;
-        media.playSound(MediaManager.SOUND_HIT_PROJECTILE);
-        explode();
-        return true;
-    }
-
-    private void startTransform() {
-        pending = true;
-        contact.close();
-        actor.getMotion().velocity.setZero();
-        actor.getCollision().active = false;
-        renderer.hide();
+    private void onFlightEnd(ProjectileComponent.FlightEnd reason) {
+        if (reason == ProjectileComponent.FlightEnd.TARGET) {
+            media.playSound(MediaManager.SOUND_HIT_PROJECTILE);
+        }
+        if (reason == ProjectileComponent.FlightEnd.TARGET || reason == ProjectileComponent.FlightEnd.INVALID_ORIGIN) {
+            explode();
+        } else {
+            pending = true;
+            renderer.hide();
+        }
     }
 
     private void transform() {
         float width = Constant.BUBBLE_DIMENSION.x, height = Constant.BUBBLE_DIMENSION.y;
         float x = actor.getTransform().position.x + (actor.getTransform().size.x - width) / 2f;
         float y = actor.getTransform().position.y + (actor.getTransform().size.y - height) / 2f;
-        BubbleTerrain clearance = terrain.withProfile(TerrainCollisionProfile.FULL_CELL);
-        boolean fits = clearance.findFreePosition(x, y, width, height,
+        CollisionWorld clearance = TerrainCollisionProfile.FULL_CELL.view(terrain);
+        boolean fits = TerrainQueries.findFreePosition(clearance, x, y, width, height,
                 BUBBLE_SPAWN_ADJUSTMENT, BUBBLE_SPAWN_ADJUSTMENT, bubblePosition);
         Actor bubble = BubbleFactory.bubble(fits ? bubblePosition.x : x,
                 fits ? bubblePosition.y : y, BubbleType.NORMAL, atlas, world, terrain);
@@ -136,9 +105,6 @@ public final class BeamController implements ActorController<Actor> {
 
     private void explode() {
         exploding = true;
-        contact.close();
-        actor.getMotion().velocity.setZero();
-        actor.getCollision().active = false;
         renderer.explode();
     }
 }

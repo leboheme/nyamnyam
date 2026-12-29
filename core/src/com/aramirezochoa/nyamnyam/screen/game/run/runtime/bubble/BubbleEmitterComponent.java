@@ -1,7 +1,8 @@
 package com.aramirezochoa.nyamnyam.screen.game.run.runtime.bubble;
 
+import com.aramirezochoa.nyamnyam.screen.game.room.CollisionWorld;
 import com.aramirezochoa.nyamnyam.screen.game.room.TerrainCollisionProfile;
-import com.aramirezochoa.nyamnyam.screen.game.run.BubbleTerrain;
+import com.aramirezochoa.nyamnyam.screen.game.room.TerrainQueries;
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.Actor;
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.ActorComponent;
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.ActorWorld;
@@ -13,18 +14,18 @@ import static com.aramirezochoa.nyamnyam.screen.game.run.PrototypeBalance.BUBBLE
 /** The timer and outlet of one authored bubble emitter. */
 public final class BubbleEmitterComponent implements ActorComponent {
     private final ActorWorld world;
-    private final BubbleTerrain terrain;
-    private final BubbleTerrain clearance;
+    private final CollisionWorld terrain;
+    private final CollisionWorld clearance;
     private final TextureAtlas atlas;
     private final int dx, dy;
     private final float intervalSeconds;
     private float remaining;
 
-    BubbleEmitterComponent(ActorWorld world, BubbleTerrain terrain,
+    BubbleEmitterComponent(ActorWorld world, CollisionWorld terrain,
                                  TextureAtlas atlas, int dx, int dy, float intervalSeconds) {
         this.world = world;
         this.terrain = terrain;
-        clearance = terrain.withProfile(TerrainCollisionProfile.FULL_CELL);
+        clearance = TerrainCollisionProfile.FULL_CELL.view(terrain);
         this.atlas = atlas;
         this.dx = dx;
         this.dy = dy;
@@ -39,7 +40,7 @@ public final class BubbleEmitterComponent implements ActorComponent {
 
         Transform outlet = actor.getTransform();
         float x = outlet.position.x, y = outlet.position.y;
-        if (!clearance.canOccupy(x, y, outlet.size.x, outlet.size.y)) return;
+        if (!TerrainQueries.isAreaClear(clearance, x, y, outlet.size.x, outlet.size.y)) return;
         Actor bubble = BubbleFactory.bubble(x, y, BubbleType.NORMAL,
                 atlas, world, terrain);
         float impulseX = dx * BUBBLE_ATTRACTION_SPEED;

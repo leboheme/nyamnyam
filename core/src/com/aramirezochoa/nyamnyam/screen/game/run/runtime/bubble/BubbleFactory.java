@@ -1,11 +1,11 @@
 package com.aramirezochoa.nyamnyam.screen.game.run.runtime.bubble;
 
 import com.aramirezochoa.nyamnyam.Constant;
+import com.aramirezochoa.nyamnyam.screen.game.room.CollisionWorld;
 import com.aramirezochoa.nyamnyam.screen.game.room.RoomAttractor;
 import com.aramirezochoa.nyamnyam.screen.game.room.RoomBubbleEmitter;
 import com.aramirezochoa.nyamnyam.screen.game.room.RoomMaterial;
 import com.aramirezochoa.nyamnyam.screen.game.room.TerrainCollisionProfile;
-import com.aramirezochoa.nyamnyam.screen.game.run.BubbleTerrain;
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.Actor;
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.ActorWorld;
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.CollisionLayer;
@@ -20,7 +20,7 @@ public final class BubbleFactory {
     private BubbleFactory() { }
 
     public static Actor bubble(float x, float y, BubbleType type,
-                                      TextureAtlas atlas, ActorWorld world, BubbleTerrain terrain) {
+                                      TextureAtlas atlas, ActorWorld world, CollisionWorld terrain) {
         Actor actor = new Actor();
         actor.getTransform().set(x, y, Constant.BUBBLE_DIMENSION.x, Constant.BUBBLE_DIMENSION.y);
         actor.getCollision().layer = CollisionLayer.FREE;
@@ -46,7 +46,7 @@ public final class BubbleFactory {
     }
 
     public static void addEmitter(ActorWorld world, RoomBubbleEmitter emitter,
-                             BubbleTerrain terrain, TextureAtlas atlas) {
+                             CollisionWorld terrain, TextureAtlas atlas) {
         float width = Constant.BUBBLE_DIMENSION.x;
         float height = Constant.BUBBLE_DIMENSION.y;
         int dx = emitter.direction.x, dy = emitter.direction.y;

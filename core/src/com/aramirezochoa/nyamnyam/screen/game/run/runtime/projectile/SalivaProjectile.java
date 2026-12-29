@@ -1,13 +1,13 @@
 package com.aramirezochoa.nyamnyam.screen.game.run.runtime.projectile;
 
-import com.aramirezochoa.nyamnyam.screen.game.run.BubbleTerrain;
+import com.aramirezochoa.nyamnyam.screen.game.room.CollisionWorld;
+import com.aramirezochoa.nyamnyam.screen.game.room.TerrainCollisionProfile;
+import com.aramirezochoa.nyamnyam.screen.game.room.TerrainQueries;
 import com.aramirezochoa.nyamnyam.screen.game.run.actor.DirectionType;
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.Actor;
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.ActorComponent;
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.ActorWorld;
-import com.aramirezochoa.nyamnyam.screen.game.run.runtime.AttackComponent;
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.Renderer;
-import com.aramirezochoa.nyamnyam.screen.game.run.runtime.RoomSimulationContext;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.graphics.g2d.TextureAtlas;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
@@ -19,16 +19,13 @@ import static com.aramirezochoa.nyamnyam.screen.game.run.PrototypeBalance.*;
 
 /** Foll’s hostile saliva shot, with a short splash at the end of its flight. */
 public final class SalivaProjectile implements ActorComponent, Renderer {
-    private final BubbleTerrain terrain;
     private final DirectionType direction;
     private final Array<TextureAtlas.AtlasRegion> flightFrames;
     private final Array<TextureAtlas.AtlasRegion> impactFrames;
     private float impactElapsed = -1;
-    private final AttackComponent attack;
     private final ProjectileComponent projectile;
 
-    private SalivaProjectile(Actor actor, BubbleTerrain terrain, DirectionType direction, TextureAtlas atlas) {
-        this.terrain = terrain;
+    private SalivaProjectile(Actor actor, DirectionType direction, TextureAtlas atlas) {
         this.direction = direction;
         flightFrames = atlas == null ? null : atlas.findRegions("PROJECTILE_SALIVA_FLIGHT");
         impactFrames = atlas == null ? null : atlas.findRegions("PROJECTILE_SALIVA_IMPACT");
@@ -36,20 +33,24 @@ public final class SalivaProjectile implements ActorComponent, Renderer {
             throw new IllegalStateException("Missing saliva projectile frames");
         }
         projectile = actor.getComponent(ProjectileComponent.class);
-        attack = actor.addComponent(new AttackComponent());
-        attack.activateProjectile(direction);
+        float vx = direction == DirectionType.RIGHT ? FOLL_SHOT_SPEED : -FOLL_SHOT_SPEED;
+        projectile.launch(actor, vx, 0, Float.POSITIVE_INFINITY, FOLL_SHOT_LIFETIME_SECONDS, 1, reason -> {
+            if (reason == ProjectileComponent.FlightEnd.EXPIRED) actor.getLifecycle().requestRemoval();
+            else impactElapsed = 0;
+        });
     }
 
-    public static void spawn(Actor shooter, ActorWorld world, BubbleTerrain terrain, TextureAtlas atlas) {
+    public static void spawn(Actor shooter, ActorWorld world, CollisionWorld terrain, TextureAtlas atlas) {
         Rectangle body = shooter.getCollision().bounds;
         DirectionType direction = shooter.getIntentComponent().getIntent().facing;
         float x = body.x + (body.width - FOLL_SHOT_WIDTH) / 2
                 + (direction == DirectionType.RIGHT ? FOLL_SHOT_FORWARD_OFFSET : -FOLL_SHOT_FORWARD_OFFSET);
         float y = body.y + (body.height - FOLL_SHOT_HEIGHT) / 2;
-        if (!terrain.canOccupy(x, y, FOLL_SHOT_WIDTH, FOLL_SHOT_HEIGHT)) return;
+        CollisionWorld flight = TerrainCollisionProfile.SOLID_ONLY.view(terrain);
+        if (!TerrainQueries.isAreaClear(flight, x, y, FOLL_SHOT_WIDTH, FOLL_SHOT_HEIGHT)) return;
         Actor actor = ProjectileFactory.projectile(ProjectileType.SALIVA, x, y,
                 FOLL_SHOT_WIDTH, FOLL_SHOT_HEIGHT, shooter, BASIC_ENEMY_DAMAGE_HALVES, 0, null);
-        SalivaProjectile component = actor.addComponent(new SalivaProjectile(actor, terrain, direction, atlas));
+        SalivaProjectile component = actor.addComponent(new SalivaProjectile(actor, direction, atlas));
         if (atlas != null) actor.setRenderer(component);
         world.add(actor);
     }
@@ -58,42 +59,7 @@ public final class SalivaProjectile implements ActorComponent, Renderer {
         if (impactElapsed >= 0) {
             impactElapsed += dt;
             if (impactElapsed >= SALIVA_IMPACT_SECONDS) actor.getLifecycle().requestRemoval();
-            return;
         }
-        float remaining = FOLL_SHOT_LIFETIME_SECONDS - projectile.getElapsedLifetime();
-        if (remaining <= 0) {
-            actor.getLifecycle().requestRemoval();
-            return;
-        }
-        float duration = Math.min(dt, remaining);
-        float dx = (direction == DirectionType.RIGHT ? 1 : -1) * FOLL_SHOT_SPEED * duration;
-        int steps = Math.max(1, (int) Math.ceil(Math.abs(dx) / ROOM_PHYSICS_MAX_MOVEMENT_STEP));
-        float step = dx / steps;
-        for (int i = 0; i < steps; i++) {
-            if (contactTarget(actor)) return;
-            Rectangle bounds = actor.getCollision().bounds;
-            if (!terrain.canTravel(bounds.x, bounds.y, bounds.width, bounds.height, step, 0)) {
-                startImpact(actor);
-                return;
-            }
-            actor.getTransform().position.x += step;
-            actor.syncCollisionBounds();
-            projectile.advance(Math.abs(step), duration / steps);
-            if (contactTarget(actor)) return;
-        }
-    }
-
-    private boolean contactTarget(Actor actor) {
-        RoomSimulationContext.currentCombat().resolveAttack(actor, attack);
-        if (attack.contactCount() == 0) return false;
-        startImpact(actor);
-        return true;
-    }
-
-    private void startImpact(Actor actor) {
-        impactElapsed = 0;
-        attack.close();
-        actor.getCollision().active = false;
     }
 
     @Override public void render(Actor actor, SpriteBatch batch) {

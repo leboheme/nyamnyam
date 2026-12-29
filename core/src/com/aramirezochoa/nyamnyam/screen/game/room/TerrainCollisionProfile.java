@@ -4,6 +4,7 @@ package com.aramirezochoa.nyamnyam.screen.game.room;
 public enum TerrainCollisionProfile {
     FACES,
     FULL_CELL,
+    SOLID_ONLY,
     ROOM_BOUNDS;
 
     public CollisionWorld view(CollisionWorld terrain) {
@@ -22,6 +23,7 @@ public enum TerrainCollisionProfile {
             return switch (profile) {
                 case FACES -> authored;
                 case FULL_CELL -> authored == TileType.NO_BLOCK || authored.isSoft() ? TileType.NO_BLOCK : TileType.SOLID;
+                case SOLID_ONLY -> authored == TileType.SOLID ? authored : TileType.NO_BLOCK;
                 case ROOM_BOUNDS -> TileType.NO_BLOCK;
             };
         }

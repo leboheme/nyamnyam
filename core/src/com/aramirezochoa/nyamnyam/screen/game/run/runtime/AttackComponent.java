@@ -47,8 +47,8 @@ public final class AttackComponent implements ActorComponent {
         if (seconds > 0) contactCooldowns.put(target, contactTime + seconds);
     }
 
-    public void activateProjectile(DirectionType direction) {
-        activate(CombatShape.body(), direction, target -> true, 1, (projectile, target) ->
+    public void activateProjectile(DirectionType direction, int maxContacts) {
+        activate(CombatShape.body(), direction, target -> true, maxContacts, (projectile, target) ->
                 RoomSimulationContext.currentCombat().resolveProjectileImpact(projectile, target));
     }
 
@@ -68,7 +68,7 @@ public final class AttackComponent implements ActorComponent {
         this.deliver = deliver;
     }
 
-    boolean hasContactsRemaining() { return shape != null && contacted.size < maxContacts; }
+    public boolean hasContactsRemaining() { return shape != null && contacted.size < maxContacts; }
 
     boolean canContact(Actor target) { return !contacted.contains(target) && filter.test(target); }
 

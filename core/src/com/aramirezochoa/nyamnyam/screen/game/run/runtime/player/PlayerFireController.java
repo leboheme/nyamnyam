@@ -2,7 +2,9 @@ package com.aramirezochoa.nyamnyam.screen.game.run.runtime.player;
 
 import com.aramirezochoa.nyamnyam.Constant;
 import com.aramirezochoa.nyamnyam.media.MediaManager;
-import com.aramirezochoa.nyamnyam.screen.game.run.BubbleTerrain;
+import com.aramirezochoa.nyamnyam.screen.game.room.CollisionWorld;
+import com.aramirezochoa.nyamnyam.screen.game.room.TerrainCollisionProfile;
+import com.aramirezochoa.nyamnyam.screen.game.room.TerrainQueries;
 import com.aramirezochoa.nyamnyam.screen.game.run.actor.ShotDirection;
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.Actor;
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.ActorBehaviorComponent;
@@ -28,7 +30,7 @@ final class PlayerFireController {
 
     void fire(Actor player, ShotDirection direction, float range, float damage, float speed) {
         ActorWorld world = RoomSimulationContext.currentWorld();
-        BubbleTerrain terrain = new BubbleTerrain(RoomSimulationContext.currentTerrain());
+        CollisionWorld terrain = RoomSimulationContext.currentTerrain();
         Rectangle body = player.getCollision().bounds;
         float width = Constant.BEAM_DIMENSION.x;
         float height = Constant.BEAM_DIMENSION.y;
@@ -37,7 +39,11 @@ final class PlayerFireController {
         float mouthOffset = body.width * (NYAM_SHOT_FORWARD_FRACTION - 0.5f);
         float dx = direction.x * mouthOffset, dy = direction.y * mouthOffset;
         // If the mouth is against a wall, let the first flight step resolve the hit.
-        if (terrain.canTravel(x, y, width, height, dx, dy)) { x += dx; y += dy; }
+        CollisionWorld flight = TerrainCollisionProfile.SOLID_ONLY.view(terrain);
+        if (TerrainQueries.canTravel(flight, x, y, width, height, dx, dy)) {
+            x += dx;
+            y += dy;
+        }
 
         Actor beam = ProjectileFactory.beam(x, y, player, damage, atlas);
         BeamRenderer renderer = new BeamRenderer(atlas, direction);

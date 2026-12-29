@@ -1,8 +1,9 @@
 package com.aramirezochoa.nyamnyam.screen.game.run.runtime.bubble;
 
 import com.aramirezochoa.nyamnyam.Constant;
+import com.aramirezochoa.nyamnyam.screen.game.room.CollisionWorld;
 import com.aramirezochoa.nyamnyam.screen.game.room.TerrainCollisionProfile;
-import com.aramirezochoa.nyamnyam.screen.game.run.BubbleTerrain;
+import com.aramirezochoa.nyamnyam.screen.game.room.TerrainQueries;
 import com.aramirezochoa.nyamnyam.screen.game.run.creatures.CreatureBehaviorComponent;
 import com.aramirezochoa.nyamnyam.screen.game.run.creatures.CreatureComponent;
 import com.aramirezochoa.nyamnyam.screen.game.run.creatures.CreatureType;
@@ -10,9 +11,9 @@ import com.aramirezochoa.nyamnyam.screen.game.run.runtime.Actor;
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.ActorComponent;
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.ActorWorld;
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.CombatComponent;
+import com.aramirezochoa.nyamnyam.screen.game.run.runtime.ResistanceComponent;
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.RoomSimulationContext;
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.Transform;
-import com.aramirezochoa.nyamnyam.screen.game.run.runtime.ResistanceComponent;
 import com.badlogic.gdx.graphics.g2d.TextureAtlas;
 import com.badlogic.gdx.math.Rectangle;
 import com.badlogic.gdx.math.Vector2;
@@ -41,8 +42,8 @@ public final class BubbleCapture implements ActorComponent {
         if (combat != null && !combat.isActive()) return false;
 
         ActorWorld world = RoomSimulationContext.currentWorld();
-        BubbleTerrain terrain = new BubbleTerrain(RoomSimulationContext.currentTerrain());
-        BubbleTerrain clearance = terrain.withProfile(TerrainCollisionProfile.FULL_CELL);
+        CollisionWorld terrain = RoomSimulationContext.currentTerrain();
+        CollisionWorld clearance = TerrainCollisionProfile.FULL_CELL.view(terrain);
         Vector2 position = new Vector2();
 
         Rectangle body = target.getCollision().bounds;
@@ -50,13 +51,13 @@ public final class BubbleCapture implements ActorComponent {
         float height = Constant.BUBBLE_DIMENSION.y;
         float x = body.x + (body.width - width) / 2f;
         float y = body.y + Math.max(0, (body.height - height) / 2f);
-        if (!clearance.findFreePosition(x, y, width, height,
+        if (!TerrainQueries.findFreePosition(clearance, x, y, width, height,
                 BUBBLE_SPAWN_ADJUSTMENT, BUBBLE_SPAWN_ADJUSTMENT, position)) {
             // A creature can fit in a passage that is too narrow for a standard bubble.
             width = Math.min(width, body.width);
             height = Math.min(height, body.height);
             x = body.x + (body.width - width) / 2f;
-            if (!clearance.findFreePosition(x, y, width, height,
+            if (!TerrainQueries.findFreePosition(clearance, x, y, width, height,
                     BUBBLE_SPAWN_ADJUSTMENT, BUBBLE_SPAWN_ADJUSTMENT, position)) return false;
         }
 
@@ -79,7 +80,7 @@ public final class BubbleCapture implements ActorComponent {
         return true;
     }
 
-    void resolve(Actor bubble, BubbleTerrain terrain, boolean expired, Actor source) {
+    void resolve(Actor bubble, CollisionWorld terrain, boolean expired, Actor source) {
         if (captive.getLifecycle().isRemovalRequested()) return;
         CombatComponent combat = captive.getComponent(CombatComponent.class);
         if (combat != null && !combat.isActive()) return;
@@ -90,8 +91,8 @@ public final class BubbleCapture implements ActorComponent {
         float x = body.x + (body.width - transform.size.x) / 2f;
         float y = body.y;
         Vector2 position = new Vector2();
-        BubbleTerrain clearance = terrain.withProfile(captive.getCollision().terrainProfile);
-        if (clearance.findFreePosition(x, y, transform.size.x, transform.size.y,
+        CollisionWorld clearance = captive.getCollision().terrainProfile.view(terrain);
+        if (TerrainQueries.findFreePosition(clearance, x, y, transform.size.x, transform.size.y,
                 BUBBLE_SPAWN_ADJUSTMENT, BUBBLE_SPAWN_ADJUSTMENT, position)) {
             transform.position.set(position);
         }

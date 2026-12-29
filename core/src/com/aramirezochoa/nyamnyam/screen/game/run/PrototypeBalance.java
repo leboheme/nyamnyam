@@ -171,8 +171,7 @@ public final class PrototypeBalance {
     public static final float NYAM_BEAM_POWER_REFERENCE = 1f;
     public static final float NYAM_BEAM_POWER_SPEED_FACTOR = 0.2f;
 
-    // Beam body and local origin adjustments; the visual frame keeps its atlas size.
-    public static final float BEAM_TERRAIN_PROBE_WIDTH = 0.03125f;
+    // Maximum placement adjustment when forming a bubble.
     public static final float BUBBLE_SPAWN_ADJUSTMENT = 0.5f;
 
     // Soul combat P1: provisional feedback and separation window, independent of bubbles.
@@ -219,7 +218,6 @@ public final class PrototypeBalance {
     public static final float BEAM_TO_BUBBLE_DELAY_SECONDS = 0.1f;
 
     // Collision solver tolerances, not balance controls. Change with care.
-    public static final float BUBBLE_TERRAIN_EDGE_EPSILON = 0.00003125f;
     public static final float BUBBLE_CONTACT_MOVEMENT_EPSILON = 0.00003125f;
     // Probe distance in meters used to detect whether a pushed group is blocked.
     public static final float BUBBLE_BLOCKED_PROBE_DISTANCE = 0.0625f;

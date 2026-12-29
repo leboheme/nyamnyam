@@ -2,7 +2,6 @@ package com.aramirezochoa.nyamnyam.screen.game.run.creatures;
 
 import com.aramirezochoa.nyamnyam.screen.game.room.CollisionWorld;
 import com.aramirezochoa.nyamnyam.screen.game.room.TerrainCollisionProfile;
-import com.aramirezochoa.nyamnyam.screen.game.run.BubbleTerrain;
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.projectile.SalivaProjectile;
 import com.aramirezochoa.nyamnyam.screen.game.run.actor.DirectionType;
 import com.aramirezochoa.nyamnyam.screen.game.run.actor.VisionField;
@@ -78,9 +77,8 @@ public final class CreatureFactory {
             case FOLL -> {
                 actor.addComponent(Hurtboxes.body());
                 actor.getIntentComponent().getIntent().facing = facing;
-                BubbleTerrain shotTerrain = new BubbleTerrain(terrain);
                 actor.addComponent(new CreatureBehaviorComponent(new FSMCreature(actor, CreatureAction.PATROL, null,
-                        new FollBrain(shooter -> SalivaProjectile.spawn(shooter, world, shotTerrain, atlas)))));
+                        new FollBrain(shooter -> SalivaProjectile.spawn(shooter, world, terrain, atlas)))));
                 addContactDamage(actor, BASIC_ENEMY_DAMAGE_HALVES);
             }
             case BANQUI -> {

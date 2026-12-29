@@ -52,7 +52,6 @@ final class RoomRuntime {
     private final RoomCompletionService roomCompletionService;
     private final RoomCollisionWorld collisionWorld;
     private final RoomPlatformMap platformMap;
-    private final BubbleTerrain bubbleTerrain;
     private final RunSurvivalService survivalService;
     private final RoomNavigation navigation;
     private final ActorWorld world = new ActorWorld();
@@ -98,10 +97,9 @@ final class RoomRuntime {
                         && navigationWorld.allowsPlayerDoorCellOverlap(x, y, width, height, column, row);
             }
         }, world);
-        bubbleTerrain = new BubbleTerrain(collisionWorld);
         roomCompletionService = new RoomCompletionService(room, world);
         survivalService = new RunSurvivalService(this, health);
-        dropRewards = new DropRewards(placement, world, collisionWorld, bubbleTerrain, runState,
+        dropRewards = new DropRewards(placement, world, collisionWorld, runState,
                 mediaManager, textureAtlas);
         player = PlayerFactory.nyam(spawnX, spawnY, textureAtlas, mediaManager, runState);
         combatSystem = new CombatSystem(survivalService, defeated -> {
@@ -120,7 +118,7 @@ final class RoomRuntime {
             BubbleFactory.addFocus(world, focus);
         }
         for (RoomBubbleEmitter emitter : room.getBubbleEmitters()) {
-            BubbleFactory.addEmitter(world, emitter, bubbleTerrain, textureAtlas);
+            BubbleFactory.addEmitter(world, emitter, collisionWorld, textureAtlas);
         }
         TextureAtlas environment = theme.atlasFor("ENV_BREAKABLE_");
         long visualSeed = runState.getCurrentFloor().getSeed() * 31 + placement.getModuleX();

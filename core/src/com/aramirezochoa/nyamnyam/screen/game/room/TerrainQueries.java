@@ -3,19 +3,147 @@ package com.aramirezochoa.nyamnyam.screen.game.room;
 import com.aramirezochoa.nyamnyam.screen.game.room.terrain.RoomPlatformMap;
 import com.aramirezochoa.nyamnyam.screen.game.run.actor.DirectionType;
 import com.badlogic.gdx.math.Rectangle;
+import com.badlogic.gdx.math.Vector2;
+import com.badlogic.gdx.utils.FloatArray;
 
 import static com.aramirezochoa.nyamnyam.Constant.COLLISION_EPSILON;
 import static com.aramirezochoa.nyamnyam.Constant.SUPPORT_HEIGHT_TOLERANCE;
 
 /**
  * Read-only terrain geometry. Bounds are tiles; directions are explicit.
- * Queries allocate no objects and observe CollisionWorld's current collision cache.
+ * Queries observe CollisionWorld's current collision cache.
  * They neither inspect factions/AI states nor execute or simulate movement.
  */
 public final class TerrainQueries {
     private static final int NO_WALL = Integer.MIN_VALUE;
 
+    private static final float PLACEMENT_EPSILON = 0.00003125f;
+
     private TerrainQueries() {
+    }
+
+    /** Nearest clear origin within a bounded local search. Candidate coordinates come from tile
+     * faces and room limits, not a scan of every pixel. Does not move the body after creation.
+     */
+    public static boolean findFreePosition(CollisionWorld world, float x, float y, float width, float height,
+                                    float maxOffsetX, float maxOffsetY, Vector2 result) {
+        if (isAreaClear(world, x, y, width, height)) {
+            result.set(x, y);
+            return true;
+        }
+        FloatArray placementXs = new FloatArray(16);
+        FloatArray placementYs = new FloatArray(16);
+        placementXs.add(x);
+        placementYs.add(y);
+        float tile = world.getTileSize();
+        addPlacement(placementXs, tile, x, maxOffsetX);
+        addPlacement(placementXs, world.getWidth() - tile - width, x, maxOffsetX);
+        addPlacement(placementYs, tile, y, maxOffsetY);
+        addPlacement(placementYs, world.getHeight() - tile - height, y, maxOffsetY);
+        int left = (int) Math.floor((x - maxOffsetX) / tile);
+        int right = (int) Math.floor((x + width + maxOffsetX) / tile);
+        int bottom = (int) Math.floor((y - maxOffsetY) / tile);
+        int top = (int) Math.floor((y + height + maxOffsetY) / tile);
+        for (int col = left; col <= right; col++) {
+            for (int row = bottom; row <= top; row++) {
+                float tx = col * tile, ty = row * tile;
+                if (!world.hasTile(col, row) && world.containsBounds(tx, ty, tile, tile)) continue;
+                addPlacement(placementXs, tx - width, x, maxOffsetX);
+                addPlacement(placementXs, tx + tile, x, maxOffsetX);
+                TileType type = world.getTileType(col, row);
+                float underside = type.supportsTop() && !type.blocksFromBelow() ? ty + tile : ty;
+                addPlacement(placementYs, underside - height, y, maxOffsetY);
+                addPlacement(placementYs, ty + tile, y, maxOffsetY);
+            }
+        }
+        float best = Float.POSITIVE_INFINITY;
+        for (int i = 0; i < placementXs.size; i++) {
+            float cx = placementXs.get(i);
+            for (int j = 0; j < placementYs.size; j++) {
+                float cy = placementYs.get(j);
+                float dx = cx - x, dy = cy - y, distance = dx * dx + dy * dy;
+                if (distance >= best || !isAreaClear(world, cx, cy, width, height)) continue;
+                best = distance;
+                result.set(cx, cy);
+            }
+        }
+        return best < Float.POSITIVE_INFINITY;
+    }
+
+    private static void addPlacement(FloatArray candidates, float value, float origin, float maxOffset) {
+        if (Math.abs(value - origin) > maxOffset + PLACEMENT_EPSILON) return;
+        for (int i = 0; i < candidates.size; i++) {
+            if (Math.abs(candidates.get(i) - value) < PLACEMENT_EPSILON) return;
+        }
+        candidates.add(value);
+    }
+
+    /** Checks a swept box against directional faces and the playable room. */
+    public static boolean canTravel(CollisionWorld world, float x, float y, float width, float height, float dx, float dy) {
+        float tile=world.getTileSize();
+        int steps=Math.max(1,(int)Math.ceil(Math.max(Math.abs(dx),Math.abs(dy))/(tile/2f)));
+        for (int step=0;step<=steps;step++) {
+            float cx=x+dx*step/steps, cy=y+dy*step/steps;
+            if (!world.containsBounds(cx,cy,width,height)) return false;
+            if (world.isEnclosed() && (cx < tile-PLACEMENT_EPSILON
+                    || cy < tile-PLACEMENT_EPSILON
+                    || cx+width > world.getWidth()-tile+PLACEMENT_EPSILON
+                    || cy+height > world.getHeight()-tile+PLACEMENT_EPSILON)) return false;
+        }
+        int left=(int)Math.floor(Math.min(x,x+dx)/tile)-1;
+        int right=(int)Math.floor((Math.max(x,x+dx)+width)/tile)+1;
+        int bottom=(int)Math.floor(Math.min(y,y+dy)/tile)-1;
+        int top=(int)Math.floor((Math.max(y,y+dy)+height)/tile)+1;
+        for (int row=bottom;row<=top;row++) for (int col=left;col<=right;col++) {
+            if (world.getTileType(col,row).crosses(x,y,width,height,dx,dy,col*tile,row*tile,tile)) return false;
+        }
+        return true;
+    }
+
+    /** Checks physical obstructions in either direction, independently of visibility. */
+    public static boolean isSegmentClear(CollisionWorld world, float x0, float y0, float x1, float y1) {
+        float tileSize = world.getTileSize();
+        int left = (int) Math.floor(Math.min(x0, x1) / tileSize);
+        int right = (int) Math.floor(Math.max(x0, x1) / tileSize);
+        int bottom = (int) Math.floor(Math.min(y0, y1) / tileSize);
+        int top = (int) Math.floor(Math.max(y0, y1) / tileSize);
+        for (int tx = left; tx <= right; tx++) {
+            for (int ty = bottom; ty <= top; ty++) {
+                if (!world.hasTile(tx, ty)) continue;
+                TileType type = world.getTileType(tx, ty);
+                float tileLeft=tx*tileSize, tileBottom=ty*tileSize;
+                if (type.blocksFromBelow() && intersectsTile(x0,y0,x1-x0,y1-y0,tileLeft,tileBottom,tileSize,tileSize)) return false;
+                if (type.supportsTop() && intersectsTile(x0,y0,x1-x0,y1-y0,tileLeft,tileBottom+tileSize,tileSize,0)) return false;
+                if (type.blocksFromLeft() && intersectsTile(x0,y0,x1-x0,y1-y0,tileLeft,tileBottom,0,tileSize)) return false;
+                if (type.blocksFromRight() && intersectsTile(x0,y0,x1-x0,y1-y0,tileLeft+tileSize,tileBottom,0,tileSize)) return false;
+            }
+        }
+        return true;
+    }
+
+    private static boolean intersectsTile(float x, float y, float dx, float dy, float left, float bottom,
+                                   float width, float height) {
+        float enter = 0;
+        float exit = 1;
+        if (dx == 0) {
+            if (width == 0) { if (x != left) return false; }
+            else if (x <= left || x >= left + width) return false;
+        } else {
+            float t0 = (left - x) / dx;
+            float t1 = (left + width - x) / dx;
+            enter = Math.max(enter, Math.min(t0, t1));
+            exit = Math.min(exit, Math.max(t0, t1));
+        }
+        if (dy == 0) {
+            if (height == 0) return y == bottom && enter <= exit;
+            if (y <= bottom || y >= bottom + height) return false;
+        } else {
+            float t0 = (bottom - y) / dy;
+            float t1 = (bottom + height - y) / dy;
+            enter = Math.max(enter, Math.min(t0, t1));
+            exit = Math.min(exit, Math.max(t0, t1));
+        }
+        return enter <= exit;
     }
 
     /**

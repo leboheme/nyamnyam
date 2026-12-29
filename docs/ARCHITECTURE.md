@@ -35,6 +35,8 @@ Un sistema tiene sentido cuando varios actores necesitan una resolución común 
 
 Nyam y las burbujas ilustran esa frontera. La física resuelve el contacto y el rebote. Nyam gestiona su capacidad de salto y la burbuja gestiona el estallido. Incorporar otro actor con esas capacidades consiste en componer su comportamiento. La room sigue coordinando las mismas fases de simulación.
 
+Los componentes que implementan `MovementHandler` pueden limitar el tiempo de integración con `limitMovementTime()`. La física comunica el desplazamiento efectivo mediante `onMovementStep()` y el bloqueo mediante `onTerrainContact()` antes de continuar con el siguiente eje. Desactivar la colisión o retirar al actor interrumpe el movimiento. Los actores creados durante la integración empiezan a moverse en el siguiente ciclo.
+
 El combate resuelve los contactos entre cajas de ataque y zonas vulnerables. Los actores activan sus ataques y eligen cuándo pedir su resolución. Un proyectil, por ejemplo, puede hacerlo por tramos de vuelo. Las cajas de combate pueden seguir las dimensiones del cuerpo. Las capas físicas se ocupan de las interacciones de movimiento.
 
 ## Decisión y percepción

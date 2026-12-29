@@ -55,9 +55,12 @@ public final class PhysicsSystem {
 
     public void update(float deltaTime) {
         if (deltaTime <= 0) return;
-        for (Actor actor : world.getActors()) {
-            if (!actor.getLifecycle().isActive() || !actor.getCollision().active
-                    || actor.getComponent(TerrainOccupancy.class) != null) continue;
+        // An impact can register another actor. Integrate it starting next frame.
+        Array<Actor> actors = world.getActors();
+        int count = actors.size;
+        for (int index = 0; index < count; index++) {
+            Actor actor = actors.get(index);
+            if (!canMove(actor) || actor.getComponent(TerrainOccupancy.class) != null) continue;
             actor.capturePreviousCollisionBounds();
             Motion motion = actor.getMotion();
             motion.beginStep();
@@ -68,14 +71,16 @@ public final class PhysicsSystem {
             }
             motion.velocity.mulAdd(motion.acceleration, deltaTime);
             motion.grounded = false;
-            int steps = Math.max(1, (int) Math.ceil(Math.max(Math.abs(motion.velocity.x),
-                    Math.abs(motion.velocity.y))
-                    * deltaTime / ROOM_PHYSICS_MAX_MOVEMENT_STEP));
-            float stepTime = deltaTime / steps;
+            MovementHandler handler = actor.getComponent(MovementHandler.class);
+            float duration = handler == null ? deltaTime
+                    : Math.max(0, Math.min(deltaTime, handler.limitMovementTime(actor, deltaTime)));
+            float speed = handler == null ? Math.max(Math.abs(motion.velocity.x), Math.abs(motion.velocity.y))
+                    : motion.velocity.len();
+            int steps = Math.max(1, (int) Math.ceil(speed * duration / ROOM_PHYSICS_MAX_MOVEMENT_STEP));
+            float stepTime = duration / steps;
             actor.syncCollisionBounds();
-            for (int i = 0; i < steps; i++) {
-                moveHorizontal(actor, motion.velocity.x * stepTime);
-                moveVertical(actor, motion.velocity.y * stepTime);
+            for (int i = 0; i < steps && duration > 0 && canMove(actor); i++) {
+                integrateStep(actor, handler, stepTime);
             }
             if (motion.grounded || actor.getCollision().bounds.y < motion.droppedPlatformTop - COLLISION_EPSILON) {
                 motion.droppedPlatformTop = Float.NaN;
@@ -84,6 +89,36 @@ public final class PhysicsSystem {
         }
         resolveActorContacts(world.getActors(), deltaTime);
         portals.updateInteractions(deltaTime);
+    }
+
+    private boolean canMove(Actor actor) {
+        return actor.getLifecycle().isActive() && actor.getCollision().active;
+    }
+
+    private void integrateStep(Actor actor, MovementHandler handler, float stepTime) {
+        Rectangle bounds = actor.getCollision().bounds;
+        float startX = bounds.x, startY = bounds.y;
+        Motion motion = actor.getMotion();
+        float dx = motion.velocity.x * stepTime;
+        boolean blockedX = moveHorizontal(actor, dx);
+        float remainingTime = stepTime;
+        if (handler != null && blockedX) {
+            float elapsed = stepTime * Math.min(1, Math.abs((bounds.x - startX) / dx));
+            remainingTime -= elapsed;
+            handler.onMovementStep(actor, bounds.x - startX, 0, elapsed);
+            if (!canMove(actor)) return;
+            handler.onTerrainContact(actor, -Math.signum(dx), 0);
+            if (!canMove(actor)) return;
+            startX = bounds.x;
+        }
+        float dy = motion.velocity.y * stepTime;
+        boolean blockedY = moveVertical(actor, dy);
+        if (handler == null) return;
+        if (blockedY) remainingTime *= Math.min(1, Math.abs((bounds.y - startY) / dy));
+        if (!blockedX || dy != 0) {
+            handler.onMovementStep(actor, bounds.x - startX, bounds.y - startY, remainingTime);
+        }
+        if (blockedY && canMove(actor)) handler.onTerrainContact(actor, 0, -Math.signum(dy));
     }
 
     private void resolveActorContacts(Array<Actor> actors, float deltaTime) {
@@ -251,19 +286,21 @@ public final class PhysicsSystem {
                 firstNow.y - secondNow.y, contactBounds);
     }
 
-    private void moveHorizontal(Actor actor, float dx) {
+    private boolean moveHorizontal(Actor actor, float dx) {
         Rectangle bounds = actor.getCollision().bounds;
-        if (dx == 0) return;
+        if (dx == 0) return false;
         float allowed = movementFraction(actor, bounds, dx, 0);
         move(actor, dx * allowed, 0);
         if (allowed < 1) {
             actor.getMotion().velocity.x = 0;
             actor.getMotion().contactTiles(true, false);
+            return true;
         }
+        return false;
     }
 
-    private void moveVertical(Actor actor, float dy) {
-        if (dy == 0) return;
+    private boolean moveVertical(Actor actor, float dy) {
+        if (dy == 0) return false;
         Rectangle bounds = actor.getCollision().bounds;
         if (dy < 0) {
             float floor = findCrossedFloor(actor, bounds, dy);
@@ -272,7 +309,7 @@ public final class PhysicsSystem {
                 actor.getMotion().velocity.y = 0;
                 actor.getMotion().contactTiles(false, true);
                 actor.getMotion().grounded = true;
-                return;
+                return true;
             }
         }
         float displacement = dy;
@@ -285,7 +322,9 @@ public final class PhysicsSystem {
             }
             actor.getMotion().velocity.y = 0;
             actor.getMotion().contactTiles(false, true);
+            return true;
         }
+        return false;
     }
 
     private void move(Actor actor, float dx, float dy) {

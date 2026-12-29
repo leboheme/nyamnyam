@@ -1,9 +1,9 @@
 package com.aramirezochoa.nyamnyam.screen.game.run.ai;
 
+import com.aramirezochoa.nyamnyam.screen.game.room.TerrainQueries;
 import com.aramirezochoa.nyamnyam.screen.game.room.CollisionWorld;
 import com.aramirezochoa.nyamnyam.screen.game.room.OpenTileGraph;
 import com.aramirezochoa.nyamnyam.screen.game.room.TerrainCollisionProfile;
-import com.aramirezochoa.nyamnyam.screen.game.run.BubbleTerrain;
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.Actor;
 import com.aramirezochoa.nyamnyam.screen.game.run.creatures.CreatureComponent;
 import com.aramirezochoa.nyamnyam.screen.game.run.creatures.CreatureType;
@@ -36,8 +36,8 @@ public final class AirNavigation {
     }
 
     private final OpenTileGraph graph;
-    private final BubbleTerrain clearance;
-    private final BubbleTerrain physicalClearance;
+    private final CollisionWorld clearance;
+    private final CollisionWorld physicalClearance;
     private final Map<Actor, Pursuit> pursuits = new WeakHashMap<>();
     private final Vector2 lastTarget = new Vector2();
     private final int[] distance, next, queue;
@@ -46,8 +46,8 @@ public final class AirNavigation {
 
     public AirNavigation(CollisionWorld terrain, OpenTileGraph graph) {
         this.graph = graph;
-        clearance = new BubbleTerrain(terrain, TerrainCollisionProfile.FULL_CELL);
-        physicalClearance = new BubbleTerrain(terrain);
+        clearance = TerrainCollisionProfile.FULL_CELL.view(terrain);
+        physicalClearance = terrain;
         distance = new int[graph.size()];
         next = new int[graph.size()];
         queue = new int[graph.size()];
@@ -211,7 +211,7 @@ public final class AirNavigation {
     }
 
     public boolean isFreePosition(Rectangle body) {
-        return clearance.canOccupy(body.x, body.y, body.width, body.height);
+        return TerrainQueries.isAreaClear(clearance, body.x, body.y, body.width, body.height);
     }
 
     /** Finds a graph point the body fits, optionally requiring travel through the original faces. */
@@ -226,7 +226,7 @@ public final class AirNavigation {
             float dx = x - fromX, dy = y - fromY;
             float distance = dx * dx + dy * dy;
             if (distance >= best || !canOccupy(size, x, y)) continue;
-            if (requireTravel && !physicalClearance.canTravel(body.x, body.y, body.width, body.height, dx, dy)) continue;
+            if (requireTravel && !TerrainQueries.canTravel(physicalClearance, body.x, body.y, body.width, body.height, dx, dy)) continue;
             best = distance;
             output.set(x, y);
         }
@@ -249,11 +249,11 @@ public final class AirNavigation {
     }
 
     private boolean canOccupy(BodySize size, float x, float y) {
-        return clearance.canOccupy(x - size.width / 2, y - size.height / 2, size.width, size.height);
+        return TerrainQueries.isAreaClear(clearance, x - size.width / 2, y - size.height / 2, size.width, size.height);
     }
 
     private boolean canTravel(BodySize size, float x, float y, float toX, float toY) {
-        return canOccupy(size, toX, toY) && clearance.canTravel(x - size.width / 2, y - size.height / 2,
+        return canOccupy(size, toX, toY) && TerrainQueries.canTravel(clearance, x - size.width / 2, y - size.height / 2,
                 size.width, size.height, toX - x, toY - y);
     }
 

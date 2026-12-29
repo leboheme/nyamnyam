@@ -1,8 +1,9 @@
 package com.aramirezochoa.nyamnyam.screen.game.run.runtime.bubble;
 
 import com.aramirezochoa.nyamnyam.Constant;
+import com.aramirezochoa.nyamnyam.screen.game.room.CollisionWorld;
 import com.aramirezochoa.nyamnyam.screen.game.room.RoomMaterial;
-import com.aramirezochoa.nyamnyam.screen.game.run.BubbleTerrain;
+import com.aramirezochoa.nyamnyam.screen.game.room.TerrainQueries;
 import com.aramirezochoa.nyamnyam.screen.game.run.actor.DirectionType;
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.Actor;
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.ActorWorld;
@@ -20,7 +21,7 @@ import static com.aramirezochoa.nyamnyam.screen.game.run.PrototypeBalance.BUBBLE
 public final class BubbleComponent implements ContactHandler {
     private final BubbleType type;
     private final ActorWorld world;
-    private final BubbleTerrain terrain;
+    private final CollisionWorld terrain;
     private final Rectangle interactionBefore = new Rectangle();
     private final Rectangle interactionNow = new Rectangle();
     private float elapsedLifetime;
@@ -31,7 +32,7 @@ public final class BubbleComponent implements ContactHandler {
     private float burstElapsed;
 
     BubbleComponent(BubbleType type, ActorWorld world,
-                           BubbleTerrain terrain) {
+                           CollisionWorld terrain) {
         if (type == null) throw new IllegalArgumentException("Bubble type is required");
         this.type = type;
         this.world = world;
@@ -153,7 +154,7 @@ public final class BubbleComponent implements ContactHandler {
             BubbleComponent bubble = target.getComponent(BubbleComponent.class);
             Rectangle bounds = target.getCollision().bounds;
             if (bubble != null && blast.overlaps(bounds)
-                    && terrain.connects(x, y, bounds.x + bounds.width / 2, bounds.y + bounds.height / 2)) {
+                    && TerrainQueries.isSegmentClear(terrain, x, y, bounds.x + bounds.width / 2, bounds.y + bounds.height / 2)) {
                 bubble.requestBurst(target, burstSource, burstDamage);
             }
         }
