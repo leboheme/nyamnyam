@@ -2,13 +2,13 @@ package com.aramirezochoa.nyamnyam.screen.game.room;
 
 /** Actor surface materials and import codes for older room catalogs; terrain faces use TileType. */
 public enum RoomMaterial {
-    DEFAULT(TileType.NO_BLOCK),
-    SOLID(TileType.TOP_LEFT_RIGHT),
+    DEFAULT(TileType.NONE),
+    SOLID(TileType.SOLID),
     /** Import marker for old catalogs; RoomLoader expands it into full solid cells. */
-    UPPER_HALF(TileType.TOP_LEFT_RIGHT),
-    SLAB(TileType.TOP),
-    PLATFORM(TileType.TOP),
-    REBOUND(TileType.NO_BLOCK); // Actor surfaces such as bubbles.
+    UPPER_HALF(TileType.SOLID),
+    SLAB(TileType.SOFT),
+    PLATFORM(TileType.SOFT),
+    REBOUND(TileType.NONE); // Actor surfaces such as bubbles.
 
     private final TileType collisionType;
 

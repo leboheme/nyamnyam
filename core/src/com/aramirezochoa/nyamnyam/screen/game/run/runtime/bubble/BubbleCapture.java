@@ -43,7 +43,7 @@ public final class BubbleCapture implements ActorComponent {
 
         ActorWorld world = RoomSimulationContext.currentWorld();
         CollisionWorld terrain = RoomSimulationContext.currentTerrain();
-        CollisionWorld clearance = TerrainCollisionProfile.FULL_CELL.view(terrain);
+        CollisionWorld clearance = TerrainCollisionProfile.SOLID_ONLY.view(terrain);
         Vector2 position = new Vector2();
 
         Rectangle body = target.getCollision().bounds;

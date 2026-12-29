@@ -25,7 +25,7 @@ public final class BubbleEmitterComponent implements ActorComponent {
                                  TextureAtlas atlas, int dx, int dy, float intervalSeconds) {
         this.world = world;
         this.terrain = terrain;
-        clearance = TerrainCollisionProfile.FULL_CELL.view(terrain);
+        clearance = TerrainCollisionProfile.SOLID_ONLY.view(terrain);
         this.atlas = atlas;
         this.dx = dx;
         this.dy = dy;

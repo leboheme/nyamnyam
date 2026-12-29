@@ -737,6 +737,7 @@ def read_face_layers(root, source, width, height):
         raise ValueError("Exactly one terrain and one collision layer are required")
     definitions = {}
     room_tile_gids = set()
+    collision_ids = {"SOFT": 1, "SOLID": 2}
     for reference in root.findall("tileset"):
         tileset = ET.parse(source.parent / reference.get("source")).getroot() if reference.get("source") else reference
         first = int(reference.get("firstgid"))
@@ -744,12 +745,16 @@ def read_face_layers(root, source, width, height):
             gid = first + int(tile.get("id"))
             definitions[gid] = read_properties(tile)
             if reference.get("source") and (source.parent / reference.get("source")).resolve() == (DESIGN_DIR / "tools/room-tiles.tsx").resolve():
+                kind = tile.get("type")
+                if kind in collision_ids and definitions[gid].get("collisionType") != str(collision_ids[kind]):
+                    raise ValueError(f"Invalid collisionType for {kind}")
+                if kind not in collision_ids and kind != "BROKEN":
+                    raise ValueError(f"Unknown room tile: {kind}")
                 room_tile_gids.add(gid)
     result = {}
     broken_cells = []
-    collision_masks = {1, 15}
-    for name, empty, prop, valid_masks in (("terrain", -1, "borderMask", range(16)),
-                                           ("collision", 0, "collisionMask", collision_masks)):
+    for name, empty, prop, valid_values in (("terrain", -1, "borderMask", range(16)),
+                                           ("collision", 0, "collisionType", collision_ids.values())):
         layer = layers[name][0]
         if layer is None:
             result[name] = [[empty] * width for _ in range(height)]
@@ -776,7 +781,7 @@ def read_face_layers(root, source, width, height):
                     continue
                 value = definition.get(prop)
                 if (value is None or not re.fullmatch(r"\d+", value)
-                        or int(value) not in valid_masks):
+                        or int(value) not in valid_values):
                     raise ValueError("Invalid {} at {},{}".format(prop,x,y))
                 cells.append(int(value))
             rows.append(cells)

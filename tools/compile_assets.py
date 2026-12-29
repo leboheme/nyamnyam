@@ -84,7 +84,7 @@ def stage_tilesets(stage):
                 regions = ((name, [rect]) for name, rect in (
                     [(f"ENV_ROOM_SOLID_{i}", {"x": (i % 4) * 32, "y": (i // 4) * 32, "w": 32, "h": 32}) for i in range(16)]
                     + [(f"ENV_ROOM_BASE_{i}", {"x": (4 + i) * 32, "y": 0, "w": 32, "h": 32}) for i in range(4)]
-                    + [(f"ENV_ROOM_TOP_{name}", {"x": (4 + i) * 32, "y": 32, "w": 32, "h": 32}) for i, name in enumerate(("SINGLE", "LEFT", "MIDDLE", "RIGHT"))]
+                    + [(f"ENV_ROOM_SOFT_{name}", {"x": (4 + i) * 32, "y": 32, "w": 32, "h": 32}) for i, name in enumerate(("SINGLE", "LEFT", "MIDDLE", "RIGHT"))]
                     + [(f"ENV_ROOM_INNER_CORNER_{name}", {"x": (4 + i) * 32, "y": 64, "w": 32, "h": 32})
                        for i, name in enumerate(("TL", "TR", "BL", "BR"))]))
             for name, frames in regions:

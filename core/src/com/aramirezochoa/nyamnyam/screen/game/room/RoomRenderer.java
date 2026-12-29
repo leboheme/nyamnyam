@@ -65,16 +65,12 @@ public final class RoomRenderer {
     }
 
     private TextureRegion physical(RoomInstance room,int x,int y) {
-        int mask=room.getCollisionTypeAt(x,y).faceMask();
-        if (mask==0 || mask==TileType.SOLID.getMask()) return null;
-        if (mask==1) {
-            boolean left=hasTop(room,x-1,y),right=hasTop(room,x+1,y);
-            String terminal=!left && !right ? "collision_top_isolated"
-                    : !left ? "collision_top_end_left" : !right ? "collision_top_end_right" : null;
-            TextureRegion region=terminal==null ? null : catalog.optional(terminal);
-            if (region!=null) return region;
-        }
-        return catalog.collision(mask);
+        if (room.getCollisionTypeAt(x, y) != TileType.SOFT) return null;
+        boolean left = hasTop(room, x - 1, y), right = hasTop(room, x + 1, y);
+        String terminal = !left && !right ? "collision_top_isolated"
+                : !left ? "collision_top_end_left" : !right ? "collision_top_end_right" : null;
+        TextureRegion region = terminal == null ? null : catalog.optional(terminal);
+        return region != null ? region : catalog.softPlatform();
     }
 
     private boolean hasTop(RoomInstance room,int x,int y) {

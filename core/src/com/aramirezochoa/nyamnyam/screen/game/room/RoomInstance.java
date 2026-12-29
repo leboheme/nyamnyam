@@ -67,7 +67,7 @@ public class RoomInstance {
             terrainBorders[y][x] = terrain == null ? legacyBorderAt(x, y) : terrain[y][x];
             collisionTypes[y][x] = collision == null
                     ? legacyCollisionAt(x,y)
-                    : TileType.fromMask(collision[y][x]);
+                    : TileType.fromId(collision[y][x]);
         }
         for (int y = 0; y < height; y++) {
             for (int x = 0; x < width; x++) {
@@ -137,7 +137,7 @@ public class RoomInstance {
     /** Reserves one playable cell until its owner releases the registration. */
     public TerrainRegistration occupyCell(int x, int y, TileType type) {
         checkCoordinates(x, y);
-        if (!playableCells[y][x] || type == null || type == TileType.NO_BLOCK || occupancy[y][x] != null)
+        if (!playableCells[y][x] || type == null || type == TileType.NONE || occupancy[y][x] != null)
             throw new IllegalArgumentException("Invalid terrain occupancy at " + x + "," + y);
         TerrainRegistration registration = new TerrainRegistration(x, y, type);
         occupancy[y][x] = registration;
@@ -229,7 +229,7 @@ public class RoomInstance {
 
     public void setCollisionTypeAt(int x, int y, TileType type) {
         checkCoordinates(x, y);
-        if (type == null || (!playableCells[y][x] && type != TileType.NO_BLOCK))
+        if (type == null || (!playableCells[y][x] && type != TileType.NONE))
             throw new IllegalArgumentException("Invalid collision cell");
         if (collisionTypes[y][x] == type) return;
         collisionTypes[y][x] = type;
@@ -242,18 +242,9 @@ public class RoomInstance {
             refreshLedgeAt(col, row);
     }
 
-    /** Import old material grids once; the simulation only observes exposed physical faces. */
     private TileType legacyCollisionAt(int x, int y) {
-        RoomMaterial material=materials[y][x];
-        if (material==null || material==RoomMaterial.DEFAULT || material==RoomMaterial.REBOUND) return TileType.NO_BLOCK;
-        if (material==RoomMaterial.PLATFORM || material==RoomMaterial.SLAB) return TileType.TOP;
-        return TileType.fromMask((!legacySolidAt(x,y-1) ? 1 : 0)
-                | (!legacySolidAt(x-1,y) ? 2 : 0) | (!legacySolidAt(x+1,y) ? 4 : 0));
-    }
-
-    private boolean legacySolidAt(int x, int y) {
-        return x>=0 && y>=0 && x<width && y<height
-                && (materials[y][x]==RoomMaterial.SOLID || materials[y][x]==RoomMaterial.UPPER_HALF);
+        RoomMaterial material = materials[y][x];
+        return material == null ? TileType.NONE : material.getCollisionType();
     }
 
     private int legacyBorderAt(int x, int y) {
@@ -267,7 +258,7 @@ public class RoomInstance {
     }
 
     private TileType faceAt(int x, int y) {
-        return x < 0 || y < 0 || x >= width || y >= height ? TileType.NO_BLOCK : getCollisionTypeAt(x, y);
+        return x < 0 || y < 0 || x >= width || y >= height ? TileType.NONE : getCollisionTypeAt(x, y);
     }
 
     private void refreshLedgeAt(int x, int y) {

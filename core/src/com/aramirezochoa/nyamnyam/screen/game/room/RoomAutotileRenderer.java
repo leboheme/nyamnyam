@@ -8,7 +8,7 @@ import com.badlogic.gdx.graphics.g2d.TextureRegion;
 final class RoomAutotileRenderer {
     private final TextureRegion[] solid = new TextureRegion[16];
     private final TextureRegion[] base = new TextureRegion[4];
-    private final TextureRegion[] top = new TextureRegion[4];
+    private final TextureRegion[] soft = new TextureRegion[4];
     private final TextureRegion cornerTL, cornerTR, cornerBL, cornerBR;
     private final long seed;
 
@@ -17,7 +17,7 @@ final class RoomAutotileRenderer {
         for (int i = 0; i < solid.length; i++) solid[i] = require(atlas, "ENV_ROOM_SOLID_" + i);
         for (int i = 0; i < base.length; i++) base[i] = require(atlas, "ENV_ROOM_BASE_" + i);
         String[] names = {"SINGLE", "LEFT", "MIDDLE", "RIGHT"};
-        for (int i = 0; i < top.length; i++) top[i] = require(atlas, "ENV_ROOM_TOP_" + names[i]);
+        for (int i = 0; i < soft.length; i++) soft[i] = require(atlas, "ENV_ROOM_SOFT_" + names[i]);
         cornerTL = require(atlas, "ENV_ROOM_INNER_CORNER_TL");
         cornerTR = require(atlas, "ENV_ROOM_INNER_CORNER_TR");
         cornerBL = require(atlas, "ENV_ROOM_INNER_CORNER_BL");
@@ -35,13 +35,13 @@ final class RoomAutotileRenderer {
         float tile = room.getTileSize();
         for (int row = 0; row < room.getHeight(); row++) for (int col = 0; col < room.getWidth(); col++) {
             TileType type = room.getCollisionTypeAt(col, row);
-            if (type != TileType.SOLID && type != TileType.TOP) continue;
+            if (type != TileType.SOLID && type != TileType.SOFT) continue;
             // Dynamic blocks draw themselves and must not also render as terrain.
             if (isBreakable(room, col, row)) continue;
             float x = (col + 1) * tile, y = (room.getHeight() - row) * tile;
-            if (type == TileType.TOP) {
-                boolean left = connectsTop(room, col - 1, row), right = connectsTop(room, col + 1, row);
-                batch.draw(top[left ? (right ? 2 : 3) : (right ? 1 : 0)], x, y, tile, tile);
+            if (type == TileType.SOFT) {
+                boolean left = connectsSoft(room, col - 1, row), right = connectsSoft(room, col + 1, row);
+                batch.draw(soft[left ? (right ? 2 : 3) : (right ? 1 : 0)], x, y, tile, tile);
             } else {
                 long hash = seed ^ ((long) col * 0x9E3779B97F4A7C15L) ^ ((long) row * 0xC2B2AE3D27D4EB4FL);
                 hash = (hash ^ (hash >>> 30)) * 0xBF58476D1CE4E5B9L;
@@ -73,9 +73,9 @@ final class RoomAutotileRenderer {
         return room.getCollisionTypeAt(x, y) == TileType.SOLID && !isBreakable(room, x, y);
     }
 
-    private boolean connectsTop(RoomInstance room, int x, int y) {
+    private boolean connectsSoft(RoomInstance room, int x, int y) {
         if (y < 0 || y >= room.getHeight()) return false;
         if (x < 0 || x >= room.getWidth()) return true;
-        return room.getCollisionTypeAt(x, y) == TileType.TOP;
+        return room.getCollisionTypeAt(x, y) == TileType.SOFT;
     }
 }

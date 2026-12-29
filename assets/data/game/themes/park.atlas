@@ -328,28 +328,28 @@ ENV_ROOM_BASE_3
   orig: 32, 32
   offset: 0, 0
   index: 0
-ENV_ROOM_TOP_SINGLE
+ENV_ROOM_SOFT_SINGLE
   rotate: false
   xy: 128, 32
   size: 32, 32
   orig: 32, 32
   offset: 0, 0
   index: 0
-ENV_ROOM_TOP_LEFT
+ENV_ROOM_SOFT_LEFT
   rotate: false
   xy: 160, 32
   size: 32, 32
   orig: 32, 32
   offset: 0, 0
   index: 0
-ENV_ROOM_TOP_MIDDLE
+ENV_ROOM_SOFT_MIDDLE
   rotate: false
   xy: 192, 32
   size: 32, 32
   orig: 32, 32
   offset: 0, 0
   index: 0
-ENV_ROOM_TOP_RIGHT
+ENV_ROOM_SOFT_RIGHT
   rotate: false
   xy: 224, 32
   size: 32, 32

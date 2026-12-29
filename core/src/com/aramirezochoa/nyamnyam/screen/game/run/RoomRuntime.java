@@ -190,7 +190,7 @@ final class RoomRuntime {
     private void placeSoda() {
         if (health.isDefeated() || !player.getCollision().active || runState.getSodaCount() == 0
                 || physicsSystem.getPortals().isInTransit(player)) return;
-        var sodaTerrain = TerrainCollisionProfile.FULL_CELL.view(collisionWorld);
+        var sodaTerrain = TerrainCollisionProfile.SOLID_ONLY.view(collisionWorld);
         var bounds = player.getCollision().bounds;
         float centerX = bounds.x + (bounds.width - SODA_BODY_WIDTH) / 2;
         float y = bounds.y;

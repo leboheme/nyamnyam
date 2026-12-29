@@ -441,17 +441,16 @@ public final class PhysicsSystem {
         int right = (int) Math.floor((Math.max(bounds.x,x) + bounds.width + COLLISION_EPSILON) / tile);
         int bottom = (int) Math.floor((Math.min(bounds.y,y) + COLLISION_EPSILON) / tile);
         int top = (int) Math.floor((Math.max(bounds.y,y) + bounds.height - COLLISION_EPSILON) / tile);
-        // TOP is resolved by findCrossedFloor (including deliberate drop-through).
+        // SOFT is resolved by findCrossedFloor (including deliberate drop-through).
         for (int row = bottom; row <= top; row++) for (int col = left; col <= right; col++) {
             TileType type = terrain.getTileType(col,row);
-            TileType sides = type.blocksFromBelow() ? type : TileType.fromMask(type.getMask() & 6);
+            if (type != TileType.SOLID) continue;
             // The swept edge and the final bounds can round differently at a wall or ceiling.
-            if ((dx != 0 || dy > 0) && type.blocksFromBelow()
+            if ((dx != 0 || dy > 0)
                     && type.overlaps(x, y, bounds.width, bounds.height, col * tile, row * tile, tile)) {
                 return false;
             }
-            if (sides.crosses(bounds.x,bounds.y,bounds.width,bounds.height,dx,dy,col*tile,row*tile,tile)
-                    && (type.blocksFromBelow() || !containment.allowsBlockingCellOverlap(actor,x,y,bounds.width,bounds.height,col,row))) return false;
+            if (type.crosses(bounds.x,bounds.y,bounds.width,bounds.height,dx,dy,col*tile,row*tile,tile)) return false;
         }
         return actorsAllowOccupancy(actor,x,y,bounds.width,bounds.height);
     }

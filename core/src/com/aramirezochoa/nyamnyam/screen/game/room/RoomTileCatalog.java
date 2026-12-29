@@ -15,7 +15,7 @@ public final class RoomTileCatalog {
     private record Base(TextureRegion region, float weight) { }
     private final List<Base> bases = new ArrayList<>();
     private final TextureRegion[] borders = new TextureRegion[16];
-    private final TextureRegion[] collisions = new TextureRegion[8];
+    private final TextureRegion softPlatform;
     private final TextureAtlas atlas;
     private float totalWeight;
 
@@ -37,7 +37,7 @@ public final class RoomTileCatalog {
         }
         if (bases.isEmpty() || !Float.isFinite(totalWeight)) throw new IllegalArgumentException("Theme requires weighted bases");
         for (int mask=0;mask<16;mask++) borders[mask]=require("border_"+mask);
-        for (int mask=0;mask<8;mask++) collisions[mask]=require("collision_"+mask);
+        softPlatform = require("collision_1");
     }
 
     private TextureRegion require(String id) {
@@ -46,7 +46,7 @@ public final class RoomTileCatalog {
         return region;
     }
     public TextureRegion border(int mask) { return borders[mask]; }
-    public TextureRegion collision(int mask) { return collisions[mask]; }
+    public TextureRegion softPlatform() { return softPlatform; }
     public TextureRegion optional(String id) { return atlas.findRegion(id); }
 
     /** Local coordinate hash: stable across frames/revisits without consuming gameplay randomness. */

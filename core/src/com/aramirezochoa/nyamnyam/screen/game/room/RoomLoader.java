@@ -102,7 +102,7 @@ public class RoomLoader {
                 for (int x = 0; x < config.width; x++) {
                     if (config.terrain[y][x] < -1 || config.terrain[y][x] > 15)
                         throw new IllegalArgumentException("Invalid terrain border mask");
-                    TileType.fromMask(config.collision[y][x]);
+                    TileType.fromId(config.collision[y][x]);
                     materials[y][x] = config.terrain[y][x] < 0 ? null : RoomMaterial.DEFAULT;
                 }
             }
@@ -205,7 +205,7 @@ public class RoomLoader {
                 || y < 0 || y >= room.getHeight() || !ids.add(id) || !cells.add(y * room.getWidth() + x))
             throw new IllegalArgumentException("Invalid " + label + ": " + path);
         int row = room.getHeight() - 1 - y;
-        if (!room.isPlayableAt(x, row) || room.getCollisionTypeAt(x, row) != TileType.NO_BLOCK)
+        if (!room.isPlayableAt(x, row) || room.getCollisionTypeAt(x, row) != TileType.NONE)
             throw new IllegalArgumentException(label + " needs an empty playable cell: " + path);
     }
 

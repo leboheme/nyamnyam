@@ -12,11 +12,11 @@ La prioridad actual es comparar cómo se sienten los cambios de geometría y gam
 
 Usar los [controles del revamp](REMAKE_DIRECTION.md#controles-y-consola).
 
-- Activar F10: TOP debe marcar 16×16 dentro de la tile. TOP+LEFT/RIGHT añade 8×16 por fuera del lado correspondiente; TOP+LEFT+RIGHT muestra tres zonas. LEFT/RIGHT sin TOP no muestra zonas. Comprobar el doble salto dentro de cada zona, a ambos lados y también al tocar la zona TOP de una tile con laterales.
-- Atravesar cualquier TOP hacia arriba y aterrizar sobre él al caer. Repetir con TOP+LEFT y TOP+RIGHT.
-- Mantener abajo y pulsar salto para bajar solo del apoyo actual; soltar y volver a pulsar para bajar del siguiente. Las caras laterales siguen bloqueando.
-- Probar LEFT desde ambos lados y RIGHT desde ambos lados: solo bloquea la entrada por la cara marcada. Repetir a velocidad alta.
-- Agacharse manualmente y soltar el control para incorporarse. Ya no hay entrada asistida en huecos ni bloqueo de cabeza por tiles.
+- Activar F10 y comprobar el doble salto sobre `SOFT` y `SOLID`. Solo `SOLID` añade zonas exteriores a ambos lados.
+- Atravesar `SOFT` desde abajo y de lado, y aterrizar al caer. Comprobar que una burbuja puede formarse en esa celda y atravesarla.
+- Mantener abajo y pulsar salto para bajar solo del apoyo actual; soltar y volver a pulsar para bajar del siguiente. Repetir sobre `SOLID` y comprobar que impide bajar.
+- Probar que `SOLID` bloquea por los cuatro lados, también a velocidad alta.
+- Agacharse manualmente y soltar el control para incorporarse.
 - Pintar relleno sin colisión y una cara física sin terreno. El relleno no debe bloquear movimiento ni visión; la cara física debe conservar su colisión.
 
 Para comparar variantes, repetir la misma sala con `room <nombre>` y `restart`, y anotar qué cambió en cada prueba. Fijarse en dónde hay espacio para saltar y disparar, cómo se vuelve al combate tras esquivar y qué rutas toman las criaturas. F10 permite inspeccionar las cajas y F11 los apoyos, las subidas detectadas y el grafo aéreo. La sección de [combate](#combate-burbujas-y-derrota) recoge las comprobaciones específicas de `room boofs`.
@@ -346,17 +346,17 @@ El autor confirmó la lectura de la llama en juego. Se verificó en memoria la c
 Validación sin abrir la aplicación: compilación de assets, build de Gradle y
 comprobaciones en memoria del inventario, `soda`, `spawn 10`, vuelo y recogida del
 pickup una sola vez, mechas independientes, desgaste de criaturas, alcance con
-un panel SOLID y una plataforma TOP, protección durante la misma explosión y
+un panel SOLID y una plataforma SOFT, protección durante la misma explosión y
 comportamiento previo de Walker X. Los valores y la integración se describen en
 [GAME_DESIGN.md](GAME_DESIGN.md#p9a--comida-bebidas-y-economía) y
 [REMAKE_DIRECTION.md](REMAKE_DIRECTION.md#refrescos).
 
-En memoria se comprobó el impacto único sobre dos tiles, la exclusión de diagonales, la apertura de una ruta al retirar un panel y la ausencia de impactos con origen en TOP. En partida, comprobar que el estallido se centra en la tile de la lata y que la cruz se corta ante una plataforma.
+En partida, comprobar que el estallido se centra en la tile de la lata, alcanza las vecinas `SOFT` y se corta ante `SOLID`. Cada objetivo recibe un solo impacto aunque ocupe varias tiles.
 
 En memoria, Walker B y Walker X alcanzaron la lata en carga y pasaron a recuperación sin desplazarla. Una lata en movimiento se detuvo contra un cuerpo terrestre y atravesó uno sin gravedad. En partida, probar el bloqueo en ambos sentidos, saltar por encima de la lata y comprobar que las burbujas la atraviesan.
 
 Pendiente verificar jugando el contador bajo los dientes y el pickup de `spawn 10`,
-colocar con E en suelo y aire, empujar una lata desde una plataforma, observar
+colocar con E en suelo y aire, ver caer una lata a través de `SOFT` hasta `SOLID`, observar
 la agitación y espuma, recibir daño con Nyam y romper los paneles de Intro.
 Probar dos latas colocadas en momentos distintos y volver a una sala con un
 pickup sin recoger.

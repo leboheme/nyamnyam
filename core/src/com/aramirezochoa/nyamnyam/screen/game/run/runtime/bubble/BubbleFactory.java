@@ -25,7 +25,7 @@ public final class BubbleFactory {
         actor.getTransform().set(x, y, Constant.BUBBLE_DIMENSION.x, Constant.BUBBLE_DIMENSION.y);
         actor.getCollision().layer = CollisionLayer.FREE;
         actor.getCollision().material = RoomMaterial.REBOUND;
-        actor.getCollision().terrainProfile = TerrainCollisionProfile.FULL_CELL;
+        actor.getCollision().terrainProfile = TerrainCollisionProfile.SOLID_ONLY;
         actor.getMotion().affectedByGravity = true;
         actor.addComponent(new BubbleComponent(type, world, terrain));
         actor.addComponent(new BubbleMotor(world));

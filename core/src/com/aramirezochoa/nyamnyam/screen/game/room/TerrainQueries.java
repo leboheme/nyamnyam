@@ -385,8 +385,7 @@ public final class TerrainQueries {
         for (int row = (int) (body.y / tile); row < Math.ceil(top / tile); row++) {
             for (int col = (int) (left / tile); col < Math.ceil(right / tile); col++) {
                 TileType type = world.getTileType(col, row);
-                TileType sides = type.blocksFromBelow() ? type : TileType.fromMask(type.getMask() & 6);
-                if (sides.overlaps(left,body.y,right-left,top-body.y,col*tile,row*tile,tile)) return false;
+                if (type == TileType.SOLID && type.overlaps(left,body.y,right-left,top-body.y,col*tile,row*tile,tile)) return false;
             }
         }
         return true;
@@ -473,18 +472,12 @@ public final class TerrainQueries {
         if (!world.blocksSight(col, row)) return false;
         TileType type = world.getTileType(col, row);
         float tile = world.getTileSize();
-        if (type == TileType.NO_BLOCK || type.blocksFromBelow()) return true; // Excluded/outside room area.
-        float left=col*tile, bottom=row*tile;
-        if (type.supportsTop() && intersectsFace(x,y,dx,dy,left,bottom+tile,tile,true)) return true;
-        if (type.blocksFromLeft() && intersectsFace(x,y,dx,dy,left,bottom,tile,false)) return true;
-        return type.blocksFromRight() && intersectsFace(x,y,dx,dy,left+tile,bottom,tile,false);
-    }
-
-    private static boolean intersectsFace(float x,float y,float dx,float dy,float fx,float fy,float length,boolean horizontal) {
-        float delta=horizontal ? dy : dx, origin=horizontal ? y : x, line=horizontal ? fy : fx;
-        float start=horizontal ? x : y, travel=horizontal ? dx : dy, edge=horizontal ? fx : fy;
-        if (delta==0) return origin==line && Math.max(start,start+travel)>=edge && Math.min(start,start+travel)<=edge+length;
-        float t=(line-origin)/delta, hit=start+t*travel;
-        return t>=0 && t<=1 && hit>=edge && hit<=edge+length;
+        // A sight-blocking NONE cell lies outside the playable area.
+        if (type != TileType.SOFT) return true;
+        float left = col * tile, top = (row + 1) * tile;
+        if (dy == 0) return y == top && Math.max(x, x + dx) >= left && Math.min(x, x + dx) <= left + tile;
+        float t = (top - y) / dy;
+        float hit = x + t * dx;
+        return t >= 0 && t <= 1 && hit >= left && hit <= left + tile;
     }
 }

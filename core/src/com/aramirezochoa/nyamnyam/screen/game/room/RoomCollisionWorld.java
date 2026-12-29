@@ -21,13 +21,13 @@ public class RoomCollisionWorld implements CollisionWorld {
     @Override
     public boolean hasTile(int x, int y) {
         return x > 0 && x <= room.getWidth() && y > 0 && y <= room.getHeight()
-                && getTileType(x, y) != TileType.NO_BLOCK;
+                && getTileType(x, y) != TileType.NONE;
     }
 
     @Override
     public TileType getTileType(int x, int y) {
         if (x <= 0 || x > room.getWidth() || y <= 0 || y > room.getHeight()) {
-            return TileType.NO_BLOCK;
+            return TileType.NONE;
         }
         return room.getCollisionTypeAt(x - 1, room.getHeight() - y);
     }
@@ -37,7 +37,7 @@ public class RoomCollisionWorld implements CollisionWorld {
         if (x <= 0 || x > room.getWidth() || y <= 0 || y > room.getHeight()) return true;
         int col = x - 1, row = room.getHeight() - y;
         if (!room.isPlayableAt(col, row)) return true;
-        return room.getCollisionTypeAt(col, row) != TileType.NO_BLOCK;
+        return room.getCollisionTypeAt(col, row) != TileType.NONE;
     }
 
     @Override public boolean isEnclosed() { return true; }

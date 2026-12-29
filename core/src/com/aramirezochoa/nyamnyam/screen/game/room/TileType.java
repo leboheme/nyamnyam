@@ -2,45 +2,30 @@ package com.aramirezochoa.nyamnyam.screen.game.room;
 
 import static com.aramirezochoa.nyamnyam.Constant.COLLISION_EPSILON;
 
-/** Independent terrain faces and a fully occupied SOLID cell. */
+/** Collision cells shared by room data and dynamic terrain. */
 public enum TileType {
-    NO_BLOCK(0), TOP(1), LEFT(2), TOP_LEFT(3), RIGHT(4), TOP_RIGHT(5), LEFT_RIGHT(6), TOP_LEFT_RIGHT(7), SOLID(15),
-    SOFT_TOP(17), SOFT_LEFT(18), SOFT_TOP_LEFT(19), SOFT_RIGHT(20), SOFT_TOP_RIGHT(21),
-    SOFT_LEFT_RIGHT(22), SOFT_TOP_LEFT_RIGHT(23), SOFT_SOLID(31);
+    NONE, SOFT, SOLID;
 
-    private static final int SOFT_FLAG = 16;
-    private static final TileType[] TYPES = new TileType[32];
-
-    static {
-        for (TileType type : values()) TYPES[type.mask] = type;
+    public static TileType fromId(int id) {
+        return switch (id) {
+            case 0 -> NONE;
+            case 1 -> SOFT;
+            case 2 -> SOLID;
+            default -> throw new IllegalArgumentException("Invalid collision type ID: " + id);
+        };
     }
 
-    private final int mask;
-    TileType(int mask) { this.mask = mask; }
-    public int getMask() { return mask; }
-    public int faceMask() { return mask & ~SOFT_FLAG; }
-    public boolean isSoft() { return (mask & SOFT_FLAG) != 0; }
+    public boolean blocksFromBelow() { return this == SOLID; }
+    public boolean supportsTop() { return this != NONE; }
+    public boolean blocksFromLeft() { return this == SOLID; }
+    public boolean blocksFromRight() { return this == SOLID; }
 
-    public static TileType fromMask(int mask) {
-        if (mask < 0 || mask >= TYPES.length || TYPES[mask] == null)
-            throw new IllegalArgumentException("Invalid collision mask: " + mask);
-        return TYPES[mask];
-    }
-
-    public boolean blocksFromBelow() { return (mask & 8) != 0; }
-    public boolean supportsTop() { return (mask & 1) != 0; }
-    public boolean blocksFromLeft() { return (mask & 2) != 0; }
-    public boolean blocksFromRight() { return (mask & 4) != 0; }
-
-    /** Strict intersection with authored face segments or a fully occupied SOLID cell. */
+    /** Strict intersection with a platform surface or solid cell. */
     public boolean overlaps(float x, float y, float width, float height, float tx, float ty, float tile) {
         float e = COLLISION_EPSILON;
-        boolean vertical = y + height > ty + e && y < ty + tile - e;
-        if (blocksFromBelow()) return vertical && x + width > tx + e && x < tx + tile - e;
-        return (supportsTop() && x + width > tx + e && x < tx + tile - e
-                    && y < ty + tile - e && y + height > ty + tile + e)
-                || (vertical && blocksFromLeft() && x < tx - e && x + width > tx + e)
-                || (vertical && blocksFromRight() && x < tx + tile - e && x + width > tx + tile + e);
+        if (this == NONE || x >= tx + tile - e || x + width <= tx + e) return false;
+        float bottom = this == SOLID ? ty : ty + tile;
+        return y < ty + tile - e && y + height > bottom + e;
     }
 
     /** Swept contact with a face from its blocking direction, including tangential motion. */

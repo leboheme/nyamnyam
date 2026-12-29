@@ -90,7 +90,7 @@ public final class BeamController implements ActorController<Actor> {
         float width = Constant.BUBBLE_DIMENSION.x, height = Constant.BUBBLE_DIMENSION.y;
         float x = actor.getTransform().position.x + (actor.getTransform().size.x - width) / 2f;
         float y = actor.getTransform().position.y + (actor.getTransform().size.y - height) / 2f;
-        CollisionWorld clearance = TerrainCollisionProfile.FULL_CELL.view(terrain);
+        CollisionWorld clearance = TerrainCollisionProfile.SOLID_ONLY.view(terrain);
         boolean fits = TerrainQueries.findFreePosition(clearance, x, y, width, height,
                 BUBBLE_SPAWN_ADJUSTMENT, BUBBLE_SPAWN_ADJUSTMENT, bubblePosition);
         Actor bubble = BubbleFactory.bubble(fits ? bubblePosition.x : x,
