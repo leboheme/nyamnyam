@@ -76,7 +76,6 @@ final class RoomAutotileRenderer {
     private boolean connectsTop(RoomInstance room, int x, int y) {
         if (y < 0 || y >= room.getHeight()) return false;
         if (x < 0 || x >= room.getWidth()) return true;
-        TileType type = room.getCollisionTypeAt(x, y);
-        return type == TileType.TOP || (type == TileType.SOLID && !isBreakable(room, x, y));
+        return room.getCollisionTypeAt(x, y) == TileType.TOP;
     }
 }
