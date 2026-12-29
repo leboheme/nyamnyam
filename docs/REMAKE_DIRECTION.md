@@ -189,7 +189,7 @@ de física, percepción o apoyo de salto, ni añade bordes o sombras al arte man
 
 ### Terreno automático de las rooms
 
-`room-tiles.tsx` define el contrato de autoría: `SOLID`, `TOP` y `BROKEN`. El compilador conserva las máscaras físicas antiguas para los mapas existentes; `BROKEN` se exporta como bloque destruible y deja libre la colisión base para que el actor registre y libere su ocupación. Su ID se deriva de la posición en la room.
+`room-tiles.tsx` define el contrato de autoría: `SOLID`, `TOP` y `BROKEN`. El compilador exige que todas las celdas no vacías de `collision` procedan de esa paleta; la física conserva las máscaras antiguas para los datos ya compilados. `BROKEN` se exporta como bloque destruible y deja libre la colisión base para que el actor registre y libere su ocupación. Su ID se deriva de la posición en la room.
 
 La hoja `tiles.png` del tema se incorpora al atlas de entorno con 16 piezas `SOLID` (cuatro vecinos, orden N/S/E/W de mayor a menor bit), cuatro bases, cuatro piezas `TOP` (single, left, middle, right) y un overlay de esquina interior superior izquierda. Si el tema no aporta ese catálogo se usa Park; un catálogo parcial produce error. Para `SOLID`, el render elige la base con pesos 70/10/10/10 usando seed visual y posición, dibuja encima la pieza y añade un overlay girado por cada esquina interior. `TOP` se dibuja sin base. Solo `SOLID` conecta con `SOLID`; `TOP` conecta horizontalmente con `TOP` o `SOLID`, sin cambiar la selección de `SOLID`. En ambos casos los laterales de la room cuentan como una continuación. Los bloques destruibles mantienen su atlas y animación propios.
 

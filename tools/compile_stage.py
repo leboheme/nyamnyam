@@ -733,18 +733,18 @@ def read_face_layers(root, source, width, height):
     if any(len(value) != 1 for value in layers.values()):
         raise ValueError("Exactly one terrain and one collision layer are required")
     definitions = {}
+    room_tile_gids = set()
     for reference in root.findall("tileset"):
         tileset = ET.parse(source.parent / reference.get("source")).getroot() if reference.get("source") else reference
         first = int(reference.get("firstgid"))
         for tile in tileset.findall("tile"):
-            definitions[first + int(tile.get("id"))] = read_properties(tile)
-        if reference.get("source") and Path(reference.get("source")).name == "room-objects.tsx":
-            legacy = {0: 1, 1: 2, 2: 3, 3: 4, 4: 5, 5: 6, 6: 7, 7: 15,
-                      21: 17, 22: 18, 23: 19, 25: 20, 26: 21, 27: 22, 28: 23, 29: 31}
-            definitions.update({first + key: {"collisionMask": str(value)} for key, value in legacy.items()})
+            gid = first + int(tile.get("id"))
+            definitions[gid] = read_properties(tile)
+            if reference.get("source") and (source.parent / reference.get("source")).resolve() == (DESIGN_DIR / "tools/room-tiles.tsx").resolve():
+                room_tile_gids.add(gid)
     result = {}
     broken_cells = []
-    collision_masks = {*range(8), 15, *range(17, 24), 31}
+    collision_masks = {1, 15}
     for name, empty, prop, valid_masks in (("terrain", -1, "borderMask", range(16)),
                                            ("collision", 0, "collisionMask", collision_masks)):
         layer = layers[name][0]
@@ -765,6 +765,8 @@ def read_face_layers(root, source, width, height):
                     cells.append(empty)
                     continue
                 definition = definitions.get(gid, {})
+                if name == "collision" and gid not in room_tile_gids:
+                    raise ValueError(f"Collision tile at ({x}, {y}) must come from rooms/tools/room-tiles.tsx (gid {gid})")
                 if name == "collision" and definition.get("roomTile") == "BROKEN":
                     broken_cells.append({"id": 1000000000 + y * width + x, "x": x, "y": height - 1 - y})
                     cells.append(0)

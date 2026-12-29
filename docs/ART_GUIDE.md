@@ -105,7 +105,7 @@ La prueba histórica de autoría añadió las paletas técnicas
 ninguno y los cuatro lados; `collision` contiene siete combinaciones rojas de
 superior, izquierda y derecha sobre transparencia. Borrar una celda de colisión
 equivale a ninguna cara. Las propiedades `borderMask` (T=1, R=2, B=4, L=8) y
-`collisionMask` (T=1, L=2, R=4) definen las piezas de autoría que lee el compilador. La autoría actual usa `SOLID`, `TOP` y `BROKEN` en la [paleta técnica de terreno](REMAKE_DIRECTION.md#terreno-automático-de-las-rooms); las máscaras anteriores se conservan para mapas existentes.
+`collisionMask` (T=1, L=2, R=4) definen las piezas de autoría que lee el compilador. La autoría actual usa `SOLID`, `TOP` y `BROKEN` en la [paleta técnica de terreno](REMAKE_DIRECTION.md#terreno-automático-de-las-rooms); la física sigue admitiendo las máscaras anteriores en datos ya compilados.
 
 El mapa conserva su capa `room` oculta y bloqueada; las capas nuevas reproducen
 la silueta que había pintada, con contorno exterior fino y colisión superior
