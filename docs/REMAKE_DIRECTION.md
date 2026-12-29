@@ -8,7 +8,7 @@ La [guía de arquitectura](ARCHITECTURE.md) describe la organización del códig
 
 Los mapas anteriores a la prueba manual usan dos tile layers de 16×16: `terrain` y `collision`. Los bordes visuales mantienen su propia máscara `borderMask` (TOP=1, RIGHT=2, BOTTOM=4, LEFT=8). La propiedad opcional de mapa `terrainTheme` elige el catálogo visual, por defecto `rd`.
 
-La autoría y los IDs de colisión admitidos se describen en [terreno automático de las rooms](#terreno-automático-de-las-rooms). Los mapas que aún usan `room` conservan su importador por materiales.
+La autoría y los IDs de colisión admitidos se describen en [terreno automático de las rooms](#terreno-automático-de-las-rooms). El compilador exige una capa `collision` y celdas de 0,5 m. `RoomLoader` admite salas de las versiones 2 a 5 y valida las cuadrículas `terrain` y `collision` contra el tamaño de la sala y su área jugable.
 
 El grupo `content` conserva un object layer por alternativa de layout; sus objetos se convierten a spawns tipados. `everything.tmx` sigue siendo la paleta independiente de contenido y queda fuera del catálogo del área.
 
@@ -249,7 +249,7 @@ Una unidad lógica equivale a un metro. Las posiciones y dimensiones se expresan
 
 En `the_lobby`, cada celda de autoría mide 32 px y representa 0,5 m. La colisión usa `tools/room-tiles.tsx`, los objetos usan `tools/room-objects.tsx` y el arte manual usa los tilesets compartidos. La propiedad de mapa `tileMeters=0.5` se exporta junto a `tileSize`, que conserva su medida en píxeles. `RoomLoader` convierte los spawns y atractores desde celdas, y puertas, portales y emisores desde píxeles a metros. La densidad visual global es 64 px/m. La migración duplica las coordenadas y dimensiones en píxeles de los objetos de Tiled, conservando su geometría física. Los catálogos históricos sin `tileMeters` conservan su importador previo.
 
-El margen implícito ocupa una tile de 0,5 m. La presentación actual del terreno se describe en [terreno automático de las rooms](#terreno-automático-de-las-rooms). Las reglas físicas de los materiales permanecen independientes del grosor dibujado de sus repisas. La escala de sprites es de 64 px por metro. La interfaz usa coordenadas de pantalla.
+El margen implícito ocupa una tile de 0,5 m. La presentación actual del terreno se describe en [terreno automático de las rooms](#terreno-automático-de-las-rooms). El grosor dibujado de las repisas es independiente de su colisión. La escala de sprites es de 64 px por metro. La interfaz usa coordenadas de pantalla.
 
 ### Generación reproducible
 
@@ -281,7 +281,7 @@ La cámara sigue al protagonista dentro de los límites de la sala. Limita la ve
 
 `TileType.crosses()` resuelve cruces desde la dirección bloqueante. `overlaps()` comprueba la intersección estricta del cuerpo con la superficie superior de `SOFT` o el volumen completo de `SOLID`. Las reglas se describen en [movimiento y terreno](GAME_DESIGN.md#movimiento-y-terreno--prueba-provisional).
 
-`RoomInstance.getCollisionTypeAt(x,y)` devuelve la cuadrícula física. `setCollisionTypeAt(x,y,type)` actualiza sus franjas de canto; `setMaterialAt()` solo cambia terreno visual. `getTerrainBorderAt()` devuelve el contorno visual explícito, o -1 sin relleno. `RoomMaterial` permanece para cajas de actores y para importar catálogos anteriores, no como selector de física de las nuevas tiles. Las burbujas mantienen REBOUND.
+`RoomInstance.getCollisionTypeAt(x,y)` devuelve la cuadrícula física. `setCollisionTypeAt(x,y,type)` actualiza sus franjas de canto. `getTerrainBorderAt()` devuelve el contorno visual explícito o -1 sin relleno. `terrainTheme` selecciona el catálogo visual de la sala.
 
 `RoomInstance.getLedgesAt()` y `findAirJumpSupport(x,y,width,height,towardRight)` derivan el apoyo superior de `SOFT` y `SOLID` y los dos apoyos laterales de `SOLID`. La búsqueda amplía las columnas candidatas media celda para incluir las zonas exteriores; ante contacto simultáneo en una tile, conserva la prioridad lateral sobre TOP. F10 dibuja esos mismos rectángulos. El motor conserva carga, impulso, buffer y coyote. Se elimina el precálculo de pasos bajos, la secuencia de alineación/entrada automática y el ajuste horizontal exclusivo de SLAB; el agachado manual permanece. Las reglas jugables pertenecen al [GDD](GAME_DESIGN.md#movimiento-y-terreno--prueba-provisional).
 
@@ -409,7 +409,7 @@ Los IDs `WALKER`, `WALKER_B` y `WALKER_X` comparten patrulla, tamaño y anatomí
 - `hasClearanceOverWall()`: mide el muro desde los pies dentro de la distancia dada, limita anchura/altura y comprueba espacio sobre el despegue y el obstáculo. No comprueba grounded, habilidades ni estados; esas condiciones pertenecen a decisión/ejecución.
 - `isAreaClear()`: rectángulo dentro del recinto que no cruza ningún segmento físico; ignora el relleno visual y permite ocupar el interior de una masa dibujada.
 
-Las consultas recorren directamente filas y columnas afectadas, sin barridos por píxel, simulación, objetos temporales ni recorridos de toda la sala. Usan materiales, área jugable y tipos de colisión ya disponibles en `CollisionWorld`; no mantienen una segunda caché geométrica. Los cambios de caras siguen siendo visibles mediante `RoomInstance.setCollisionTypeAt()`. Esto no representa una medición de rendimiento en HTML/móvil.
+Las consultas recorren directamente filas y columnas afectadas, sin barridos por píxel, simulación, objetos temporales ni recorridos de toda la sala. Usan el área jugable y los tipos de colisión ya disponibles en `CollisionWorld`; no mantienen una segunda caché geométrica. Los cambios de caras siguen siendo visibles mediante `RoomInstance.setCollisionTypeAt()`. Esto no representa una medición de rendimiento en HTML/móvil.
 
 `TileType` es la fuente de verdad de las caras físicas. La visión comprueba intersecciones con esas caras y no se oculta por terreno decorativo. La consulta de recinto no aplica la excepción específica del protagonista al atravesar parcialmente puertas abiertas.
 

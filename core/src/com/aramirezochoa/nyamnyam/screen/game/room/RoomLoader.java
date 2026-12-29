@@ -48,63 +48,23 @@ public class RoomLoader {
     }
 
     public RoomInstance create(RoomConfig config, String internalPath, String layoutName) {
-        if (!"nyam-room".equals(config.format) || (config.version < 1 || config.version > 5)) {
+        if (!"nyam-room".equals(config.format) || (config.version < 2 || config.version > 5)) {
             throw new IllegalArgumentException("Unsupported room format in " + internalPath);
         }
-        if (config.width <= 0 || config.height <= 0 || config.tileSize <= 0
-                || (config.tileMeters != 1f && config.tileMeters != Constant.TILE_SIZE)) {
+        if (config.width <= 0 || config.height <= 0 || config.tileSize <= 0) {
             throw new IllegalArgumentException("Room dimensions and tile size must be positive: " + internalPath);
         }
-        if (config.materials == null || config.cells == null || config.cells.length != config.height) {
-            throw new IllegalArgumentException("Room cells or materials are invalid: " + internalPath);
-        }
-
-        Map<Character, RoomMaterial> materialCodes = new HashMap<Character, RoomMaterial>();
-        for (Map.Entry<String, RoomMaterial> material : config.materials.entrySet()) {
-            String code = material.getKey();
-            if (code == null || code.length() != 1 || ".".equals(code) || material.getValue() == null) {
-                throw new IllegalArgumentException("Invalid material code in " + internalPath);
-            }
-            materialCodes.put(code.charAt(0), material.getValue());
-        }
-
-        RoomMaterial[][] materials = new RoomMaterial[config.height][config.width];
+        if (config.tileMeters != Constant.TILE_SIZE || config.terrain == null || config.collision == null
+                || config.terrain.length != config.height || config.collision.length != config.height)
+            throw new IllegalArgumentException("Invalid directional room grids: " + internalPath);
         for (int y = 0; y < config.height; y++) {
-            String row = config.cells[y];
-            if (row == null || row.length() != config.width) {
-                throw new IllegalArgumentException("Room row " + y + " does not match its width: " + internalPath);
-            }
+            if (config.terrain[y] == null || config.collision[y] == null
+                    || config.terrain[y].length != config.width || config.collision[y].length != config.width)
+                throw new IllegalArgumentException("Invalid directional room row: " + internalPath);
             for (int x = 0; x < config.width; x++) {
-                char code = row.charAt(x);
-                if (code == '.') {
-                    continue;
-                }
-                RoomMaterial material = materialCodes.get(code);
-                if (material == null) {
-                    throw new IllegalArgumentException("Unknown material code at " + x + "," + y + " in " + internalPath);
-                }
-                if (material == RoomMaterial.UPPER_HALF && config.tileMeters != 1f) {
-                    throw new IllegalArgumentException("Half tiles are only supported in legacy catalogs: " + internalPath);
-                }
-                // Older catalogs may still contain the retired rebound tile.
-                if (material != RoomMaterial.REBOUND) materials[y][x] = material;
-            }
-        }
-
-        if (config.version >= 2) {
-            if (config.tileMeters != Constant.TILE_SIZE || config.terrain == null || config.collision == null
-                    || config.terrain.length != config.height || config.collision.length != config.height)
-                throw new IllegalArgumentException("Invalid directional room grids: " + internalPath);
-            for (int y = 0; y < config.height; y++) {
-                if (config.terrain[y] == null || config.collision[y] == null
-                        || config.terrain[y].length != config.width || config.collision[y].length != config.width)
-                    throw new IllegalArgumentException("Invalid directional room row: " + internalPath);
-                for (int x = 0; x < config.width; x++) {
-                    if (config.terrain[y][x] < -1 || config.terrain[y][x] > 15)
-                        throw new IllegalArgumentException("Invalid terrain border mask");
-                    TileType.fromId(config.collision[y][x]);
-                    materials[y][x] = config.terrain[y][x] < 0 ? null : RoomMaterial.DEFAULT;
-                }
+                if (config.terrain[y][x] < -1 || config.terrain[y][x] > 15)
+                    throw new IllegalArgumentException("Invalid terrain border mask");
+                TileType.fromId(config.collision[y][x]);
             }
         }
 
@@ -129,43 +89,16 @@ public class RoomLoader {
                 }
                 attractors.add(new RoomAttractor(attractor.x * config.tileMeters + Constant.TILE_SIZE,
                         attractor.y * config.tileMeters + Constant.TILE_SIZE,
-                        config.tileMeters == Constant.TILE_SIZE ? 4 * config.tileMeters : 64f / config.tileSize,
-                        config.tileMeters == Constant.TILE_SIZE ? 4 * config.tileMeters : 64f / config.tileSize));
+                        4 * config.tileMeters,
+                        4 * config.tileMeters));
             }
         }
         Array<RoomModule> footprint = loadFootprint(config, internalPath);
         Array<RoomConnector> connectors = loadConnectors(config, footprint, internalPath);
-        boolean[][] playableCells = loadPlayableCells(config, materials, footprint, internalPath);
-        if (config.version >= 2) {
-            for (int y = 0; y < config.height; y++) for (int x = 0; x < config.width; x++) {
-                if (!playableCells[y][x] && config.collision[y][x] != 0)
-                    throw new IllegalArgumentException("Collision outside playable room");
-            }
-        }
-        int subdivisions = Math.round(config.tileMeters / Constant.TILE_SIZE);
-        if (subdivisions > 1) {
-            RoomMaterial[][] expanded = new RoomMaterial[config.height * subdivisions][config.width * subdivisions];
-            boolean[][] expandedPlayable = new boolean[config.height * subdivisions][config.width * subdivisions];
-            for (int y = 0; y < config.height; y++) {
-                for (int x = 0; x < config.width; x++) {
-                    RoomMaterial material = materials[y][x];
-                    for (int dy = 0; dy < subdivisions; dy++) {
-                        for (int dx = 0; dx < subdivisions; dx++) {
-                            RoomMaterial cell = material;
-                            if (material == RoomMaterial.UPPER_HALF) cell = dy == 0 ? RoomMaterial.SOLID : null;
-                            if ((material == RoomMaterial.PLATFORM || material == RoomMaterial.SLAB) && dy > 0) cell = null;
-                            expanded[y * subdivisions + dy][x * subdivisions + dx] = cell;
-                            expandedPlayable[y * subdivisions + dy][x * subdivisions + dx] = playableCells[y][x];
-                        }
-                    }
-                }
-            }
-            materials = expanded;
-            playableCells = expandedPlayable;
-        }
-        RoomInstance room = new RoomInstance(config.width * subdivisions, config.height * subdivisions, Constant.TILE_SIZE, materials, layout, attractors,
-                footprint, connectors, playableCells, loadPortals(config, internalPath), loadBubbleEmitters(config, internalPath), config.version >= 2 ? config.terrain : null,
-                config.version >= 2 ? config.collision : null, config.terrainTheme, config.visual);
+        boolean[][] playableCells = loadPlayableCells(config, footprint, internalPath);
+        RoomInstance room = new RoomInstance(config.width, config.height, Constant.TILE_SIZE, layout, attractors,
+                footprint, connectors, playableCells, loadPortals(config, internalPath), loadBubbleEmitters(config, internalPath),
+                config.terrain, config.collision, config.terrainTheme, config.visual);
         Set<Integer> ids = new HashSet<>();
         Set<Integer> cells = new HashSet<>();
         if (config.breakableBlocks != null) {
@@ -267,7 +200,7 @@ public class RoomLoader {
         return result;
     }
 
-    private boolean[][] loadPlayableCells(RoomConfig config, RoomMaterial[][] materials,
+    private boolean[][] loadPlayableCells(RoomConfig config,
                                           Array<RoomModule> footprint, String path) {
         boolean[][] result = new boolean[config.height][config.width];
         if (config.playableCells == null) {
@@ -294,8 +227,8 @@ public class RoomLoader {
                 if (code != '0' && code != '1') {
                     throw new IllegalArgumentException("Invalid playable area cell: " + path);
                 }
-                if (code == '0' && materials[y][x] != null) {
-                    throw new IllegalArgumentException("Excluded area contains material: " + path);
+                if (code == '0' && (config.terrain[y][x] >= 0 || config.collision[y][x] != 0)) {
+                    throw new IllegalArgumentException("Excluded area contains terrain or collision: " + path);
                 }
                 int moduleX = (x + 1) / RoomModule.WIDTH_TILES;
                 int moduleY = (config.height - y) / RoomModule.HEIGHT_TILES;
@@ -469,8 +402,7 @@ public class RoomLoader {
                         || enemy.y < 0 || enemy.y >= config.height) {
                     throw new IllegalArgumentException("Invalid enemy spawn in " + internalPath);
                 }
-                layout.addEnemy(new RoomEnemySpawn(enemy.type, Math.round(enemy.x * config.tileMeters / Constant.TILE_SIZE),
-                        Math.round(enemy.y * config.tileMeters / Constant.TILE_SIZE), enemy.facing));
+                layout.addEnemy(new RoomEnemySpawn(enemy.type, enemy.x, enemy.y, enemy.facing));
             }
         }
         return layout;

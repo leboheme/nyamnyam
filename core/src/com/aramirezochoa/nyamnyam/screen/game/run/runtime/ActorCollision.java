@@ -1,13 +1,11 @@
 package com.aramirezochoa.nyamnyam.screen.game.run.runtime;
 
-import com.aramirezochoa.nyamnyam.screen.game.room.RoomMaterial;
 import com.aramirezochoa.nyamnyam.screen.game.room.TerrainCollisionProfile;
 import com.badlogic.gdx.math.Rectangle;
 
 /** Collision participation for a runtime actor. */
 public final class ActorCollision {
     public final Rectangle bounds = new Rectangle();
-    public RoomMaterial material = RoomMaterial.DEFAULT;
     public TerrainCollisionProfile terrainProfile = TerrainCollisionProfile.FACES;
     public CollisionLayer layer = CollisionLayer.NONE;
     public boolean active = true;

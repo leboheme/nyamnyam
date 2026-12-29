@@ -1,12 +1,10 @@
 package com.aramirezochoa.nyamnyam.screen.game.run;
 
 import com.aramirezochoa.nyamnyam.i18n.LanguageManager;
-import com.aramirezochoa.nyamnyam.screen.game.room.RoomAppearance;
 import com.aramirezochoa.nyamnyam.screen.game.room.RoomConfig;
 import com.aramirezochoa.nyamnyam.screen.game.room.RoomConnector;
 import com.aramirezochoa.nyamnyam.screen.game.room.RoomInstance;
 import com.aramirezochoa.nyamnyam.screen.game.room.RoomLoader;
-import com.aramirezochoa.nyamnyam.screen.game.room.RoomMaterial;
 
 import java.util.Map;
 import java.util.TreeMap;
@@ -41,7 +39,7 @@ public class RunFactory {
                 String name = path.substring(path.lastIndexOf('/') + 1);
                 String qualifiedPath = areaName + "/" + path;
                 if (query.equals(name) || query.equals(path) || query.equals(qualifiedPath)) {
-                    matches.put(qualifiedPath, new DebugRoom(entry.getValue(), area.theme, areaName));
+                    matches.put(qualifiedPath, new DebugRoom(entry.getValue(), areaName));
                 }
             }
         }
@@ -56,7 +54,6 @@ public class RunFactory {
         String path = match.getKey();
         DebugRoom definition = match.getValue();
         RoomInstance room = roomLoader.create(definition.config(), path, null);
-        room.setAppearance(RoomMaterial.SOLID, definition.theme());
         FloorState floor = new FloorState();
         floor.setAreaName(definition.areaName());
         floor.addRoom(path, room, 0, 0);
@@ -67,5 +64,5 @@ public class RunFactory {
         return floor;
     }
 
-    private record DebugRoom(RoomConfig config, RoomAppearance theme, String areaName) { }
+    private record DebugRoom(RoomConfig config, String areaName) { }
 }

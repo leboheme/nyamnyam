@@ -3,7 +3,6 @@ package com.aramirezochoa.nyamnyam.screen.game.room;
 import com.badlogic.gdx.utils.Array;
 
 import java.util.Arrays;
-import java.util.EnumMap;
 
 /** Mutable room cells with collision types cached and refreshed when a cell changes. */
 public class RoomInstance {
@@ -20,7 +19,6 @@ public class RoomInstance {
     private final int width;
     private final int height;
     private final float tileSize;
-    private final RoomMaterial[][] materials;
     private final boolean[][] playableCells;
     private final TileType[][] collisionTypes;
     private final TerrainRegistration[][] occupancy;
@@ -38,9 +36,8 @@ public class RoomInstance {
     private final Array<RoomConnector> connectors;
     private final Array<RoomPortal> portals;
     private final Array<RoomBubbleEmitter> bubbleEmitters;
-    private final EnumMap<RoomMaterial, RoomAppearance> appearances = new EnumMap<RoomMaterial, RoomAppearance>(RoomMaterial.class);
 
-    RoomInstance(int width, int height, float tileSize, RoomMaterial[][] sourceMaterials, RoomLayout layout,
+    RoomInstance(int width, int height, float tileSize, RoomLayout layout,
                  Array<RoomAttractor> attractors, Array<RoomModule> footprint, Array<RoomConnector> connectors,
                  boolean[][] playableCells, Array<RoomPortal> portals, Array<RoomBubbleEmitter> bubbleEmitters, int[][] terrain, int[][] collision, String terrainTheme, RoomVisualConfig visual) {
         this.visual = visual;
@@ -55,19 +52,13 @@ public class RoomInstance {
         this.playableCells = playableCells;
         this.portals = portals;
         this.bubbleEmitters = bubbleEmitters;
-        materials = new RoomMaterial[height][width];
         collisionTypes = new TileType[height][width];
         occupancy = new TerrainRegistration[height][width];
         ledges = new RoomLedge[height][width][];
         terrainBorders = new int[height][width];
-        for (int y = 0; y < height; y++) {
-            System.arraycopy(sourceMaterials[y], 0, materials[y], 0, width);
-        }
         for (int y = 0; y < height; y++) for (int x = 0; x < width; x++) {
-            terrainBorders[y][x] = terrain == null ? legacyBorderAt(x, y) : terrain[y][x];
-            collisionTypes[y][x] = collision == null
-                    ? legacyCollisionAt(x,y)
-                    : TileType.fromId(collision[y][x]);
+            terrainBorders[y][x] = terrain[y][x];
+            collisionTypes[y][x] = TileType.fromId(collision[y][x]);
         }
         for (int y = 0; y < height; y++) {
             for (int x = 0; x < width; x++) {
@@ -120,11 +111,6 @@ public class RoomInstance {
     public boolean isPlayableAt(int x, int y) {
         checkCoordinates(x, y);
         return playableCells[y][x];
-    }
-
-    public RoomMaterial getMaterialAt(int x, int y) {
-        checkCoordinates(x, y);
-        return materials[y][x];
     }
 
     public TileType getCollisionTypeAt(int x, int y) {
@@ -202,30 +188,8 @@ public class RoomInstance {
         return null;
     }
 
-    public void setAppearance(RoomMaterial material, RoomAppearance appearance) {
-        if (material == null || appearance == null) {
-            throw new IllegalArgumentException("Material and appearance are required");
-        }
-        appearances.put(material, appearance);
-    }
-
-    public RoomAppearance getBoundaryAppearance() { return appearances.get(RoomMaterial.SOLID); }
-
-    public RoomAppearance getAppearanceAt(int x, int y) {
-        RoomMaterial material = getMaterialAt(x, y);
-        return material == null ? null : appearances.containsKey(material)
-                ? appearances.get(material) : getBoundaryAppearance();
-    }
-
     /** Visual terrain is independent from collision; -1 means no substrate. */
     public int getTerrainBorderAt(int x, int y) { checkCoordinates(x, y); return terrainBorders[y][x]; }
-
-    public void setMaterialAt(int x, int y, RoomMaterial material) {
-        checkCoordinates(x, y);
-        if (!playableCells[y][x] && material != null) throw new IllegalArgumentException("Terrain outside room");
-        materials[y][x] = material;
-        terrainBorders[y][x] = material == null ? -1 : 0;
-    }
 
     public void setCollisionTypeAt(int x, int y, TileType type) {
         checkCoordinates(x, y);
@@ -240,21 +204,6 @@ public class RoomInstance {
         collisionRevision++;
         for (int row = y - 1; row <= y + 1; row++) for (int col = x - 1; col <= x + 1; col++)
             refreshLedgeAt(col, row);
-    }
-
-    private TileType legacyCollisionAt(int x, int y) {
-        RoomMaterial material = materials[y][x];
-        return material == null ? TileType.NONE : material.getCollisionType();
-    }
-
-    private int legacyBorderAt(int x, int y) {
-        if (materials[y][x] == null) return -1;
-        return (!hasVisual(x,y-1) ? 1 : 0) | (!hasVisual(x+1,y) ? 2 : 0)
-                | (!hasVisual(x,y+1) ? 4 : 0) | (!hasVisual(x-1,y) ? 8 : 0);
-    }
-
-    private boolean hasVisual(int x, int y) {
-        return x >= 0 && y >= 0 && x < width && y < height && materials[y][x] != null;
     }
 
     private TileType faceAt(int x, int y) {

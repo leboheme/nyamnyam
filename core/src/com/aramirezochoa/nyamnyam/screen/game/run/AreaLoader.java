@@ -27,7 +27,7 @@ final class AreaLoader {
         }
         AreaConfig config = new Json().fromJson(AreaConfig.class,
                 Gdx.files.internal(AREA_DIRECTORY + "/" + name + ".json"));
-        if (!"nyam-area".equals(config.format) || config.version != 2 || config.theme == null
+        if (!"nyam-area".equals(config.format) || config.version != 2
                 || config.rooms == null || config.rooms.isEmpty()) {
             throw new IllegalArgumentException("Invalid or empty area: " + name);
         }

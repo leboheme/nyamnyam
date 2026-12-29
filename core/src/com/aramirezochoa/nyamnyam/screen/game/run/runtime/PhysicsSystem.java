@@ -3,7 +3,6 @@ package com.aramirezochoa.nyamnyam.screen.game.run.runtime;
 import com.aramirezochoa.nyamnyam.screen.game.room.CollisionWorld;
 import com.aramirezochoa.nyamnyam.screen.game.room.RoomCollisionWorld;
 import com.aramirezochoa.nyamnyam.screen.game.room.RoomInstance;
-import com.aramirezochoa.nyamnyam.screen.game.room.RoomMaterial;
 import com.aramirezochoa.nyamnyam.screen.game.room.TileType;
 import com.aramirezochoa.nyamnyam.screen.game.room.TerrainQueries;
 import com.aramirezochoa.nyamnyam.screen.game.room.TerrainCollisionProfile;
@@ -229,8 +228,9 @@ public final class PhysicsSystem {
         Actor support = null;
         for (int i = 0; i < actors.size; i++) {
             Actor candidate = actors.get(i);
-            if (candidate == actor || candidate.getCollision().material != RoomMaterial.REBOUND
-                    || !canContact(candidate)) continue;
+            if (candidate == actor || !canContact(candidate)) continue;
+            ReboundSurface surface = candidate.getComponent(ReboundSurface.class);
+            if (surface == null || !surface.canReboundFrom()) continue;
             Rectangle bounds = candidate.getCollision().bounds;
             float crossing = topCrossing(before, now, candidate.getPreviousCollisionBounds(), bounds);
             float top = bounds.y + bounds.height;
@@ -370,19 +370,6 @@ public final class PhysicsSystem {
                 }
             }
         }
-        Array<Actor> actors = world.getActors();
-        for (int i = 0; !actor.getCollision().terrainOnly && i < actors.size; i++) {
-            Actor candidate = actors.get(i);
-            if (candidate == actor || !candidate.getCollision().material.supportsTop()
-                    || !canContact(candidate)) continue;
-            Rectangle support = candidate.getCollision().bounds;
-            float top = support.y + support.height;
-            if ((Float.isNaN(floor) || top > floor || (platformSupport && top == floor))
-                    && topCrossing(bounds, nextBounds, support, support) < Float.POSITIVE_INFINITY) {
-                floor = top;
-                platformSupport = false;
-            }
-        }
         if (!Float.isNaN(floor)) motion.groundedOnPlatform = platformSupport;
         return floor;
     }
@@ -452,26 +439,11 @@ public final class PhysicsSystem {
             }
             if (type.crosses(bounds.x,bounds.y,bounds.width,bounds.height,dx,dy,col*tile,row*tile,tile)) return false;
         }
-        return actorsAllowOccupancy(actor,x,y,bounds.width,bounds.height);
+        return true;
     }
 
     boolean canOccupy(Actor actor, float x, float y, float width, float height) {
         if (!containment.contains(actor, x, y, width, height)) return false;
-        if (!TerrainQueries.isAreaClear(terrainViews.get(actor.getCollision().terrainProfile),x,y,width,height)) return false;
-        return actorsAllowOccupancy(actor,x,y,width,height);
-    }
-
-    private boolean actorsAllowOccupancy(Actor actor, float x, float y, float width, float height) {
-        Array<Actor> actors = world.getActors();
-        for (int i = 0; i < actors.size; i++) {
-            Actor candidate = actors.get(i);
-            if (candidate == actor || !candidate.getCollision().material.blocksOccupancy()
-                    || !canContact(candidate)) continue;
-            Rectangle bounds = candidate.getCollision().bounds;
-            if (x + COLLISION_EPSILON < bounds.x + bounds.width && x + width - COLLISION_EPSILON > bounds.x
-                    && y + COLLISION_EPSILON < bounds.y + bounds.height && y + height - COLLISION_EPSILON > bounds.y)
-                return false;
-        }
-        return true;
+        return TerrainQueries.isAreaClear(terrainViews.get(actor.getCollision().terrainProfile), x, y, width, height);
     }
 }

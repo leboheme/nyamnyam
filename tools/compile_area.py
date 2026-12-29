@@ -46,7 +46,7 @@ def compile_definition(area, room_filter=None):
                     raise ValueError(f"Unsupported enemy {enemy['type']} in {piece}, "
                                      f"layout {layout['name']!r} at ({enemy['x']}, {enemy['y']})")
         rooms[source.relative_to(DESIGN_DIR / area).with_suffix("").as_posix()] = room
-    return {"format": "nyam-area", "version": 2, "theme": "STATIC_TILES", "previewRoom": room_filter, "rooms": rooms}
+    return {"format": "nyam-area", "version": 2, "previewRoom": room_filter, "rooms": rooms}
 
 
 def main():

@@ -21,7 +21,6 @@ EXPORT = ROOT / "design/export"
 DESIGN_DIR = GAME_ROOT / "rooms"
 OUTPUT_DIR = ROOT / "assets" / "data" / "rooms"
 GID_MASK = 0x1FFFFFFF
-MATERIAL_CODES = {"solid": "s", "platform": "p", "slab": "l", "upper_half": "h"}
 MODULE_WIDTH = 20  # Logical world tiles; the outer tile margin is implicit.
 MODULE_HEIGHT = 25
 AREA_ROOM_WIDTH = 24
@@ -107,7 +106,7 @@ def read_footprint(map_root, source_path):
         if ((map_root.find("objectgroup[@name='connectors']") is not None and not area_piece
              and int(map_root.get("width", "0")) not in STANDALONE_ROOM_MODULE_HEIGHTS
              and not (int(map_root.get("width", "0")) == AREA_ROOM_WIDTH
-                      and float(read_properties(map_root).get("tileMeters", "1")) == 0.5))
+                      and float(read_properties(map_root).get("tileMeters", "0")) == 0.5))
                 or map_root.find("objectgroup[@name='exclusions']") is not None):
             raise ValueError("Connectors and exclusions require a footprint in " + str(source_path))
         return None  # Pre-modular rooms, including room 7.
@@ -157,7 +156,7 @@ def module_at(col, row, height):
     return (col + 1) // MODULE_WIDTH, (height - row) // MODULE_HEIGHT
 
 
-def read_playable_cells(map_root, footprint, width, height, tile_size, rows):
+def read_playable_cells(map_root, footprint, width, height, tile_size):
     occupied = {(cell["x"], cell["y"]) for cell in footprint}
     mask = [[module_at(col, row, height) in occupied for col in range(width)] for row in range(height)]
     groups = map_root.findall("objectgroup[@name='exclusions']")
@@ -181,10 +180,6 @@ def read_playable_cells(map_root, footprint, width, height, tile_size, rows):
             raise ValueError("Each exclusion must stay inside one occupied module")
         for col, row in covered:
             mask[row][col] = False
-    for row in range(height):
-        for col in range(width):
-            if not mask[row][col] and rows[row][col] != ".":
-                raise ValueError("Material lies outside the playable module area")
     return ["".join("1" if cell else "0" for cell in row) for row in mask]
 
 
@@ -202,7 +197,7 @@ def tile_object_rect(obj, tool, kind, expected_width, expected_height, tile_size
     return round(x / tile_size) * tile_size, round(y / tile_size) * tile_size, w, h
 
 
-def read_connectors(map_root, footprint, width, height, tile_size, rows, playable_cells,
+def read_connectors(map_root, footprint, width, height, tile_size, playable_cells,
                     door_objects, tools, area_piece=False):
     groups = map_root.findall("objectgroup[@name='connectors']")
     if len(groups) > 1:
@@ -212,7 +207,7 @@ def read_connectors(map_root, footprint, width, height, tile_size, rows, playabl
     if not groups and not door_objects:
         return []
     standalone_room = footprint is None
-    tile_meters = float(read_properties(map_root).get("tileMeters", "1"))
+    tile_meters = float(read_properties(map_root).get("tileMeters", "0"))
     area_room = standalone_room and ((width == AREA_ROOM_WIDTH and tile_meters == 0.5)
                                       or (width == 15 and tile_size == 32))
     if standalone_room:
@@ -384,7 +379,7 @@ def read_cell_objects(kind, objects, tools, width, height, tile_size, tile_meter
         x = float(obj.get("x", "0")) / tile_size
         y = height - float(obj.get("y", "0")) / tile_size
         object_id = int(obj.get("id", "0"))
-        if (tile_meters != 0.5 or tile_size != 32 or faces is None or gid & ~GID_MASK
+        if (tile_meters != 0.5 or tile_size != 32 or gid & ~GID_MASK
                 or tools.get(gid, {}).get("kind") != kind
                 or float(obj.get("rotation", "0")) != 0
                 or any(float(obj.get(key, "0")) != 32 for key in ("width", "height"))
@@ -414,7 +409,7 @@ def read_cell_objects(kind, objects, tools, width, height, tile_size, tile_meter
     return result
 
 
-def read_portals(objects, width, height, tile_size, tile_meters=1, tools=None):
+def read_portals(objects, width, height, tile_size, tile_meters, tools):
     result = []
     pairs = {}
     size = max(32, round(tile_size / tile_meters))
@@ -551,26 +546,6 @@ def read_tool_tiles(map_root, source_path):
         if source and Path(source).name == "room-objects.tsx":
             result[first_gid + 24] = {"kind": "breakable_block"}
     return result
-
-
-def read_tileset_materials(map_root, source_path):
-    materials = {}
-    for tileset_ref in map_root.findall("tileset"):
-        first_gid = int(tileset_ref.get("firstgid"))
-        source = tileset_ref.get("source")
-        tileset = tileset_ref
-        if source:
-            tileset_path = (source_path.parent / source).resolve()
-            if not tileset_path.is_file():
-                raise ValueError("Tileset file not found: " + str(tileset_path))
-            tileset = ET.parse(tileset_path).getroot()
-        for tile in tileset.findall("tile"):
-            material = read_properties(tile).get("material")
-            if material:
-                materials[first_gid + int(tile.get("id"))] = material
-    if not materials:
-        raise ValueError("No tiles with a 'material' property were found")
-    return materials
 
 
 def exported_image(source, image, folder):
@@ -731,8 +706,6 @@ def read_face_layers(root, source, width, height):
               or root.find("group[@name='bg_props']") is not None)
     if manual and not layers["terrain"]:
         layers["terrain"] = [None]
-    if not any(layers.values()):
-        return None
     if any(len(value) != 1 for value in layers.values()):
         raise ValueError("Exactly one terrain and one collision layer are required")
     definitions = {}
@@ -830,8 +803,6 @@ def read_layer(layer, width, height):
 def validate_room_object_clearance(objects, tools, connectors, blocks, faces, playable,
                                    width, height, tile_size):
     """Validate the reserved interior cells described by the new authoring previews."""
-    if faces is None:
-        return
     occupied = {(block["x"], height - 1 - block["y"]) for block in blocks}
 
     def check(col, row, label, *, check_blocks=False):
@@ -888,54 +859,25 @@ def read_room(room_id):
     tile_width, tile_height = int(root.get("tilewidth")), int(root.get("tileheight"))
     if tile_width != tile_height:
         raise ValueError("Room tiles must be square")
-    tile_meters = float(read_properties(root).get("tileMeters", "1"))
-    if tile_meters not in (0.5, 1):
-        raise ValueError("Room tileMeters must be 0.5, or 1 for legacy authoring")
+    tile_meters = float(read_properties(root).get("tileMeters", "0"))
+    if tile_meters != 0.5:
+        raise ValueError("Room tileMeters must be 0.5")
     footprint = read_footprint(root, source)
 
     visual = read_visual_layers(root, source, width, height)
     faces = read_face_layers(root, source, width, height)
-    if faces is not None:
-        if tile_meters != 0.5:
-            raise ValueError("Directional rooms require 0.5 m cells")
-        # Structural validators receive physical occupancy, never decorative terrain.
-        rows = ["".join("s" if mask else "." for mask in row) for row in faces["collision"]]
-    else:
-        layers = [layer for layer in root.findall("layer") if layer.get("name") == "room"]
-        if len(layers) != 1:
-            raise ValueError("Room TMX must contain exactly one tile layer named 'room'")
-        tileset_materials = read_tileset_materials(root, source)
-        tile_data = read_layer(layers[0], width, height)
-
-        rows = []
-        for y, row in enumerate(tile_data):
-            encoded_row = []
-            for x, gid in enumerate(row):
-                gid &= GID_MASK
-                if not gid:
-                    encoded_row.append(".")
-                    continue
-                material = tileset_materials.get(gid)
-                # Archived authoring maps use the old name; compile it as solid, not a third material.
-                if material == "floor":
-                    material = "solid"
-                code = MATERIAL_CODES.get(material)
-                if code is None:
-                    raise ValueError("Unsupported material at ({}, {}): {}".format(x, y, material or "<missing>"))
-                encoded_row.append(code)
-            rows.append("".join(encoded_row))
-    playable_cells = read_playable_cells(root, footprint, width, height, tile_width, rows) if footprint is not None else None
+    playable_cells = read_playable_cells(root, footprint, width, height, tile_width) if footprint is not None else None
     objects = read_room_objects(root, source)
     tools = read_tool_tiles(root, source)
-    connectors = read_connectors(root, footprint, width, height, tile_width, rows, playable_cells,
+    connectors = read_connectors(root, footprint, width, height, tile_width, playable_cells,
                                  objects["door"], tools) if footprint is not None else None
 
     if footprint is None and (width in STANDALONE_ROOM_MODULE_HEIGHTS
                               or (width == AREA_ROOM_WIDTH and tile_meters == 0.5)):
-        connectors = read_connectors(root, None, width, height, tile_width, rows, None, objects["door"], tools)
+        connectors = read_connectors(root, None, width, height, tile_width, None, objects["door"], tools)
     if footprint is None and (width, height) in ((18, 11), (18, 23)):
         connectors = read_connectors(root, [{"x": 0, "y": 0}], width, height, tile_width,
-                                     rows, ["1" * width] * height, objects["door"], tools, area_piece=True)
+                                     ["1" * width] * height, objects["door"], tools, area_piece=True)
         if height == 11 and any(item["slot"] not in ("W0", "E0") for item in connectors):
             raise ValueError("Small area currently supports lateral connectors only")
 
@@ -943,13 +885,11 @@ def read_room(room_id):
         raise ValueError("Door objects require a room footprint or supported area dimensions")
     result = {
         "format": "nyam-room",
-        "version": 1,
+        "version": 2,
         "width": width,
         "height": height,
         "tileSize": tile_width,
         "tileMeters": tile_meters,
-        "materials": {code: material.upper() for material, code in MATERIAL_CODES.items() if any(code in row for row in rows)},
-        "cells": rows,
         "layoutDefinitions": read_content_layouts(root, width, height, tile_width, tile_height, source),
         "attractors": read_attractors(objects["attractor"], root, width, height, tile_width, tile_height, source),
         "portals": read_portals(objects["portal"], width, height, tile_width, tile_meters, tools),
@@ -957,11 +897,10 @@ def read_room(room_id):
     }
     blocks = read_cell_objects("breakable_block", objects["breakable_block"], tools, width, height,
                                tile_width, tile_meters, faces, playable_cells)
-    if faces is not None:
-        for block in faces.pop("brokenCells"):
-            if playable_cells is not None and playable_cells[height - 1 - block["y"]][block["x"]] != "1":
-                raise ValueError(f"Breakable block needs an empty playable cell: {block['id']}")
-            blocks.append(block)
+    for block in faces.pop("brokenCells"):
+        if playable_cells is not None and playable_cells[height - 1 - block["y"]][block["x"]] != "1":
+            raise ValueError(f"Breakable block needs an empty playable cell: {block['id']}")
+        blocks.append(block)
     fires = read_cell_objects("fire", objects["fire"], tools, width, height,
                               tile_width, tile_meters, faces, playable_cells)
     glass = read_cell_objects("glass", objects["glass"], tools, width, height,
@@ -985,17 +924,15 @@ def read_room(room_id):
                                    playable_cells, width, height, tile_width)
     if blocks:
         result["breakableBlocks"] = blocks
-    if faces is not None:
-        result["version"] = 2
-        result["terrainTheme"] = read_properties(root).get("terrainTheme", "rd")
-        if not re.fullmatch(r"[a-z][a-z0-9_]*", result["terrainTheme"]):
-            raise ValueError("Invalid terrain theme ID")
-        result.update(faces)
-        if playable_cells is not None:
-            for y in range(height):
-                for x in range(width):
-                    if playable_cells[y][x] == "0" and (faces["terrain"][y][x] >= 0 or faces["collision"][y][x]):
-                        raise ValueError("Terrain/collision outside playable area")
+    result["terrainTheme"] = read_properties(root).get("terrainTheme", "rd")
+    if not re.fullmatch(r"[a-z][a-z0-9_]*", result["terrainTheme"]):
+        raise ValueError("Invalid terrain theme ID")
+    result.update(faces)
+    if playable_cells is not None:
+        for y in range(height):
+            for x in range(width):
+                if playable_cells[y][x] == "0" and (faces["terrain"][y][x] >= 0 or faces["collision"][y][x]):
+                    raise ValueError("Terrain/collision outside playable area")
     if visual is not None:
         result["version"] = 4 if "bgProps" in visual else 3
         if "backgroundKey" in visual:

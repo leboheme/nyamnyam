@@ -4,7 +4,6 @@ import com.aramirezochoa.nyamnyam.Constant;
 import com.aramirezochoa.nyamnyam.screen.game.room.RoomConnector;
 import com.aramirezochoa.nyamnyam.screen.game.room.RoomInstance;
 import com.aramirezochoa.nyamnyam.screen.game.room.RoomLoader;
-import com.aramirezochoa.nyamnyam.screen.game.room.RoomMaterial;
 import com.aramirezochoa.nyamnyam.screen.game.room.RoomModule;
 
 import java.util.ArrayList;
@@ -152,7 +151,6 @@ final class RoomGenerator {
 
     private PlacedRoom createRoom(String path, int x, int y, Random random) {
         RoomInstance room = loader.createRandom(area.rooms.get(path), path, random);
-        room.setAppearance(RoomMaterial.SOLID, area.theme);
         return new PlacedRoom(path, room, x, y);
     }
 

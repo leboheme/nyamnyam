@@ -2,7 +2,6 @@ package com.aramirezochoa.nyamnyam.screen.game.run.runtime.bubble;
 
 import com.aramirezochoa.nyamnyam.Constant;
 import com.aramirezochoa.nyamnyam.screen.game.room.CollisionWorld;
-import com.aramirezochoa.nyamnyam.screen.game.room.RoomMaterial;
 import com.aramirezochoa.nyamnyam.screen.game.room.TerrainQueries;
 import com.aramirezochoa.nyamnyam.screen.game.run.actor.DirectionType;
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.Actor;
@@ -11,6 +10,7 @@ import com.aramirezochoa.nyamnyam.screen.game.run.runtime.ContactHandler;
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.Intent;
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.IntentComponent;
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.PhysicsSystem;
+import com.aramirezochoa.nyamnyam.screen.game.run.runtime.ReboundSurface;
 import com.badlogic.gdx.math.Rectangle;
 import com.badlogic.gdx.utils.Array;
 
@@ -18,7 +18,7 @@ import static com.aramirezochoa.nyamnyam.screen.game.run.PrototypeBalance.BUBBLE
 import static com.aramirezochoa.nyamnyam.screen.game.run.PrototypeBalance.BUBBLE_CHAIN_DELAY_SECONDS;
 
 /** Physical and environmental state for an actor-runtime bubble. */
-public final class BubbleComponent implements ContactHandler {
+public final class BubbleComponent implements ContactHandler, ReboundSurface {
     private final BubbleType type;
     private final ActorWorld world;
     private final CollisionWorld terrain;
@@ -68,6 +68,8 @@ public final class BubbleComponent implements ContactHandler {
 
     public BubbleType getType() { return type; }
     public float getElapsedLifetime() { return elapsedLifetime; }
+    @Override public boolean canReboundFrom() { return !burstRequested && !bursting; }
+
     public boolean isBursting() { return bursting; }
     public float getBurstElapsed() { return burstElapsed; }
 
@@ -140,7 +142,6 @@ public final class BubbleComponent implements ContactHandler {
         burstRequested = true;
         burstSource = source;
         burstDamage = damage;
-        actor.getCollision().material = RoomMaterial.DEFAULT;
         return true;
     }
 
