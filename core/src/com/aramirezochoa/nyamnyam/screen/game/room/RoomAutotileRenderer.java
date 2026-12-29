@@ -67,7 +67,8 @@ final class RoomAutotileRenderer {
     }
 
     private boolean isSolid(RoomInstance room, int x, int y) {
-        if (y < 0 || y >= room.getHeight()) return false;
+        if (y < 0) return true;
+        if (y >= room.getHeight()) return false;
         if (x < 0 || x >= room.getWidth()) return true;
         return room.getCollisionTypeAt(x, y) == TileType.SOLID && !isBreakable(room, x, y);
     }
