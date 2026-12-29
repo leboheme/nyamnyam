@@ -406,8 +406,8 @@ public final class PhysicsSystem {
         for (int row = bottom; row <= top; row++) for (int col = left; col <= right; col++) {
             TileType type = terrain.getTileType(col,row);
             TileType sides = type.blocksFromBelow() ? type : TileType.fromMask(type.getMask() & 6);
-            // The swept edge and the final bounds can round differently at a wall.
-            if (dx != 0 && type.blocksFromBelow()
+            // The swept edge and the final bounds can round differently at a wall or ceiling.
+            if ((dx != 0 || dy > 0) && type.blocksFromBelow()
                     && type.overlaps(x, y, bounds.width, bounds.height, col * tile, row * tile, tile)) {
                 return false;
             }
