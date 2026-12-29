@@ -421,7 +421,7 @@ public class RoomLoader {
                     || Math.abs(connector.y / config.tileSize - Math.round(connector.y / config.tileSize)) > 0.001f
                     || connector.x < 0 || connector.y < 0
                     || connector.x + connector.width > limitX
-                    || connector.y + connector.height > limitY) {
+                    || connector.y + connector.height > limitY + (lateral && areaRoom ? config.tileSize : 0)) {
                 throw new IllegalArgumentException("Invalid physical connector coordinates: " + path);
             }
             result.add(new RoomConnector(connector, config.tileSize / config.tileMeters));

@@ -286,18 +286,19 @@ def read_connectors(map_root, footprint, width, height, tile_size, rows, playabl
         if (door_w, door_h) != tuple(size * tile_size for size in expected) \
                 or any(abs(v / tile_size - round(v / tile_size)) > 0.001 for v in values):
             raise ValueError("Door dimensions must match its format and align to the grid: " + name)
-        if x < 0 or y < 0 or x + door_w > width * tile_size or y + door_h > height * tile_size:
+        top_margin = tile_size if lateral and area_room else 0
+        if x < 0 or y < -top_margin or x + door_w > width * tile_size or y + door_h > height * tile_size:
             raise ValueError("Connector outside room: " + name)
         col, row = round(x / tile_size), round(y / tile_size)
         rows_high = round(door_h / tile_size)
         if side == "W":
             boundary = x
-            inside = [(col, cy) for cy in range(row, row + rows_high)]
-            outside = [(col - 1, cy) for cy in range(row, row + rows_high)]
+            inside = [(col, cy) for cy in range(row + (1 if area_room else 0), row + rows_high)]
+            outside = [(col - 1, cy) for cy in range(row + (1 if area_room else 0), row + rows_high)]
         elif side == "E":
             boundary = x
-            inside = [(col - 1, cy) for cy in range(row, row + rows_high)]
-            outside = [(col, cy) for cy in range(row, row + rows_high)]
+            inside = [(col - 1, cy) for cy in range(row + (1 if area_room else 0), row + rows_high)]
+            outside = [(col, cy) for cy in range(row + (1 if area_room else 0), row + rows_high)]
         elif side == "N":
             boundary = y
             inside = [(cx, cy) for cy in range(row, row + rows_high) for cx in range(col, col + front_width)]
