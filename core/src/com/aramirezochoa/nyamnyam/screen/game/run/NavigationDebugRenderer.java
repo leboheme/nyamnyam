@@ -5,15 +5,12 @@ import com.aramirezochoa.nyamnyam.screen.game.room.RoomConnector;
 import com.aramirezochoa.nyamnyam.screen.game.room.RoomInstance;
 import com.aramirezochoa.nyamnyam.screen.game.room.RoomLedge;
 import com.aramirezochoa.nyamnyam.screen.game.room.terrain.RoomPlatformMap;
-import com.aramirezochoa.nyamnyam.screen.game.run.actor.DirectionType;
-import com.aramirezochoa.nyamnyam.screen.game.run.actor.VisionField;
 import com.aramirezochoa.nyamnyam.screen.game.run.ai.AirNavigation;
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.Actor;
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.ActorWorld;
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.AttackComponent;
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.Hurtboxes;
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.ResistanceComponent;
-import com.aramirezochoa.nyamnyam.screen.game.run.runtime.VisionDebugComponent;
 import com.badlogic.gdx.graphics.g2d.BitmapFont;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
@@ -188,26 +185,8 @@ final class NavigationDebugRenderer {
                 renderer.setColor(1f, 0.25f, 0.15f, 1f);
                 renderer.rect(combatBounds.x, combatBounds.y, combatBounds.width, combatBounds.height);
             }
-            VisionDebugComponent vision = actor.getComponent(VisionDebugComponent.class);
-            if (vision == null) continue;
-            float x = body.x + body.width / 2;
-            float y = body.y + body.height * vision.getEyeHeightFraction();
-            VisionField field = vision.getField();
-            float farX = x + (vision.getDirection() == DirectionType.RIGHT ? 1 : -1) * field.range;
-            float extent = field.range * field.slope;
-            renderer.setColor(0.75f, 0.4f, 1f, 0.65f);
-            renderVisionCone(x, y, farX, extent);
-            if (vision.isBilateral()) {
-                renderVisionCone(x, y, 2 * x - farX, extent);
-            }
         }
         renderer.end();
-    }
-
-    private void renderVisionCone(float x, float y, float farX, float extent) {
-        renderer.line(x, y, farX, y + extent);
-        renderer.line(x, y, farX, y - extent);
-        renderer.line(farX, y - extent, farX, y + extent);
     }
 
     void renderResistance(ActorWorld world, SpriteBatch batch, BitmapFont font) {

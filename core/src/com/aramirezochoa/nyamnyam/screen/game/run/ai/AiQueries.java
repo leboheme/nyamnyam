@@ -1,11 +1,9 @@
 package com.aramirezochoa.nyamnyam.screen.game.run.ai;
 
-import com.aramirezochoa.nyamnyam.screen.game.room.CollisionWorld;
 import com.aramirezochoa.nyamnyam.screen.game.room.TerrainQueries;
 import com.aramirezochoa.nyamnyam.screen.game.room.terrain.RoomPlatformMap;
 import com.aramirezochoa.nyamnyam.screen.game.run.CharacterStats.Stat;
 import com.aramirezochoa.nyamnyam.screen.game.run.actor.DirectionType;
-import com.aramirezochoa.nyamnyam.screen.game.run.actor.VisionField;
 import com.aramirezochoa.nyamnyam.screen.game.run.creatures.CreatureComponent;
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.Actor;
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.RoomSimulationContext;
@@ -53,17 +51,6 @@ public final class AiQueries {
                 RoomSimulationContext.currentWorld().getActors(), desiredVelocity, dt, maxSpeed, output);
     }
 
-    /** Tests player visibility from an eye positioned at a fraction of the observer's body height. */
-    public static boolean canSeePlayer(Actor observer, DirectionType direction, VisionField field,
-                                       float eyeHeightFraction) {
-        Actor player = activePlayer();
-        if (player == null) return false;
-        CollisionWorld terrain = RoomSimulationContext.currentTerrain();
-        Rectangle body = observer.getCollision().bounds;
-        return VisionQueries.canSee(terrain, body.x + body.width / 2, body.y + body.height * eyeHeightFraction,
-                direction, field, player.getCollision().bounds);
-    }
-
     public static boolean hasWallAhead(Actor actor, DirectionType direction, float distance) {
         return TerrainQueries.hasWallAhead(RoomSimulationContext.currentTerrain(),
                 actor.getCollision().bounds, direction, distance);
@@ -78,12 +65,20 @@ public final class AiQueries {
         return TerrainQueries.hasSupportAt(RoomSimulationContext.currentTerrain(), leftX, rightX, footY);
     }
 
-    public static float platformBodyGapToPlayer(Actor observer) {
+    /** Writes the direction and horizontal body gap on the current span. Failure leaves output unchanged. */
+    public static boolean nextPlatformStepToPlayer(Actor observer, NavigationStep output) {
         Actor player = activePlayer();
-        if (player == null) return -1;
-        return TerrainQueries.platformBodyGap(RoomSimulationContext.currentPlatforms(),
-                observer.getCollision().bounds, observer.getMotion().grounded,
-                player.getCollision().bounds, player.getMotion().grounded);
+        if (player == null) return false;
+        Rectangle body = observer.getCollision().bounds;
+        Rectangle target = player.getCollision().bounds;
+        float gap = TerrainQueries.platformBodyGap(RoomSimulationContext.currentPlatforms(),
+                body, observer.getMotion().grounded, target);
+        if (gap < 0) return false;
+        float dx = target.x + target.width / 2 - (body.x + body.width / 2);
+        output.direction = Math.abs(dx) <= COLLISION_EPSILON ? observer.getIntentComponent().getIntent().facing
+                : dx < 0 ? DirectionType.LEFT : DirectionType.RIGHT;
+        output.distance = gap;
+        return true;
     }
 
     public static float gapWidthAtSpanEnd(Actor actor, DirectionType direction) {

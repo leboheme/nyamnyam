@@ -3,15 +3,16 @@ package com.aramirezochoa.nyamnyam.screen.game.run.creatures;
 import com.aramirezochoa.nyamnyam.screen.game.run.actor.ActorStateMachine;
 import com.aramirezochoa.nyamnyam.screen.game.run.actor.ActorStateSignal;
 import com.aramirezochoa.nyamnyam.screen.game.run.ai.AiQueries;
+import com.aramirezochoa.nyamnyam.screen.game.run.ai.NavigationStep;
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.Actor;
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.Intent;
-import com.aramirezochoa.nyamnyam.screen.game.run.runtime.VisionDebugComponent;
 import com.badlogic.gdx.math.MathUtils;
 
 import static com.aramirezochoa.nyamnyam.screen.game.run.PrototypeBalance.*;
 
-/** Alternates walking and pauses, pursuing the player only while visible. */
+/** Alternates walking and pauses, pursuing the player on the same walking span. */
 final class BoofBrain implements CreatureBrain {
+    private final NavigationStep step = new NavigationStep();
     private final SupportedAdvanceState patrol = new SupportedAdvanceState(CreatureAction.PATROL, 1);
     private final SupportedAdvanceState chase = new SupportedAdvanceState(
             CreatureAction.CHASE, BOOF_CHASE_SPEED / BOOF_WALK_SPEED);
@@ -31,10 +32,8 @@ final class BoofBrain implements CreatureBrain {
         if (!actor.getMotion().grounded) return;
 
         Intent intent = actor.getIntentComponent().getIntent();
-        VisionDebugComponent vision = actor.getComponent(VisionDebugComponent.class);
-        boolean visible = AiQueries.canSeePlayer(actor, intent.facing,
-                vision.getField(), vision.getEyeHeightFraction());
-        if (visible) {
+        if (AiQueries.nextPlatformStepToPlayer(actor, step)) {
+            intent.facing = step.direction;
             states.transitionTo(chase.key(), actor);
         } else if (states.is(chase.key())) {
             resetWalk();
@@ -49,7 +48,6 @@ final class BoofBrain implements CreatureBrain {
         } else if (states.update(actor, deltaTime) == ActorStateSignal.COMPLETE) {
             states.transitionTo(think.key(), actor);
         }
-        vision.setDirection(intent.facing);
     }
 
     private void turnAround(Actor actor) {

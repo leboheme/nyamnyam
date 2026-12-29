@@ -69,16 +69,10 @@ public final class PrototypeBalance {
     public static final float BOOF_WALK_MAX_SECONDS = 3.5f;
     public static final float CREATURE_INSTINCT_CHANCE_ADJUSTMENT = 0.15f;
     public static final float LUCK_SENSE_CHANCE_ADJUSTMENT = 0.10f;
-    public static final float BOOF_VISION_RANGE_METERS = 10f;
-    public static final float BOOF_VISION_HALF_ANGLE_DEGREES = 8f;
-    public static final int BOOF_VISIBLE_SAMPLES = 1;
     public static final int BOOF_CONTACT_DAMAGE_HALVES = 1;
 
     public static final float HOPPER_WALK_SPEED = 1.5625f;
     public static final float HOPPER_ATTACK_JUMP_SPEED = 6.25f;
-    public static final float HOPPER_VISION_RANGE_METERS = 5.0f;
-    public static final float HOPPER_VISION_HALF_ANGLE_DEGREES = 60f;
-    public static final int HOPPER_VISIBLE_SAMPLES = 1;
     public static final float HOPPER_ATTACK_RANGE_METERS = 1.5f;
     public static final float HOPPER_ATTACK_WINDUP_SECONDS = 0.4f;
     public static final float HOPPER_ATTACK_RECOVERY_SECONDS = 0.6f;

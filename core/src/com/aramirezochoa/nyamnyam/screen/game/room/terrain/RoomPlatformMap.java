@@ -86,6 +86,11 @@ public final class RoomPlatformMap {
         return layers[profile.ordinal()].bySupport()[row][col];
     }
 
+    /** Returns the walking span directly under the cell containing the point. */
+    public Span spanAtCell(Profile profile, float x, float y) {
+        return spanAt(profile, x, (float) Math.floor(y / tile) * tile);
+    }
+
     public List<Span> spans(Profile profile) {
         refreshIfNeeded();
         return layers[profile.ordinal()].spans();

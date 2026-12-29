@@ -16,7 +16,7 @@ La tabla recoge el diseño acordado para las versiones base y las variantes prop
 
 | Familia | Comportamiento base | Variantes y notas |
 | --- | --- | --- |
-| **Boofs** | Caminan con pausas, giran ante paredes y bordes, persiguen horizontalmente mientras ven a Nyam y dañan por contacto. Retoman la patrulla al perderlo de vista. | Boof con gafas con más alcance visual y Boof cabezón con memoria de la última posición. |
+| **Boofs** | Caminan con pausas, giran ante paredes y bordes, persiguen a Nyam en su tramo de plataforma y dañan por contacto. Retoman la patrulla cuando sale de la franja de detección. | Boof con gafas con más alcance visual y Boof cabezón con memoria de la última posición. |
 | **Walkers** | Pequeños caminantes con patrulla y daño por contacto. El base huye al recibir daño y puede caer por los bordes durante el pánico. | Respondón que avisa y carga hacia el atacante; explosivo que avisa, carga y detona al contacto o al morir. |
 | **Hoppers** | Patrullan y giran ante paredes y bordes. Al detectar a Nyam cerca, avisan, embisten con un salto hacia delante y se recuperan al aterrizar. | Depredador ciego con orejas y garras de topo. El salto es su ataque característico. |
 | **Banquis** | Saltan hacia delante repetidamente, con una pausa breve tras aterrizar. Giran ante paredes, pueden caer a plataformas inferiores y dañan por contacto. | Altura, distancia y frecuencia de salto. |
@@ -56,13 +56,13 @@ La marcha en suelo de las criaturas actuales usa 180 ms para alcanzar su velocid
 | **Mosquito rojo** | Forma un [enjambre con líder](#navegación-aérea). La líder persigue a 0,94 m/s; las demás vuelan hasta 2,81 m/s hacia una órbita de 0,5 m de radio que gira a 2,25 rad/s, atravesando el terreno interior. No avisa ni carga. Hace medio diente de daño por contacto. Valores provisionales. |
 | **Foll** | Camina a 1,72 m/s durante 1,5–3,5 s, girando ante paredes y bordes. Se detiene y avisa durante 0,5 s, dispara una bola de saliva espumosa horizontal a 5,47 m/s hacia donde mira y se recupera durante 0,3 s. El terreno detiene el proyectil. Tiene 9 de resistencia y quita medio diente por contacto o disparo. Valores provisionales. |
 | **Banqui** | Salta hacia delante a 2,34 m/s con impulso vertical de 7,5 m/s, gira ante paredes durante el salto y espera 0,25 s tras aterrizar. Puede caer a plataformas inferiores. Tiene 6 de resistencia y quita medio diente por contacto. Los valores son provisionales. |
-| **Boof** | Alterna marcha y pausa, gira ante paredes y bordes y persigue horizontalmente mientras ve a Nyam. Pierde la persecución al dejar de verlo y retoma la patrulla. Tiene 9 de resistencia y quita medio diente por contacto. |
+| **Boof** | Alterna marcha y pausa, gira ante paredes y bordes y persigue a Nyam en su tramo de plataforma. Al perderlo retoma la patrulla. Tiene 9 de resistencia y quita medio diente por contacto. |
 
 Boof, Hopper, Banqui, Foll y todos los Walkers infligen medio diente por contacto corporal. La embestida del respondón y el salto de ataque de Hopper usan el cuerpo de la criatura. El Walker explosivo detona al contactar durante su carga. La mosca verde y el mosquito rojo también infligen medio diente por contacto. La mosca negra y el Dummy son seguros al tacto. Las tres moscas tienen 3 de resistencia; los parámetros de vuelo y resistencia son provisionales.
 
 Los Walkers patrullan a 1,17 m/s y alcanzan 4,69 m/s al huir o cargar. El paso tranquilo contrasta con la carrera rápida, acompañada por pequeñas nubes de polvo. Los Walker reaccionan a los golpes y al desgaste que los deja libres. Los disparos sucesivos siguen desgastando sin reiniciar la huida ni la secuencia de aviso, carga y recuperación. El respondón prepara la embestida tensando su cuerpo y el explosivo muestra la bolsa amarilla agitada con gotas y humo durante el aviso y la carga. Los Walkers fijan el rumbo al empezar el aviso. Sus cargas terminan al agotar su tiempo, encontrar una pared, chocar con una lata o perder el suelo al salir por un borde. Al chocar con la lata pasan a recuperación. El Walker explosivo también explota al agotar la resistencia. El estallido daña a Nyam, cubre un radio de 0,75 m y alcanza a cada objetivo con una zona vulnerable dentro del radio, incluso si hay terreno de por medio. La derrota por el estallido sigue el cierre normal de la sala.
 
-Hopper representa la localización de Nyam mediante el movimiento de las orejas antes de abalanzarse. La percepción por sonido es visual en esta iteración: la detección usa las consultas de visión y distancia existentes, con un campo de detección a cada lado.
+El movimiento de orejas de Hopper anticipa el salto. Hopper y Boof comparten la [detección por plataforma](GAME_DESIGN.md#percepción-y-búsqueda).
 
 Walker base y Hopper tienen 6 de resistencia. Walker respondón y Walker explosivo tienen 12. Walker base cuenta como enemigo a efectos del cierre de sala aunque huya de Nyam.
 
@@ -71,7 +71,7 @@ El Dummy de práctica patrulla y da la vuelta al llegar a una pared o al borde d
 
 ### Boof — estado del prototipo
 
-Boof alterna marchas de 1,5 a 3,5 s con pausas de 0,5 a 1 s. Gira al iniciar una pausa, bien porque termina su marcha o porque encuentra una pared o un borde. Busca a Nyam en un campo frontal de 10 m de profundidad y 8° a cada lado de la horizontal. Si lo ve, pasa de 1,72 m/s en marcha a 2,15 m/s en persecución. Desde la velocidad de marcha tarda 180 ms en alcanzar la de persecución. Si pierde de vista a Nyam, vuelve inmediatamente a la patrulla. Si encuentra un límite de su plataforma, gira y pausa.
+Boof alterna marchas de 1,5 a 3,5 s con pausas de 0,5 a 1 s. Gira al iniciar una pausa, bien porque termina su marcha o porque encuentra una pared o un borde. Al detectar a Nyam en cualquier punto del tramo se orienta hacia él, actualiza el rumbo durante la persecución y pasa de 1,72 m/s en marcha a 2,15 m/s en persecución. Desde la velocidad de marcha tarda 180 ms en alcanzar la de persecución. Si Nyam sale de la franja de detección, vuelve inmediatamente a la patrulla. Si encuentra un límite de su plataforma, gira y pausa.
 
 Los impactos de desgaste conservan el comportamiento activo. Su locomoción se limita a marchar sobre apoyos; las caídas físicas involuntarias siguen siendo posibles. Las maniobras deliberadas de salto de huecos, subida y bajada de plataformas que se probaron en la versión anterior quedan disponibles como capacidades compartidas para Tenants y otras criaturas avanzadas. La memoria de persecución queda como posible rasgo del Boof cabezón.
 

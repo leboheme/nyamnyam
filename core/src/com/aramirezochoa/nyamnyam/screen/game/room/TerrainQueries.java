@@ -282,13 +282,13 @@ public final class TerrainQueries {
         return true;
     }
 
-    /** Horizontal body gap on shared walking support, or -1 without shared ground. */
+    /** Horizontal body gap, or -1 if the target feet are outside the cell band above the support. */
     public static float platformBodyGap(RoomPlatformMap map, Rectangle body, boolean grounded,
-                                        Rectangle target, boolean targetGrounded) {
-        if (!grounded || !targetGrounded || body.height > RoomPlatformMap.Profile.HEIGHT_3.height) return -1;
+                                        Rectangle target) {
+        if (!grounded || body.height > RoomPlatformMap.Profile.HEIGHT_3.height) return -1;
         RoomPlatformMap.Profile profile = walkingProfile(body.height);
         RoomPlatformMap.Span support = spanUnder(map, profile, body.x + body.width / 2, body.y, body.width);
-        if (support == null || support != spanUnder(map, profile, target.x + target.width / 2, target.y, target.width))
+        if (support == null || support != map.spanAtCell(profile, target.x + target.width / 2, target.y))
             return -1;
         return Math.max(0, Math.max(target.x - (body.x + body.width), body.x - (target.x + target.width)));
     }

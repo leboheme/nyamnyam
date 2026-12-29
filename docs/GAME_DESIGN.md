@@ -300,13 +300,13 @@ La personalidad de movimiento no introduce nuevas leyes físicas ni cambia sus h
 
 ### Percepción y búsqueda
 
-La percepción proporciona información; cada comportamiento decide qué hacer con ella. Las consultas sirven para cualquier entidad, incluidos aliados y neutrales. Visión, sonido y olor son canales distintos que podrán combinarse; esta primera prueba incorpora únicamente visión, sin fijar todavía cómo se propagan sonidos u olores.
+Cada criatura decide cómo reaccionar a la información que percibe. Boof y Hopper detectan a Nyam en ambos sentidos del mismo tramo caminable. El tramo termina ante un hueco, una pared o un paso demasiado bajo para la criatura.
 
-La visión usa un campo triangular orientado y comprueba la oclusión por terreno. La detección requiere varios puntos visibles del cuerpo, que no tienen que ser consecutivos: permite reconocer a un personaje parcialmente expuesto sin exigir una mitad continua. Las entidades no bloquean la vista en esta prueba. La opacidad del material es independiente de sus caras de colisión física. El muestreo y su umbral provisional se documentan en el [contrato técnico de visión](REMAKE_DIRECTION.md#visión-de-actores).
+La detección usa el centro de los pies de Nyam. Abarca desde la superficie de apoyo hasta una altura inferior a una tile (0,5 m), incluso durante un salto o una caída. Las respuestas de cada especie se describen en [Criaturas](CREATURES.md).
 
 ### Límites de esta iteración
 
-El prototipo utiliza decisiones locales sin navegación global ni simulación de acciones futuras. La navegación aérea de las moscas se contempla como una capacidad futura en el diseño de familias.
+Las criaturas terrestres toman decisiones locales. Las moscas verdes y la líder roja usan [navegación aérea](CREATURES.md#navegación-aérea).
 
 Los comportamientos implementados y la autoría se describen en [REMAKE_DIRECTION.md](REMAKE_DIRECTION.md#ia-de-enemigos--primeros-caminantes). El alcance de las pruebas y qué se ha validado viven en [PROTOTYPE.md](PROTOTYPE.md#alcance-del-revamp).
 

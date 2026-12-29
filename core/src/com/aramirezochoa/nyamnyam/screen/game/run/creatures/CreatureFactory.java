@@ -4,7 +4,6 @@ import com.aramirezochoa.nyamnyam.screen.game.room.CollisionWorld;
 import com.aramirezochoa.nyamnyam.screen.game.room.TerrainCollisionProfile;
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.projectile.SalivaProjectile;
 import com.aramirezochoa.nyamnyam.screen.game.run.actor.DirectionType;
-import com.aramirezochoa.nyamnyam.screen.game.run.actor.VisionField;
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.Actor;
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.ActorWorld;
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.AirRecoveryComponent;
@@ -17,7 +16,6 @@ import com.aramirezochoa.nyamnyam.screen.game.run.runtime.GroundMovement;
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.Hurtboxes;
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.IntentComponent;
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.ResistanceComponent;
-import com.aramirezochoa.nyamnyam.screen.game.run.runtime.VisionDebugComponent;
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.WearReceiver;
 import com.badlogic.gdx.graphics.g2d.TextureAtlas;
 import com.badlogic.gdx.math.Rectangle;
@@ -54,8 +52,6 @@ public final class CreatureFactory {
             }
             case BOOF -> {
                 actor.addComponent(Hurtboxes.body());
-                addVision(actor, terrain, facing, BOOF_VISION_RANGE_METERS,
-                        BOOF_VISION_HALF_ANGLE_DEGREES, BOOF_VISIBLE_SAMPLES, false);
                 actor.getIntentComponent().getIntent().facing = facing;
                 actor.addComponent(new CreatureBehaviorComponent(new FSMCreature(actor, CreatureAction.PATROL, null,
                         new BoofBrain())));
@@ -95,11 +91,7 @@ public final class CreatureFactory {
                     case WALKER -> new WalkerBrain();
                     case WALKER_B -> new WalkerBBrain();
                     case WALKER_X -> new WalkerXBrain();
-                    case HOPPER -> {
-                        addVision(actor, terrain, facing, HOPPER_VISION_RANGE_METERS,
-                                HOPPER_VISION_HALF_ANGLE_DEGREES, HOPPER_VISIBLE_SAMPLES, true);
-                        yield new HopperBrain();
-                    }
+                    case HOPPER -> new HopperBrain();
                     default -> throw new IllegalStateException("Expected a Walker variant or Hopper");
                 };
                 actor.addComponent(new CreatureBehaviorComponent(
@@ -137,11 +129,5 @@ public final class CreatureFactory {
         if (swarm == null) swarm = new RedFlySwarm();
         member.addComponent(new RedFlySwarmMember(swarm, member));
         return swarm;
-    }
-
-    private static void addVision(Actor actor, CollisionWorld terrain, DirectionType facing,
-                                  float rangeMeters, float angle, int samples, boolean bilateral) {
-        actor.addComponent(new VisionDebugComponent(
-                new VisionField(rangeMeters, angle, samples), 0.75f, bilateral)).setDirection(facing);
     }
 }
