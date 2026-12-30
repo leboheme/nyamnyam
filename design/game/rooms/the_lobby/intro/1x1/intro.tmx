@@ -1,12 +1,11 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<map version="1.10" tiledversion="1.12.0" orientation="orthogonal" renderorder="right-down" width="24" height="12" tilewidth="32" tileheight="32" infinite="0" nextlayerid="20" nextobjectid="18">
+<map version="1.10" tiledversion="1.12.0" orientation="orthogonal" renderorder="right-down" width="24" height="12" tilewidth="32" tileheight="32" infinite="0" nextlayerid="20" nextobjectid="24">
  <properties>
   <property name="tileMeters" type="float" value="0.5"/>
  </properties>
- <tileset firstgid="1" source="../../../../themes/green_hill_creatures.tsx"/>
- <tileset firstgid="65" source="../../../../themes/park_props.tsx"/>
- <tileset firstgid="257" source="../../../tools/room-objects.tsx"/>
- <tileset firstgid="292" source="../../../tools/room-tiles.tsx"/>
+ <tileset firstgid="1" source="../../../tools/room-objects.tsx"/>
+ <tileset firstgid="36" source="../../../tools/room-tiles.tsx"/>
+ <tileset firstgid="39" source="../../../tools/room-creatures.tsx"/>
  <group id="11" name="bg_props">
   <layer id="14" name="00" width="24" height="12">
    <data encoding="csv">
@@ -20,46 +19,46 @@
 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
-0,0,0,0,204,205,0,0,0,0,0,0,0,0,0,0,0,0,204,205,0,0,0,0,
-0,0,0,0,220,221,0,0,0,0,0,0,0,0,0,0,0,0,220,221,0,0,0,0
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
 </data>
   </layer>
  </group>
  <layer id="9" name="collision" width="24" height="12">
   <data encoding="csv">
+38,38,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+38,38,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+38,38,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+38,38,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+37,37,37,0,0,0,37,37,37,37,37,37,37,37,37,37,37,37,0,0,0,37,37,37,
 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
-0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
-0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
-293,293,293,0,0,0,293,293,293,293,293,293,293,293,293,293,293,293,0,0,0,293,293,293,
-0,0,0,0,0,0,0,0,0,0,294,0,0,294,0,0,0,0,0,0,0,0,0,0,
-0,0,0,0,0,0,0,0,0,0,294,0,0,294,0,0,0,0,0,0,0,0,0,0,
-0,0,0,0,0,0,0,0,0,0,294,0,0,294,0,0,0,0,0,0,0,0,0,0,
-293,293,293,0,0,0,292,292,292,292,292,292,292,292,292,292,292,292,0,0,0,293,293,293,
-0,0,0,0,0,0,292,292,292,292,292,292,292,292,292,292,292,292,0,0,0,0,0,0,
-0,0,0,0,0,0,292,292,292,292,292,292,292,292,292,292,292,292,0,0,0,0,0,0,
-0,0,0,0,0,0,292,292,292,292,292,292,292,292,292,292,292,292,0,0,0,0,0,0
+0,0,0,0,0,0,36,36,36,36,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+37,37,37,0,0,0,0,0,0,0,36,36,36,36,36,36,36,36,0,0,0,0,37,37,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,36,36,36,36,36,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,36,36,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,38,0,0,0
 </data>
  </layer>
  <objectgroup id="6" name="objects">
-  <object id="4" type="attractor" gid="273" x="64" y="128" width="128" height="128"/>
-  <object id="3" name="Bubble_Empty_North" type="bubbleEmitter" gid="274" x="64" y="384" width="64" height="32">
+  <object id="3" name="Bubble_Empty_North" type="bubbleEmitter" gid="18" x="96" y="384" width="64" height="32">
    <properties>
     <property name="intervalSeconds" type="float" value="2"/>
    </properties>
   </object>
-  <object id="2" name="E0" type="door" gid="271" x="736" y="384" width="32" height="128"/>
-  <object id="11" gid="287" x="192" y="128" width="32" height="32"/>
-  <object id="12" gid="287" x="192" y="256" width="32" height="32"/>
-  <object id="13" gid="289" x="64" y="256" width="32" height="32"/>
-  <object id="14" gid="289" x="32" y="256" width="32" height="32"/>
-  <object id="15" gid="289" x="0" y="256" width="32" height="32"/>
-  <object id="16" gid="289" x="672" y="256" width="32" height="32"/>
-  <object id="17" gid="290" x="544" y="224" width="32" height="32"/>
+  <object id="2" name="E0" type="door" gid="15" x="736" y="384" width="32" height="128"/>
+  <object id="11" gid="31" x="192" y="128" width="32" height="32"/>
+  <object id="13" gid="33" x="64" y="256" width="32" height="32"/>
+  <object id="14" gid="33" x="32" y="256" width="32" height="32"/>
+  <object id="15" gid="33" x="0" y="256" width="32" height="32"/>
+  <object id="16" gid="33" x="704" y="256" width="32" height="32"/>
+  <object id="17" gid="34" x="544" y="224" width="32" height="32"/>
+  <object id="19" gid="17" x="96" y="64" width="64" height="64"/>
+  <object id="23" gid="33" x="480" y="384" width="32" height="32"/>
  </objectgroup>
  <group id="2" name="content">
   <objectgroup id="3" name="0">
-   <object id="1" gid="59" x="352" y="128" width="32" height="32"/>
+   <object id="18" gid="39" x="416" y="128" width="32" height="32"/>
   </objectgroup>
  </group>
  <group id="12" name="fg_props">
