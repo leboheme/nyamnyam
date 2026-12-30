@@ -18,9 +18,10 @@ import static com.aramirezochoa.nyamnyam.Constant.WORLD_PIXELS_PER_METER;
 public final class PlayerRenderer implements Renderer, ActorComponent {
     private static final float FRAME_SECONDS = 0.1f;
     private static final int IDLE = 0, RUN = 1, JUMP = 2, FALL = 3, DEAD = 4, FIRE = 5, EAT = 6,
-            HURT = 7, CROUCH = 8, CRAWL = 9, SIDE = 10, TOP = 11, BOTTOM = 12;
+            HURT = 7, CROUCH = 8, CRAWL = 9, SIDE = 10, TOP = 11, BOTTOM = 12, CEILING_SLIDE = 13;
     private static final float FIRE_SECONDS = 0.25f, EAT_SECONDS = 0.5f;
-    private final Frames[] animations = new Frames[BOTTOM + 1];
+    private final Frames[] animations = new Frames[CEILING_SLIDE + 1];
+    private boolean hasCeilingSlideArt;
     private int currentAnimation = -1;
     private float elapsed;
     private float presentationTime;
@@ -29,9 +30,14 @@ public final class PlayerRenderer implements Renderer, ActorComponent {
 
     public PlayerRenderer(TextureAtlas atlas) {
         String[] names = { "IDLE", "RUN", "JUMP", "FALL", "DEAD", "FIRE", "EAT", "HURT", "CROUCH", "CRAWL",
-                "SIDE", "TOP", "BOTTOM" };
+                "SIDE", "TOP", "BOTTOM", "CEILING_SLIDE" };
         for (int i = 0; i < names.length; i++) {
             Array<TextureAtlas.AtlasRegion> regions = atlas.findRegions("PLAYER_NYAM_" + names[i]);
+            if (regions.size == 0 && i == CEILING_SLIDE) {
+                animations[i] = animations[CROUCH];
+                continue;
+            }
+            if (i == CEILING_SLIDE) hasCeilingSlideArt = true;
             if (regions.size == 0) throw new IllegalStateException("Missing player animation: " + names[i]);
             Frames frames = new Frames(regions.size);
             animations[i] = frames;
@@ -77,7 +83,8 @@ public final class PlayerRenderer implements Renderer, ActorComponent {
                 case BOTTOM -> BOTTOM;
             };
         }
-        if (motor.isCrouched()) animation = animation == RUN ? CRAWL : CROUCH;
+        if (motor.isCeilingSliding()) animation = CEILING_SLIDE;
+        else if (motor.isCrouched()) animation = animation == RUN ? CRAWL : CROUCH;
         if (!player.canReceiveHit()) animation = HURT;
         if (action >= 0) animation = action;
         if (player.isDefeated()) animation = DEAD;
@@ -95,14 +102,15 @@ public final class PlayerRenderer implements Renderer, ActorComponent {
             default -> elapsed / FRAME_SECONDS;
         };
         int frameNumber = (int) animationFrame;
-        int index = animation == IDLE || animation == RUN || animation == CRAWL
+        int index = animation == IDLE || animation == RUN || animation == CRAWL || animation == CEILING_SLIDE
                 ? frameNumber % frames.size : Math.min(frames.size - 1, frameNumber);
         TextureRegion frame = frames.get(index);
         Transform transform = actor.getTransform();
         float width = frame.getRegionWidth() / (float) WORLD_PIXELS_PER_METER;
         float height = frame.getRegionHeight() / (float) WORLD_PIXELS_PER_METER;
+        float offsetY = animation == CEILING_SLIDE && hasCeilingSlideArt ? 28f : 2f;
         batch.draw(frame, transform.position.x - (width - transform.size.x) / 2,
-                transform.position.y - 2f / WORLD_PIXELS_PER_METER, width, height);
+                transform.position.y - offsetY / WORLD_PIXELS_PER_METER, width, height);
     }
 
     private int animationFor(Motion motion) {

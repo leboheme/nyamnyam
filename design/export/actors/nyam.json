@@ -286,14 +286,23 @@
     "spriteSourceSize": { "x": 0, "y": 0, "w": 72, "h": 72 },
     "sourceSize": { "w": 72, "h": 72 },
     "duration": 100
+   },
+   {
+    "filename": "nyam (player_nyam) 32.aseprite",
+    "frame": { "x": 2304, "y": 0, "w": 72, "h": 72 },
+    "rotated": false,
+    "trimmed": false,
+    "spriteSourceSize": { "x": 0, "y": 0, "w": 72, "h": 72 },
+    "sourceSize": { "w": 72, "h": 72 },
+    "duration": 100
    }
  ],
  "meta": {
   "app": "https://www.aseprite.org/",
-  "version": "1.3.18.6-arm64",
+  "version": "1.3.18.7-arm64",
   "image": "nyam.png",
   "format": "RGBA8888",
-  "size": { "w": 2304, "h": 72 },
+  "size": { "w": 2376, "h": 72 },
   "scale": "1",
   "frameTags": [
    { "name": "idle", "from": 0, "to": 3, "direction": "forward", "color": "#000000ff" },
@@ -308,7 +317,8 @@
    { "name": "crawl", "from": 25, "to": 27, "direction": "forward", "color": "#000000ff" },
    { "name": "side", "from": 28, "to": 29, "direction": "forward", "color": "#000000ff" },
    { "name": "top", "from": 30, "to": 30, "direction": "forward", "color": "#000000ff" },
-   { "name": "bottom", "from": 31, "to": 31, "direction": "forward", "color": "#000000ff" }
+   { "name": "bottom", "from": 31, "to": 32, "direction": "forward", "color": "#000000ff" },
+   { "name": "ceiling_slide", "from": 32, "to": 32, "direction": "forward", "color": "#000000ff" }
   ],
   "layers": [
    { "name": "player_nyam", "opacity": 255, "blendMode": "normal" }

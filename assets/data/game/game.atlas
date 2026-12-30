@@ -4367,7 +4367,7 @@ CREATURE_HOPPER_TRAPPED
   index: 1
 
 actors/nyam.png
-size: 2304,72
+size: 2376,72
 format: RGBA8888
 filter: Nearest,Nearest
 repeat: none
@@ -4591,6 +4591,20 @@ PLAYER_NYAM_TOP
 PLAYER_NYAM_BOTTOM
   rotate: false
   xy: 2232, 0
+  size: 72, 72
+  orig: 72, 72
+  offset: 0, 0
+  index: 0
+PLAYER_NYAM_BOTTOM
+  rotate: false
+  xy: 2304, 0
+  size: 72, 72
+  orig: 72, 72
+  offset: 0, 0
+  index: 1
+PLAYER_NYAM_CEILING_SLIDE
+  rotate: false
+  xy: 2304, 0
   size: 72, 72
   orig: 72, 72
   offset: 0, 0

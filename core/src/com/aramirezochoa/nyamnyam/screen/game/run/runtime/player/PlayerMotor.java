@@ -55,6 +55,7 @@ public final class PlayerMotor implements Rebound, MovementHandler {
     }
 
     boolean isCrouched() { return crouched; }
+    boolean isCeilingSliding() { return ceilingSlide; }
 
     @Override public void onTerrainContact(Actor actor, float normalX, float normalY) {
         Rectangle bounds = actor.getCollision().bounds;
