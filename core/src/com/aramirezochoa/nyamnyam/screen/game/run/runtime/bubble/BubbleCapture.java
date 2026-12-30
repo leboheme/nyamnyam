@@ -4,8 +4,6 @@ import com.aramirezochoa.nyamnyam.Constant;
 import com.aramirezochoa.nyamnyam.screen.game.room.CollisionWorld;
 import com.aramirezochoa.nyamnyam.screen.game.room.TerrainCollisionProfile;
 import com.aramirezochoa.nyamnyam.screen.game.room.TerrainQueries;
-import com.aramirezochoa.nyamnyam.screen.game.run.creatures.CreatureBehaviorComponent;
-import com.aramirezochoa.nyamnyam.screen.game.run.creatures.CreatureComponent;
 import com.aramirezochoa.nyamnyam.screen.game.run.creatures.CreatureType;
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.Actor;
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.ActorComponent;
@@ -24,20 +22,23 @@ import static com.aramirezochoa.nyamnyam.screen.game.run.PrototypeBalance.BUBBLE
 /** Holds a suspended creature and resolves its release or remate when the bubble ends. */
 public final class BubbleCapture implements ActorComponent {
     private final Actor captive;
+    private final BubbleCapturable capturable;
     private final Actor captor;
 
-    private BubbleCapture(Actor captive, Actor captor) {
+    private BubbleCapture(Actor captive, Actor captor, BubbleCapturable capturable) {
         this.captive = captive;
+        this.capturable = capturable;
         this.captor = captor;
     }
 
     /** Species used to select the suspended creature's presentation. */
     public CreatureType getCreatureType() {
-        return captive.getComponent(CreatureComponent.class).getType();
+        return capturable.getCreatureType();
     }
 
     public static boolean trap(Actor target, Actor captor, TextureAtlas atlas) {
-        if (target.getComponent(CreatureComponent.class) == null) return false;
+        BubbleCapturable capturable = target.getComponent(BubbleCapturable.class);
+        if (capturable == null || !target.getLifecycle().isActive()) return false;
         CombatComponent combat = target.getComponent(CombatComponent.class);
         if (combat != null && !combat.isActive()) return false;
 
@@ -65,18 +66,15 @@ public final class BubbleCapture implements ActorComponent {
                 atlas, world, terrain);
         bubble.getTransform().size.set(width, height);
         bubble.syncCollisionBounds();
-        bubble.addComponent(new BubbleCapture(target, captor));
+        // Contacts run this frame, before the new bubble's first physics step.
+        bubble.capturePreviousCollisionBounds();
+        bubble.addComponent(new BubbleCapture(target, captor, capturable));
         bubble.getComponent(BubbleMotor.class).getImpulse().y = BUBBLE_ATTRACTION_SPEED;
-        CreatureComponent creature = target.getComponent(CreatureComponent.class);
-        if (creature != null && creature.getMood() == CreatureComponent.Mood.ANGRY) {
-            creature.setMood(CreatureComponent.Mood.NEUTRAL, 0);
-        }
         target.getMotion().clear();
         target.getCollision().active = false;
         target.getLifecycle().deactivate();
         world.add(bubble);
-        CreatureBehaviorComponent behavior = target.getComponent(CreatureBehaviorComponent.class);
-        if (behavior != null) behavior.resetBehavior(target);
+        capturable.captured(target);
         return true;
     }
 
@@ -100,7 +98,6 @@ public final class BubbleCapture implements ActorComponent {
         captive.capturePreviousCollisionBounds();
         captive.getCollision().active = true;
         captive.getLifecycle().reset();
-        CreatureBehaviorComponent behavior = captive.getComponent(CreatureBehaviorComponent.class);
         if (!expired) {
             if (combat != null) combat.requestDefeat(source == null ? captor : source);
             return;
@@ -108,9 +105,6 @@ public final class BubbleCapture implements ActorComponent {
 
         ResistanceComponent resistance = captive.getComponent(ResistanceComponent.class);
         if (resistance != null) resistance.restoreHalf();
-        if (behavior != null) {
-            behavior.angry(captive);
-            behavior.onBurstReleased(captive);
-        }
+        capturable.released(captive);
     }
 }

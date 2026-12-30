@@ -5,7 +5,6 @@ import com.aramirezochoa.nyamnyam.screen.game.run.runtime.Actor;
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.CombatComponent;
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.WearReceiver;
 
-import static com.aramirezochoa.nyamnyam.screen.game.run.PrototypeBalance.CREATURE_ANGER_SECONDS;
 import static com.aramirezochoa.nyamnyam.screen.game.run.PrototypeBalance.CREATURE_HURT_SECONDS;
 
 /** FSM-backed creature strategy with shared combat reactions. */
@@ -40,19 +39,14 @@ public final class FSMCreature implements CreatureStrategy {
         }
     }
 
-    /** Stops creature attacks during a nonlethal release from a burst bubble. */
-    @Override public void onBurstReleased(Actor actor) {
+    /** Stops creature attacks when a bubble expires. */
+    @Override public void onReleased(Actor actor) {
         states.restart(CreatureAction.HURT, actor);
     }
 
-    @Override public void resetBehavior(Actor actor) {
+    @Override public void onCaptured(Actor actor) {
         if (!states.is(defaultAction)) states.transitionTo(defaultAction, actor);
     }
 
     @Override public CreatureAction currentAction() { return states.currentKey(); }
-
-    @Override public void angry(Actor actor) {
-        CreatureComponent creature = actor.getComponent(CreatureComponent.class);
-        if (creature != null) creature.setMood(CreatureComponent.Mood.ANGRY, CREATURE_ANGER_SECONDS);
-    }
 }

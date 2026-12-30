@@ -3,41 +3,57 @@ package com.aramirezochoa.nyamnyam.screen.game.run.creatures;
 import com.aramirezochoa.nyamnyam.screen.game.run.EnemyDropConfig;
 import com.aramirezochoa.nyamnyam.screen.game.run.RoomRole;
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.Actor;
-import com.aramirezochoa.nyamnyam.screen.game.run.runtime.ActorComponent;
+import com.aramirezochoa.nyamnyam.screen.game.run.runtime.bubble.CaptureHandler;
 
-/** Creature identity, authored properties and temporary mood attached to a runtime actor. */
-public final class CreatureComponent implements ActorComponent {
+import static com.aramirezochoa.nyamnyam.screen.game.run.PrototypeBalance.CREATURE_ANGER_SECONDS;
+
+/** Creature identity, temporary mood and behavior. */
+public final class CreatureComponent implements CaptureHandler {
     public enum Mood { NEUTRAL, ANGRY, SCARED }
 
     private final CreatureType type;
     private final int layoutSpawnIndex;
-    private final float walkSpeed;
+    private CreatureStrategy strategy;
     private Mood mood = Mood.NEUTRAL;
     private float moodRemaining;
 
-    public CreatureComponent(CreatureType type, int layoutSpawnIndex) {
+    CreatureComponent(CreatureType type, int layoutSpawnIndex) {
         if (type == null) throw new IllegalArgumentException("Creature type is required");
         this.type = type;
         this.layoutSpawnIndex = layoutSpawnIndex;
-        this.walkSpeed = type.getWalkSpeed();
     }
 
-    public float getWalkSpeed() { return walkSpeed; }
+    public float getWalkSpeed() { return type.getWalkSpeed(); }
     public Mood getMood() { return mood; }
 
-    /** Applies a temporary mood; NEUTRAL clears it immediately. */
-    public void setMood(Mood mood, float duration) {
-        if (mood == null) throw new IllegalArgumentException("Creature mood is required");
-        if (duration < 0) throw new IllegalArgumentException("Mood duration cannot be negative");
-        this.mood = mood;
-        moodRemaining = mood == Mood.NEUTRAL ? 0 : duration;
-        if (moodRemaining == 0) this.mood = Mood.NEUTRAL;
+    void bindStrategy(CreatureStrategy strategy) {
+        this.strategy = strategy;
+    }
+
+    public CreatureAction currentAction() { return strategy.currentAction(); }
+
+    @Override public void onCaptured(Actor owner) {
+        if (mood == Mood.ANGRY) clearMood();
+        strategy.onCaptured(owner);
+    }
+
+    @Override public void onReleased(Actor owner) {
+        mood = Mood.ANGRY;
+        moodRemaining = CREATURE_ANGER_SECONDS;
+        strategy.onReleased(owner);
+    }
+
+    private void clearMood() {
+        mood = Mood.NEUTRAL;
+        moodRemaining = 0;
     }
 
     @Override public void update(float deltaTime, Actor actor) {
-        if (mood == Mood.NEUTRAL) return;
-        moodRemaining -= deltaTime;
-        if (moodRemaining <= 0) setMood(Mood.NEUTRAL, 0);
+        if (mood != Mood.NEUTRAL) {
+            moodRemaining -= deltaTime;
+            if (moodRemaining <= 0) clearMood();
+        }
+        strategy.update(deltaTime, actor);
     }
 
     public int getLayoutSpawnIndex() { return layoutSpawnIndex; }

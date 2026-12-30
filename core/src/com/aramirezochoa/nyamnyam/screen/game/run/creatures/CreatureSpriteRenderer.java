@@ -44,7 +44,7 @@ final class CreatureSpriteRenderer implements ActorComponent, CreaturePresentati
     }
 
     @Override public void update(float deltaTime, Actor actor) {
-        CreatureAction action = actor.getComponent(CreatureBehaviorComponent.class).currentAction();
+        CreatureAction action = actor.getComponent(CreatureComponent.class).currentAction();
         Pose next = switch (action) {
             case DEFEATED, EXPLODE -> Pose.DEAD;
             case HURT -> Pose.HURT;

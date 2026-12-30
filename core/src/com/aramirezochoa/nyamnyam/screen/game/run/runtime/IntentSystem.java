@@ -1,7 +1,6 @@
 package com.aramirezochoa.nyamnyam.screen.game.run.runtime;
 
 import com.aramirezochoa.nyamnyam.screen.game.run.creatures.CreatureAction;
-import com.aramirezochoa.nyamnyam.screen.game.run.creatures.CreatureBehaviorComponent;
 import com.aramirezochoa.nyamnyam.screen.game.run.creatures.CreatureComponent;
 
 /** Translates per-frame intentions into motion targets before physics resolves them. */
@@ -18,9 +17,8 @@ public final class IntentSystem {
                 float walkSpeed = creature.getWalkSpeed();
                 float target = intent.horizontal * walkSpeed;
                 GroundMovement groundMovement = actor.getComponent(GroundMovement.class);
-                CreatureBehaviorComponent behavior = actor.getComponent(CreatureBehaviorComponent.class);
-                if (groundMovement != null && motion.grounded && behavior != null) {
-                    CreatureAction action = behavior.currentAction();
+                if (groundMovement != null && motion.grounded) {
+                    CreatureAction action = creature.currentAction();
                     if (action == CreatureAction.CHASE) {
                         target = groundMovement.approachChase(motion.velocity.x - motion.inertia.x,
                                 target, walkSpeed, deltaTime);
