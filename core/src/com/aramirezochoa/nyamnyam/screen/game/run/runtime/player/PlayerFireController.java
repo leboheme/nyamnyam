@@ -36,10 +36,12 @@ final class PlayerFireController {
         float height = Constant.BEAM_DIMENSION.y * size;
         float x = body.x + (body.width - width) / 2f;
         float y = body.y + (body.height - height) / 2f;
+        CollisionWorld flight = TerrainCollisionProfile.SOLID_ONLY.view(terrain);
+        float rise = 5f / Constant.WORLD_PIXELS_PER_METER;
+        if (TerrainQueries.canTravel(flight, x, y, width, height, 0, rise)) y += rise;
         float mouthOffset = body.width * (NYAM_SHOT_FORWARD_FRACTION - 0.5f);
         float dx = direction.x * mouthOffset, dy = direction.y * mouthOffset;
         // If the mouth is against a wall, let the first flight step resolve the hit.
-        CollisionWorld flight = TerrainCollisionProfile.SOLID_ONLY.view(terrain);
         if (TerrainQueries.canTravel(flight, x, y, width, height, dx, dy)) {
             x += dx;
             y += dy;
