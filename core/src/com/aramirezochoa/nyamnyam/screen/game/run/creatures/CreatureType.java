@@ -16,9 +16,9 @@ import static com.aramirezochoa.nyamnyam.screen.game.run.PrototypeBalance.WALKER
 
 /** Immutable species attributes shared by creature actors. */
 public enum CreatureType {
-    WALKER(0.46875f, 0.46875f, CreatureSize.SMALL, RoomRole.ENEMY, WALKER_WALK_SPEED, 6),
-    WALKER_B(0.46875f, 0.46875f, CreatureSize.SMALL, RoomRole.ENEMY, WALKER_WALK_SPEED, 12),
-    WALKER_X(0.46875f, 0.46875f, CreatureSize.SMALL, RoomRole.ENEMY, WALKER_WALK_SPEED, 12),
+    WALKER(0.46875f, 0.46875f, CreatureSize.SMALL, RoomRole.ENEMY, WALKER_WALK_SPEED, 5),
+    WALKER_B(0.46875f, 0.46875f, CreatureSize.SMALL, RoomRole.ENEMY, WALKER_WALK_SPEED, 5),
+    WALKER_X(0.46875f, 0.46875f, CreatureSize.SMALL, RoomRole.ENEMY, WALKER_WALK_SPEED, 5),
     HOPPER(0.625f, 0.703125f, CreatureSize.SMALL, RoomRole.ENEMY, HOPPER_WALK_SPEED, 6),
     BOOF(0.40625f, 0.78125f, CreatureSize.SMALL, RoomRole.ENEMY, BOOF_WALK_SPEED, 9),
     DUMMY(0.5f, 1.5f, CreatureSize.MEDIUM, RoomRole.PREY, DUMMY_PATROL_SPEED, 12),
