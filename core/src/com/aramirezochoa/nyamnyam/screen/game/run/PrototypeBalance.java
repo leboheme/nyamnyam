@@ -145,8 +145,9 @@ public final class PrototypeBalance {
     public static final float SPIKE_MAX_LIFETIME_SECONDS = 10f;
     // Physical body in meters, matching 20 by 50 pixels at the current art scale.
     public static final float NYAM_LOGICAL_WIDTH = 0.3125f;
-    public static final float NYAM_LOGICAL_HEIGHT = 0.78125f;
-    public static final float NYAM_GROUND_JUMP_APEX_METERS = 1.3f;
+    public static final float NYAM_LOGICAL_HEIGHT = 0.75f;
+    public static final float NYAM_CROUCH_HEIGHT = 0.390625f;
+    public static final float NYAM_GROUND_JUMP_APEX_METERS = 1.21f;
     public static final float NYAM_REBOUND_JUMP_APEX_METERS = 1.2f;
     public static final float NYAM_EDGE_JUMP_BUFFER_SECONDS = 0.06f;
     public static final float NYAM_EDGE_JUMP_COYOTE_SECONDS = 0.06f;
