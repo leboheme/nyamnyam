@@ -5179,15 +5179,15 @@ CREATURE_WALKER_X_DEAD
   index: 0
 CREATURE_WALKER_X_TRAPPED
   rotate: false
-  xy: 1292, 26
-  size: 40, 37
-  orig: 40, 37
+  xy: 1293, 29
+  size: 37, 34
+  orig: 37, 34
   offset: 0, 0
   index: 0
 CREATURE_WALKER_X_TRAPPED
   rotate: false
-  xy: 1355, 26
-  size: 37, 37
-  orig: 37, 37
+  xy: 1357, 29
+  size: 37, 34
+  orig: 37, 34
   offset: 0, 0
   index: 1
