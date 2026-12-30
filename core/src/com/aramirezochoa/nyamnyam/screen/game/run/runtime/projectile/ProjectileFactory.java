@@ -11,20 +11,20 @@ import java.util.function.BiPredicate;
 public final class ProjectileFactory {
     private ProjectileFactory() { }
 
-    public static Actor beam(float x, float y, Actor source, float wear, TextureAtlas atlas) {
+    public static Actor beam(float x, float y, Actor source, float damage, TextureAtlas atlas) {
         return projectile(ProjectileType.BEAM, x, y, Constant.BEAM_DIMENSION.x,
-                Constant.BEAM_DIMENSION.y, source, 0, wear,
+                Constant.BEAM_DIMENSION.y, source, damage,
                 (target, captor) -> BubbleCapture.trap(target, captor, atlas));
     }
 
     public static Actor projectile(ProjectileType type, float x, float y, float width, float height,
-                                   Actor source, int damageHalves, float wear,
+                                   Actor source, float damage,
                                    BiPredicate<Actor, Actor> onDepleted) {
         Actor actor = new Actor();
         actor.getCollision().terrainProfile = TerrainCollisionProfile.SOLID_ONLY;
         actor.getCollision().terrainOnly = true;
         actor.getTransform().set(x, y, width, height);
-        actor.addComponent(new ProjectileComponent(type, source, damageHalves, wear, onDepleted));
+        actor.addComponent(new ProjectileComponent(type, source, damage, onDepleted));
         actor.syncCollisionBounds();
         return actor;
     }

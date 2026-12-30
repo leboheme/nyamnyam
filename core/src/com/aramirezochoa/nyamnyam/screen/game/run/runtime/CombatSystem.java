@@ -1,7 +1,6 @@
 package com.aramirezochoa.nyamnyam.screen.game.run.runtime;
 
 import com.aramirezochoa.nyamnyam.screen.game.room.OpenTileGraph;
-import com.aramirezochoa.nyamnyam.screen.game.run.RunSurvivalService;
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.bubble.BubbleComponent;
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.player.PlayerComponent;
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.projectile.ProjectileComponent;
@@ -12,14 +11,12 @@ import java.util.function.Consumer;
 
 /** Resolves attacks between actors belonging to one area. */
 public final class CombatSystem {
-    private final RunSurvivalService survival;
     private final Consumer<Actor> rewardDefeat;
     private final CombatShape.Placed attackShape = new CombatShape.Placed();
     private final CombatShape.Placed hurtShape = new CombatShape.Placed();
     private final Rectangle burstZone = new Rectangle();
 
-    public CombatSystem(RunSurvivalService survival, Consumer<Actor> rewardDefeat) {
-        this.survival = survival;
+    public CombatSystem(Consumer<Actor> rewardDefeat) {
         this.rewardDefeat = rewardDefeat;
     }
 
@@ -52,8 +49,7 @@ public final class CombatSystem {
     boolean resolveProjectileImpact(Actor projectile, Actor target) {
         ProjectileComponent shot = projectile.getComponent(ProjectileComponent.class);
         if (!canDamageLayer(shot.getDamageLayer(), target)) return false;
-        ProjectileReceiver receiver = target.getComponent(ProjectileReceiver.class);
-        return receiver != null && receiver.onProjectileHit(target, projectile);
+        return deliverDamage(projectile, target, DamageType.PROJECTILE, shot.getDamage());
     }
 
     private boolean canDamageLayer(DamageLayer sourceLayer, Actor target) {
@@ -62,25 +58,22 @@ public final class CombatSystem {
     }
 
     /** Resolves a body's contact attack, with independent cooldowns for creatures. */
-    public int resolveContactAttack(Actor source, AttackComponent attack, int damageHalves,
-                                    float wear, float cooldownSeconds) {
+    public int resolveContactAttack(Actor source, AttackComponent attack, float damage,
+                                    float cooldownSeconds) {
         if (!source.getLifecycle().isActive() || !source.getCollision().active) return 0;
         DamageLayer layer = source.getComponent(DamageLayer.class);
         if (layer == null || !attack.isContactActive()) return 0;
         attack.placeShape(source, attackShape);
         int accepted = 0;
-        for (Actor target : RoomSimulationContext.currentWorld().getActors()) {
+        Array<Actor> actors = RoomSimulationContext.currentWorld().getActors();
+        for (int i = 0, count = actors.size; i < count; i++) {
+            Actor target = actors.get(i);
             if (!canDamageLayer(layer, target) || !canReceiveImpact(source, target)
                     || !attack.canHitByContact(target) || !overlapsHurtbox(target, attack.minOverlap())) continue;
-            if (target.getComponent(PlayerComponent.class) != null) {
-                if (damageHalves > 0 && survival.hit(target, damageHalves)) accepted++;
-                continue;
-            }
-            CombatComponent combat = target.getComponent(CombatComponent.class);
-            WearReceiver receiver = target.getComponent(WearReceiver.class);
-            if (combat != null && combat.isActive() && receiver != null
-                    && receiver.receiveWear(target, source, wear)) {
-                attack.startContactCooldown(target, cooldownSeconds);
+            if (deliverDamage(source, target, DamageType.CONTACT, damage)) {
+                if (target.getComponent(PlayerComponent.class) == null) {
+                    attack.startContactCooldown(target, cooldownSeconds);
+                }
                 accepted++;
             }
         }
@@ -96,21 +89,9 @@ public final class CombatSystem {
         return false;
     }
 
-    /** Delivers an impact to an actor with active vulnerable zones. */
-    public boolean hit(Actor attacker, Actor target, int damageHalves) {
-        return hit(attacker, target, damageHalves, false);
-    }
-
-    private boolean hit(Actor attacker, Actor target, int damageHalves, boolean lethalToCreatures) {
-        if (damageHalves < 0 || !canReceiveImpact(attacker, target)) return false;
-        if (target.getComponent(PlayerComponent.class) != null) {
-            if (damageHalves == 0) return false;
-            return survival.hit(target, damageHalves);
-        }
-        CombatComponent combat = target.getComponent(CombatComponent.class);
-        if (combat == null) return false;
-        if (lethalToCreatures && combat.requestDefeat(attacker)) return true;
-        return combat.receiveHit(attacker);
+    private boolean deliverDamage(Actor source, Actor target, DamageType type, float damage) {
+        Health health = target.getComponent(Health.class);
+        return health != null && health.receiveDamage(target, source, type, damage);
     }
 
     private boolean canReceiveImpact(Actor source, Actor target) {
@@ -121,7 +102,7 @@ public final class CombatSystem {
     }
 
     /** Applies a radial impact once per vulnerable actor, preserving the source's attribution. */
-    public void resolveExplosion(Actor source, float x, float y, float radius, int damageHalves) {
+    public void resolveExplosion(Actor source, float x, float y, float radius, float damage) {
         Array<Actor> actors = RoomSimulationContext.currentWorld().getActors();
         for (int index = 0; index < actors.size; index++) {
             Actor target = actors.get(index);
@@ -130,7 +111,7 @@ public final class CombatSystem {
             for (int i = 0; i < hurtboxes.size(); i++) {
                 hurtboxes.copyWorldBounds(target, i, burstZone);
                 if (reaches(x, y, radius, burstZone)) {
-                    deliverExplosion(source, target, damageHalves, -1);
+                    deliverExplosion(source, target, damage);
                     break;
                 }
             }
@@ -138,7 +119,7 @@ public final class CombatSystem {
     }
 
     /** Hits the origin and open cardinal neighbors, plus terrain receivers on the blast boundary. */
-    public void resolveTileExplosion(Actor source, int column, int row, int damageHalves, float creatureWear) {
+    public void resolveTileExplosion(Actor source, int column, int row, float damage) {
         OpenTileGraph graph = RoomSimulationContext.currentOpenTiles();
         graph.refresh();
         int origin = graph.nodeAt(column, row);
@@ -148,12 +129,12 @@ public final class CombatSystem {
         for (Actor target : RoomSimulationContext.currentWorld().getActors()) {
             if (!canReceiveImpact(source, target)) continue;
             TerrainOccupancy occupancy = target.getComponent(TerrainOccupancy.class);
-            boolean adjacentReceiver = occupancy != null && target.getComponent(ExplosionReceiver.class) != null
+            boolean adjacentReceiver = occupancy != null && target.getComponent(Health.class) != null
                     && occupancy.isAdjacentTo(column, row);
             if (adjacentReceiver || overlapsBlastTiles(target, graph, origin)) targets.add(target);
         }
         // Each actor was visited once, and broken panels only affect future blasts.
-        for (Actor target : targets) deliverExplosion(source, target, damageHalves, creatureWear);
+        for (Actor target : targets) deliverExplosion(source, target, damage);
     }
 
     private boolean overlapsBlastTiles(Actor target, OpenTileGraph graph, int origin) {
@@ -175,21 +156,13 @@ public final class CombatSystem {
                 && burstZone.y < bottom + tile && burstZone.y + burstZone.height > bottom;
     }
 
-    private void deliverExplosion(Actor source, Actor target, int damageHalves, float creatureWear) {
+    private void deliverExplosion(Actor source, Actor target, float damage) {
+        if (!canReceiveImpact(source, target)) return;
         BubbleComponent bubble = target.getComponent(BubbleComponent.class);
-        ExplosionReceiver receiver = target.getComponent(ExplosionReceiver.class);
-        if (receiver != null) {
-            if (canReceiveImpact(source, target)) receiver.onExplosionHit(target, source, damageHalves);
-        } else if (bubble != null && target.getCollision().active) {
-            bubble.requestBurst(target, source, creatureWear >= 0 ? creatureWear : damageHalves);
-        } else if (creatureWear >= 0 && target.getComponent(PlayerComponent.class) == null) {
-            WearReceiver wear = target.getComponent(WearReceiver.class);
-            CombatComponent combat = target.getComponent(CombatComponent.class);
-            if (wear != null && combat != null && combat.isActive() && canReceiveImpact(source, target)) {
-                wear.receiveWear(target, source, creatureWear);
-            }
+        if (bubble != null) {
+            bubble.requestBurst(target, source, damage);
         } else {
-            hit(source, target, damageHalves, true);
+            deliverDamage(source, target, DamageType.EXPLOSION, damage);
         }
     }
 

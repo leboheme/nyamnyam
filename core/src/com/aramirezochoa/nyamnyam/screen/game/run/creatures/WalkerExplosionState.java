@@ -14,7 +14,7 @@ final class WalkerExplosionState implements ActorBehaviorState<Actor, CreatureAc
     @Override public void enter(Actor actor) {
         actor.getIntentComponent().getIntent().horizontal = 0;
         float radius = WALKER_BURST_RADIUS_METERS;
-        EffectFactory.detonate(actor, radius, BASIC_ENEMY_DAMAGE_HALVES, WALKER_BURST_VISUAL_SECONDS);
+        EffectFactory.detonate(actor, radius, WALKER_BURST_DAMAGE, WALKER_BURST_VISUAL_SECONDS);
         actor.getComponent(CombatComponent.class).requestDefeat(actor);
     }
 

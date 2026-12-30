@@ -9,7 +9,7 @@ import com.aramirezochoa.nyamnyam.screen.game.run.runtime.Actor;
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.ActorComponent;
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.ActorWorld;
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.CombatComponent;
-import com.aramirezochoa.nyamnyam.screen.game.run.runtime.ResistanceComponent;
+import com.aramirezochoa.nyamnyam.screen.game.run.runtime.CreatureHealth;
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.RoomSimulationContext;
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.Transform;
 import com.badlogic.gdx.graphics.g2d.TextureAtlas;
@@ -103,7 +103,7 @@ public final class BubbleCapture implements ActorComponent {
             return;
         }
 
-        ResistanceComponent resistance = captive.getComponent(ResistanceComponent.class);
+        CreatureHealth resistance = captive.getComponent(CreatureHealth.class);
         if (resistance != null) resistance.restoreHalf();
         capturable.released(captive);
     }

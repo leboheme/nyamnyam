@@ -3,7 +3,7 @@ package com.aramirezochoa.nyamnyam.screen.game.run.creatures;
 import com.aramirezochoa.nyamnyam.screen.game.run.actor.ActorStateMachine;
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.Actor;
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.CombatComponent;
-import com.aramirezochoa.nyamnyam.screen.game.run.runtime.WearReceiver;
+import com.aramirezochoa.nyamnyam.screen.game.run.runtime.CreatureHealth;
 
 import static com.aramirezochoa.nyamnyam.screen.game.run.PrototypeBalance.CREATURE_HURT_SECONDS;
 
@@ -27,7 +27,7 @@ public final class FSMCreature implements CreatureStrategy {
         health.setReactions(() -> {
             if (!brain.onHit(actor, states, health.getLastAttacker())) states.restart(CreatureAction.HURT, actor);
         }, () -> states.transitionTo(CreatureAction.DEFEATED, actor));
-        WearReceiver wear = actor.getComponent(WearReceiver.class);
+        CreatureHealth wear = actor.getComponent(CreatureHealth.class);
         if (wear != null) wear.onWear((source, remaining) -> brain.onWear(actor, states, source, remaining));
     }
 

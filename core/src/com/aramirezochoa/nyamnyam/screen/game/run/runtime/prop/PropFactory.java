@@ -37,7 +37,7 @@ public final class PropFactory {
         actor.addComponent(DamageLayer.TRAP);
         FireComponent fire = actor.addComponent(new FireComponent(state, onStateChanged));
         actor.addComponent(Hurtboxes.body(owner -> fire.isLit()));
-        ContactDamageComponent.attach(actor, FIRE_DAMAGE_HALVES, FIRE_CREATURE_WEAR,
+        ContactDamageComponent.attach(actor, FIRE_DAMAGE,
                 FIRE_CONTACT_COOLDOWN_SECONDS, owner -> fire.isLit());
         actor.setRenderer(actor.addComponent(new FireRenderer(fire, atlas)));
         actor.syncCollisionBounds();
@@ -51,7 +51,7 @@ public final class PropFactory {
         actor.getCollision().terrainOnly = true;
         actor.addComponent(DamageLayer.TRAP);
         ElectricPanelComponent panel = actor.addComponent(new ElectricPanelComponent(atlas, spawn.pattern()));
-        ContactDamageComponent.attach(actor, ELECTRIC_PANEL_DAMAGE_HALVES, ELECTRIC_PANEL_CREATURE_WEAR,
+        ContactDamageComponent.attach(actor, ELECTRIC_PANEL_DAMAGE,
                 ELECTRIC_PANEL_CONTACT_COOLDOWN_SECONDS, owner -> panel.isRed());
         actor.setRenderer(panel);
         actor.syncCollisionBounds();
@@ -69,7 +69,7 @@ public final class PropFactory {
         actor.getTransform().set((spawn.x() + 1) * tile, (spawn.y() + 1) * tile, tile, tile);
         actor.getCollision().terrainOnly = true;
         actor.addComponent(DamageLayer.TRAP);
-        ContactDamageComponent.attach(actor, GLASS_DAMAGE_HALVES, GLASS_CREATURE_WEAR,
+        ContactDamageComponent.attach(actor, GLASS_DAMAGE,
                 GLASS_CONTACT_COOLDOWN_SECONDS, owner -> owner.getLifecycle().isActive());
         actor.setRenderer((owner, batch) -> {
             Transform transform = owner.getTransform();

@@ -15,8 +15,7 @@ import com.aramirezochoa.nyamnyam.screen.game.run.runtime.DamageLayer;
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.GroundMovement;
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.Hurtboxes;
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.IntentComponent;
-import com.aramirezochoa.nyamnyam.screen.game.run.runtime.ResistanceComponent;
-import com.aramirezochoa.nyamnyam.screen.game.run.runtime.WearReceiver;
+import com.aramirezochoa.nyamnyam.screen.game.run.runtime.CreatureHealth;
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.bubble.BubbleCapturable;
 import com.badlogic.gdx.graphics.g2d.TextureAtlas;
 import com.badlogic.gdx.math.Rectangle;
@@ -34,13 +33,12 @@ public final class CreatureFactory {
         actor.getCollision().layer = CollisionLayer.ENEMY;
         boolean fly = type == CreatureType.FLY_BLACK || type == CreatureType.FLY_GREEN || type == CreatureType.FLY_RED;
         actor.getMotion().affectedByGravity = !fly;
-        actor.addComponent(new BubbleCapturable(type));
+        if (type != CreatureType.WALKER_X) actor.addComponent(new BubbleCapturable(type));
         actor.addComponent(DamageLayer.CREATURE);
         if (!fly) actor.addComponent(new GroundMovement(CREATURE_GROUND_ACCELERATION_SECONDS,
                 CREATURE_GROUND_BRAKING_SECONDS));
         actor.addComponent(new IntentComponent());
-        actor.addComponent(new ResistanceComponent(type.getResistance()));
-        actor.addComponent(new WearReceiver());
+        actor.addComponent(new CreatureHealth(type.getResistance()));
         actor.addComponent(new CombatComponent(true));
         if (fly && type != CreatureType.FLY_RED) actor.addComponent(new AirRecoveryComponent());
         CreatureComponent creature = actor.addComponent(new CreatureComponent(type, layoutSpawnIndex));
@@ -58,7 +56,7 @@ public final class CreatureFactory {
                 actor.getIntentComponent().getIntent().facing = facing;
                 creature.bindStrategy(new FSMCreature(actor, CreatureAction.PATROL, null,
                         new BoofBrain()));
-                addContactDamage(actor, BOOF_CONTACT_DAMAGE_HALVES);
+                addContactDamage(actor);
             }
             case FLY_BLACK, FLY_GREEN, FLY_RED -> {
                 actor.getCollision().terrainProfile = TerrainCollisionProfile.SOLID_ONLY;
@@ -68,20 +66,20 @@ public final class CreatureFactory {
                         : new FlyBrain(type == CreatureType.FLY_GREEN);
                 CreatureAction initial = type == CreatureType.FLY_BLACK ? CreatureAction.THINK : CreatureAction.FLY;
                 creature.bindStrategy(new FSMCreature(actor, initial, null, brain));
-                if (type != CreatureType.FLY_BLACK) addContactDamage(actor, BASIC_ENEMY_DAMAGE_HALVES);
+                if (type != CreatureType.FLY_BLACK) addContactDamage(actor);
             }
             case FOLL -> {
                 actor.addComponent(Hurtboxes.body());
                 actor.getIntentComponent().getIntent().facing = facing;
                 creature.bindStrategy(new FSMCreature(actor, CreatureAction.PATROL, null,
                         new FollBrain(shooter -> SalivaProjectile.spawn(shooter, world, terrain, atlas))));
-                addContactDamage(actor, BASIC_ENEMY_DAMAGE_HALVES);
+                addContactDamage(actor);
             }
             case BANQUI -> {
                 actor.addComponent(Hurtboxes.body());
                 actor.getIntentComponent().getIntent().facing = facing;
                 creature.bindStrategy(new FSMCreature(actor, CreatureAction.RECOVER, null, new BanquiBrain()));
-                addContactDamage(actor, BASIC_ENEMY_DAMAGE_HALVES);
+                addContactDamage(actor);
             }
             case WALKER, WALKER_B, WALKER_X, HOPPER -> {
                 actor.addComponent(Hurtboxes.body());
@@ -94,7 +92,7 @@ public final class CreatureFactory {
                     default -> throw new IllegalStateException("Expected a Walker variant or Hopper");
                 };
                 creature.bindStrategy(new FSMCreature(actor, CreatureAction.PATROL, null, brain));
-                addContactDamage(actor, BASIC_ENEMY_DAMAGE_HALVES);
+                addContactDamage(actor);
             }
         }
         if (atlas != null) {
@@ -105,10 +103,10 @@ public final class CreatureFactory {
         return actor;
     }
 
-    private static void addContactDamage(Actor actor, int damageHalves) {
+    private static void addContactDamage(Actor actor) {
         CreatureComponent creature = actor.getComponent(CreatureComponent.class);
         boolean explosive = creature.getType() == CreatureType.WALKER_X;
-        ContactDamageComponent.attach(actor, damageHalves, 0, 0, owner -> switch (creature.currentAction()) {
+        ContactDamageComponent.attach(actor, BASIC_ENEMY_DAMAGE, 0, owner -> switch (creature.currentAction()) {
             case HURT, DEFEATED, EXPLODE -> false;
             case CHARGE -> !explosive || !owner.getMotion().grounded;
             default -> true;

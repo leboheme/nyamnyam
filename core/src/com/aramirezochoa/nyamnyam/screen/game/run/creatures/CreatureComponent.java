@@ -5,6 +5,7 @@ import com.aramirezochoa.nyamnyam.screen.game.run.RoomRole;
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.Actor;
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.bubble.CaptureHandler;
 
+import static com.aramirezochoa.nyamnyam.screen.game.run.PrototypeBalance.ANGRY_DAMAGE_MULTIPLIER;
 import static com.aramirezochoa.nyamnyam.screen.game.run.PrototypeBalance.CREATURE_ANGER_SECONDS;
 
 /** Creature identity, temporary mood and behavior. */
@@ -25,6 +26,10 @@ public final class CreatureComponent implements CaptureHandler {
 
     public float getWalkSpeed() { return type.getWalkSpeed(); }
     public Mood getMood() { return mood; }
+
+    public float attackDamage(float baseDamage) {
+        return mood == Mood.ANGRY ? baseDamage * ANGRY_DAMAGE_MULTIPLIER : baseDamage;
+    }
 
     void bindStrategy(CreatureStrategy strategy) {
         this.strategy = strategy;

@@ -53,12 +53,6 @@ public final class AttackComponent implements ActorComponent {
     }
 
     public void activate(CombatShape shape, DirectionType direction, Predicate<Actor> filter,
-                         int maxContacts, int damageHalves) {
-        activate(shape, direction, filter, maxContacts, (attacker, target) ->
-                RoomSimulationContext.currentCombat().hit(attacker, target, damageHalves));
-    }
-
-    public void activate(CombatShape shape, DirectionType direction, Predicate<Actor> filter,
                   int maxContacts, BiPredicate<Actor, Actor> deliver) {
         close();
         this.shape = shape;

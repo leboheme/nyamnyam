@@ -2,14 +2,14 @@ package com.aramirezochoa.nyamnyam.screen.game.run.runtime.prop;
 
 import com.aramirezochoa.nyamnyam.screen.game.room.FireSpawn.State;
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.Actor;
+import com.aramirezochoa.nyamnyam.screen.game.run.runtime.DamageType;
+import com.aramirezochoa.nyamnyam.screen.game.run.runtime.Health;
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.AttackComponent;
-import com.aramirezochoa.nyamnyam.screen.game.run.runtime.ExplosionReceiver;
-import com.aramirezochoa.nyamnyam.screen.game.run.runtime.ProjectileReceiver;
 
 import java.util.function.Consumer;
 
 /** Owns the flame's state and its response to projectile and explosion impacts. */
-final class FireComponent implements ProjectileReceiver, ExplosionReceiver {
+final class FireComponent implements Health {
     private static final int HITS_TO_EXTINGUISH = 3;
     private final Consumer<State> onStateChanged;
     private State state;
@@ -22,15 +22,11 @@ final class FireComponent implements ProjectileReceiver, ExplosionReceiver {
 
     boolean isLit() { return state == State.LIT; }
 
-    @Override public boolean onProjectileHit(Actor owner, Actor projectile) {
-        if (!isLit()) return false;
-        if (++hits == HITS_TO_EXTINGUISH) setState(owner, State.EXTINGUISHED);
-        return true;
-    }
-
-    @Override public boolean onExplosionHit(Actor owner, Actor source, int damageHalves) {
-        if (!isLit()) return false;
-        setState(owner, State.EXTINGUISHED);
+    @Override public boolean receiveDamage(Actor owner, Actor source, DamageType type, float damage) {
+        if (!isLit() || type == DamageType.CONTACT) return false;
+        if (type == DamageType.EXPLOSION || ++hits == HITS_TO_EXTINGUISH) {
+            setState(owner, State.EXTINGUISHED);
+        }
         return true;
     }
 

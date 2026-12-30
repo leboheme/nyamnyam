@@ -30,12 +30,12 @@ public final class EffectFactory {
     }
 
     /** Spawns one blast and resolves it immediately, while its source is still active. */
-    public static void detonate(Actor source, float radius, int damageHalves, float duration) {
+    public static void detonate(Actor source, float radius, float damage, float duration) {
         Rectangle bounds = source.getCollision().bounds;
         float x = bounds.x + bounds.width / 2;
         float y = bounds.y + bounds.height / 2;
         addExplosionVisual(x, y, radius, duration);
-        RoomSimulationContext.currentCombat().resolveExplosion(source, x, y, radius, damageHalves);
+        RoomSimulationContext.currentCombat().resolveExplosion(source, x, y, radius, damage);
     }
 
     /** Places the explosion animation without applying any combat effects. */

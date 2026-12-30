@@ -38,7 +38,7 @@ final class SodaComponent implements ActorComponent, Renderer {
         EffectFactory.addExplosionVisual((column + 0.5f) * tile, (row + 0.5f) * tile,
                 1.5f * tile, SODA_BLAST_VISUAL_SECONDS);
         RoomSimulationContext.currentCombat().resolveTileExplosion(actor, column, row,
-                SODA_DAMAGE_HALVES, SODA_CREATURE_WEAR);
+                SODA_DAMAGE);
         media.playSound(MediaManager.SOUND_EXPLOSION);
         actor.getLifecycle().requestRemoval();
     }

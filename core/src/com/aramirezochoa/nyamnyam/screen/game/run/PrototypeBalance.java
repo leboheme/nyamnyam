@@ -38,23 +38,19 @@ public final class PrototypeBalance {
     public static final float SODA_PUSH_VELOCITY_FACTOR = 1.35f;
     public static final float SODA_FUSE_SECONDS = 1.5f;
     public static final float SODA_BLAST_VISUAL_SECONDS = 0.25f;
-    public static final int SODA_DAMAGE_HALVES = 1;
-    public static final float SODA_CREATURE_WEAR = 12f;
+    public static final float SODA_DAMAGE = 12f;
     public static final float SODA_PICKUP_SIZE = 0.5f;
     public static final float SODA_BODY_WIDTH = 0.25f;
     public static final float SODA_BODY_HEIGHT = 0.40625f;
     public static final float SODA_SPRITE_SIZE = 0.5f;
 
-    public static final int ELECTRIC_PANEL_DAMAGE_HALVES = 1;
-    public static final float ELECTRIC_PANEL_CREATURE_WEAR = 3f;
+    public static final float ELECTRIC_PANEL_DAMAGE = 3f;
     public static final float ELECTRIC_PANEL_CONTACT_COOLDOWN_SECONDS = 1f;
 
-    public static final int GLASS_DAMAGE_HALVES = 1;
-    public static final float GLASS_CREATURE_WEAR = 3f;
+    public static final float GLASS_DAMAGE = 3f;
     public static final float GLASS_CONTACT_COOLDOWN_SECONDS = 1f;
 
-    public static final int FIRE_DAMAGE_HALVES = 1;
-    public static final float FIRE_CREATURE_WEAR = 3f;
+    public static final float FIRE_DAMAGE = 3f;
     public static final float FIRE_CONTACT_COOLDOWN_SECONDS = 1f;
 
     public static final float DUMMY_PATROL_SPEED = 1.0f;
@@ -69,7 +65,6 @@ public final class PrototypeBalance {
     public static final float BOOF_WALK_MAX_SECONDS = 3.5f;
     public static final float CREATURE_INSTINCT_CHANCE_ADJUSTMENT = 0.15f;
     public static final float LUCK_SENSE_CHANCE_ADJUSTMENT = 0.10f;
-    public static final int BOOF_CONTACT_DAMAGE_HALVES = 1;
 
     public static final float HOPPER_WALK_SPEED = 1.5625f;
     public static final float HOPPER_ATTACK_JUMP_SPEED = 6.25f;
@@ -107,7 +102,10 @@ public final class PrototypeBalance {
     // Health is stored in half teeth: 1 unit = 0.5 tooth. Normal containers reserve whole spaces.
     public static final int STARTING_TOOTH_CONTAINERS = 3;
     public static final int MAX_TOOTH_SPACES = 8;
-    public static final int BASIC_ENEMY_DAMAGE_HALVES = 1;
+    public static final float BASIC_ENEMY_DAMAGE = 3f;
+    public static final float WALKER_BURST_DAMAGE = 12f;
+    public static final float NYAM_FULL_TOOTH_THRESHOLD = 6f;
+    public static final float ANGRY_DAMAGE_MULTIPLIER = 2f;
     public static final float PLAYER_HIT_INVULNERABILITY_SECONDS = 1f;
     // Death presentation advances for this long before the Game over overlay pauses the screen.
     public static final float PLAYER_DEFEAT_DELAY_SECONDS = 1.2f;

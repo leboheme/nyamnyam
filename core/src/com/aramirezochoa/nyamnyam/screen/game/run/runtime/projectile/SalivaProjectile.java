@@ -4,6 +4,7 @@ import com.aramirezochoa.nyamnyam.screen.game.room.CollisionWorld;
 import com.aramirezochoa.nyamnyam.screen.game.room.TerrainCollisionProfile;
 import com.aramirezochoa.nyamnyam.screen.game.room.TerrainQueries;
 import com.aramirezochoa.nyamnyam.screen.game.run.actor.DirectionType;
+import com.aramirezochoa.nyamnyam.screen.game.run.creatures.CreatureComponent;
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.Actor;
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.ActorComponent;
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.ActorWorld;
@@ -48,8 +49,9 @@ public final class SalivaProjectile implements ActorComponent, Renderer {
         float y = body.y + (body.height - FOLL_SHOT_HEIGHT) / 2;
         CollisionWorld flight = TerrainCollisionProfile.SOLID_ONLY.view(terrain);
         if (!TerrainQueries.isAreaClear(flight, x, y, FOLL_SHOT_WIDTH, FOLL_SHOT_HEIGHT)) return;
+        float damage = shooter.getComponent(CreatureComponent.class).attackDamage(BASIC_ENEMY_DAMAGE);
         Actor actor = ProjectileFactory.projectile(ProjectileType.SALIVA, x, y,
-                FOLL_SHOT_WIDTH, FOLL_SHOT_HEIGHT, shooter, BASIC_ENEMY_DAMAGE_HALVES, 0, null);
+                FOLL_SHOT_WIDTH, FOLL_SHOT_HEIGHT, shooter, damage, null);
         SalivaProjectile component = actor.addComponent(new SalivaProjectile(actor, direction, atlas));
         if (atlas != null) actor.setRenderer(component);
         world.add(actor);

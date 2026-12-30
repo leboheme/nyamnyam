@@ -10,7 +10,7 @@ import com.aramirezochoa.nyamnyam.screen.game.run.runtime.Actor;
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.ActorWorld;
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.AttackComponent;
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.Hurtboxes;
-import com.aramirezochoa.nyamnyam.screen.game.run.runtime.ResistanceComponent;
+import com.aramirezochoa.nyamnyam.screen.game.run.runtime.CreatureHealth;
 import com.badlogic.gdx.graphics.g2d.BitmapFont;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
@@ -193,7 +193,7 @@ final class NavigationDebugRenderer {
         batch.begin();
         for (Actor actor : world.getActors()) {
             if (!actor.getLifecycle().isActive() || !actor.getCollision().active) continue;
-            ResistanceComponent resistance = actor.getComponent(ResistanceComponent.class);
+            CreatureHealth resistance = actor.getComponent(CreatureHealth.class);
             if (resistance == null) continue;
             String label = Float.toString(resistance.getRemaining());
             Rectangle body = actor.getCollision().bounds;

@@ -21,29 +21,26 @@ public final class ProjectileComponent implements MovementHandler {
     private float lifetime;
     private final ProjectileType type;
     private final DamageLayer damageLayer;
-    private final int damageHalves;
-    private final float wear;
+    private final float damage;
     private final BiPredicate<Actor, Actor> onDepleted;
     private Actor source;
     private float travelledDistance;
     private float elapsedLifetime;
 
-    ProjectileComponent(ProjectileType type, Actor source, int damageHalves, float wear,
+    ProjectileComponent(ProjectileType type, Actor source, float damage,
                         BiPredicate<Actor, Actor> onDepleted) {
         if (type == null) throw new IllegalArgumentException("Projectile type is required");
         this.type = type;
         this.damageLayer = Objects.requireNonNull(source.getComponent(DamageLayer.class),
                 "Projectile source requires a damage layer");
-        this.damageHalves = damageHalves;
-        this.wear = wear;
+        this.damage = damage;
         this.onDepleted = onDepleted;
         this.source = source;
     }
 
     public ProjectileType getType() { return type; }
     public DamageLayer getDamageLayer() { return damageLayer; }
-    public int getDamageHalves() { return damageHalves; }
-    public float getWear() { return wear; }
+    public float getDamage() { return damage; }
     public boolean onDepleted(Actor target) {
         return onDepleted != null && onDepleted.test(target, source);
     }
