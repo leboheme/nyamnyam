@@ -187,7 +187,7 @@ public final class PrototypeBalance {
     public static final float CREATURE_ANGER_SECONDS = BUBBLE_BASE_LIFETIME_SECONDS;
     public static final float BUBBLE_CHAIN_DELAY_SECONDS = 0.08f;
     // Bubble movement: speeds in m/s; damping removes this fraction of impulse per second.
-    public static final float BUBBLE_ATTRACTION_SPEED = 1.25f;
+    public static final float BUBBLE_ATTRACTION_SPEED = 1.125f;
     public static final float BUBBLE_MAX_PUSH_SPEED = 6.25f;
     public static final float BUBBLE_SUSTAINED_PUSH_SPEED = 5.3125f;
     public static final float BUBBLE_SUSTAINED_PUSH_METERS = 1.0f;
