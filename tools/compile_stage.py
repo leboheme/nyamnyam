@@ -548,6 +548,43 @@ def read_tool_tiles(map_root, source_path):
     return result
 
 
+def validate_creature_layers(map_root, source_path, width, height):
+    creature_tileset = (DESIGN_DIR / "tools/room-creatures.tsx").resolve()
+    ranges = []
+    for reference in map_root.findall("tileset"):
+        source = reference.get("source")
+        if source and (source_path.parent / source).resolve() == creature_tileset:
+            tileset = ET.parse(creature_tileset).getroot()
+            first = int(reference.get("firstgid"))
+            ranges.append((first, first + int(tileset.get("tilecount"))))
+    if not ranges:
+        return
+
+    def is_creature(gid):
+        gid &= GID_MASK
+        return any(first <= gid < end for first, end in ranges)
+
+    def visit(parent, in_content=False):
+        for layer in parent:
+            if layer.tag == "group":
+                visit(layer, parent is map_root and layer.get("name") == "content")
+            elif layer.tag == "objectgroup" and not in_content:
+                for obj in layer.findall("object[@gid]"):
+                    if is_creature(int(obj.get("gid"))):
+                        raise ValueError(f"room-creatures object {obj.get('id', '?')} in layer "
+                                         f"{layer.get('name', '')!r} must be in an object layer inside content")
+            elif layer.tag == "layer":
+                layer_width = int(layer.get("width", width))
+                layer_height = int(layer.get("height", height))
+                for y, row in enumerate(read_layer(layer, layer_width, layer_height)):
+                    for x, gid in enumerate(row):
+                        if is_creature(gid):
+                            raise ValueError(f"room-creatures tile at ({x}, {y}) in layer "
+                                             f"{layer.get('name', '')!r} must be in an object layer inside content")
+
+    visit(map_root)
+
+
 def exported_image(source, image, folder):
     if image is None or not image.get("source"):
         raise ValueError(f"{source}: missing {folder} image source")
@@ -859,6 +896,7 @@ def read_room(room_id):
     tile_width, tile_height = int(root.get("tilewidth")), int(root.get("tileheight"))
     if tile_width != tile_height:
         raise ValueError("Room tiles must be square")
+    validate_creature_layers(root, source, width, height)
     tile_meters = float(read_properties(root).get("tileMeters", "0"))
     if tile_meters != 0.5:
         raise ValueError("Room tileMeters must be 0.5")

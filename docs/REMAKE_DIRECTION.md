@@ -227,6 +227,7 @@ dentro de `content` para crear variantes. `objects` queda preparado para objetos
 de clase `portal`, `bubbleEmitter` o `attractor`; no es una capa de decoración.
 La paleta común contiene inicialmente `DUMMY`, `WALKER`, `WALKER_B` y `WALKER_X`.
 Sus IDs son estables: añadir criaturas en celdas libres sin desplazar las existentes.
+El compilador rechaza sus tiles fuera de capas de objetos directamente dentro de `content`.
 Los mapas existentes pueden seguir usando sus tilesets de criaturas anteriores.
 
 Las puertas de ejemplo están alineadas al grid: laterales como líneas de 128 px
