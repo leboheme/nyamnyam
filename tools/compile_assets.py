@@ -62,8 +62,9 @@ def stage_backgrounds(stage):
 
 def stage_tilesets(stage):
     output = stage / GAME / "themes"
-    catalogs = {tileset_image(tsx, ET.parse(tsx).getroot())
-                for tsx in sorted((ROOT / "design/game/themes").glob("*.tsx"))}
+    catalog_paths = list((ROOT / "design/game/themes").glob("*.tsx"))
+    catalog_paths.append(ROOT / "design/game/rooms/tools/room-creatures.tsx")
+    catalogs = {tileset_image(tsx, ET.parse(tsx).getroot()) for tsx in sorted(catalog_paths)}
     for theme in sorted((EXPORT / "tilesets").iterdir()):
         if not theme.is_dir():
             continue

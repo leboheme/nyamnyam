@@ -80,7 +80,8 @@ Aseprite nativos, no reducen Krita automáticamente.
 `design/game/` está versionado y contiene `rooms/` (áreas, plantillas y herramientas
 Tiled en `tools/`), `themes/` (TSX de props y miniaturas) y `legacy/` (mapas y
 herramientas históricos). Los originales `.aseprite` y `.kra` no se copian aquí.
-La metadata de especies de `<tema>_creatures.tsx` se edita en este árbol.
+La metadata de especies de `room-creatures.tsx` se edita en este árbol; los
+tilesets de criaturas anteriores se mantienen para las rooms que los usan.
 Los IDs y las dimensiones del TSX deben coincidir con la imagen.
 
 [La compilación](../README.md#build-runtime-assets) parte de `design/export/` y
@@ -220,10 +221,13 @@ Añadir capas de arte dentro de `bg_props` o `fg_props`, y pintar las tiles téc
 No usar flips ni rotaciones en las capas visuales por el límite actual del importador.
 
 El grupo `content` incluye un layout vacío `0`. Insertar las criaturas como
-objetos tile de `themes/<tema>_creatures.tsx`, con el punto de apoyo inferior izquierdo ajustado
+objetos tile de `tools/room-creatures.tsx`, con el punto de apoyo inferior izquierdo ajustado
 al grid de 32 px. Se pueden duplicar los layouts como capas de objetos hermanas
 dentro de `content` para crear variantes. `objects` queda preparado para objetos
 de clase `portal`, `bubbleEmitter` o `attractor`; no es una capa de decoración.
+La paleta común contiene inicialmente `DUMMY`, `WALKER`, `WALKER_B` y `WALKER_X`.
+Sus IDs son estables: añadir criaturas en celdas libres sin desplazar las existentes.
+Los mapas existentes pueden seguir usando sus tilesets de criaturas anteriores.
 
 Las puertas de ejemplo están alineadas al grid: laterales como líneas de 128 px
 y frontales como rectángulos de 64×64 px. Moverlas a los accesos del diseño o
