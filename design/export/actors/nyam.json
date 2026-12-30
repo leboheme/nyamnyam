@@ -317,7 +317,7 @@
    { "name": "crawl", "from": 25, "to": 27, "direction": "forward", "color": "#000000ff" },
    { "name": "side", "from": 28, "to": 29, "direction": "forward", "color": "#000000ff" },
    { "name": "top", "from": 30, "to": 30, "direction": "forward", "color": "#000000ff" },
-   { "name": "bottom", "from": 31, "to": 32, "direction": "forward", "color": "#000000ff" },
+   { "name": "bottom", "from": 31, "to": 31, "direction": "forward", "color": "#000000ff" },
    { "name": "ceiling_slide", "from": 32, "to": 32, "direction": "forward", "color": "#000000ff" }
   ],
   "layers": [

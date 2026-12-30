@@ -4595,13 +4595,6 @@ PLAYER_NYAM_BOTTOM
   orig: 72, 72
   offset: 0, 0
   index: 0
-PLAYER_NYAM_BOTTOM
-  rotate: false
-  xy: 2304, 0
-  size: 72, 72
-  orig: 72, 72
-  offset: 0, 0
-  index: 1
 PLAYER_NYAM_CEILING_SLIDE
   rotate: false
   xy: 2304, 0

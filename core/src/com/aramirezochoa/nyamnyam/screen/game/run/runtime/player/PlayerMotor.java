@@ -43,7 +43,7 @@ public final class PlayerMotor implements Rebound, MovementHandler {
     private final MediaManager media;
     private boolean jumpHeld, airJumpReady;
     private boolean crouched;
-    private boolean ceilingSlide, ceilingPosture, groundJumpActive;
+    private boolean ceilingSlide, ceilingPosture, jumpAscending;
     private float ceilingSlideRemaining, jumpStartY;
     private ReboundPose reboundPose;
     private RoomInstance edgeJumpRoom;
@@ -60,9 +60,9 @@ public final class PlayerMotor implements Rebound, MovementHandler {
     @Override public void onTerrainContact(Actor actor, float normalX, float normalY) {
         Rectangle bounds = actor.getCollision().bounds;
         float ceilingHeight = bounds.y + bounds.height - jumpStartY;
-        if (normalY != -1 || !groundJumpActive || ceilingHeight >= NYAM_CEILING_SLIDE_MAX_HEIGHT - 0.001f
+        if (normalY != -1 || !jumpAscending || ceilingHeight >= NYAM_CEILING_SLIDE_MAX_HEIGHT - 0.001f
                 || !actor.getIntentComponent().getIntent().jump) return;
-        groundJumpActive = false;
+        jumpAscending = false;
         ceilingSlide = true;
         ceilingPosture = true;
         ceilingSlideRemaining = NYAM_CEILING_SLIDE_SECONDS;
@@ -81,11 +81,10 @@ public final class PlayerMotor implements Rebound, MovementHandler {
     }
 
     @Override public void rebound(Actor actor) {
-        groundJumpActive = false;
         reboundPose = new ReboundPose(ReboundKind.BOTTOM, null);
         actor.getMotion().droppedPlatformTop = Float.NaN;
         clearEdgeJumpWindow();
-        jump(actor.getMotion(), REBOUND_JUMP_SPEED);
+        jump(actor, REBOUND_JUMP_SPEED);
         airJumpReady = true;
     }
 
@@ -101,7 +100,7 @@ public final class PlayerMotor implements Rebound, MovementHandler {
         Intent intent = actor.getIntentComponent().getIntent();
         Motion motion = actor.getMotion();
         RoomInstance room = RoomSimulationContext.currentRoom();
-        if (edgeJumpRoom != room || motion.velocity.y <= 0) groundJumpActive = false;
+        if (edgeJumpRoom != room || motion.velocity.y <= 0) jumpAscending = false;
         if (ceilingSlide) {
             ceilingSlideRemaining -= deltaTime;
             if (ceilingSlideRemaining <= 0 || !motion.ceiled) {
@@ -122,12 +121,8 @@ public final class PlayerMotor implements Rebound, MovementHandler {
         if (!ceilingSlide) updatePosture(actor, motion.grounded && intent.crouch && !intent.jump);
         if (RoomSimulationContext.currentPlayerInput().drop && actor.tryDropThroughPlatform()) {
             airJumpReady = false;
-        } else if (!crouched && intent.jump) {
-            if (motion.grounded) {
-                jump(motion, GROUND_JUMP_SPEED);
-                jumpStartY = actor.getTransform().position.y;
-                groundJumpActive = true;
-            }
+        } else if (!crouched && intent.jump && motion.grounded) {
+            jump(actor, GROUND_JUMP_SPEED);
         }
         if (!grounded && !crouched && airJumpReady) {
             updateEdgeJump(deltaTime, room, actor, intent);
@@ -164,13 +159,12 @@ public final class PlayerMotor implements Rebound, MovementHandler {
         }
 
         if (edgeJumpBuffer > 0 && support != null) {
-            groundJumpActive = false;
             reboundPose = switch (support.side()) {
                 case LEFT -> new ReboundPose(ReboundKind.SIDE, DirectionType.RIGHT);
                 case RIGHT -> new ReboundPose(ReboundKind.SIDE, DirectionType.LEFT);
                 case TOP -> new ReboundPose(ReboundKind.TOP, null);
             };
-            jump(actor.getMotion(), REBOUND_JUMP_SPEED);
+            jump(actor, REBOUND_JUMP_SPEED);
             airJumpReady = false;
             clearEdgeJumpWindow();
         }
@@ -201,7 +195,10 @@ public final class PlayerMotor implements Rebound, MovementHandler {
         actor.syncCollisionBounds();
     }
 
-    private void jump(Motion motion, float speed) {
+    private void jump(Actor actor, float speed) {
+        jumpStartY = actor.getTransform().position.y;
+        jumpAscending = true;
+        Motion motion = actor.getMotion();
         motion.velocity.y = speed;
         motion.inertia.y = 0;
         motion.grounded = false;
