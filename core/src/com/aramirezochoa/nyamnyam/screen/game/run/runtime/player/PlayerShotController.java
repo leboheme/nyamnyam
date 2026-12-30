@@ -54,7 +54,7 @@ public final class PlayerShotController implements ActorComponent {
         float range = NYAM_BEAM_MIN_RANGE_METERS + state.getStat(Stat.RANGE);
         float speed = NYAM_BEAM_BASE_SPEED * (1f + NYAM_BEAM_POWER_SPEED_FACTOR
                 * (state.getStat(Stat.POWER) - NYAM_BEAM_POWER_REFERENCE));
-        fire.fire(player, direction, range, state.getStat(Stat.DAMAGE), speed);
+        fire.fire(player, direction, range, state.getStat(Stat.DAMAGE), speed, state.getStat(Stat.SIZE));
         shotIntervalRemaining = 1f / state.getStat(Stat.CADENCE);
     }
 }

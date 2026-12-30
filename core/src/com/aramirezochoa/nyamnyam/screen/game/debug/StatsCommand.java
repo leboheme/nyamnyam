@@ -46,7 +46,7 @@ public final class StatsCommand implements DebugCommand {
         return language.getString("debugStatsStatus",
                 format(stats.get(Stat.DAMAGE)), format(stats.get(Stat.RANGE)),
                 format(stats.get(Stat.CADENCE)), format(stats.get(Stat.POWER)),
-                format(stats.get(Stat.SPEED)), format(stats.get(Stat.LUCK)));
+                format(stats.get(Stat.SPEED)), format(stats.get(Stat.LUCK)), format(stats.get(Stat.SIZE)));
     }
 
     private static String format(float value) { return String.format(Locale.ROOT, "%.2f", value); }

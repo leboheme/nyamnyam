@@ -39,8 +39,10 @@ public final class BeamRenderer implements Renderer {
                 : (int) (elapsed / Constant.EXPLODE_TIME) % frames.size;
         TextureRegion frame = frames.get(index);
         Transform transform = actor.getTransform();
-        float width = frame.getRegionWidth() / (float) Constant.WORLD_PIXELS_PER_METER;
-        float height = frame.getRegionHeight() / (float) Constant.WORLD_PIXELS_PER_METER;
+        float width = frame.getRegionWidth() / (float) Constant.WORLD_PIXELS_PER_METER
+                * transform.size.x / Constant.BEAM_DIMENSION.x;
+        float height = frame.getRegionHeight() / (float) Constant.WORLD_PIXELS_PER_METER
+                * transform.size.y / Constant.BEAM_DIMENSION.y;
         float left = transform.position.x + (transform.size.x - width) / 2f;
         float bottom = transform.position.y + (transform.size.y - height) / 2f;
         if (direction == ShotDirection.LEFT) {

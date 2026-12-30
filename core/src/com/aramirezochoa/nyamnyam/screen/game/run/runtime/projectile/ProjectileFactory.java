@@ -1,6 +1,5 @@
 package com.aramirezochoa.nyamnyam.screen.game.run.runtime.projectile;
 
-import com.aramirezochoa.nyamnyam.Constant;
 import com.aramirezochoa.nyamnyam.screen.game.room.TerrainCollisionProfile;
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.Actor;
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.bubble.BubbleCapture;
@@ -11,9 +10,8 @@ import java.util.function.BiPredicate;
 public final class ProjectileFactory {
     private ProjectileFactory() { }
 
-    public static Actor beam(float x, float y, Actor source, float damage, TextureAtlas atlas) {
-        return projectile(ProjectileType.BEAM, x, y, Constant.BEAM_DIMENSION.x,
-                Constant.BEAM_DIMENSION.y, source, damage,
+    public static Actor beam(float x, float y, float width, float height, Actor source, float damage, TextureAtlas atlas) {
+        return projectile(ProjectileType.BEAM, x, y, width, height, source, damage,
                 (target, captor) -> BubbleCapture.trap(target, captor, atlas));
     }
 

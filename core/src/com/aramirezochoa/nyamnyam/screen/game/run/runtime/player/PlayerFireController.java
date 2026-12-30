@@ -28,12 +28,12 @@ final class PlayerFireController {
         this.media = media;
     }
 
-    void fire(Actor player, ShotDirection direction, float range, float damage, float speed) {
+    void fire(Actor player, ShotDirection direction, float range, float damage, float speed, float size) {
         ActorWorld world = RoomSimulationContext.currentWorld();
         CollisionWorld terrain = RoomSimulationContext.currentTerrain();
         Rectangle body = player.getCollision().bounds;
-        float width = Constant.BEAM_DIMENSION.x;
-        float height = Constant.BEAM_DIMENSION.y;
+        float width = Constant.BEAM_DIMENSION.x * size;
+        float height = Constant.BEAM_DIMENSION.y * size;
         float x = body.x + (body.width - width) / 2f;
         float y = body.y + (body.height - height) / 2f;
         float mouthOffset = body.width * (NYAM_SHOT_FORWARD_FRACTION - 0.5f);
@@ -45,7 +45,7 @@ final class PlayerFireController {
             y += dy;
         }
 
-        Actor beam = ProjectileFactory.beam(x, y, player, damage, atlas);
+        Actor beam = ProjectileFactory.beam(x, y, width, height, player, damage, atlas);
         BeamRenderer renderer = new BeamRenderer(atlas, direction);
         beam.setRenderer(renderer);
         ActorBehaviorComponent.attach(beam, new BeamController(world, terrain,

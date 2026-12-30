@@ -2,7 +2,7 @@
 
 Nyam, Gluty y Tfly comparten los controles de ataque, pero resuelven el alcance, el control de enemigos y la movilidad con habilidades propias. El [GDD](GAME_DESIGN.md#p7a--ciclo-básico-de-combate) recoge las reglas de combate y de las burbujas. El [diseño histórico](LEGACY_GAME_DESIGN.md#playable-characters) describe sus versiones anteriores.
 
-> Este documento recoge el diseño de personajes. El prototipo prueba a Nyam. Ya usa los seis stats acordados. El mínimo de salto al borde está implementado con un valor provisional pendiente de probar en juego. La integración vigente se describe en [REMAKE_DIRECTION.md](REMAKE_DIRECTION.md).
+> Este documento recoge el diseño de personajes. El prototipo prueba a Nyam. El mínimo de salto al borde está implementado con un valor provisional pendiente de probar en juego. La integración vigente se describe en [REMAKE_DIRECTION.md](REMAKE_DIRECTION.md).
 
 ## Esquema común de ataque
 
@@ -24,6 +24,7 @@ Los stats pueden cambiar durante una run. Los tiempos de referencia, los coefici
 | `Power` | Recuperación tras lanzar y velocidad de la ejecución a distancia. | **1**, mínimo **0,25** | Por definir | Por definir |
 | `Speed` | Velocidad horizontal adicional en m/s. | **0,8**, entre **0 y 2,7** | Por definir | Por definir |
 | `Luck` | Modifica las tiradas de instinto de las criaturas. | **1**, entre **0 y 2** | Por definir | Por definir |
+| `Size` | Multiplicador del tamaño del ataque. | **1**, entre **0,4 y 3** | Por definir | Por definir |
 
 Los mínimos y máximos se aplican al valor efectivo antes de calcular sus efectos. La salud del protagonista tiene su propia escala de [dientes](GAME_DESIGN.md#p7c--supervivencia-cuatro-dientes).
 
@@ -41,6 +42,7 @@ Nyam dispara el Beam en una de ocho direcciones, independientemente de su movimi
 | Alcance desde el origen | `2 + Range` m | **4,2 m** |
 | Desgaste por impacto | `Damage` | **3** |
 | Velocidad | `7 × (1 + 0,2 × (Power − 1))` m/s | **7 m/s** |
+| Tamaño | Tamaño base del Beam × `Size`, tanto visual como físico | **× 1** |
 
 Consulta el [ciclo básico de combate](GAME_DESIGN.md#p7a--ciclo-básico-de-combate) para las reglas de captura.
 
