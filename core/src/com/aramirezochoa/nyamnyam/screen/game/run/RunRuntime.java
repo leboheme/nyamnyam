@@ -64,8 +64,8 @@ public class RunRuntime {
         PlayerInput input = playerInput;
         input.left = touchInput.left || keyboardEnabled && Gdx.input.isKeyPressed(Input.Keys.A);
         input.right = touchInput.right || keyboardEnabled && Gdx.input.isKeyPressed(Input.Keys.D);
-        input.crouch = keyboardEnabled && Gdx.input.isKeyPressed(Input.Keys.S);
-        input.drop = input.crouch && Gdx.input.isKeyJustPressed(Input.Keys.SHIFT_LEFT);
+        input.crouch = keyboardEnabled && Gdx.input.isKeyPressed(Input.Keys.SHIFT_LEFT);
+        input.drop = keyboardEnabled && Gdx.input.isKeyJustPressed(Input.Keys.S);
         input.jump = touchInput.jump || keyboardEnabled && Gdx.input.isKeyPressed(Input.Keys.W);
         if (keyboardEnabled && Gdx.input.isKeyJustPressed(Input.Keys.E)) roomRuntime.interact();
         input.action = touchInput.action;

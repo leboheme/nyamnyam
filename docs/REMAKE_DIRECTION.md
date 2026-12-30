@@ -355,11 +355,11 @@ El HUD muestra el sprite `SODA_HUD` y la cantidad de refrescos debajo de los die
 | Acción | Teclado |
 | --- | --- |
 | Moverse | A / D |
-| Agacharse | S (mantener) |
+| Agacharse | Shift izquierdo (mantener) |
 | Interactuar con puertas frontales y portales | E (pulsar) |
 | Colocar un refresco | Q (pulsar) |
 | Saltar y rebotar | W |
-| Bajar por una plataforma fina | S (mantener) + Shift izquierdo (pulsar) |
+| Bajar por una plataforma fina | S (pulsar) |
 | Apuntar y disparar | Flechas; combinar dos para diagonales (mantener para repetir) |
 | Ampliar el minimapa al centro de la pantalla | TAB (mantener) |
 | Overlay de terreno, percepción y cajas de actores | F10 |
