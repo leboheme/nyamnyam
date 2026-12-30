@@ -38,15 +38,19 @@ public final class RoomEntryResolver {
                 }
             }
         } else {
-            // Leave room to approach the doorway again after arriving.
+            float x = left + (connector.getWidth() - width) / 2f;
+            if (width <= connector.getWidth() && height <= connector.getHeight()
+                    && world.containsBounds(x, bottom, width, height)
+                    && avoidsSolid(world, x, bottom, width, height)) return new Vector2(x, bottom);
+            // Fall back to the sides if the doorway itself is obstructed.
             float[] sides = {left - width - EDGE_INSET, left + connector.getWidth() + EDGE_INSET};
-            for (float x : sides) {
-                if (clear(world, x, bottom, width, height) && supported(world, x, bottom, width)) {
-                    return new Vector2(x, bottom);
+            for (float sideX : sides) {
+                if (clear(world, sideX, bottom, width, height) && supported(world, sideX, bottom, width)) {
+                    return new Vector2(sideX, bottom);
                 }
             }
-            for (float x : sides) {
-                if (clear(world, x, bottom, width, height)) return new Vector2(x, bottom);
+            for (float sideX : sides) {
+                if (clear(world, sideX, bottom, width, height)) return new Vector2(sideX, bottom);
             }
         }
         if (connector.getWidth() > 0) {

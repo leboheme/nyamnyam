@@ -273,7 +273,7 @@ En el overlay de navegación, las puertas enlazadas aparecen rojas mientras el c
 
 ### Llegada fuera de las puertas y reentrada inmediata
 
-`RoomNavigation` detecta el cruce lateral por el centro del cuerpo dentro del hueco libre. `RoomEntryResolver.atConnector` sitúa a Nyam al lado interior de la línea y dentro de su altura útil, sin exigir que el terreno sea vacío. Las frontales conservan la preferencia por una llegada lateral despejada y admiten como alternativa el centro del hueco.
+`RoomNavigation` detecta el cruce lateral por el centro del cuerpo dentro del hueco libre. `RoomEntryResolver.atConnector` sitúa a Nyam al lado interior de la línea y dentro de su altura útil, sin exigir que el terreno sea vacío. En las frontales prioriza el centro de la base de la puerta; si está obstruido, busca una posición despejada a sus lados.
 
 Los layouts de contenido declaran enemigos con los nombres de `CreatureType`. El compilador de áreas y la lectura del JSON rechazan nombres desconocidos. La factoría de actores define la composición de cada especie.
 
