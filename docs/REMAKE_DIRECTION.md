@@ -221,8 +221,9 @@ Añadir capas de arte dentro de `bg_props` o `fg_props`, y pintar las tiles téc
 No usar flips ni rotaciones en las capas visuales por el límite actual del importador.
 
 El grupo `content` incluye un layout vacío `0`. Insertar las criaturas como
-objetos tile de `tools/room-creatures.tsx`, con el punto de apoyo inferior izquierdo ajustado
-al grid de 32 px. Se pueden duplicar los layouts como capas de objetos hermanas
+objetos tile de `tools/room-creatures.tsx`. Su punto de apoyo inferior izquierdo puede
+colocarse libremente; el compilador avisa de las posiciones fuera de la rejilla, agrupadas
+por tipo de criatura y sala. Se pueden duplicar los layouts como capas de objetos hermanas
 dentro de `content` para crear variantes. `objects` queda preparado para objetos
 de clase `portal`, `bubbleEmitter` o `attractor`; no es una capa de decoración.
 La paleta común contiene inicialmente `DUMMY`, `WALKER`, `WALKER_B` y `WALKER_X`.

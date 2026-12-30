@@ -6,11 +6,11 @@ import com.aramirezochoa.nyamnyam.screen.game.run.creatures.CreatureType;
 /** Runtime copy of an enemy entry in the room's selected layout. */
 public class RoomEnemySpawn {
     private final CreatureType type;
-    private final int x;
-    private final int y;
+    private final float x;
+    private final float y;
     private final DirectionType facing;
 
-    public RoomEnemySpawn(CreatureType type, int x, int y, DirectionType facing) {
+    public RoomEnemySpawn(CreatureType type, float x, float y, DirectionType facing) {
         this.type = type;
         this.x = x;
         this.y = y;
@@ -18,7 +18,7 @@ public class RoomEnemySpawn {
     }
 
     public CreatureType getType() { return type; }
-    public int getX() { return x; }
-    public int getY() { return y; }
+    public float getX() { return x; }
+    public float getY() { return y; }
     public DirectionType getFacing() { return facing; }
 }

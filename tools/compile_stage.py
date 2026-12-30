@@ -8,6 +8,7 @@ import gzip
 import json
 import re
 import struct
+import sys
 import zlib
 import xml.etree.ElementTree as ET
 from pathlib import Path
@@ -59,6 +60,7 @@ def read_content_layouts(map_root, width, height, tile_width, tile_height, sourc
 
     tool_tiles = read_tool_tiles(map_root, source_path)
     layouts = []
+    unaligned = {}
     map_pixel_height = height * tile_height
     for layer in groups[0].findall("objectgroup"):
         layout = {"name": layer.get("name", ""), "enemies": []}
@@ -70,15 +72,16 @@ def read_content_layouts(map_root, width, height, tile_width, tile_height, sourc
                 raise ValueError("Object tile has no tool metadata in " + str(source_path))
             x = float(obj.get("x", "0"))
             y = float(obj.get("y", "0"))
-            tile_x = round(x / tile_width)
-            tile_y = round((map_pixel_height - y) / tile_height)
-            if abs(x - tile_x * tile_width) > 0.001 or abs((map_pixel_height - y) - tile_y * tile_height) > 0.001:
-                raise ValueError("Content objects must be aligned to the room grid: " + str(obj.get("name", "")))
-            if not (0 <= tile_x < width and 0 <= tile_y < height):
+            tile_x = x / tile_width
+            tile_y = (map_pixel_height - y) / tile_height
+            if not (math.isfinite(tile_x) and math.isfinite(tile_y)
+                    and 0 <= tile_x < width and 0 <= tile_y < height):
                 raise ValueError("Content object outside room bounds: " + str(obj.get("name", "")))
 
             if tool.get("kind") in ("enemy", "boss"):
                 name = tool.get("enemyType")
+                if abs(x - round(tile_x) * tile_width) > 0.001 or abs((map_pixel_height - y) - round(tile_y) * tile_height) > 0.001:
+                    unaligned.setdefault(name, []).append(f"{layer.get('name', '')}/#{obj.get('id', '?')}")
                 facing = read_properties(obj).get("facing", "RIGHT").upper()
                 if facing not in ("LEFT", "RIGHT"):
                     raise ValueError("Invalid facing for enemy " + name + ": " + facing)
@@ -87,6 +90,9 @@ def read_content_layouts(map_root, width, height, tile_width, tile_height, sourc
                 raise ValueError("Unsupported tool tile kind in content layer: " + str(tool.get("kind")))
 
         layouts.append(layout)
+    for name, objects in sorted(unaligned.items()):
+        print(f"Warning: {source_path.relative_to(ROOT)}: {name} not aligned to the room grid: "
+              + ", ".join(objects), file=sys.stderr)
     return layouts
 
 

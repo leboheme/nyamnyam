@@ -6,8 +6,8 @@ import com.aramirezochoa.nyamnyam.screen.game.run.creatures.CreatureType;
 /** Enemy position uses interior tile coordinates with the origin at the bottom-left. */
 public class EnemySpawnConfig {
     public CreatureType type;
-    public int x;
-    public int y;
+    public float x;
+    public float y;
     public DirectionType facing = DirectionType.RIGHT;
 
     public EnemySpawnConfig() {
