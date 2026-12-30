@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<map version="1.10" tiledversion="1.12.0" orientation="orthogonal" renderorder="right-down" width="24" height="12" tilewidth="32" tileheight="32" infinite="0" nextlayerid="21" nextobjectid="30">
+ <properties>
+  <property name="designNote" value="Empty room for testing five green flies."/>
+  <property name="sourceStage" value="1"/>
+  <property name="tileMeters" type="float" value="0.5"/>
+ </properties>
+ <tileset firstgid="1" source="../../../tools/room-objects.tsx"/>
+ <tileset firstgid="36" source="../../../tools/room-tiles.tsx"/>
+ <tileset firstgid="39" source="../../../tools/room-creatures.tsx"/>
+ <group id="19" name="bg_props">
+  <layer id="16" name="props" width="24" height="12">
+   <data encoding="csv">
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+</data>
+  </layer>
+ </group>
+ <layer id="18" name="collision" width="24" height="12">
+  <data encoding="csv">
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+37,37,37,37,36,36,36,36,36,36,36,36,36,36,36,36,36,36,36,36,37,37,37,37,
+0,0,0,0,36,36,36,36,36,36,36,36,36,36,36,36,36,36,36,36,0,0,0,0,
+0,0,37,37,36,36,36,36,36,36,36,36,36,36,36,36,36,36,36,36,37,37,0,0,
+0,0,0,0,36,36,36,36,36,36,36,36,36,36,36,36,36,36,36,36,0,0,0,0,
+37,37,37,37,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,37,37,37,37,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+</data>
+ </layer>
+ <group id="2" name="content">
+  <objectgroup id="3" name="0">
+   <object id="25" gid="45" x="367.05" y="48.2795" width="32" height="32"/>
+   <object id="26" gid="45" x="333.335" y="32.4984" width="32" height="32"/>
+   <object id="27" gid="45" x="399.329" y="33.933" width="32" height="32"/>
+   <object id="28" gid="45" x="330.466" y="72.6684" width="32" height="32"/>
+   <object id="29" gid="45" x="405.785" y="72.6684" width="32" height="32"/>
+  </objectgroup>
+ </group>
+ <objectgroup id="6" name="objects">
+  <object id="10" name="W0" type="door" gid="13" x="0" y="256" width="32" height="128"/>
+  <object id="11" name="E0" type="door" gid="15" x="736" y="256" width="32" height="128"/>
+  <object id="12" name="S0" type="door" gid="11" x="352" y="384" width="64" height="64"/>
+ </objectgroup>
+ <group id="20" name="fg_props"/>
+</map>

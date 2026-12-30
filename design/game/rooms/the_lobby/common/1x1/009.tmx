@@ -1,15 +1,13 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<map version="1.10" tiledversion="1.12.0" orientation="orthogonal" renderorder="right-down" width="24" height="12" tilewidth="32" tileheight="32" infinite="0" nextlayerid="21" nextobjectid="25">
+<map version="1.10" tiledversion="1.12.0" orientation="orthogonal" renderorder="right-down" width="24" height="12" tilewidth="32" tileheight="32" infinite="0" nextlayerid="21" nextobjectid="40">
  <properties>
-  <property name="designNote" value="Empty room for testing five green flies."/>
+  <property name="designNote" value="Empty room for testing five red flies."/>
   <property name="sourceStage" value="1"/>
   <property name="tileMeters" type="float" value="0.5"/>
  </properties>
- <tileset firstgid="1" source="../../../../themes/green_hill_creatures.tsx"/>
- <tileset firstgid="65" source="../../../../themes/green_hill_props.tsx"/>
- <tileset firstgid="165" source="../../../tools/room-objects.tsx"/>
- <tileset firstgid="200" source="../../../../themes/park_tiles.tsx"/>
- <tileset firstgid="392" source="../../../tools/room-tiles.tsx"/>
+ <tileset firstgid="1" source="../../../tools/room-objects.tsx"/>
+ <tileset firstgid="36" source="../../../tools/room-tiles.tsx"/>
+ <tileset firstgid="39" source="../../../tools/room-creatures.tsx"/>
  <group id="19" name="bg_props">
   <layer id="16" name="props" width="24" height="12">
    <data encoding="csv">
@@ -32,31 +30,32 @@
   <data encoding="csv">
 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
-0,0,0,0,0,0,0,0,0,0,0,0,393,393,393,393,393,393,393,393,393,393,393,393,
 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
-393,393,393,393,393,393,393,393,393,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,37,37,37,37,37,37,37,37,37,37,37,37,37,37,
+37,37,37,37,37,37,37,37,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
-0,0,0,0,0,0,0,0,0,0,0,393,393,393,393,393,393,393,393,393,393,393,393,393,
+0,0,0,0,0,0,0,0,0,0,37,37,37,37,37,37,37,37,37,37,37,37,37,37,
 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
-393,393,393,393,393,393,393,393,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+37,37,37,37,37,37,37,37,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
 </data>
  </layer>
  <group id="2" name="content">
   <objectgroup id="3" name="0">
-   <object id="20" gid="9" x="224" y="320" width="32" height="32"/>
-   <object id="21" gid="9" x="288" y="256" width="32" height="32"/>
-   <object id="22" gid="9" x="384" y="288" width="32" height="32"/>
-   <object id="23" gid="9" x="480" y="256" width="32" height="32"/>
-   <object id="24" gid="9" x="544" y="320" width="32" height="32"/>
+   <object id="34" gid="44" x="311.816" y="61.1912" width="32" height="32"/>
+   <object id="35" gid="44" x="333.335" y="97.0573" width="32" height="32"/>
+   <object id="36" gid="44" x="373.505" y="92.0361" width="32" height="32"/>
+   <object id="37" gid="44" x="384.265" y="54.018" width="32" height="32"/>
+   <object id="38" gid="44" x="346.247" y="26.7598" width="32" height="32"/>
+   <object id="39" gid="44" x="349.117" y="59.7566" width="32" height="32"/>
   </objectgroup>
  </group>
  <objectgroup id="6" name="objects">
-  <object id="10" name="W0" type="door" gid="177" x="0" y="288" width="32" height="128"/>
-  <object id="11" name="E0" type="door" gid="179" x="736" y="384" width="32" height="128"/>
-  <object id="12" name="S0" type="door" gid="175" x="384" y="384" width="64" height="64"/>
+  <object id="10" name="W0" type="door" gid="13" x="0" y="288" width="32" height="128"/>
+  <object id="11" name="E0" type="door" gid="15" x="736" y="384" width="32" height="128"/>
+  <object id="12" name="S0" type="door" gid="11" x="352" y="384" width="64" height="64"/>
  </objectgroup>
  <group id="20" name="fg_props"/>
 </map>
