@@ -140,7 +140,10 @@ See the [compilation contract](docs/REMAKE_DIRECTION.md#organización-de-fuentes
 
 The ready-to-use screens, sounds, fonts, translations, shared atlas pages
 and terrain compatibility catalog live in `design/export/data/`. The build
-copies them to `assets/data/` unchanged before adding generated content.
+copies them to `assets/data/` unchanged before adding generated content. Edit
+these files in `design/export/data/`, not their runtime copies in `assets/data/`:
+the next asset compilation overwrites the runtime copies. In particular,
+translation bundles are `design/export/data/i18n/literals*.properties`.
 
 For a new Tiled catalog, save the TSX as `design/game/themes/<theme>_<name>.tsx` and
 select the PNG in `design/export/tilesets/<theme>/`. The compiler uses

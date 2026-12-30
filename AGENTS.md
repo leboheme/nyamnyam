@@ -44,7 +44,7 @@ Distinguish provisional implementation limits from general design rules.
 - Do not run the application just to inspect logs; ask the user to run it and provide logs when manual runtime verification is needed.
 - Do not assume a library, method, asset, or map object exists. Verify it first.
 - Avoid speculative abstractions and unused helper methods.
-- When adding player-facing text, use the existing i18n property bundles instead of hardcoded strings.
+- When adding player-facing text, edit the source bundles in `design/export/data/i18n/`, not their generated copies in `assets/data/i18n/`. Use the existing bundles instead of hardcoded strings; see [runtime assets](README.md#build-runtime-assets).
 - The user values the build/learn process; explain important design or architectural choices without overloading the task.
 
 ## Build and Verification
