@@ -37,7 +37,7 @@ public final class PlayerMotor implements Rebound, MovementHandler {
             (float) Math.sqrt(2 * ROOM_RUNTIME_GRAVITY * NYAM_GROUND_JUMP_APEX_METERS);
     private static final float REBOUND_JUMP_SPEED =
             (float) Math.sqrt(2 * ROOM_RUNTIME_GRAVITY * NYAM_REBOUND_JUMP_APEX_METERS);
-    private static final float CEILING_SLIDE_SECONDS = 0.25f;
+    private static final float CEILING_SLIDE_SECONDS = 0.3f;
     private static final float CEILING_SLIDE_MAX_HEIGHT = 4 * TILE_SIZE;
 
     private final MediaManager media;
