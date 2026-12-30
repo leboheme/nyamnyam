@@ -70,6 +70,7 @@ public final class PhysicsSystem {
             }
             motion.velocity.mulAdd(motion.acceleration, deltaTime);
             motion.grounded = false;
+            motion.ceiled = false;
             MovementHandler handler = actor.getComponent(MovementHandler.class);
             float duration = handler == null ? deltaTime
                     : Math.max(0, Math.min(deltaTime, handler.limitMovementTime(actor, deltaTime)));
@@ -319,6 +320,8 @@ public final class PhysicsSystem {
             if (dy < 0) {
                 actor.getMotion().grounded = true;
                 actor.getMotion().groundedOnPlatform = false;
+            } else {
+                actor.getMotion().ceiled = true;
             }
             actor.getMotion().velocity.y = 0;
             actor.getMotion().contactTiles(false, true);

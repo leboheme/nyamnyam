@@ -1,5 +1,7 @@
 package com.aramirezochoa.nyamnyam.screen.game.run;
 
+import static com.aramirezochoa.nyamnyam.Constant.TILE_SIZE;
+
 /**
  * Tuning panel for the gameplay prototype. Values are provisional; edit and rebuild to try them.
  * Distances use meters and times use seconds.
@@ -150,6 +152,9 @@ public final class PrototypeBalance {
     public static final float NYAM_REBOUND_JUMP_APEX_METERS = 1.2f;
     public static final float NYAM_EDGE_JUMP_BUFFER_SECONDS = 0.06f;
     public static final float NYAM_EDGE_JUMP_COYOTE_SECONDS = 0.06f;
+    public static final float NYAM_CEILING_SLIDE_SECONDS = 0.3f;
+    public static final float NYAM_CEILING_SLIDE_MAX_HEIGHT = 4 * TILE_SIZE;
+    public static final float NYAM_CEILING_SLIDE_GRAVITY_FACTOR = 1.2f;
     public static final float NYAM_CROUCH_WALK_FACTOR = 0.5f;
     // Minimum horizontal movement speed at Speed 0.
     public static final float NYAM_BASE_MOVE_METERS_PER_SECOND = 3f;

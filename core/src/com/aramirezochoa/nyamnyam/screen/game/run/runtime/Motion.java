@@ -13,6 +13,8 @@ public final class Motion {
     public float pushVelocityFactor;
     public boolean affectedByGravity;
     public boolean grounded;
+    /** Upward movement was blocked during the last physics step. */
+    public boolean ceiled;
     boolean groundedOnPlatform;
     public float droppedPlatformTop = Float.NaN;
     private boolean contactX, contactY;
@@ -58,6 +60,7 @@ public final class Motion {
         acceleration.setZero();
         inertia.setZero();
         grounded = false;
+        ceiled = false;
         groundedOnPlatform = false;
         droppedPlatformTop = Float.NaN;
         contactX = contactY = false;

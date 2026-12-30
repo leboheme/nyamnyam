@@ -15,6 +15,9 @@ import com.aramirezochoa.nyamnyam.screen.game.run.runtime.RoomSimulationContext;
 import com.badlogic.gdx.math.Rectangle;
 
 import static com.aramirezochoa.nyamnyam.screen.game.run.PrototypeBalance.NYAM_BASE_MOVE_METERS_PER_SECOND;
+import static com.aramirezochoa.nyamnyam.screen.game.run.PrototypeBalance.NYAM_CEILING_SLIDE_GRAVITY_FACTOR;
+import static com.aramirezochoa.nyamnyam.screen.game.run.PrototypeBalance.NYAM_CEILING_SLIDE_MAX_HEIGHT;
+import static com.aramirezochoa.nyamnyam.screen.game.run.PrototypeBalance.NYAM_CEILING_SLIDE_SECONDS;
 import static com.aramirezochoa.nyamnyam.screen.game.run.PrototypeBalance.NYAM_CROUCH_WALK_FACTOR;
 import static com.aramirezochoa.nyamnyam.screen.game.run.PrototypeBalance.NYAM_EDGE_JUMP_BUFFER_SECONDS;
 import static com.aramirezochoa.nyamnyam.screen.game.run.PrototypeBalance.NYAM_EDGE_JUMP_COYOTE_SECONDS;
@@ -25,7 +28,6 @@ import static com.aramirezochoa.nyamnyam.screen.game.run.PrototypeBalance.NYAM_G
 import static com.aramirezochoa.nyamnyam.screen.game.run.PrototypeBalance.NYAM_LOGICAL_HEIGHT;
 import static com.aramirezochoa.nyamnyam.screen.game.run.PrototypeBalance.NYAM_REBOUND_JUMP_APEX_METERS;
 import static com.aramirezochoa.nyamnyam.screen.game.run.PrototypeBalance.ROOM_RUNTIME_GRAVITY;
-import static com.aramirezochoa.nyamnyam.Constant.TILE_SIZE;
 
 /** Owns Nyam’s movement, posture and jumps. */
 public final class PlayerMotor implements Rebound, MovementHandler {
@@ -37,8 +39,6 @@ public final class PlayerMotor implements Rebound, MovementHandler {
             (float) Math.sqrt(2 * ROOM_RUNTIME_GRAVITY * NYAM_GROUND_JUMP_APEX_METERS);
     private static final float REBOUND_JUMP_SPEED =
             (float) Math.sqrt(2 * ROOM_RUNTIME_GRAVITY * NYAM_REBOUND_JUMP_APEX_METERS);
-    private static final float CEILING_SLIDE_SECONDS = 0.3f;
-    private static final float CEILING_SLIDE_MAX_HEIGHT = 4 * TILE_SIZE;
 
     private final MediaManager media;
     private boolean jumpHeld, airJumpReady;
@@ -60,12 +60,12 @@ public final class PlayerMotor implements Rebound, MovementHandler {
     @Override public void onTerrainContact(Actor actor, float normalX, float normalY) {
         Rectangle bounds = actor.getCollision().bounds;
         float ceilingHeight = bounds.y + bounds.height - jumpStartY;
-        if (normalY != -1 || !groundJumpActive || ceilingHeight >= CEILING_SLIDE_MAX_HEIGHT - 0.001f
+        if (normalY != -1 || !groundJumpActive || ceilingHeight >= NYAM_CEILING_SLIDE_MAX_HEIGHT - 0.001f
                 || !actor.getIntentComponent().getIntent().jump) return;
         groundJumpActive = false;
         ceilingSlide = true;
         ceilingPosture = true;
-        ceilingSlideRemaining = CEILING_SLIDE_SECONDS;
+        ceilingSlideRemaining = NYAM_CEILING_SLIDE_SECONDS;
         actor.getTransform().position.y += NYAM_LOGICAL_HEIGHT / 2;
         actor.getTransform().size.y = NYAM_LOGICAL_HEIGHT / 2;
         actor.syncCollisionBounds();
@@ -104,14 +104,11 @@ public final class PlayerMotor implements Rebound, MovementHandler {
         if (edgeJumpRoom != room || motion.velocity.y <= 0) groundJumpActive = false;
         if (ceilingSlide) {
             ceilingSlideRemaining -= deltaTime;
-            Rectangle bounds = actor.getCollision().bounds;
-            boolean hasCeiling = !TerrainQueries.canTravel(RoomSimulationContext.currentTerrain(),
-                    bounds.x, bounds.y, bounds.width, bounds.height, 0, 0.02f);
-            if (ceilingSlideRemaining <= 0 || !hasCeiling) {
+            if (ceilingSlideRemaining <= 0 || !motion.ceiled) {
                 ceilingSlide = false;
             } else {
-                // Physics applies gravity after actor updates.
-                motion.velocity.y = ROOM_RUNTIME_GRAVITY * deltaTime;
+                // Leave a small upward velocity after gravity to renew ceiling contact.
+                motion.velocity.y = ROOM_RUNTIME_GRAVITY * deltaTime * NYAM_CEILING_SLIDE_GRAVITY_FACTOR;
                 motion.inertia.y = 0;
             }
         }
