@@ -5019,16 +5019,16 @@ CREATURE_WALKER_B_DEAD
   index: 0
 CREATURE_WALKER_B_TRAPPED
   rotate: false
-  xy: 1293, 27
-  size: 38, 36
-  orig: 38, 36
+  xy: 1291, 27
+  size: 41, 36
+  orig: 41, 36
   offset: 0, 0
   index: 0
 CREATURE_WALKER_B_TRAPPED
   rotate: false
-  xy: 1359, 27
-  size: 35, 36
-  orig: 35, 36
+  xy: 1355, 27
+  size: 42, 36
+  orig: 42, 36
   offset: 0, 0
   index: 1
 
