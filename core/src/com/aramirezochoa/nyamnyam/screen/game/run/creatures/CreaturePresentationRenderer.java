@@ -31,7 +31,7 @@ final class CreaturePresentationRenderer implements Renderer {
         float previousColor = batch.getPackedColor();
         try {
             if (flash) batch.setColor(1f, 0.9f, 0.4f, 1f);
-            else if (creature != null && creature.getMood() == CreatureComponent.Mood.ANGRY) {
+            else if (creature != null && creature.isAngry()) {
                 batch.setColor(1f, 0.45f, 0.75f, 1f);
             }
             sprite.render(actor, batch, damageOffsetX(elapsed));

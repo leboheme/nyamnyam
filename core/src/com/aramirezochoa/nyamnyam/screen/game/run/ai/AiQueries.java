@@ -8,12 +8,13 @@ import com.aramirezochoa.nyamnyam.screen.game.run.creatures.CreatureComponent;
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.Actor;
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.RoomSimulationContext;
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.player.PlayerComponent;
+import com.badlogic.gdx.math.MathUtils;
 import com.badlogic.gdx.math.Rectangle;
 import com.badlogic.gdx.math.Vector2;
 
 import static com.aramirezochoa.nyamnyam.Constant.COLLISION_EPSILON;
-import static com.aramirezochoa.nyamnyam.screen.game.run.PrototypeBalance.CREATURE_INSTINCT_CHANCE_ADJUSTMENT;
-import static com.aramirezochoa.nyamnyam.screen.game.run.PrototypeBalance.LUCK_SENSE_CHANCE_ADJUSTMENT;
+import static com.aramirezochoa.nyamnyam.screen.game.run.PrototypeBalance.ANGRY_ROLL_CHANCE_ADJUSTMENT;
+import static com.aramirezochoa.nyamnyam.screen.game.run.PrototypeBalance.LUCK_ROLL_CHANCE_ADJUSTMENT;
 
 /** Single query entry point for creature brains and states in the active room. */
 public final class AiQueries {
@@ -111,43 +112,21 @@ public final class AiQueries {
 
     public static float roomTileSize() { return RoomSimulationContext.currentTerrain().getTileSize(); }
 
-    /**
-     * Returns the probability that the observer senses the active player in the specified direction.
-     * Horizontal queries compare body centers; vertical queries compare feet. No random draw is made.
-     */
-    public static float sense(Actor observer, SenseDirection direction, float baseChance) {
-        float chance = Math.max(0f, Math.min(1f, baseChance));
+    /** Rolls once for an outcome adverse to the active player. */
+    public static boolean rollAgainstPlayer(Actor observer, float baseChance) {
         Actor player = activePlayer();
-        if (player == null || !isPlayerInDirection(observer, player, direction)) return 0f;
+        if (player == null) return false;
 
+        float chance = baseChance;
         CreatureComponent creature = observer.getComponent(CreatureComponent.class);
-        if (creature != null) {
-            switch (creature.getMood()) {
-                case ANGRY -> chance += CREATURE_INSTINCT_CHANCE_ADJUSTMENT;
-                case SCARED -> chance -= CREATURE_INSTINCT_CHANCE_ADJUSTMENT;
-                default -> { }
-            }
-        }
-        chance += LUCK_SENSE_CHANCE_ADJUSTMENT
+        if (creature != null && creature.isAngry()) chance += ANGRY_ROLL_CHANCE_ADJUSTMENT;
+        chance += LUCK_ROLL_CHANCE_ADJUSTMENT
                 * (1f - player.getComponent(PlayerComponent.class).getStat(Stat.LUCK));
-        return Math.max(0f, Math.min(1f, chance));
+        return MathUtils.random() < MathUtils.clamp(chance, 0f, 1f);
     }
 
     private static Actor activePlayer() {
         Actor player = RoomSimulationContext.currentPlayer();
         return player.getLifecycle().isActive() && player.getCollision().active ? player : null;
-    }
-
-    private static boolean isPlayerInDirection(Actor observer, Actor player, SenseDirection direction) {
-        Rectangle observerBody = observer.getCollision().bounds;
-        Rectangle playerBody = player.getCollision().bounds;
-        float horizontal = playerBody.x + playerBody.width / 2f - (observerBody.x + observerBody.width / 2f);
-        float vertical = playerBody.y - observerBody.y;
-        return switch (direction) {
-            case RIGHT -> horizontal > COLLISION_EPSILON;
-            case LEFT -> horizontal < -COLLISION_EPSILON;
-            case UP -> vertical > COLLISION_EPSILON;
-            case DOWN -> vertical < -COLLISION_EPSILON;
-        };
     }
 }

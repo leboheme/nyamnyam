@@ -18,6 +18,8 @@ final class WalkerBrain implements CreatureBrain {
         states.register(patrol.key(), patrol);
         states.register(panic.key(), panic);
         states.onEnd(panic.key(), patrol.key());
+        actor.addComponent(new WalkerFamilyComponent(states, panic.key(),
+                WALKER_ALARM_TOWARD_PLAYER_CHANCE, null));
     }
 
     @Override
@@ -35,7 +37,8 @@ final class WalkerBrain implements CreatureBrain {
     private boolean flee(Actor actor, ActorStateMachine<Actor, CreatureAction> states,
                          Actor source) {
         if (source == null || !states.is(patrol.key())) return false;
-        panic.fleeFrom(source);
-        return states.transitionTo(panic.key(), actor);
+        if (!states.transitionTo(panic.key(), actor)) return false;
+        panic.fleeFrom(actor, source);
+        return true;
     }
 }

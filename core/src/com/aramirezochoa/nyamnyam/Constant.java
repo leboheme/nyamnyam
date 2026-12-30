@@ -77,7 +77,6 @@ public class Constant {
     // Enemies
     public static final float ENEMY_WALK_VELOCITY = 2.34375f;
     public static final Color ENEMY_ANGRY_COLOR = new Color(1, 0.25f, 0.25f, 1);
-    public static final Color ENEMY_SCARED_COLOR = new Color(0.5f, 0.5f, 1f, 1);
     public static final float RINOS_WALK_VELOCITY = 50f;
     public static final float LITO_WALK_VELOCITY = 60f;
     public static final float ENEMY_FIRE_RATE = 2f;

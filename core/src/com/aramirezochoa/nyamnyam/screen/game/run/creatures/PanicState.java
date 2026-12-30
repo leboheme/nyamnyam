@@ -13,7 +13,6 @@ final class PanicState implements ActorBehaviorState<Actor, CreatureAction> {
     private final float duration;
     private final float speedFactor;
     private Actor actor;
-    private float sourceX;
     private float remaining;
 
     PanicState(float duration, float speedFactor) {
@@ -21,9 +20,12 @@ final class PanicState implements ActorBehaviorState<Actor, CreatureAction> {
         this.speedFactor = speedFactor;
     }
 
-    void fleeFrom(Actor source) {
-        Rectangle bounds = source.getCollision().bounds;
-        sourceX = bounds.x + bounds.width / 2;
+    void fleeFrom(Actor actor, Actor source) {
+        Rectangle other = source.getCollision().bounds;
+        Rectangle body = actor.getCollision().bounds;
+        float offset = other.x + other.width / 2 - (body.x + body.width / 2);
+        Intent intent = actor.getIntentComponent().getIntent();
+        intent.facing = offset == 0 ? intent.facing.flip() : offset < 0 ? DirectionType.RIGHT : DirectionType.LEFT;
     }
 
     @Override public CreatureAction key() { return CreatureAction.PANIC; }
@@ -31,10 +33,7 @@ final class PanicState implements ActorBehaviorState<Actor, CreatureAction> {
     @Override public void enter(Actor actor) {
         this.actor = actor;
         remaining = duration;
-        Rectangle bounds = actor.getCollision().bounds;
-        float offset = sourceX - (bounds.x + bounds.width / 2);
-        Intent intent = actor.getIntentComponent().getIntent();
-        intent.facing = offset == 0 ? intent.facing.flip() : offset < 0 ? DirectionType.RIGHT : DirectionType.LEFT;
+        actor.getIntentComponent().getIntent().horizontal = 0;
     }
 
     @Override public void exit() { actor = null; }

@@ -2,9 +2,6 @@ package com.aramirezochoa.nyamnyam.screen.game.run.creatures;
 
 import com.aramirezochoa.nyamnyam.screen.game.run.actor.ActorStateMachine;
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.Actor;
-import com.aramirezochoa.nyamnyam.screen.game.run.runtime.ContactHandler;
-import com.aramirezochoa.nyamnyam.screen.game.run.runtime.player.PlayerComponent;
-import com.badlogic.gdx.math.Rectangle;
 
 import static com.aramirezochoa.nyamnyam.screen.game.run.PrototypeBalance.*;
 
@@ -29,20 +26,8 @@ final class WalkerXBrain implements CreatureBrain {
         states.onEnd(warning.key(), charge.key());
         states.onEnd(charge.key(), recovery.key());
         states.onEnd(recovery.key(), patrol.key());
-        actor.addComponent(new ContactHandler() {
-            @Override
-            public boolean copyOtherContactBounds(Actor other, Rectangle before, Rectangle now) {
-                return states.is(charge.key()) && isPlayer(other)
-                        && ContactHandler.super.copyOtherContactBounds(other, before, now);
-            }
-
-            @Override
-            public void onContact(Actor owner, Actor other, boolean otherRebounded) {
-                if (states.is(charge.key()) && owner.getMotion().grounded && isPlayer(other)) {
-                    states.transitionTo(explosion.key(), owner);
-                }
-            }
-        });
+        actor.addComponent(new WalkerFamilyComponent(states, warning.key(),
+                WALKER_X_ALARM_TOWARD_PLAYER_CHANCE, () -> states.transitionTo(explosion.key(), actor)));
     }
 
     @Override
@@ -65,9 +50,5 @@ final class WalkerXBrain implements CreatureBrain {
         if (!states.transitionTo(warning.key(), actor)) return false;
         warning.faceSource(actor, source);
         return true;
-    }
-
-    private static boolean isPlayer(Actor actor) {
-        return actor.getComponent(PlayerComponent.class) != null;
     }
 }

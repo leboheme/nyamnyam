@@ -23,11 +23,11 @@ Los stats pueden cambiar durante una run. Los tiempos de referencia, los coefici
 | `Cadence` | Ataques melee por segundo y cooldown del activo. | **0,8** | Por definir | Por definir |
 | `Power` | Recuperación tras lanzar y velocidad de la ejecución a distancia. | **1**, mínimo **0,25** | Por definir | Por definir |
 | `Speed` | Velocidad horizontal adicional en m/s. | **0,8**, entre **0 y 2,7** | Por definir | Por definir |
-| `Luck` | Reduce o aumenta el instinto direccional de las criaturas. | **1**, entre **0 y 2** | Por definir | Por definir |
+| `Luck` | Modifica las tiradas de instinto de las criaturas. | **1**, entre **0 y 2** | Por definir | Por definir |
 
 Los mínimos y máximos se aplican al valor efectivo antes de calcular sus efectos. La salud del protagonista tiene su propia escala de [dientes](GAME_DESIGN.md#p7c--supervivencia-cuatro-dientes).
 
-En las consultas `sense` de las criaturas, Luck añade `0,10 × (1 − Luck)` a la probabilidad direccional. Luck **0** suma **10 puntos porcentuales**, Luck **1** es neutro y Luck **2** resta **10 puntos porcentuales**. Se suma al modificador de mood y el resultado se limita a 0–1. Si Nyam no está en la dirección consultada, la probabilidad sigue siendo cero. Este efecto no cambia las probabilidades de drops.
+En las tiradas de instinto, Luck añade `0,10 × (1 − Luck)` a la probabilidad del resultado desfavorable para Nyam. Luck **0** suma **10 puntos porcentuales**, Luck **1** es neutro y Luck **2** resta **10 puntos porcentuales**. Se suma al modificador de enfado y el resultado se limita a 0–1. Este efecto no cambia las probabilidades de drops.
 
 ## Nyam
 

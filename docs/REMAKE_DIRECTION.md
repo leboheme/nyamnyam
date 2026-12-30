@@ -426,7 +426,7 @@ El mapa de plataformas proyecta cada SOFT hacia abajo hasta el primer apoyo de l
 
 ### Percepción y navegación en plataforma
 
-`AiQueries.playerPosition(output)` escribe su centro X y la altura de sus pies y devuelve `true`, o devuelve `false` sin modificar `output` si Nyam está inactivo. `AiQueries.sense(observer, direction, baseChance)` recibe `SenseDirection` y devuelve una probabilidad ajustada por el mood de la criatura y el [Luck vigente de Nyam](CHARACTERS.md#stats-y-valores-iniciales) cuando este está a izquierda, derecha, arriba o abajo según la dirección indicada; no realiza la tirada. En horizontal compara centros y en vertical compara pies. El resultado se limita a 0–1. El cerebro combina el valor con sus otras condiciones y hace la tirada. `TerrainQueries.hasLineOfSight()` sigue disponible para consultar la oclusión del terreno.
+`AiQueries.playerPosition(output)` escribe su centro X y la altura de sus pies y devuelve `true`, o devuelve `false` sin modificar `output` si Nyam está inactivo. Las [tiradas de instinto](ARCHITECTURE.md#decisión-y-percepción) se resuelven mediante `AiQueries.rollAgainstPlayer()`. `TerrainQueries.hasLineOfSight()` sigue disponible para consultar la oclusión del terreno.
 
 `AiQueries.gapWidthAtSpanEnd(actor, direction)` y `TerrainQueries.gapWidthAtSpanEnd(map, body, grounded, direction)` devuelven un `float` en metros, o `-1` cuando falta un hueco válido. Los anchos de `RoomPlatformMap.Span` también usan metros y admiten medios metros.
 

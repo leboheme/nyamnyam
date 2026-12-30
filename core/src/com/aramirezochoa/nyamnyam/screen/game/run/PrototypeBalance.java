@@ -22,6 +22,10 @@ public final class PrototypeBalance {
     public static final float WALKER_MOVE_MIN_SECONDS = 0.35f;
     public static final float WALKER_MOVE_MAX_SECONDS = 0.8f;
     public static final float WALKER_OBSERVE_SIDE_SECONDS = 1f;
+    public static final float WALKER_ALARM_COOLDOWN_SECONDS = 3f;
+    public static final float WALKER_ALARM_TOWARD_PLAYER_CHANCE = 0.2f;
+    public static final float WALKER_B_ALARM_TOWARD_PLAYER_CHANCE = 0.7f;
+    public static final float WALKER_X_ALARM_TOWARD_PLAYER_CHANCE = 0.8f;
     public static final float WALKER_PANIC_SECONDS = 2.25f;
     public static final float WALKER_BITE_WARNING_SECONDS = 0.15f;
     public static final float WALKER_BITE_CHARGE_SECONDS = 0.65f;
@@ -63,8 +67,8 @@ public final class PrototypeBalance {
     public static final float BOOF_CHASE_SPEED = 2.15f;
     public static final float BOOF_WALK_MIN_SECONDS = 1.5f;
     public static final float BOOF_WALK_MAX_SECONDS = 3.5f;
-    public static final float CREATURE_INSTINCT_CHANCE_ADJUSTMENT = 0.15f;
-    public static final float LUCK_SENSE_CHANCE_ADJUSTMENT = 0.10f;
+    public static final float ANGRY_ROLL_CHANCE_ADJUSTMENT = 0.15f;
+    public static final float LUCK_ROLL_CHANCE_ADJUSTMENT = 0.10f;
 
     public static final float HOPPER_WALK_SPEED = 1.5625f;
     public static final float HOPPER_ATTACK_JUMP_SPEED = 6.25f;

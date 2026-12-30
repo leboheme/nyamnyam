@@ -21,6 +21,8 @@ final class WalkerBBrain implements CreatureBrain {
         states.onEnd(warning.key(), charge.key());
         states.onEnd(charge.key(), recovery.key());
         states.onEnd(recovery.key(), patrol.key());
+        actor.addComponent(new WalkerFamilyComponent(states, warning.key(),
+                WALKER_B_ALARM_TOWARD_PLAYER_CHANCE, null));
     }
 
     @Override public boolean onHit(Actor actor, ActorStateMachine<Actor, CreatureAction> states,
