@@ -4859,16 +4859,16 @@ CREATURE_WALKER_DEAD
   index: 0
 CREATURE_WALKER_TRAPPED
   rotate: false
-  xy: 909, 26
-  size: 38, 37
-  orig: 38, 37
+  xy: 907, 27
+  size: 41, 36
+  orig: 41, 36
   offset: 0, 0
   index: 0
 CREATURE_WALKER_TRAPPED
   rotate: false
-  xy: 974, 26
-  size: 36, 37
-  orig: 36, 37
+  xy: 971, 27
+  size: 42, 36
+  orig: 42, 36
   offset: 0, 0
   index: 1
 
