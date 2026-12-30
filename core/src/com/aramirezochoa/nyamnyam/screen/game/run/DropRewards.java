@@ -4,6 +4,7 @@ import com.aramirezochoa.nyamnyam.Constant;
 import com.aramirezochoa.nyamnyam.media.MediaManager;
 import com.aramirezochoa.nyamnyam.screen.game.gui.ToothSprites;
 import com.aramirezochoa.nyamnyam.screen.game.room.CollisionWorld;
+import com.aramirezochoa.nyamnyam.screen.game.room.TerrainCollisionProfile;
 import com.aramirezochoa.nyamnyam.screen.game.room.TerrainQueries;
 import com.aramirezochoa.nyamnyam.screen.game.run.actor.DirectionType;
 import com.aramirezochoa.nyamnyam.screen.game.run.creatures.CreatureComponent;
@@ -120,8 +121,10 @@ final class DropRewards {
                 tile, terrain.getWidth() - tile - size);
         float y = MathUtils.clamp(source.position.y + (pickup == null ? (source.size.y - size) / 2 : 0),
                 tile, terrain.getHeight() - tile - size);
-        if (!terrain.containsBounds(x, y, size, size)) {
-            if (TerrainQueries.findFreePosition(terrain, x, y, size, size, tile, tile, spawn)) {
+        CollisionWorld solid = TerrainCollisionProfile.SOLID_ONLY.view(terrain);
+        if (!TerrainQueries.isAreaClear(solid, x, y, size, size)) {
+            if (TerrainQueries.findFreePosition(solid, x, y, size, size,
+                    terrain.getWidth(), terrain.getHeight(), spawn)) {
                 x = spawn.x;
                 y = spawn.y;
             } else {
@@ -129,6 +132,10 @@ final class DropRewards {
                 size = Math.min(size, Math.min(source.size.x, source.size.y));
                 x = source.position.x + (source.size.x - size) / 2;
                 y = source.position.y + (source.size.y - size) / 2;
+                if (!TerrainQueries.findFreePosition(solid, x, y, size, size,
+                        terrain.getWidth(), terrain.getHeight(), spawn)) return;
+                x = spawn.x;
+                y = spawn.y;
             }
         }
         world.add(DropFactory.create(x, y, size, vx, vy, foodId, pickup, image,

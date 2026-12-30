@@ -2,8 +2,9 @@ package com.aramirezochoa.nyamnyam.screen.game.run.runtime.drop;
 
 import com.aramirezochoa.nyamnyam.media.MediaManager;
 import com.aramirezochoa.nyamnyam.screen.game.room.CollisionWorld;
+import com.aramirezochoa.nyamnyam.screen.game.room.TerrainCollisionProfile;
+import com.aramirezochoa.nyamnyam.screen.game.room.TerrainQueries;
 import com.aramirezochoa.nyamnyam.screen.game.run.PickupType;
-import com.aramirezochoa.nyamnyam.screen.game.run.RoomContainment;
 import com.aramirezochoa.nyamnyam.screen.game.run.RunState;
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.Actor;
 import com.aramirezochoa.nyamnyam.screen.game.run.runtime.ContactHandler;
@@ -21,6 +22,7 @@ public final class DropComponent implements ContactHandler {
     private final String foodId;
     private final PickupType pickup;
     private final CollisionWorld terrain;
+    private final CollisionWorld solidTerrain;
     private final RunState runState;
     private final MediaManager media;
     private boolean landed;
@@ -31,6 +33,7 @@ public final class DropComponent implements ContactHandler {
         this.pickup = pickup;
         this.landed = landed;
         this.terrain = terrain;
+        this.solidTerrain = TerrainCollisionProfile.SOLID_ONLY.view(terrain);
         this.runState = runState;
         this.media = media;
     }
@@ -51,12 +54,12 @@ public final class DropComponent implements ContactHandler {
         for (int i = 0; i < steps; i++) {
             float x = body.position.x, y = body.position.y;
             float dx = velocity.x * dt;
-            float horizontal = RoomContainment.movementFraction(terrain, x, y, width, height, dx, 0);
+            float horizontal = movementFraction(x, y, width, height, dx, 0);
             x += dx * horizontal;
             if (horizontal < 1) velocity.x *= -DROP_ROOM_RESTITUTION;
 
             float dy = velocity.y * dt;
-            float vertical = RoomContainment.movementFraction(terrain, x, y, width, height, 0, dy);
+            float vertical = movementFraction(x, y, width, height, 0, dy);
             float nextY = y + dy * vertical;
             if (dy < 0) {
                 float floor = crossedFloor(x, width, y, nextY, vertical < 1);
@@ -78,6 +81,17 @@ public final class DropComponent implements ContactHandler {
         }
         body.rotation -= Math.signum(velocity.x) * DROP_SPIN_DEGREES_PER_SECOND * deltaTime;
         actor.syncCollisionBounds();
+    }
+
+    private float movementFraction(float x, float y, float width, float height, float dx, float dy) {
+        if (TerrainQueries.canTravel(solidTerrain, x, y, width, height, dx, dy)) return 1;
+        float allowed = 0, blocked = 1;
+        for (int i = 0; i < 16; i++) {
+            float middle = (allowed + blocked) / 2;
+            if (TerrainQueries.canTravel(solidTerrain, x, y, width, height, dx * middle, dy * middle)) allowed = middle;
+            else blocked = middle;
+        }
+        return allowed;
     }
 
     private float crossedFloor(float x, float width, float y, float nextY, boolean atBoundary) {
