@@ -55,6 +55,15 @@ Prefer the narrowest relevant compile check after a change. Run the full build w
 
 Read the [architecture guide](docs/ARCHITECTURE.md) for module boundaries, simulation order and guidance on where to put new behavior.
 
+Use the [actor design criteria](docs/ARCHITECTURE.md#cómo-elegir-dónde-implementar-una-regla) when deciding where a gameplay change belongs.
+
+- Which actor makes the decision, and which component already owns the state?
+- Can the factory express a species difference by adding an optional capability?
+- Can the receiver interpret the impact directly? Does the caller need a result or just need to notify local components?
+- What ordering or coordination across actors requires a shared system?
+- What concrete need justifies a new interface, strategy or layer of delegation?
+- After a shared contract replacement is approved, which callers need migrating? Does anything still require the old API?
+
 ## Level and Asset Authoring
 
 Do not modify `.tmx` files unless the user explicitly requests it.
@@ -68,7 +77,7 @@ See the [input contract](docs/REMAKE_DIRECTION.md#controles-y-consola).
 ## Change Protocol
 
 1. Read the relevant screen, runtime, actor/component, and authoring code before editing.
-2. Identify whether the requested behavior belongs in `GameScreen`, `RunRuntime`, `AreaRuntime`, an actor, a component, or level data.
+2. Identify whether the requested behavior belongs in `GameScreen`, `RunRuntime`, `RoomRuntime`, an actor, a component, or level data.
 3. Prefer a data-driven level or enum change when the behavior already has a corresponding content hook.
 4. Run `git diff --check` and the narrowest relevant Gradle compile check.
 5. Report runtime verification separately when the application was not launched.

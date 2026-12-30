@@ -13,6 +13,26 @@ Las reglas jugables viven en [GAME_DESIGN.md](GAME_DESIGN.md). La autoría, el c
 
 La fábrica de criaturas compone el dibujo propio de cada especie con `CreaturePresentationRenderer`. La capa común lee el combate y el enfado, aplica el tinte y pasa un desplazamiento visual al dibujo. La posición del actor y sus cajas siguen siendo datos de simulación. `BubbleRenderer` usa el tipo expuesto por `BubbleCapture` para componer la pose del cautivo y lee los temporizadores y el empuje de la burbuja para elegir su presentación.
 
+### Cómo elegir dónde implementar una regla
+
+Empieza por identificar quién posee el estado que cambia. Mantén una única fuente de verdad para cada dato y expresa los cambios mediante operaciones del dominio. Por ejemplo, `CreatureComponent` gestiona el ánimo y su duración. La captura le comunica qué ha ocurrido mediante `onCaptured` y `onReleased`. Así, la burbuja puede suspender y liberar al actor sin conocer sus reglas de enfado.
+
+| Necesidad actual | Dónde resolverla | Ejemplo |
+| --- | --- | --- |
+| Cambiar una regla de una capacidad existente | Método del componente que posee el estado | `CreatureHealth.restoreHalf()` |
+| Dar una capacidad opcional a ciertos actores | Componente que la factoría añade según la especie | `CreatureFactory` omite `BubbleCapturable` para Walker X |
+| Permitir distintas interpretaciones de una misma operación | Interfaz que los componentes implementan directamente | `PlayerComponent`, `CreatureHealth`, `FireComponent` y `BreakableComponent` implementan `Health` |
+| Variar la conducta conservando el estado común | Estrategia dentro del componente | `CreatureComponent` delega en `CreatureStrategy` |
+| Organizar una conducta en fases con entrada, salida y transiciones | Máquina de estados dentro de la estrategia | `FSMCreature` |
+| Comunicar un hecho a otros componentes del mismo actor | Evento local mediante una interfaz específica | `CaptureHandler` |
+| Resolver interacciones entre actores en un orden compartido | [Sistema](#cuándo-crear-un-sistema) | `CombatSystem`, `PhysicsSystem` |
+
+Elige cada pieza por la necesidad que resuelve. Si un componente puede implementar el contrato por sí mismo, una clase que solo reenvía llamadas añade otra dependencia a cada consumidor.
+
+El emisor describe el impacto y el receptor interpreta sus consecuencias. Por ejemplo, `CombatSystem` comprueba el solape y entrega el impacto. `Health.receiveDamage` devuelve si el receptor lo aceptó porque el proyectil necesita saber si ha consumido un contacto. En cambio, los eventos de captura comunican un hecho ya confirmado. Si un sistema necesita preguntar por una especie concreta, revisa si la factoría puede expresar esa diferencia al componer el actor.
+
+Durante el prototipo, cuando se acuerde sustituir un contrato, migra sus consumidores en el mismo cambio y retira la API anterior. Conserva una vía de compatibilidad solo si hay una necesidad concreta.
+
 ## Contexto de ejecución
 
 `RoomRuntime` abre `RoomSimulationContext` durante la simulación de su sala y restaura el contexto anterior en `finally`. Los accesos tipados a la sala activa, su geometría de colisión, su área de actores y su servicio de combate fallan fuera de ese tramo.
