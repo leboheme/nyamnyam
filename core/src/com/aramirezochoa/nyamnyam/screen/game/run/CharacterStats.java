@@ -12,7 +12,7 @@ public final class CharacterStats {
         CharacterStats stats = new CharacterStats();
         stats.set(Stat.DAMAGE, 3f);
         stats.set(Stat.RANGE, 2.2f);
-        stats.set(Stat.CADENCE, 0.8f);
+        stats.set(Stat.CADENCE, 1.2f);
         stats.set(Stat.POWER, 1f);
         stats.set(Stat.SPEED, 0.8f);
         stats.set(Stat.LUCK, 1f);

@@ -20,7 +20,7 @@ Los stats pueden cambiar durante una run. Los tiempos de referencia, los coefici
 | --- | --- | --- | --- | --- |
 | `Damage` | Desgaste de referencia. Los ataques aplican su propio coeficiente. | **3**, mínimo **0,5** | Por definir | Por definir |
 | `Range` | Alcance adicional. El activo y el melee tienen reglas propias. | **2,2**, mínimo **0** | Por definir | Por definir |
-| `Cadence` | Ataques melee por segundo y cooldown del activo. | **0,8** | Por definir | Por definir |
+| `Cadence` | Ataques melee por segundo y cooldown del activo. | **1,2** | Por definir | Por definir |
 | `Power` | Recuperación tras lanzar y velocidad de la ejecución a distancia. | **1**, mínimo **0,25** | Por definir | Por definir |
 | `Speed` | Velocidad horizontal adicional en m/s. | **0,8**, entre **0 y 2,7** | Por definir | Por definir |
 | `Luck` | Modifica las tiradas de instinto de las criaturas. | **1**, entre **0 y 2** | Por definir | Por definir |
@@ -37,7 +37,7 @@ Nyam dispara el Beam en una de ocho direcciones, independientemente de su movimi
 
 | Magnitud | Regla | Con los stats iniciales |
 | --- | --- | --- |
-| Intervalo entre disparos | `1 ÷ Cadence` segundos | **1,25 s** |
+| Intervalo entre disparos | `1 ÷ Cadence` segundos | **≈ 0,83 s** |
 | Alcance desde el origen | `2 + Range` m | **4,2 m** |
 | Desgaste por impacto | `Damage` | **3** |
 | Velocidad | `7 × (1 + 0,2 × (Power − 1))` m/s | **7 m/s** |
