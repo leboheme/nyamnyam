@@ -224,7 +224,7 @@ Las trampas forman parte de la infraestructura común del parque. Pueden aparece
 
 Una explosión que alcance el fuego lo apaga. Al regresar a la sala, el fuego apagado sigue apagado y el que continúa encendido vuelve a necesitar tres impactos.
 
-Las trampas pueden dañar a protagonistas y criaturas. Nyam conserva su [invulnerabilidad general](#p7c--supervivencia-cuatro-dientes) y las criaturas tienen un intervalo entre golpes por fuente.
+Las trampas pueden dañar a protagonistas y criaturas, pero las criaturas no dañan a las trampas. Nyam conserva su [invulnerabilidad general](#p7c--supervivencia-cuatro-dientes) y las criaturas tienen un intervalo entre golpes por fuente.
 
 Ver [referencias visuales](ART_GUIDE.md#trampas-del-parque).
 

@@ -45,7 +45,7 @@ public final class CombatSystem {
         return accepted;
     }
 
-    /** Delivers an overlapping projectile to a receiver on a different damage layer. */
+    /** Delivers an overlapping projectile to an eligible damage layer. */
     boolean resolveProjectileImpact(Actor projectile, Actor target) {
         ProjectileComponent shot = projectile.getComponent(ProjectileComponent.class);
         if (!canDamageLayer(shot.getDamageLayer(), target)) return false;
@@ -54,7 +54,7 @@ public final class CombatSystem {
 
     private boolean canDamageLayer(DamageLayer sourceLayer, Actor target) {
         DamageLayer targetLayer = target.getComponent(DamageLayer.class);
-        return sourceLayer != null && targetLayer != null && sourceLayer != targetLayer;
+        return sourceLayer != null && sourceLayer.canDamage(targetLayer);
     }
 
     /** Resolves a body's contact attack, with independent cooldowns for creatures. */
@@ -158,6 +158,10 @@ public final class CombatSystem {
 
     private void deliverExplosion(Actor source, Actor target, float damage) {
         if (!canReceiveImpact(source, target)) return;
+        DamageLayer sourceLayer = source.getComponent(DamageLayer.class);
+        DamageLayer targetLayer = target.getComponent(DamageLayer.class);
+        if (sourceLayer == DamageLayer.CREATURE && targetLayer == DamageLayer.TRAP
+                && !sourceLayer.canDamage(targetLayer)) return;
         BubbleComponent bubble = target.getComponent(BubbleComponent.class);
         if (bubble != null) {
             bubble.requestBurst(target, source, damage);
