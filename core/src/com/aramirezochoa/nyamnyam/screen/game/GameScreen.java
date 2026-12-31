@@ -63,6 +63,7 @@ public class GameScreen extends AbstractScreen {
     private final RunFactory runFactory = new RunFactory(new RoomLoader());
     private RunRuntime runRuntime;
     private String debugRoomPath;
+    private String debugRoomLayout;
 
     public GameScreen() {
         super(MediaManager.GAME);
@@ -116,19 +117,21 @@ public class GameScreen extends AbstractScreen {
 
     private void restartRun() {
         if (debugRoomPath == null) startGeneratedRun(runState.getCurrentFloor().getSeed());
-        else startDebugRoom(debugRoomPath);
+        else startDebugRoom(debugRoomPath, debugRoomLayout);
     }
 
     private void startGeneratedRun(long seed) {
         startRun(runFactory.createGeneratedFloor(seed), false);
         debugRoomPath = null;
+        debugRoomLayout = null;
     }
 
-    private String startDebugRoom(String query) {
-        FloorState floor = runFactory.createDebugFloor(query);
+    private String startDebugRoom(String query, String layoutName) {
+        FloorState floor = runFactory.createDebugFloor(query, layoutName);
         startRun(floor, true);
         debugRoomPath = floor.getCurrentPlacement().getTemplatePath();
-        return debugRoomPath;
+        debugRoomLayout = floor.getCurrentPlacement().getRoom().getLayout().getName();
+        return debugRoomPath + " (layout " + (debugRoomLayout == null ? "-" : debugRoomLayout) + ")";
     }
 
     private void startRun(FloorState floor, boolean debugRoom) {
@@ -155,7 +158,8 @@ public class GameScreen extends AbstractScreen {
 
     private String roomStatus() {
         if (debugRoomPath != null) {
-            return LanguageManager.INSTANCE.getString("debugRoomLoaded", debugRoomPath);
+            return LanguageManager.INSTANCE.getString("debugRoomLoaded", debugRoomPath + " (layout "
+                    + (debugRoomLayout == null ? "-" : debugRoomLayout) + ")");
         }
         FloorState floor = runState.getCurrentFloor();
         return "Area " + floor.getAreaName() + ", seed " + floor.getSeed() + ", room "

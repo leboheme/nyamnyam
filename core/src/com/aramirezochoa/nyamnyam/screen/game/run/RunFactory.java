@@ -5,7 +5,11 @@ import com.aramirezochoa.nyamnyam.screen.game.room.RoomConfig;
 import com.aramirezochoa.nyamnyam.screen.game.room.RoomConnector;
 import com.aramirezochoa.nyamnyam.screen.game.room.RoomInstance;
 import com.aramirezochoa.nyamnyam.screen.game.room.RoomLoader;
+import com.aramirezochoa.nyamnyam.screen.game.room.RoomLayoutDefinition;
+import com.badlogic.gdx.math.MathUtils;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
 
@@ -29,16 +33,15 @@ public class RunFactory {
         return createGeneratedFloor(seed, AreaDefinition.THE_LOBBY.id());
     }
 
-    public FloorState createDebugFloor(String query) {
+    public FloorState createDebugFloor(String query, String layoutName) {
         AreaLoader loader = new AreaLoader();
         Map<String, DebugRoom> matches = new TreeMap<>();
         for (String areaName : loader.listNames()) {
             AreaConfig area = loader.load(areaName);
             for (Map.Entry<String, RoomConfig> entry : area.rooms.entrySet()) {
                 String path = entry.getKey();
-                String name = path.substring(path.lastIndexOf('/') + 1);
                 String qualifiedPath = areaName + "/" + path;
-                if (query.equals(name) || query.equals(path) || query.equals(qualifiedPath)) {
+                if (qualifiedPath.equals(query) || qualifiedPath.endsWith("/" + query)) {
                     matches.put(qualifiedPath, new DebugRoom(entry.getValue(), areaName));
                 }
             }
@@ -53,7 +56,21 @@ public class RunFactory {
         Map.Entry<String, DebugRoom> match = matches.entrySet().iterator().next();
         String path = match.getKey();
         DebugRoom definition = match.getValue();
-        RoomInstance room = roomLoader.create(definition.config(), path, null);
+        RoomConfig config = definition.config();
+        if (layoutName != null) {
+            List<String> names = new ArrayList<>();
+            if (config.layoutDefinitions != null) {
+                for (RoomLayoutDefinition layout : config.layoutDefinitions) {
+                    if (layout != null && layout.name != null) names.add(layout.name);
+                }
+            }
+            if (!names.contains(layoutName)) {
+                throw new IllegalArgumentException(LanguageManager.INSTANCE.getString("debugRoomLayoutNotFound",
+                        layoutName, names.isEmpty() ? "-" : String.join(", ", names)));
+            }
+        }
+        RoomInstance room = layoutName == null ? roomLoader.createRandom(config, path, MathUtils.random)
+                : roomLoader.create(config, path, layoutName);
         FloorState floor = new FloorState();
         floor.setAreaName(definition.areaName());
         floor.addRoom(path, room, 0, 0);
