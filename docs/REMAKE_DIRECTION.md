@@ -379,8 +379,10 @@ El compilador exporta `bubbleEmitters` con tipo y dirección enum, posición y l
 en píxeles interiores. RoomLoader crea bocas inmutables con el margen implícito.
 Cada actor con `BubbleEmitterComponent` genera una burbuja centrada tangencialmente en su segmento,
 completamente fuera de la boca por su lado de salida; si el terreno impide alojarla,
-omite esa emisión. Las otras entidades no bloquean el spawn. Los segmentos se
-representan en azul con flecha de salida en el overlay provisional.
+omite esa emisión. Al nacer, las burbujas crecen visualmente desde su centro durante
+0,2 s, sin alterar su tamaño físico. Las otras entidades no bloquean el spawn. El renderer dibuja la
+región `ENV_BUBBLE_EMITTER_<dirección>` del tema en la huella de la boca, con fallback
+al conjunto de Park. Los segmentos y flechas de salida se muestran en azul con F10.
 
 La propiedad opcional `intervalSeconds` indica el intervalo de esa boca en segundos
 y debe ser finita y positiva. Por defecto se usa `PrototypeBalance.BUBBLE_EMISSION_SECONDS`

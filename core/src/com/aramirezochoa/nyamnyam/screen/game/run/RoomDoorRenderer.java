@@ -1,6 +1,8 @@
 package com.aramirezochoa.nyamnyam.screen.game.run;
 
 import com.aramirezochoa.nyamnyam.screen.game.room.RoomConnector;
+import com.aramirezochoa.nyamnyam.screen.game.room.RoomBubbleEmitter;
+import com.aramirezochoa.nyamnyam.screen.game.room.RoomBubbleEmitterConfig.Direction;
 import com.aramirezochoa.nyamnyam.screen.game.room.RoomInstance;
 import com.aramirezochoa.nyamnyam.screen.game.room.RoomPortal;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
@@ -8,6 +10,7 @@ import com.badlogic.gdx.graphics.g2d.TextureAtlas;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
 
 import java.util.IdentityHashMap;
+import java.util.EnumMap;
 import java.util.Map;
 import java.util.Random;
 
@@ -15,9 +18,16 @@ import java.util.Random;
 final class RoomDoorRenderer {
     private final TextureRegion sideOpen, sideClosed, frontOpen, frontClosed;
     private final Map<RoomPortal, TextureRegion> portals = new IdentityHashMap<>();
+    private final Map<Direction, TextureRegion> emitters = new EnumMap<>(Direction.class);
     private final TextureRegion sideOpenEast, sideClosedEast;
 
-    RoomDoorRenderer(TextureAtlas atlas, TextureAtlas portalAtlas, RoomInstance room, long visualSeed) {
+    RoomDoorRenderer(TextureAtlas atlas, TextureAtlas portalAtlas, TextureAtlas emitterAtlas,
+                     RoomInstance room, long visualSeed) {
+        for (Direction direction : Direction.values()) {
+            boolean vertical = direction.x != 0;
+            emitters.put(direction, require(emitterAtlas, "ENV_BUBBLE_EMITTER_" + direction.name(),
+                    vertical ? 32 : 64, vertical ? 64 : 32));
+        }
         TextureRegion[] variants = {require(portalAtlas, "ENV_PORTAL_0", 64, 64),
                 require(portalAtlas, "ENV_PORTAL_1", 64, 64)};
         for (RoomPortal mouth : room.getPortals()) {
@@ -36,7 +46,7 @@ final class RoomDoorRenderer {
     private static TextureRegion require(TextureAtlas atlas, String name, int width, int height) {
         TextureRegion region = atlas.findRegion(name);
         if (region == null || region.getRegionWidth() != width || region.getRegionHeight() != height) {
-            throw new IllegalArgumentException("Missing or incorrectly sized door: " + name);
+            throw new IllegalArgumentException("Missing or incorrectly sized environment region: " + name);
         }
         return region;
     }
@@ -50,6 +60,13 @@ final class RoomDoorRenderer {
     void render(PlacedRoom placement, SpriteBatch batch) {
         RoomInstance room = placement.getRoom();
         float tile = room.getTileSize();
+        for (RoomBubbleEmitter emitter : room.getBubbleEmitters()) {
+            boolean vertical = emitter.direction.x != 0;
+            float x = emitter.x - (emitter.direction == Direction.WEST ? tile : 0);
+            float y = emitter.y - (emitter.direction == Direction.SOUTH ? tile : 0);
+            batch.draw(emitters.get(emitter.direction), x, y,
+                    vertical ? tile : emitter.length, vertical ? emitter.length : tile);
+        }
         for (RoomPortal mouth : room.getPortals()) {
             if (mouth.getDestination() != null) {
                 batch.draw(portals.get(mouth), mouth.getX(), mouth.getY(), mouth.getLength(), mouth.getLength());

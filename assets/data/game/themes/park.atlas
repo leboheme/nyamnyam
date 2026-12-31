@@ -60,6 +60,40 @@ ENV_BREAKABLE_DARK
   offset: 0, 0
   index: 3
 
+park/tileset/bubble_emitter.png
+size: 128,96
+format: RGBA8888
+filter: Nearest,Nearest
+repeat: none
+ENV_BUBBLE_EMITTER_NORTH
+  rotate: false
+  xy: 0, 0
+  size: 64, 32
+  orig: 64, 32
+  offset: 0, 0
+  index: 0
+ENV_BUBBLE_EMITTER_SOUTH
+  rotate: false
+  xy: 64, 0
+  size: 64, 32
+  orig: 64, 32
+  offset: 0, 0
+  index: 0
+ENV_BUBBLE_EMITTER_WEST
+  rotate: false
+  xy: 0, 32
+  size: 32, 64
+  orig: 32, 64
+  offset: 0, 0
+  index: 0
+ENV_BUBBLE_EMITTER_EAST
+  rotate: false
+  xy: 32, 32
+  size: 32, 64
+  orig: 32, 64
+  offset: 0, 0
+  index: 0
+
 park/tileset/displays.png
 size: 128,64
 format: RGBA8888

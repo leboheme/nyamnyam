@@ -24,6 +24,8 @@ public final class BubbleRenderer implements Renderer {
     private static final float FRAME_SECONDS = 0.1f;
     private static final float TRAPPED_FRAME_SECONDS = 0.2f;
     private static final float EXPIRATION_SECONDS = 0.3f;
+    private static final float GROWTH_SECONDS = 0.2f;
+    private static final float INITIAL_SCALE = 0.2f;
     private static final float CAPTIVE_INNER_FRACTION = 0.76f;
     private final EnumMap<Phase, Array<TextureAtlas.AtlasRegion>> animations = new EnumMap<>(Phase.class);
     private final EnumMap<CreatureType, Array<TextureAtlas.AtlasRegion>> captives = new EnumMap<>(CreatureType.class);
@@ -51,6 +53,7 @@ public final class BubbleRenderer implements Renderer {
         Transform body = actor.getTransform();
         float centerX = body.position.x + body.size.x / 2;
         float centerY = body.position.y + body.size.y / 2;
+        float growth = INITIAL_SCALE + (1f - INITIAL_SCALE) * Math.min(1f, elapsed / GROWTH_SECONDS);
         BubbleCapture capture = actor.getComponent(BubbleCapture.class);
         if (capture != null && phase != Phase.BURST) {
             Array<TextureAtlas.AtlasRegion> poses = captives.get(capture.getCreatureType());
@@ -58,15 +61,15 @@ public final class BubbleRenderer implements Renderer {
             float scale = Math.min(1f / WORLD_PIXELS_PER_METER,
                     Math.min(body.size.x, body.size.y) * CAPTIVE_INNER_FRACTION
                             / Math.max(captive.getRegionWidth(), captive.getRegionHeight()));
-            float width = captive.getRegionWidth() * scale;
-            float height = captive.getRegionHeight() * scale;
+            float width = captive.getRegionWidth() * scale * growth;
+            float height = captive.getRegionHeight() * scale * growth;
             batch.draw(captive, centerX - width / 2, centerY - height / 2, width, height);
         }
 
         TextureRegion rim = frames.get(index);
         // The 96 px canvas includes particle margins around a 64 px resting circle.
-        float width = rim.getRegionWidth() / (float) WORLD_PIXELS_PER_METER * body.size.x;
-        float height = rim.getRegionHeight() / (float) WORLD_PIXELS_PER_METER * body.size.y;
+        float width = rim.getRegionWidth() / (float) WORLD_PIXELS_PER_METER * body.size.x * growth;
+        float height = rim.getRegionHeight() / (float) WORLD_PIXELS_PER_METER * body.size.y * growth;
         boolean pushedLeft = phase == Phase.PRESSED && actor.getMotion().velocity.x < 0;
         batch.draw(rim, pushedLeft ? centerX + width / 2 : centerX - width / 2,
                 centerY - height / 2, pushedLeft ? -width : width, height);

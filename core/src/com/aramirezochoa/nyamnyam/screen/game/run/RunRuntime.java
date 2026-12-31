@@ -50,7 +50,7 @@ public class RunRuntime {
                         Gdx.files.internal("data/game/themes/" + placement.getRoom().getTerrainTheme() + "/tiles.json")),
                 visualSeed, placement.getLinks().keySet(), placement.getRoom().getVisual(), mediaManager);
         doorRenderer = new RoomDoorRenderer(environment.atlasFor("ENV_DOOR_"), environment.atlasFor("ENV_PORTAL_"),
-                placement.getRoom(), visualSeed);
+                environment.atlasFor("ENV_BUBBLE_EMITTER_"), placement.getRoom(), visualSeed);
         roomRuntime = new RoomRuntime(mediaManager, environment, gameStatus, runState,
                 placement, spawnX, spawnY, playerInput);
     }
@@ -112,7 +112,7 @@ public class RunRuntime {
         doorRenderer.render(placement, entityBatch);
         entityBatch.end();
         if (actorDebug && roomRuntime.hasNavigation()) navigationDebugRenderer.render(placement, projection);
-        navigationDebugRenderer.renderPortals(room, projection);
+        if (actorDebug) navigationDebugRenderer.renderPortals(room, projection);
         roomRuntime.renderEntities(entityBatch);
         entityBatch.begin();
         roomRenderer.renderForeground(room, entityBatch);
