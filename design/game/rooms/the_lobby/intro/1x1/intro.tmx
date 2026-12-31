@@ -41,7 +41,7 @@
 </data>
  </layer>
  <objectgroup id="6" name="objects">
-  <object id="3" name="Bubble_Empty_North" type="bubbleEmitter" gid="18" x="96" y="384" width="64" height="32">
+  <object id="3" type="bubbleEmitter" gid="18" x="96" y="384" width="64" height="32">
    <properties>
     <property name="intervalSeconds" type="float" value="2"/>
    </properties>
@@ -55,9 +55,6 @@
   <object id="17" gid="34" x="544" y="224" width="32" height="32"/>
   <object id="19" gid="17" x="96" y="64" width="64" height="64"/>
   <object id="23" gid="33" x="480" y="384" width="32" height="32"/>
-  <object id="24" gid="20" x="736" y="128" width="32" height="64"/>
-  <object id="25" gid="21" x="0" y="224" width="32" height="64"/>
-  <object id="26" gid="19" x="320" y="32" width="64" height="32"/>
  </objectgroup>
  <group id="2" name="content">
   <objectgroup id="3" name="0">
